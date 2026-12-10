@@ -57,6 +57,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Install Chromium for installer icon rendering
+        run: npx --no-install playwright install chromium
+
       - name: Build and verify the protected installer
         shell: pwsh
         env:
