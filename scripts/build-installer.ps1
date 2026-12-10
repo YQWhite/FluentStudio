@@ -5,6 +5,17 @@ param(
     [ValidateSet('lts','replay')][string]$Channel='lts'
 )
 $ErrorActionPreference='Stop'
+
+# 流式计算归档和安装包的摘要，构建机无需额外加载 PowerShell 模块。
+function Get-InstallerSha256([string]$Path) {
+    $hasher=[Security.Cryptography.SHA256]::Create()
+    try {
+        $stream=[IO.File]::OpenRead($Path)
+        try { return ,($hasher.ComputeHash($stream)) }
+        finally { $stream.Dispose() }
+    } finally { $hasher.Dispose() }
+}
+
 $taskRoot=Split-Path -Parent $PSScriptRoot
 $taskReplay=$Channel -eq 'replay'
 $taskProduct=if($taskReplay){'Fluent Studio Replay'}else{'Fluent Studio'}
@@ -85,9 +96,7 @@ using System.Reflection;
     $taskPayloadSize=(Get-Item -LiteralPath $taskInner).Length
     $taskStubSize=(Get-Item -LiteralPath $taskStub).Length
     if($taskPayloadSize -gt 1GB -or $taskPayloadSize -lt 100 -or ($taskStubSize+$taskPayloadSize+80) -gt 1GB){throw 'Installer exceeds the one-GiB release limit.'}
-    $taskHash=[Security.Cryptography.SHA256]::Create()
-    $taskRead=[IO.File]::OpenRead($taskInner)
-    try{$taskPayloadHash=$taskHash.ComputeHash($taskRead)}finally{$taskRead.Dispose();$taskHash.Dispose()}
+    $taskPayloadHash=Get-InstallerSha256 $taskInner
     $taskFooter=New-Object byte[] 80
     [Array]::Copy([Text.Encoding]::ASCII.GetBytes('FLUENT_STUDIO_SETUP_V1'),$taskFooter,22)
     [Array]::Copy([BitConverter]::GetBytes([UInt64]$taskStubSize),0,$taskFooter,32,8)
@@ -99,7 +108,8 @@ using System.Reflection;
         foreach($taskPart in @($taskStub,$taskInner)){$taskRead=[IO.File]::OpenRead($taskPart);try{$taskRead.CopyTo($taskWrite)}finally{$taskRead.Dispose()}}
         $taskWrite.Write($taskFooter,0,$taskFooter.Length)
     } finally{$taskWrite.Dispose()}
-    $taskMetadata=@{version=$Version;channel=$Channel.ToLowerInvariant();platform='win32';arch='x64';packageFormat='installer';file=[IO.Path]::GetFileName($taskOutput);size=(Get-Item -LiteralPath $taskOutput).Length;sha256=(Get-FileHash -LiteralPath $taskOutput -Algorithm SHA256).Hash.ToLowerInvariant();payloadOffset=$taskStubSize;payloadSize=$taskPayloadSize;payloadSha256=([BitConverter]::ToString($taskPayloadHash)).Replace('-','').ToLowerInvariant()}
+    $taskInstallerHash=Get-InstallerSha256 $taskOutput
+    $taskMetadata=@{version=$Version;channel=$Channel.ToLowerInvariant();platform='win32';arch='x64';packageFormat='installer';file=[IO.Path]::GetFileName($taskOutput);size=(Get-Item -LiteralPath $taskOutput).Length;sha256=([BitConverter]::ToString($taskInstallerHash)).Replace('-','').ToLowerInvariant();payloadOffset=$taskStubSize;payloadSize=$taskPayloadSize;payloadSha256=([BitConverter]::ToString($taskPayloadHash)).Replace('-','').ToLowerInvariant()}
     [IO.File]::WriteAllText($taskOutput+'.json',($taskMetadata|ConvertTo-Json -Depth 4)+[Environment]::NewLine,[Text.UTF8Encoding]::new($false))
     Write-Output ($taskMetadata|ConvertTo-Json -Compress)
 } finally {
