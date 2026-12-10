@@ -1,0 +1,41 @@
+.replay-page { display: grid; gap: 16px; }
+.replay-page button:focus-visible, .replay-page input:focus-visible, .replay-page select:focus-visible { outline: 2px solid #cfe77b; outline-offset: 2px; }
+.replay-hero { padding: clamp(20px, 4vw, 36px); border-radius: 17px; border: 1px solid #3c4937; background: radial-gradient(ellipse at 87% -12%, #314939 4%, transparent 62%), linear-gradient(121deg, #212820, #121c1b); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.replay-hero small { color: #cfed86; font-size: 11px; font-weight: 700; letter-spacing: .17em; }
+.replay-hero h2 { margin: 8px 0 7px; color: #f0f3ec; font-size: clamp(24px, 4vw, 40px); }
+.replay-hero p, .replay-card p { margin: 6px 0 12px; color: #a4b4a9; line-height: 1.65; }
+.replay-hero > svg { color: #d3ef91; flex-shrink: 0; }
+.replay-status, .replay-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.replay-tag { display: inline-flex; gap: 7px; align-items: center; padding: 5px 10px; white-space: nowrap; border: 1px solid #3e4a43; border-radius: 5px; background: #1a2220; color: #b0bbb3; font-size: 12px; }
+.replay-tag i { width: 7px; height: 7px; border-radius: 50%; background: #88948b; }
+.replay-tag.on { color: #d5efaa; background: #263221; border-color: #4a603a; }
+.replay-tag.on i { background: #d2e87a; }
+.replay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start; }
+.replay-card { border: 1px solid #35443d; border-radius: 12px; padding: 19px; background: #171f1d; }
+.replay-card h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.replay-card label { display: grid; gap: 5px; margin: 12px 0; color: #dbe8df; font-size: 13px; }
+.replay-card input, .replay-card select { padding: 8px 10px; min-height: 36px; width: 100%; color: #ebf3ee; background: #101814; border: 1px solid #405249; border-radius: 5px; font: inherit; color-scheme: dark; }
+.replay-card input::placeholder { color: #a3b1a6; }
+.replay-page .client-update-settings { border: 0; padding: 0; margin: 0; }
+.replay-page .client-update-settings > div > :last-child { margin-bottom: 0; }
+.replay-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.replay-card .replay-readonly { display: flex; align-items: center; gap: 6px; margin-top: 15px; }
+.replay-empty { border: 1px dashed #3e4a43; border-radius: 8px; padding: 20px; text-align: center; }
+.replay-round-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.replay-round-action small { color: #a4b4a9; }
+.replay-clips { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: 430px; overflow: auto; }
+.replay-clips li { border-top: 1px solid #394640; padding: 9px 0; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 9px; }
+.replay-clips small { display: block; color: #a4b4a9; margin-top: 4px; }
+.replay-error { margin: 0; padding: 10px 14px; background: #332520; border: 1px solid #6b4230; border-radius: 9px; color: #ffd1b6; }
+.replay-network-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.replay-network-heading p { margin-bottom: 0; }
+.replay-network-settings { border-top: 1px solid #35443d; margin-top: 14px; padding-top: 14px; }
+.replay-network-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.replay-network-modes [aria-pressed="true"] { border-color: #5a7148; background: #263221; color: #d5efaa; }
+.replay-network-details { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; max-width: 520px; }
+.replay-network-details label { flex: 1 1 250px; margin: 0; }
+.replay-network-details input { font-family: ui-monospace, Consolas, monospace; }
+.replay-network-details { margin-top: 10px; }
+.replay-network-pair { max-width: 460px; }
+.replay-network-note { color: #cfe77b; font-size: 13px; }
+@media (max-width: 540px) { .replay-hero { flex-wrap: wrap; } .replay-clips li { grid-template-columns: minmax(0, 1fr) auto; } }

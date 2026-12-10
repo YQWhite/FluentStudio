@@ -1,0 +1,5 @@
+{
+  "apiUrl": "https://fluentapi.shamirocloud.cn",
+  "uiVersion": "2.2.0",
+  "publicKey": "Populate .local/cloud-public-key.pem with the server Ed25519 PUBLIC key before building. Never place private keys or SMTP credentials here."
+}

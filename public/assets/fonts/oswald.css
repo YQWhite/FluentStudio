@@ -1,0 +1,18 @@
+/* 500 字重 - 对应 Medium */
+@font-face {
+  font-family: 'Oswald';
+  font-weight: 500;
+  src: url('./Oswald-Medium.ttf');
+}
+
+@font-face {
+  font-family:"Oswald";
+  font-weight:700;
+  src:url("./Oswald-Bold.ttf");
+}
+/* 900 字重 - 原代码有请求，但 Oswald 官方没有 900，这里复用 Bold 文件防报错 */
+@font-face {
+  font-family: 'Oswald';
+  font-weight: 900;
+  src: url('./Oswald-Bold.ttf');
+}

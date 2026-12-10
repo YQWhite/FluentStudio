@@ -1,0 +1,966 @@
+import express from "express";
+import http from "node:http";
+import { Server } from "socket.io";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { EventEmitter } from "node:events";
+import { fileURLToPath } from "node:url";
+import {
+  defaults,
+  emptyMatch,
+  merge,
+  normalizeGsi,
+  validateSettings,
+} from "../shared/model.mjs";
+import { demoFrame } from "./demo.mjs";
+import { isFinishedMap, MatchResultsTracker } from "../shared/match-results.mjs";
+import { createAutoResultsSwitch, demoResultsFrame } from "./post-match.mjs";
+import { createFinishedMapStore, snapshotFinishedMap } from './finished-map.mjs';
+import { migrateSettings, SETTINGS_SCHEMA_VERSION } from "../shared/settings-migrations.mjs";
+import { excludeGsiCoaches, gsiFromMatch, publicGsi } from "../shared/gsi-fields.mjs";
+import { decodeFontUpload } from "./font-upload.mjs";
+import { AUDIO_MAX_BYTES, storeAudioUpload } from './audio-upload.mjs';
+import { createMatchPauseTracker } from '../shared/match-pause.mjs';
+import { createRoundDisplayTracker, hasMapScores } from '../shared/round-display.mjs';
+import { createMediaLease } from './media-lease.mjs';
+import { updatePlayerCustomization } from "../shared/customization.mjs";
+import { TeamSideResolver } from "../shared/match-rules.mjs";
+import { BombClock } from "../shared/bomb-clock.mjs";
+import { MapSeriesSync, stabilizeVeto } from "../shared/map-series.mjs";
+import { BombCarrierResolver } from "../shared/bomb-carrier.mjs";
+import { UtilityClock, grenadeOwner } from "../shared/radar-utility.mjs";
+import { normalizeKill } from "./events.mjs";
+import { captureLayout, currentLayoutLibrary, captureActiveLayout, validateLayoutLibrary, applyLayoutConfiguration } from '../shared/layout-library.mjs';
+import { exportLayoutPackage, importLayoutPackage } from './layout-package.mjs';
+import { exportConfigurationPackage, importConfigurationPackage, validateReplaySettings } from './config-package.mjs';
+import { applyStudioValues } from '../shared/studio-fields.mjs';
+import { directorPatch, directorSnapshot } from './lan-director.mjs';
+import { createLanGameLog } from './lan-game.mjs';
+import { receiveBroadcastEvents } from './broadcast-events.cjs';
+import { attachObserverEngine } from './observer/director.mjs';
+import { observerHlaeToken } from './observer/hlae-bridge.mjs';
+import { validateObserverConfiguration } from './observer/configuration.mjs';
+import { normalizeLaunchOptions } from '../electron/hlae-launch.cjs';
+import {
+  validateLibrary,
+  importPlayers,
+  applyTeam,
+  bindRoster,
+  syncRosterBindings,
+} from "../shared/library.mjs";
+
+export function gsiConfig(port, token) {
+  return `"Fluent Observer"\n{\n  "uri" "http://127.0.0.1:${port}/gsi"\n  "timeout" "5.0"\n  "buffer" "0.05"\n  "throttle" "0.1"\n  "heartbeat" "5.0"\n  "auth" { "token" "${token}" }\n  "data"\n  {\n${["provider", "map", "round", "player_id", "player_state", "player_weapons", "player_match_stats", "player_position", "allplayers_id", "allplayers_state", "allplayers_match_stats", "allplayers_weapons", "allplayers_position", "phase_countdowns", "allgrenades", "bomb"].map((k) => `    "${k}" "1"`).join("\n")}\n  }\n}\n`;
+}
+export async function startServer({
+  port = 3199,
+  dataDir = path.resolve(".local"),
+  distDir = path.resolve("dist"),
+  accountBridge = null,
+  replayOnly = false,
+  withConfigurationPackage = task => task(),
+  readReplayPackageSettings,
+  applyReplayPackageSettings,
+  readLegacyHlaeOptions,
+  observerResourcesDir,
+} = {}) {
+  fs.mkdirSync(dataDir, { recursive: true });
+  const settingsPath = path.join(dataDir, "settings.json");
+  const tokenPath = path.join(dataDir, "gsi-token");
+  const token = fs.existsSync(tokenPath)
+    ? fs.readFileSync(tokenPath, "utf8").trim()
+    : crypto.randomBytes(24).toString("hex");
+  fs.writeFileSync(tokenPath, token);
+  let settings = { ...structuredClone(defaults), schemaVersion: SETTINGS_SCHEMA_VERSION };
+  let configurationExtras = {};
+  let observerConfigOwner = "";
+  let settingsReadOnly = false;
+  let settingsCompatibility = { schemaVersion: SETTINGS_SCHEMA_VERSION, readOnly: false, backup: null, issues: [] };
+  if (fs.existsSync(settingsPath)) {
+    try {
+      const { configurationExtras: extras, _observerConfigOwner, ...saved } = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+      observerConfigOwner = typeof _observerConfigOwner === 'string' ? _observerConfigOwner : "";
+      configurationExtras = validateConfigurationExtras(extras) || {};
+      const migration = migrateSettings(saved);
+      settings = migration.settings;
+      settingsReadOnly = migration.readOnly;
+      settingsCompatibility = { schemaVersion: settings.schemaVersion, readOnly: migration.readOnly, backup: null, issues: migration.issues };
+      if (migration.changed && !migration.readOnly) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const backup = `settings.backup-${stamp}-${crypto.randomBytes(3).toString('hex')}.json`;
+        fs.copyFileSync(settingsPath, path.join(dataDir, backup), fs.constants.COPYFILE_EXCL);
+        const temporary = `${settingsPath}.migration.tmp`;
+        fs.writeFileSync(temporary, JSON.stringify({ ...settings, ...(extras && { configurationExtras }),
+          ...(observerConfigOwner && { _observerConfigOwner: observerConfigOwner }) }, null, 2));
+        fs.renameSync(temporary, settingsPath);
+        settingsCompatibility.backup = backup;
+      }
+    } catch (e) {
+      settingsReadOnly = true;
+      settingsCompatibility = { schemaVersion: SETTINGS_SCHEMA_VERSION, readOnly: true, backup: null, issues: [{ path: '', reason: `配置暂不可读取，已保留原文件并禁止覆盖：${e.message}` }] };
+      console.error("配置暂不可读取，原文件已保护为只读:", e.message);
+    }
+  }
+  settings = { ...settings, veto: stabilizeVeto(settings) };
+  const getCoachIds = () => new Set(settings.library.players.filter(player => player.isCoach === true).map(player => player.steamId));
+  let coachIds = getCoachIds();
+  let mode = "live",
+    frame = emptyMatch(),
+    lastGsi = 0,
+    packets = 0,
+    tick = 0,
+    scenario = "normal";
+  const teamResolver = new TeamSideResolver();
+  const pauseTracker = createMatchPauseTracker();
+  const roundDisplay = createRoundDisplayTracker();
+  const bombClock = new BombClock();
+  const carrierResolver = new BombCarrierResolver();
+  const utilityClock = new UtilityClock();
+  const mapSeriesSync = new MapSeriesSync();
+  const demoSeriesSync = new MapSeriesSync({ allowCompleted: true });
+  const resultsTracker = new MatchResultsTracker();
+  const finishedMaps = createFinishedMapStore(dataDir);
+  const autoResults = createAutoResultsSwitch(() => settings, () => {
+    try { persist({ ...settings, broadcast: { ...settings.broadcast, scene: 'results' } }); }
+    catch (error) { console.error('无法自动切换到赛后结算:', error.message); }
+  }, () => !settingsReadOnly && (!accountBridge || accountBridge.isAllowed()));
+  let demoSeries = null;
+  let demoFinishedFrame = null;
+  let rawGsi = {};
+  const replayEvents = new EventEmitter();
+  const lanGame = replayOnly ? null : createLanGameLog();
+  const readLanGame = () => lanGame?.snapshot(frame, settings, status(), !accountBridge || accountBridge.isAllowed());
+  // 先用当前帧更新道具生命周期，再补齐存活道具的归属与计时，最后统一解析炸弹和队伍阵营。
+  const enrich = (next) => {
+    utilityClock.push(next, Date.now());
+    const tracked = {
+      ...next,
+      grenades: next.grenades
+        .filter((grenade) => utilityClock.liveIds.has(grenade.id))
+        .map((grenade) => {
+          const identity = utilityClock.identities.get(grenade.id);
+          return {
+            ...grenade,
+            owner: identity?.owner || grenadeOwner(grenade.owner),
+            ownerSide: identity?.side || null,
+            lifetime: identity?.lifetime ?? grenade.lifetime,
+            effecttime: identity?.effecttime ?? grenade.effecttime,
+          };
+        }),
+    };
+    return teamResolver.resolve(
+      settings,
+      bombClock.apply(carrierResolver.apply(tracked)),
+    );
+  };
+  frame = withFinishedMap(enrich(frame));
+  const started = Date.now();
+  let events = [];
+  const app = express();
+  const server = http.createServer(app);
+  const allowedOrigin = (value) =>
+    !value ||
+    /^http:\/\/(127\.0\.0\.1|localhost):(3199|5173)$/.test(value) ||
+    value === `http://127.0.0.1:${server.address()?.port}`;
+  const io = new Server(server, {
+    cors: { origin: (origin, cb) => cb(null, allowedOrigin(origin)) },
+    allowRequest: (req, cb) => cb(null, allowedOrigin(req.headers.origin)),
+  });
+  io.use((socket, next) => {
+    if (socket.handshake.auth?.scope === 'editor') return !accountBridge || accountBridge.isEditorAllowed?.() ? next() : next(new Error('画布编辑需要专业版、开发者版或旗舰版账号'));
+    if (!accountBridge || accountBridge.isAllowed() || (accountBridge.isResident() && socket.handshake.auth?.scope === 'control')) return next();
+    next(new Error('需要开启 UI 使用授权'));
+  });
+  function publishOutput(event, value) {
+    if (!accountBridge || accountBridge.isAllowed()) io.to('control').to('output').emit(event, value);
+  }
+  let diagnosticsActive = false, diagnosticGsiAt = null, diagnosticGsiGap = null, diagnosticGsiWork = null;
+  const diagnosticSources = new Map();
+  function setDiagnosticsActive(active) {
+    diagnosticsActive = active;
+    diagnosticGsiAt = diagnosticGsiGap = diagnosticGsiWork = null;
+    diagnosticSources.clear();
+    io.to('output').emit('diagnostics:active', active);
+  }
+  // 仅汇总仍在上报的来源，优先选有帧率数据的 OBS 采样。
+  function readDiagnostics() {
+    const now = performance.now();
+    const sources = [...diagnosticSources.values()].filter(source => now - source.at <= 1600);
+    const source = sources.find(item => item.kind === 'obs' && item.fps !== null)
+      || sources.find(item => item.kind === 'obs') || sources.find(item => item.kind === 'browser') || sources[0];
+    return {
+      live: mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 6000 && !!source && (!accountBridge || accountBridge.isAllowed()),
+      source, sourceCount: sources.length, sequence: packets, gsiGap: diagnosticGsiGap,
+      gsiWork: diagnosticGsiWork, gsiAge: diagnosticGsiAt === null ? null : now - diagnosticGsiAt,
+    };
+  }
+  function addKill(input) {
+    const event = normalizeKill(input, frame, { mode });
+    if (events.some((e) => e.id === event.id)) return event;
+    events = [...events, event].slice(-5);
+    lanGame?.exact(event, settings);
+    publishOutput("events", events);
+    return event;
+  }
+  const closeBroadcastEvents = receiveBroadcastEvents(server, token, (event) => {
+    if (!replayOnly && mode === 'live' && (!accountBridge || accountBridge.isAllowed())) {
+      // Optional assist data should not discard an otherwise valid kill.
+      if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
+      addKill(event);
+    }
+  });
+  app.use(express.json({ limit: "2mb" }));
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (accountBridge && !["127.0.0.1", "localhost"].includes(req.hostname))
+      return res.status(403).json({ error: "无效的本机服务地址" });
+    if (req.method !== "GET" && !allowedOrigin(req.headers.origin))
+      return res.status(403).json({ error: "仅允许本地控制台操作" });
+    if (replayOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/gsi' &&
+        !['/api/account/logout', '/api/account/start'].includes(req.path))
+      return res.status(403).json({ error: "副机只读，比赛配置由主机同步。" });
+    next();
+  });
+  if (accountBridge) accountBridge.mount(app, io);
+  else app.get("/api/account", (_req, res) => res.json({ development: true, user: null, usage: { allowed: true }, policy: {} }));
+  const observerIdentity = () => {
+    if (!accountBridge) return 'development';
+    if (accountBridge.observerIdentity) return accountBridge.observerIdentity();
+    const user = accountBridge.snapshot().user;
+    return accountBridge.isEditorAllowed() && user?.tier === 'flagship' ? user.id : null;
+  };
+  const canAccessObserver = () => !replayOnly && !!observerResourcesDir && !!observerIdentity();
+  const observer = !replayOnly && observerResourcesDir ? attachObserverEngine({
+    app, io, server, resourcesDir: observerResourcesDir, rootDir: path.join(dataDir, 'observer'),
+    canAccess: canAccessObserver, identity: observerIdentity, token,
+    accountIdentity: () => accountBridge ? accountBridge.snapshot()?.user?.id : 'development',
+    getConfiguration: () => configurationExtras.observer,
+    getConfigurationOwner: () => observerConfigOwner,
+    saveConfiguration: (observer, owner) => storeConfigurationExtras({ ...configurationExtras, observer }, owner),
+    canWrite: () => !settingsReadOnly,
+  }) : null;
+  function validateDirectorRadar(input) {
+    if (input === null) return null;
+    if (!input || !Number.isInteger(input.playerSize) || input.playerSize < 12 || input.playerSize > 42 ||
+        !Number.isInteger(input.iconSize) || input.iconSize < 10 || input.iconSize > 40 ||
+        typeof input.highlightHeldUtility !== 'boolean' || typeof input.showTrajectories !== 'boolean')
+      throw new Error('导播地图设置无效');
+    const { playerSize, iconSize, highlightHeldUtility, showTrajectories } = input;
+    return { playerSize, iconSize, highlightHeldUtility, showTrajectories };
+  }
+  const readLanObserver = () => {
+    const snapshot = observer?.readPocketStatus();
+    if (!snapshot) return { available: false };
+    const player = snapshot.mode === 'live' && snapshot.live && status().connected && mode === 'live'
+      ? frame.players.find(player => player.id === frame.observed) : null;
+    const observed = player ? settings.players?.[player.id]?.name || player.name : null;
+    return { available: true, ...snapshot, observed };
+  };
+  const applyLanObserverSwitch = command => {
+    if (!observer) throw Object.assign(new Error("AI 导播仅对旗舰版开放"), { status: 403 });
+    observer.applyPocketSwitch(command);
+    return readLanObserver();
+  };
+  app.use((req, res, next) => {
+    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
+    if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '不能导入较新版本的配置；请使用匹配版本，原配置未被修改。', code: 'SETTINGS_VERSION_TOO_NEW' });
+    next();
+  });
+  const status = () => ({
+    mode,
+    connected: mode === "demo" || (lastGsi > 0 && Date.now() - lastGsi < 6000),
+    lastGsi,
+    packets,
+    clients: io.engine.clientsCount,
+    uptime: Math.round((Date.now() - started) / 1000),
+    gsiPort: server.address()?.port || port,
+    settingsReadOnly,
+    settingsSchemaVersion: settingsCompatibility.schemaVersion,
+    settingsCompatibility,
+  });
+  function validateConfigurationExtras(input) {
+    if (input === undefined) return undefined;
+    if (!input || input.version !== 1 || typeof input !== 'object' || Array.isArray(input))
+      throw new Error('无法读取完整配置扩展');
+    const result = { version: 1 };
+    if (input.directorRadar !== undefined) result.directorRadar = validateDirectorRadar(input.directorRadar);
+    if (input.observer !== undefined) result.observer = validateObserverConfiguration(input.observer);
+    if (input.replay !== undefined) result.replay = validateReplaySettings(input.replay);
+    if (input.hlae !== undefined) result.hlae = normalizeLaunchOptions(input.hlae);
+    return result;
+  }
+  function saveSettingsFile(value, extras, owner = observerConfigOwner) {
+    const bytes = JSON.stringify({ ...value, ...(extras.version && { configurationExtras: extras }),
+      ...(owner && { _observerConfigOwner: owner }) }, null, 2);
+    const temporary = `${settingsPath}.${crypto.randomUUID()}.tmp`;
+    try {
+      fs.writeFileSync(temporary, bytes, { flag: 'wx' });
+      fs.renameSync(temporary, settingsPath);
+    } finally { fs.rmSync(temporary, { force: true }); }
+  }
+  function storeConfigurationExtras(value, owner = observerConfigOwner) {
+    if (settingsReadOnly) throw new Error('当前配置为只读');
+    const next = validateConfigurationExtras({ ...value, version: 1 });
+    saveSettingsFile(settings, next, owner);
+    configurationExtras = next;
+    observerConfigOwner = owner;
+  }
+  // 先捕获当前布局并落盘，再更新内存和教练名单，供同步事件的订阅方读取。
+  function writeSettings(next, extras = configurationExtras, owner = observerConfigOwner) {
+    if (settingsReadOnly) throw Object.assign(new Error('当前配置为只读，已阻止覆盖原文件。'), { status: 409 });
+    next = captureActiveLayout({ ...next, schemaVersion: SETTINGS_SCHEMA_VERSION });
+    validateSettings(next);
+    saveSettingsFile(next, extras, owner);
+    settings = next;
+    configurationExtras = extras;
+    observerConfigOwner = owner;
+    coachIds = getCoachIds();
+    replayEvents.emit('settings');
+  }
+  // 演示比分只更新独立的模拟系列赛。直播比分只在有新对局数据时用于更新 BP。
+  function syncSeries(next, { observe = true, scoresPresent = true } = {}) {
+    const { mapSeries: previous, ...clean } = next;
+    if (!settings.mapScoreSync) return clean;
+    if (mode === "demo") {
+      demoSeries =
+        demoSeriesSync.update(
+          { ...settings, veto: demoSeries || settings.veto },
+          clean,
+        ) || demoSeries;
+      return demoSeries ? { ...clean, mapSeries: demoSeries } : clean;
+    }
+    const baseline = settingsReadOnly ? previous || frame.mapSeries || settings.veto : settings.veto;
+    const veto = observe
+      ? mapSeriesSync.update({ ...settings, veto: baseline }, scoresPresent ? clean : { ...clean, score: null })
+      : null;
+    if (veto && !settingsReadOnly) {
+      writeSettings({ ...settings, veto });
+      io.emit("settings", settings);
+    }
+    return { ...clean, mapSeries: veto || baseline };
+  }
+  function withFinishedMap(next) {
+    const { finishedMap: previous, ...current } = next;
+    const report = mode === 'demo' ? demoFinishedFrame : finishedMaps.latest;
+    return report ? { ...current, finishedMap: report } : current;
+  }
+  function persist(next, extras, owner) {
+    const previousCoaches = coachIds;
+    writeSettings({ ...next, veto: stabilizeVeto(next, settings) }, extras, owner);
+    autoResults.settingsChanged();
+    demoSeries = null;
+    demoSeriesSync.reset();
+    if (mode === "live" && [...coachIds].some(id => !previousCoaches.has(id))) {
+      frame = {
+        ...frame,
+        players: frame.players.filter(player => !coachIds.has(player.id)),
+        observed: coachIds.has(frame.observed) ? "" : frame.observed,
+      };
+      rawGsi = excludeGsiCoaches(rawGsi, coachIds);
+      publishOutput("gsi", rawGsi);
+    }
+    // A settings edit or workspace import must not apply a cached GSI frame
+    // to the newly written BP configuration.
+    frame = withFinishedMap(syncSeries(enrich(frame), { observe: false }));
+    io.emit("settings", settings);
+    publishOutput("match", frame);
+    return settings;
+  }
+  app.get("/api/health", (_req, res) => res.json(status()));
+  app.get("/api/state", (_req, res) =>
+    res.json({ settings, match: frame, status: status(), gsi: !accountBridge || accountBridge.isAllowed() ? rawGsi : {} }),
+  );
+  app.get("/api/settings", (_req, res) => res.json(settings));
+  const readDirectorRadar = () => configurationExtras.directorRadar || null;
+  function saveDirectorRadar(input) {
+    if (accountBridge && !accountBridge.isEditorAllowed()) throw Object.assign(new Error('请先登录并完成授权'), { status: 403 });
+    const directorRadar = validateDirectorRadar(input);
+    if (!directorRadar) throw new Error('导播地图设置无效');
+    storeConfigurationExtras({ ...configurationExtras, directorRadar });
+    return directorRadar;
+  }
+  app.get("/api/director-radar", (_req, res) => res.json({ options: readDirectorRadar() }));
+  app.put("/api/director-radar", (req, res) => {
+    res.json({ options: saveDirectorRadar(req.body) });
+  });
+  if (lanGame && !accountBridge) app.get("/api/lan-game-local", (_req, res) =>
+    res.json({ ...readLanGame(), radarOptions: readDirectorRadar() }));
+  if (!replayOnly && !accountBridge) {
+    app.get("/api/lan-observer-local", (_req, res) => res.json(readLanObserver()));
+    app.post("/api/lan-observer-local", (req, res, next) => {
+      try { res.json(applyLanObserverSwitch(req.body)); }
+      catch (error) { next(error); }
+    });
+  }
+  app.get("/api/settings/compatibility", (_req, res) => res.json(settingsCompatibility));
+  // Optional exact event provider. GSI health deltas are never used to guess an attacker.
+  app.post("/api/events", (req, res) => {
+    try {
+      res.json(addKill(req.body));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.put("/api/library", (req, res) => {
+    try {
+      const library = validateLibrary(req.body);
+      persist(merge(settings, syncRosterBindings(settings, library)));
+      res.json(library);
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/customization/player", (req, res) => {
+    try {
+      const patch = updatePlayerCustomization(settings, req.body, frame.players);
+      // Full document replacement is needed when deleting a legacy override.
+      persist({ ...settings, library: patch.library, players: patch.players });
+      res.json(settings.library);
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/library/import-current", (_req, res) => {
+    if (mode === "demo")
+      return res.status(409).json({
+        error:
+          "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64",
+      });
+    try {
+      const result = importPlayers(
+        settings.library,
+        frame.players,
+        settings.players,
+      );
+      persist({ ...settings, library: result.library });
+      res.json(result);
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/library/apply", (req, res) => {
+    try {
+      if (!["A", "B"].includes(req.body.slot))
+        throw new Error("请选择队伍 A 或 B");
+      const patch = applyTeam(settings.library, req.body.id, req.body.slot);
+      res.json(persist(merge(settings, patch)));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/library/bind-roster", (req, res) => {
+    try {
+      const patch = bindRoster(
+        settings,
+        req.body.slot,
+        req.body.roster,
+        `team-${crypto.randomUUID()}`,
+      );
+      res.json(persist(merge(settings, patch)));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  const uploadDir = path.join(dataDir, "uploads");
+  fs.mkdirSync(uploadDir, { recursive: true });
+  const layoutList = () => currentLayoutLibrary(settings);
+  const layoutItem = id => { const item = layoutList().items.find(item => item.id === id); if (!item) throw new Error('布局不存在'); return item; };
+  const storeLayouts = library => { validateLayoutLibrary(library, validateSettings); persist({ ...settings, layoutLibrary: library }); return layoutList(); };
+  const layoutAction = handler => async (req, res) => { try { if (settingsReadOnly) throw new Error('当前配置为只读，无法修改布局'); res.json(await handler(req)); } catch (error) { res.status(400).json({ error: error.message }); } };
+  app.get('/api/layouts', (_req, res) => res.json(layoutList()));
+  app.post('/api/layouts', layoutAction(req => {
+    const library = layoutList(), now = Date.now(), configuration = req.body.sourceId ? structuredClone(layoutItem(req.body.sourceId).configuration) : captureLayout(settings);
+    const item = { id: 'layout-' + crypto.randomUUID(), name: String(req.body.name || '新布局').trim(), createdAt: now, updatedAt: now, configuration };
+    library.items.push(item); return { ...storeLayouts(library), createdId: item.id };
+  }));
+  app.post('/api/layouts/:id/save', layoutAction(req => {
+    const library = layoutList(), item = library.items.find(item => item.id === req.params.id); if (!item) throw new Error('布局不存在');
+    const previousValues = item.configuration.studio?.values || {};
+    item.configuration = merge(item.configuration, req.body.configuration || {});
+    if(req.body.configuration?.media?.version===1)item.configuration.media=req.body.configuration.media;
+    if (req.body.configuration?.studio && Object.hasOwn(req.body.configuration.studio,'fields')) item.configuration.studio = req.body.configuration.studio;
+    if (req.body.configuration?.studio?.values) {
+      const submitted = req.body.configuration.studio;
+      const values = Object.hasOwn(submitted, 'fields') ? Object.fromEntries(Object.entries(submitted.values).filter(([id, value]) => !Object.is(value, previousValues[id]))) : submitted.values;
+      item.configuration = applyStudioValues(item.configuration, values);
+    }
+    if (req.body.canvas) item.configuration.canvas = req.body.canvas;
+    item.updatedAt = Date.now();
+    if (req.body.name !== undefined) item.name = String(req.body.name).trim();
+    validateLayoutLibrary(library, validateSettings);
+    if (library.activeId === item.id) persist({ ...applyLayoutConfiguration(settings, item.configuration), layoutLibrary: library });
+    else storeLayouts(library);
+    return layoutList();
+  }));
+  app.post('/api/layouts/:id/activate', layoutAction(req => {
+    const library = layoutList(), item = layoutItem(req.params.id); library.activeId = item.id;
+    persist({ ...applyLayoutConfiguration(settings, item.configuration), layoutLibrary: library }); return layoutList();
+  }));
+  app.delete('/api/layouts/:id', layoutAction(req => {
+    const library = layoutList(); if (library.activeId === req.params.id) throw new Error('请先启用另一套布局，再删除当前启用的布局');
+    if (!library.items.some(item => item.id === req.params.id)) throw new Error('布局不存在');
+    library.items = library.items.filter(item => item.id !== req.params.id); return storeLayouts(library);
+  }));
+  app.get('/api/layouts/export', async (req, res) => {
+    try {
+      const requested = typeof req.query.ids === 'string' ? req.query.ids.split(',') : [layoutList().activeId];
+      const layouts = [...new Set(requested)].map(layoutItem);
+      const bytes = await exportLayoutPackage({ layouts, readAsset: async reference => {
+        if (reference.startsWith('/uploads/')) { const file = path.resolve(uploadDir, reference.slice(9)), root = fs.realpathSync(uploadDir); if (!file.startsWith(path.resolve(uploadDir) + path.sep) || !fs.realpathSync(file).startsWith(root + path.sep) || fs.lstatSync(file).isSymbolicLink()) throw new Error('非法素材路径'); return fs.readFileSync(file); }
+        const resident = accountBridge?.readLocalAsset(reference); if (resident) return resident;
+        for (const base of [distDir, path.resolve('public')]) { const file = path.resolve(base, '.' + reference); if (file.startsWith(path.resolve(base) + path.sep) && fs.existsSync(file) && fs.realpathSync(file).startsWith(fs.realpathSync(base) + path.sep) && !fs.lstatSync(file).isSymbolicLink()) return fs.readFileSync(file); }
+        return null;
+      } });
+      res.type('application/zip').set('Content-Disposition', 'attachment; filename="FluentStudio-Layouts.fluentlayout"').send(bytes);
+    } catch (error) { res.status(400).json({ error: error.message }); }
+  });
+  app.post('/api/layouts/import', express.raw({ type: 'application/octet-stream', limit: '256mb' }), layoutAction(async req => {
+    const library = layoutList(); if (library.items.length >= 30) throw new Error('最多保存 30 套布局');
+    const imported = await importLayoutPackage(req.body, { validateConfiguration: validateSettings, uploadDir, baseSettings: settings });
+    const now = Date.now(), additions = imported.map(item => ({ ...item, id: 'layout-' + crypto.randomUUID(), createdAt: now, updatedAt: now }));
+    if (library.items.length + additions.length > 30) throw new Error('导入后将超过 30 套布局，请先删除部分布局');
+    library.items.push(...additions); return { ...storeLayouts(library), importedIds: additions.map(item => item.id) };
+  }));
+  let configPackageQueue = Promise.resolve();
+  // 完整包导入和导出串行执行，避免备份或替换素材时另一项任务读到中间状态。
+  function runConfigPackage(task) {
+    const pending = configPackageQueue.then(() => withConfigurationPackage(task));
+    configPackageQueue = pending.catch(() => {});
+    return pending;
+  }
+  app.get('/api/config/export', async (_req, res) => {
+    try {
+      const bytes = await runConfigPackage(async () => {
+        if (settingsReadOnly) throw new Error('当前配置为只读，无法导出完整快照');
+        const snapshot = await readCompleteConfiguration();
+        const replaySettings = await readReplayPackageSettings?.();
+        return exportConfigurationPackage({ settings: snapshot, uploadDir, validateConfiguration: validateCompleteSettings, replaySettings });
+      });
+      res.type('application/octet-stream').set('Content-Disposition', 'attachment; filename="FluentStudio-Configuration.fluentconfig"').send(bytes);
+    } catch (error) { res.status(400).json({ error: error.message }); }
+  });
+  app.post('/api/config/import', express.raw({ type: 'application/octet-stream', limit: '256mb' }), async (req, res) => {
+    try {
+      if (!Buffer.isBuffer(req.body)) throw new Error('请上传完整配置包文件');
+      const result = await runConfigPackage(() => importConfigurationPackage(req.body, {
+        uploadDir,
+        dataDir,
+        readSettings: readCompleteConfiguration,
+        applySettings: input => applyCompleteConfiguration(input, { preserveMissing: true, replayFromManifest: true }),
+        readReplaySettings: readReplayPackageSettings,
+        applyReplaySettings: applyReplayPackageSettings,
+        validateConfiguration: input => {
+          if (Number(input?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) throw new Error('配置包来自较新版本，请先更新软件；当前配置未修改。');
+          const migration = migrateSettings(input);
+          if (migration.readOnly) throw new Error('此配置包需要更新版本才能读取；当前配置未修改。');
+          return validateCompleteSettings(migration.settings);
+        },
+      }));
+      res.json({ ok: true, backupName: result.backupName });
+    } catch (error) { res.status(400).json({ error: error.message }); }
+  });
+  app.use(
+    "/uploads",
+    express.static(uploadDir, { immutable: true, maxAge: "1y" }),
+  );
+  app.post("/api/assets", (req, res) => {
+    try {
+      const match =
+        /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
+          req.body.data || "",
+        );
+      if (!match) throw new Error("仅支持 PNG、JPEG、WebP 图片");
+      const bytes = Buffer.from(match[2], "base64");
+      if (bytes.length > 1024 * 1024 || bytes.length < 12)
+        throw new Error("图片应小于 1 MB");
+      const magic =
+        match[1] === "png"
+          ? bytes
+              .subarray(0, 8)
+              .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+          : match[1] === "jpeg"
+            ? bytes[0] === 255 && bytes[1] === 216
+            : bytes.toString("ascii", 0, 4) === "RIFF" &&
+              bytes.toString("ascii", 8, 12) === "WEBP";
+      if (!magic) throw new Error("图片文件内容与格式不一致");
+      const name =
+        crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 24) +
+        "." +
+        (match[1] === "jpeg" ? "jpg" : match[1]);
+      fs.writeFileSync(path.join(uploadDir, name), bytes);
+      res.json({ path: `/uploads/${name}` });
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/fonts", (req, res) => {
+    try {
+      const font = decodeFontUpload(req.body.dataUrl);
+      fs.writeFileSync(path.join(uploadDir, font.name), font.bytes);
+      res.json({ path: `/uploads/${font.name}`, family: font.family });
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post('/api/audio', express.raw({ type: ['application/octet-stream', 'audio/*'], limit: AUDIO_MAX_BYTES }), (req,res) => {
+    try { res.json(storeAudioUpload(req.body, uploadDir, req.query.name === undefined ? '' : req.query.name)); }
+    catch (error) { res.status(400).json({ error: error.message }); }
+  }, (error,_req,res,_next) => res.status(error.type === 'entity.too.large' ? 413 : 400).json({ error: error.type === 'entity.too.large' ? '音频文件不得超过 32 MiB' : '无法读取音频上传' }));
+  const mediaLease=createMediaLease();
+  app.post('/api/media/lease',(req,res)=>{try{res.json(mediaLease.claim(req.body.clientId,req.body.output));}catch(error){res.status(400).json({error:error.message});}});
+  app.post('/api/media/release',(req,res)=>{try{res.json(mediaLease.release(req.body.clientId));}catch(error){res.status(400).json({error:error.message});}});
+  app.patch("/api/settings", (req, res) => {
+    try {
+      let candidate = merge(settings, req.body);
+      // Canvas edits are complete documents: reset/delete must remove old overrides.
+      if (Object.hasOwn(req.body, "canvas")) candidate.canvas = req.body.canvas;
+      if(req.body.media?.version===1)candidate.media=req.body.media;
+      if (req.body.studio && Object.hasOwn(req.body.studio, 'fields')) candidate.studio = req.body.studio;
+      if (req.body.studio?.values) {
+        const submitted = req.body.studio;
+        const previousValues = settings.studio?.values || {};
+        const values = Object.hasOwn(submitted, 'fields') ? Object.fromEntries(Object.entries(submitted.values).filter(([id, value]) => !Object.is(value, previousValues[id]))) : submitted.values;
+        candidate = applyStudioValues(candidate, values);
+      }
+      const patch = validateSettings(candidate);
+      const next = merge(settings, patch);
+      if (Object.hasOwn(patch, "canvas")) next.canvas = patch.canvas;
+      if(req.body.media?.version===1)next.media=patch.media;
+      if (req.body.studio && Object.hasOwn(req.body.studio, 'fields')) next.studio = patch.studio;
+      res.json(persist(next));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+  app.post("/api/mode", (req, res) => {
+    if (!["live", "demo"].includes(req.body.mode))
+      return res.status(400).json({ error: "无效的数据源" });
+    mode = req.body.mode;
+    events = [];
+    lanGame?.reset();
+    publishOutput("events", events);
+    tick = 0;
+    teamResolver.reset();
+    pauseTracker.reset();
+    roundDisplay.reset();
+    bombClock.reset();
+    carrierResolver.reset();
+    utilityClock.reset();
+    mapSeriesSync.reset();
+    demoSeriesSync.reset();
+    demoSeries = null;
+    resultsTracker.reset();
+    finishedMaps.resetTracking();
+    demoFinishedFrame = null;
+    autoResults.reset();
+    const next = syncSeries(
+      enrich(
+        mode === "demo" ? (scenario === 'results' ? demoResultsFrame(0, settings) : demoFrame(0, scenario, settings.teams, settings.matchRules)) : emptyMatch(),
+      ),
+    );
+    if (mode === 'demo' && isFinishedMap(next)) demoFinishedFrame = snapshotFinishedMap(next, settings);
+    frame = withFinishedMap(next);
+    if (mode === 'demo' && scenario === 'results') autoResults.observe(frame);
+    if (mode === "live") lastGsi = 0;
+    rawGsi = mode === "demo" ? gsiFromMatch(frame) : {};
+    publishOutput("gsi", rawGsi);
+    publishOutput("match", frame);
+    io.to('control').to('output').emit("status", status());
+    res.json(status());
+  });
+  app.post("/api/demo", (req, res) => {
+    if (
+      ![
+        "normal",
+        "bomb",
+        "plant",
+        "pause",
+        "technical",
+        "stress",
+        "motion",
+        "overtime",
+        "round",
+        "defuse",
+        "results",
+      ].includes(req.body.scenario)
+    )
+      return res.status(400).json({ error: "无效的场景" });
+    scenario = req.body.scenario;
+    tick = 0;
+    autoResults.reset();
+    res.json({ scenario });
+  });
+  app.get("/api/gsi-config", (_req, res) =>
+    res
+      .type("text/plain")
+      .attachment("gamestate_integration_fluent.cfg")
+      .send(gsiConfig(server.address().port, token)),
+  );
+  // 每帧先更新赛果与系列赛，再把同一份比赛状态交给手机端、播出端和回放订阅方。
+  app.post("/gsi", (req, res) => {
+    if (req.body.auth?.token !== token)
+      return res.status(401).json({ error: "GSI token 无效，请重新导出配置" });
+    if (!req.body.provider || typeof req.body.provider !== "object")
+      return res.status(400).json({ error: "无效的 GSI 数据" });
+    if (mode === "demo") return res.json({ ok: true, ignored: "demo mode" });
+    const diagnosticStart = diagnosticsActive ? performance.now() : null;
+    if (diagnosticStart !== null) {
+      diagnosticGsiGap = diagnosticGsiAt === null ? null : diagnosticStart - diagnosticGsiAt;
+      diagnosticGsiAt = diagnosticStart;
+    }
+    const gsi = excludeGsiCoaches(req.body, coachIds);
+    const next = enrich(pauseTracker.resolve(normalizeGsi(gsi), gsi));
+    if (observer && canAccessObserver()) {
+      try { observer.ingestGsi(gsi, next.phase); }
+      catch (error) { if (packets % 100 === 0) console.error('AI 导播未能读取本次 GSI', error.message); }
+    }
+    const results = resultsTracker.update(next, settings, next.receivedAt, gsi);
+    const scoresPresent = hasMapScores(req.body.map);
+    const current = syncSeries(results ? { ...next, results } : next, { scoresPresent, observe: !replayOnly });
+    if (!replayOnly) finishedMaps.observe(current, settings);
+    const roundDisplayScore = roundDisplay.update(settings, current, req.body.map, scoresPresent);
+    frame = withFinishedMap(roundDisplayScore ? { ...current, roundDisplayScore } : current);
+    lanGame?.update(frame, settings, gsi.map?.round_wins, frame.receivedAt, gsi.allplayers);
+    if (!replayOnly) autoResults.observe(frame);
+    rawGsi = publicGsi(gsi);
+    publishOutput("gsi", rawGsi);
+    lastGsi = Date.now();
+    packets++;
+    publishOutput("match", frame);
+    replayEvents.emit('frame', frame);
+    if (diagnosticStart !== null) diagnosticGsiWork = performance.now() - diagnosticStart;
+    res.json({ ok: true });
+  });
+  app.use(express.static(distDir));
+  app.get(["/", "/overlay", "/preview", "/observer-hud"], (_req, res) =>
+    fs.existsSync(path.join(distDir, "index.html"))
+      ? res.sendFile(path.join(distDir, "index.html"))
+      : res.status(503).send("请先运行 npm run build，或使用 npm run dev"),
+  );
+  app.use((err, _req, res, _next) => {
+    res.status(400).json({ error: err.message });
+  });
+  io.on("connection", (socket) => {
+    const scope = socket.handshake.auth?.scope;
+    socket.join(scope === 'editor' ? 'editor' : scope === 'control' ? 'control' : 'output');
+    socket.emit("settings", settings);
+    if (scope === 'editor') { publishEditorFrame(socket); return; }
+    if (scope !== 'control') {
+      socket.emit('diagnostics:active', diagnosticsActive);
+      socket.on('diagnostics:sample', sample => {
+        if (!diagnosticsActive || mode !== 'live' || (accountBridge && !accountBridge.isAllowed())) return;
+        const now = performance.now();
+        if (now - (diagnosticSources.get(socket.id)?.at ?? -Infinity) < 150) return;
+        if (!sample || !['obs', 'browser', 'native'].includes(sample.kind)) return;
+        const metric = (value, max) => Number.isFinite(value) && value >= 0 && value <= max ? Math.round(value * 10) / 10 : null;
+        diagnosticSources.set(socket.id, {
+          at: now, kind: sample.kind, fps: metric(sample.fps, 240), drawMs: metric(sample.drawMs, 10000),
+          rafGap: metric(sample.rafGap, 10000), rafFps: metric(sample.rafFps, 240),
+        });
+      });
+      socket.on('disconnect', () => diagnosticSources.delete(socket.id));
+    }
+    if (!accountBridge || accountBridge.isAllowed()) socket.emit("match", frame);
+    if (!accountBridge || accountBridge.isAllowed()) socket.emit("gsi", rawGsi);
+    socket.emit("status", status());
+    if (!accountBridge || accountBridge.isAllowed()) socket.emit("events", events);
+  });
+  let editorTick = 0;
+  // 编辑器用独立的演示帧预览布局，直播和播出授权的变化不会切换其数据源。
+  function publishEditorFrame(target = io.to('editor')) {
+    const simulated = demoFrame(editorTick, 'normal', settings.teams);
+    target.emit('match', simulated);
+    target.emit('gsi', gsiFromMatch(simulated));
+    target.emit('status', { ...status(), mode: 'demo', connected: true, lastGsi: 0, packets: 0 });
+  }
+  const demoTimer = setInterval(() => {
+    if (io.sockets.adapter.rooms.get('editor')?.size) { editorTick++; publishEditorFrame(); }
+    if (accountBridge && !accountBridge.isAllowed()) return;
+    if (mode === "demo") {
+      tick++;
+      const simulated = syncSeries(enrich(scenario === 'results' ? demoResultsFrame(tick, settings) : demoFrame(tick, scenario, settings.teams, settings.matchRules)));
+      if (isFinishedMap(simulated)) demoFinishedFrame = snapshotFinishedMap(simulated, settings);
+      frame = withFinishedMap(simulated);
+      lanGame?.update(frame, settings);
+      autoResults.observe(frame);
+      rawGsi = gsiFromMatch(frame);
+      publishOutput("gsi", rawGsi);
+      publishOutput("match", frame);
+      if (scenario === "motion" && tick % 300 === 50)
+        addKill({
+          id: `demo-${Math.floor(tick / 300)}`,
+          attackerSteamId: "demo-1",
+          victimSteamId: "demo-2",
+          weapon: "awp",
+          headshot: true,
+        });
+    }
+  }, 100);
+  const healthTimer = setInterval(() => {
+    io.to('control').to('output').emit("status", status());
+    const alive = events.filter((e) => e.expiresAt > Date.now());
+    if (alive.length !== events.length) {
+      events = alive;
+      publishOutput("events", events);
+    }
+  }, 1000);
+  try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, "127.0.0.1", resolve);
+    });
+  } catch (e) {
+    clearInterval(demoTimer);
+    clearInterval(healthTimer);
+    observer?.close();
+    throw e;
+  }
+  return {
+    port: server.address().port,
+    server,
+    io,
+    canAccessObserver,
+    getObserverAssets: () => {
+      if (!observer || !canAccessObserver()) return null;
+      const gameAssets = path.join(observerResourcesDir, 'hlae');
+      const script = fs.readFileSync(path.join(gameAssets, 'fluent_observer_hlae.mjs'), 'utf8');
+      const endpoint = `ws://127.0.0.1:${server.address().port}/observer-hlae?token=${observerHlaeToken(token, observerIdentity())}`;
+      if (!script.includes('__FLUENT_OBSERVER_WS_URL__')) throw new Error('AI 导播脚本缺少本机连接配置');
+      return {
+        script: script.replace('__FLUENT_OBSERVER_WS_URL__', JSON.stringify(endpoint)),
+        cfg: fs.readFileSync(path.join(gameAssets, 'fluent_campath_recorder.cfg')),
+      };
+    },
+    ...(replayOnly ? {} : {
+      getDirectorState: () => directorSnapshot(settings, { outputActive: !accountBridge || accountBridge.isAllowed(), readOnly: settingsReadOnly }),
+      applyDirectorCommand: command => persist(merge(settings, directorPatch(settings, command))),
+      readLanGame,
+      readDirectorRadar, saveDirectorRadar,
+      readLanObserver, applyLanObserverSwitch,
+      readLanMap: async reference => {
+        if (accountBridge) return accountBridge.readLocalAsset(reference);
+        try { return await fs.promises.readFile(path.join(distDir, reference)); }
+        catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+      },
+    }),
+    setDiagnosticsActive,
+    readDiagnostics,
+    replayEvents,
+    applyReplaySettings: input => {
+      if (!replayOnly) throw new Error('仅副机可应用回放配置');
+      const current = migrateSettings(merge(defaults, input)).settings;
+      validateSettings(current);
+      settings = current;
+      coachIds = getCoachIds();
+      frame = enrich(frame);
+      io.emit('settings', settings);
+      publishOutput('match', frame);
+    },
+    setReplayAuthorized: active => accountBridge?.setReplayPair?.(active),
+    getSettings: () => settings,
+    readCompleteConfiguration,
+    applyCompleteConfiguration,
+    getDefaultCompleteConfiguration: () => ({ ...structuredClone(defaults), schemaVersion: SETTINGS_SCHEMA_VERSION,
+      configurationExtras: { version: 1, observer: null, hlae: '', replay: { gotvDelay: 5, pre: 3, post: 2, retentionRounds: 2 } } }),
+    readHlaeOptions: () => configurationExtras.hlae,
+    saveHlaeOptions: hlae => storeConfigurationExtras({ ...configurationExtras, hlae }),
+    getDefaultUserConfiguration: () => ({ ...structuredClone(defaults), schemaVersion: SETTINGS_SCHEMA_VERSION }),
+    importUserConfiguration,
+    getGsiConfig: () => gsiConfig(server.address().port, token),
+    hasRecentLiveInput: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 30000,
+    close: async () => {
+      closeBroadcastEvents();
+      observer?.close();
+      autoResults.reset();
+      clearInterval(demoTimer);
+      clearInterval(healthTimer);
+      await accountBridge?.close();
+      await new Promise((resolve) => io.close(resolve));
+    },
+  };
+
+  function importUserConfiguration(input) {
+    const { configurationExtras: _extras, ...main } = input;
+    const migration = migrateSettings(main);
+    if (migration.readOnly) throw Object.assign(new Error('配置来自较新版本，请先更新客户端。'), { status: 409 });
+    validateSettings(migration.settings);
+    const imported = persist(migration.settings);
+    mapSeriesSync.reset({ requireLive: frame.phase !== "waiting" });
+    roundDisplay.reset();
+    return imported;
+  }
+
+  function validateCompleteSettings(input) {
+    const { configurationExtras: extras, ...main } = input;
+    const complete = validateConfigurationExtras(extras);
+    return { ...validateSettings(main), ...(complete && { configurationExtras: complete }) };
+  }
+
+  // 快照需要合并正在使用的导播、回放和 HLAE 设置，其中部分数据可能仍来自旧版存储。
+  async function readCompleteConfiguration() {
+    if (settingsReadOnly) throw new Error('当前配置为只读，无法读取完整快照');
+    const ai = observer ? observer.readConfiguration() : configurationExtras.observer;
+    const replay = await readReplayPackageSettings?.();
+    const hlae = configurationExtras.hlae ?? await readLegacyHlaeOptions?.();
+    const { observer: ignoredObserver, ...otherExtras } = configurationExtras;
+    const extras = { ...otherExtras, version: 1, ...(replay && { replay }), ...(hlae !== undefined && { hlae }),
+      ...(ai !== undefined && { observer: ai }) };
+    return { ...settings, configurationExtras: extras };
+  }
+
+  // 兼容缺少扩展字段的旧配置包，并保留本机显示器选择。先应用回放设置，主配置应用失败时恢复旧回放设置。
+  async function applyCompleteConfiguration(input, { preserveMissing = false, replayFromManifest = false } = {}) {
+    if (settingsReadOnly) throw new Error('当前配置为只读');
+    const { configurationExtras: incoming, ...main } = input;
+    const migration = migrateSettings(main);
+    if (migration.readOnly) throw new Error('此配置需要更新版本才能读取');
+    validateSettings(migration.settings);
+    const received = validateConfigurationExtras(incoming);
+    const previousReplay = await readReplayPackageSettings?.();
+    const existingHlae = configurationExtras.hlae ?? (preserveMissing ? await readLegacyHlaeOptions?.() : undefined);
+    const extras = preserveMissing
+      ? { ...configurationExtras, ...(previousReplay && { replay: previousReplay }),
+          ...(existingHlae !== undefined && { hlae: existingHlae }), ...received, version: 1 }
+      : received || { version: 1, observer: null, hlae: '' };
+    if (!preserveMissing) {
+      extras.observer ??= null;
+      extras.hlae ??= '';
+      extras.directorRadar ??= null;
+    }
+    if (replayFromManifest && !received?.replay && previousReplay) extras.replay = previousReplay;
+    const nextReplay = extras.replay || (!preserveMissing && previousReplay ? { gotvDelay: 5, pre: 3, post: 2, retentionRounds: 2 } : undefined);
+    if (migration.settings.output && settings.output) migration.settings.output.displayId = settings.output.displayId;
+    let replayChanged = false;
+    try {
+      if (applyReplayPackageSettings && previousReplay && nextReplay &&
+          Object.keys(nextReplay).some(key => previousReplay[key] !== nextReplay[key])) {
+        await applyReplayPackageSettings(nextReplay);
+        replayChanged = true;
+      }
+      const persisted = persist(migration.settings, extras, accountBridge?.snapshot()?.user?.id || observerIdentity() || "");
+      mapSeriesSync.reset({ requireLive: frame.phase !== 'waiting' });
+      roundDisplay.reset();
+      return persisted;
+    } catch (error) {
+      if (replayChanged) await applyReplayPackageSettings(previousReplay);
+      throw error;
+    }
+  }
+}
+if (
+  !(typeof __FLUENT_PROTECTED__ !== "undefined" && __FLUENT_PROTECTED__) &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const instance = await startServer({
+    port: Number(process.env.FLUENT_PORT || 3199),
+    observerResourcesDir: path.resolve('observer-assets'),
+  });
+  console.log(`Fluent Observer http://127.0.0.1:${instance.port}`);
+  for (const signal of ["SIGINT", "SIGTERM"])
+    process.on(signal, async () => {
+      await instance.close();
+      process.exit(0);
+    });
+}

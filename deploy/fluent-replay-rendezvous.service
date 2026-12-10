@@ -1,0 +1,20 @@
+[Unit]
+Description=Fluent Studio Replay P2P rendezvous
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nobody
+Group=nogroup
+WorkingDirectory=/opt/fluentstudio/replay-rendezvous
+ExecStart=/opt/fluentstudio/replay-rendezvous/easytier-core -c /opt/fluentstudio/replay-rendezvous/coordinator.toml -r 127.0.0.1:50085 --console-log-level warn
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

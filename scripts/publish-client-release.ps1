@@ -1,0 +1,51 @@
+param(
+    [string]$SshHost='shamiro',
+    [string]$NotesFile,
+    [ValidateSet('optional','silent','required')][string]$Policy='optional',
+    [string[]]$DeltaFrom,
+    [switch]$FullOnly
+)
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'remote-command.ps1')
+$taskRoot=Split-Path -Parent $PSScriptRoot
+$taskPackage=Get-Content -LiteralPath (Join-Path $taskRoot 'package.json') -Raw | ConvertFrom-Json
+$taskVersion=$taskPackage.version
+if ($taskVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'LTS version must be major.minor.patch.' }
+$taskInstaller=Join-Path $taskRoot ('build-online\releases\Fluent-Studio-'+$taskVersion+'-win32-x64-Setup.exe')
+if (-not (Test-Path -LiteralPath $taskInstaller)) { throw 'Build the native Windows installer before publishing.' }
+if (-not $NotesFile) {
+    $taskPreferredNotes=Join-Path $taskRoot ('docs\UPDATE-'+$taskVersion+'.txt')
+    $NotesFile=if (Test-Path -LiteralPath $taskPreferredNotes) { $taskPreferredNotes } else { Join-Path $taskRoot ('docs\RELEASE-'+$taskVersion+'.md') }
+}
+if (-not (Test-Path -LiteralPath $NotesFile)) { throw 'Create versioned release notes before publishing.' }
+if ($SshHost -notmatch '^[a-zA-Z0-9@._-]+$') { throw 'Invalid SSH host.' }
+if ($FullOnly -and $DeltaFrom) { throw 'Choose explicit delta bases or FullOnly.' }
+if (!$FullOnly -and !$DeltaFrom) {
+    $taskCurrent = Invoke-RestMethod -Uri 'https://fluentapi.shamirocloud.cn/v1/client/releases/latest' -TimeoutSec 15
+    if ($taskCurrent.payload.version -and $taskCurrent.payload.version -ne $taskVersion) { $DeltaFrom = @($taskCurrent.payload.version) }
+}
+$taskDeltas = @{}
+foreach ($taskBase in $DeltaFrom) {
+    if ($taskBase -notmatch '^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$' -or [version]$taskBase -ge [version]$taskVersion -or $taskDeltas.ContainsKey($taskBase)) { throw 'Invalid or duplicated delta baseline.' }
+    $taskDelta = Join-Path $taskRoot ('build-online\releases\Fluent-Studio-'+$taskBase+'-to-'+$taskVersion+'-win32-x64-Delta.zip')
+    if (-not (Test-Path -LiteralPath $taskDelta)) {
+        & node (Join-Path $PSScriptRoot 'create-update-delta.mjs') --from $taskBase
+        if ($LASTEXITCODE -ne 0) { throw 'Could not build a delta. Restore its baseline Setup.exe, or select -FullOnly if no delta is applicable.' }
+    }
+    $taskDeltas[$taskBase] = $taskDelta
+}
+$taskNonce=[Guid]::NewGuid().ToString('N')
+$taskRemote='/opt/fluentstudio/incoming/release-'+$taskVersion+'-'+$taskNonce
+Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"umask 077 && mkdir -p '$taskRemote'")
+Invoke-FluentRemoteCommand 'scp' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$taskInstaller,"${SshHost}:$taskRemote/setup.exe")
+Invoke-FluentRemoteCommand 'scp' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$NotesFile,"${SshHost}:$taskRemote/notes.txt")
+$taskDeltaArgs = ''
+$taskCleanup = "'$taskRemote/setup.exe' '$taskRemote/notes.txt'"
+foreach ($taskBase in ($taskDeltas.Keys | Sort-Object)) {
+    $taskRemoteDelta = "$taskRemote/from-$taskBase.zip"
+    Invoke-FluentRemoteCommand 'scp' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$taskDeltas[$taskBase],"${SshHost}:$taskRemoteDelta")
+    $taskDeltaArgs += " --delta '$taskBase' '$taskRemoteDelta'"
+    $taskCleanup += " '$taskRemoteDelta'"
+}
+Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"cd /opt/fluentstudio/api && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --notes-file '$taskRemote/notes.txt' --policy '$Policy'$taskDeltaArgs && rm -f $taskCleanup && rmdir '$taskRemote'")
+Write-Output ('LTS client '+$taskVersion+' published through the backend to S3.')

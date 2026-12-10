@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fluent Observer · 账号中心</title>
+  <link rel="stylesheet" href="/account/style.css" />
+  <script src="/account/app.js" defer></script>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="titlebar">
+      <div class="brand"><span class="brand-mark">ϟ</span><span>FLUENT <b>OBSERVER</b></span><em>STUDIO</em></div>
+      <div class="engine-status"><i class="status-dot"></i><span id="engine-label">本地引擎已就绪</span><span id="usage-label"></span></div>
+      <div class="window-actions"><button data-window="minimize" aria-label="最小化">−</button><button data-window="maximize" aria-label="最大化">□</button><button data-window="hide" aria-label="收起到托盘">×</button></div>
+    </header>
+    <aside class="sidebar">
+      <div class="workspace">
+        <button class="identity" id="identity-button"><span class="avatar">N</span><span class="identity-copy"><strong id="nickname">点击登录或注册</strong><small id="tier">开启你的转播工作空间</small></span></button>
+        <button class="settings-button" id="settings-button" aria-label="账号设置" aria-expanded="false" hidden>⚙</button>
+        <div class="account-menu" id="account-menu" hidden>
+          <span>账号设置</span><button data-view="profile">♙　个人资料</button><button data-view="redeem">◇　激活兑换码</button><button id="logout-button">↪　退出登录</button>
+        </div>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav aria-label="工作空间导航">
+        <button disabled><span class="nav-icon">▦</span><span>导播总览<small>OVERVIEW</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">♧</span><span>赛事与队伍<small>MATCH SETUP</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">♧</span><span>战队与选手池<small>STEAMID LIBRARY</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">▱</span><span>图层与播报<small>GRAPHICS</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">⊙</span><span>原生小地图<small>NATIVE RADAR</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">▣</span><span>输出与捕获<small>OUTPUT</small></span><span class="nav-lock">♙</span></button>
+        <button disabled><span class="nav-icon">☷</span><span>连接与设置<small>CONNECTION</small></span><span class="nav-lock">♙</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="engine-badge"><span>ϟ</span><div><b>NATIVE ENGINE</b><small>本地 GSI · 云端授权</small></div><i class="status-dot"></i></div><div class="version">FLUENT OBSERVER <b>v2.2.0</b></div></div>
+    </aside>
+    <main class="main">
+      <div class="breadcrumbs">工作空间 <span>›</span> <b>账号与授权</b></div>
+      <div class="page-heading"><div class="eyebrow">BROADCAST CONTROL / ACCOUNT</div><h1>转播，从这里开始<span>/</span></h1><p>云端管理账号与权益，本地连接比赛的每一个关键时刻。</p></div>
+      <section class="locked-card">
+        <div class="lock-art" aria-hidden="true"><svg width="38" height="44" viewBox="0 0 38 44" fill="none"><path d="M10 19v-7a9 9 0 0 1 18 0v7" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="19" width="32" height="23" rx="4" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="29" r="2.5" fill="currentColor"/><path d="M19 31v5" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <span class="card-caption">YOUR BROADCAST WORKSPACE</span>
+        <h2 id="lock-title">登录后开启转播</h2>
+        <p id="lock-description">请先登录或注册账号，验证可用时长后，工作空间与节目预览将自动解锁。</p>
+        <div class="quota" id="quota" hidden><span>剩余可使用时长</span><strong id="remaining">--:--:--</strong><small id="reset-note"></small></div>
+        <div class="main-actions"><button class="primary" id="primary-action">登录 / 注册 <span>↗</span></button><button class="secondary" id="secondary-action" hidden>激活兑换码</button></div>
+        <p id="service-error" class="service-error" role="alert" hidden></p>
+        <button class="retry-button" id="retry-button" hidden>重新连接授权服务</button>
+        <div class="locked-note"><span class="mini-lock">⌁</span> 未获得有效授权时，节目预览、屏幕遮罩与工作空间均保持锁定。</div>
+      </section>
+      <div class="principles"><div><span>01 / IDENTITY</span><b>独立账号</b><p>登录 ID、邮箱与个人昵称分别管理。</p></div><div><span>02 / ENTITLEMENT</span><b>权益实时同步</b><p>版本、时长与重置周期以服务器为准。</p></div><div><span>03 / LOCAL ENGINE</span><b>本地接入比赛</b><p>GSI 留在本机，获得授权后开启画面。</p></div></div>
+      <footer><span><i class="status-dot"></i> LOCAL ENGINE <b id="local-address"></b></span><span>CRAFTED FOR EVERY CLUTCH.</span></footer>
+    </main>
+  </div>
+  <div class="dialog-backdrop" id="dialog-backdrop" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><button class="dialog-close" id="dialog-close" aria-label="关闭">×</button><div class="dialog-symbol" id="dialog-symbol">N</div><div class="eyebrow">FLUENT / ACCOUNT</div><h2 id="dialog-title">欢迎回来</h2><p class="dialog-intro" id="dialog-intro"></p><div id="dialog-content"></div><div class="feedback" id="feedback" role="status" hidden></div></section></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

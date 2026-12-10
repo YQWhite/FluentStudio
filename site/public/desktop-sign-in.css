@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 5%, #252f1c 0%, #131a14 38%, #0a0d0b 75%);
+  color: #f2f6ef;
+}
+.sign-in { width: min(calc(100% - 40px), 448px); padding-block: 40px; }
+.sign-in header { margin-bottom: 26px; }
+.sign-in header img { display: block; width: 176px; height: 40px; }
+.sign-in-card {
+  padding: clamp(23px, 6vw, 38px);
+  border: 1px solid #394333;
+  border-radius: 16px;
+  background: #171d17;
+  box-shadow: 0 24px 60px #0005;
+}
+h1 { font-size: clamp(25px, 6vw, 32px); line-height: 1.2; margin: 0 0 12px; }
+p, footer, small { color: #aab6a6; font-size: 14px; line-height: 1.65; }
+p { margin: 0; }
+form { display: grid; gap: 10px; margin-top: 28px; }
+label { font-size: 13px; font-weight: 600; }
+input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #465144;
+  border-radius: 8px;
+  background: #0e1310;
+  color: inherit;
+  padding: 13px 14px;
+  font: 600 23px/1.3 "Cascadia Mono", Consolas, monospace;
+  letter-spacing: .18em;
+}
+input::placeholder { color: #6b7869; }
+input[aria-invalid="true"] { border-color: #dc877b; }
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 15px;
+  min-height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #dfff00;
+  color: #171b02;
+  font: 650 14px/1.25 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover { background: #edff73; }
+:where(button, input):focus-visible { outline: 2px solid #dfff00; outline-offset: 3px; }
+small { display: block; margin-top: 18px; font-size: 12px; }
+.sign-in-error { color: #ffb8ae; padding-block: 3px; }
+footer { text-align: center; margin-top: 19px; font-size: 12px; }

@@ -1,0 +1,55 @@
+const prefix = '/v1/client/broadcast-assets';
+const hlaePath = `${prefix}/hlae`;
+const sourcePath = `${hlaePath}/source`;
+const licensePath = `${hlaePath}/license`;
+const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d8e6b594cec23dcb3f5ebe2f43fbe.zip';
+
+export const broadcastAssets = [
+  {
+    route: hlaePath,
+    directory: 'hlae/2.193.2',
+    filename: 'hlae_2_193_2.zip',
+    contentType: 'application/zip',
+    size: 9137061,
+    sha256: '44eec643c4abbe2965b17a0b5e0a9afce5cb77f437b1907a5dd359c021e0dd86',
+  },
+  {
+    route: `${prefix}/cinematic-cfg`,
+    directory: 'cinematic-cfg',
+    filename: 'cinematic.cfg',
+    contentType: 'text/plain',
+    size: 470,
+    sha256: '8a345265545d00747088163612f0c07dc2d2364f90ed4ba1c7cb9a1a6f0f16c4',
+  },
+  {
+    route: licensePath,
+    directory: 'hlae/2.193.2',
+    filename: 'hlae_2_193_2_LICENSE.txt',
+    contentType: 'text/plain',
+    size: 1071,
+    sha256: 'f6e4fe4d5f7cad8bd8210b0025019f8d799bcba988305987e0e60e81922e4f91',
+  },
+].map(({ directory, ...asset }) => ({
+  ...asset,
+  key: `dependencies/broadcast-assets/${directory}/${asset.sha256}/${asset.filename}`,
+}));
+
+// HEAD 使用清单中的文件元数据，GET 将客户端重定向至对象存储，HLAE 下载同时提供源码和许可链接。
+export function broadcastAssetRoutes(app, storage) {
+  for (const { route, key, filename, contentType, size } of broadcastAssets) {
+    app.get(route, async (req, res) => {
+      if (!storage.configured || !storage.presignedGet) return res.status(503).end();
+      if (route === hlaePath) res.links({ license: licensePath, source: sourcePath });
+      if (req.method === 'HEAD') {
+        return res.set({
+          'Content-Type': contentType,
+          'Content-Disposition': `attachment; filename="${filename}"`,
+          'Content-Length': String(size),
+        }).status(200).end();
+      }
+      const url = await storage.presignedGet(key, { filename, contentType, expiresIn: 300 });
+      res.redirect(302, url);
+    });
+  }
+  app.get(sourcePath, (_req, res) => res.redirect(302, sourceUrl));
+}

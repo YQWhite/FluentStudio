@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const file='site/public/index.html';let source=fs.readFileSync(file,'utf8');
+if(source.includes('class="support-actions"')){console.log('Promo support links already installed.');process.exit(0);}
+const marker='<div class="hero-meta">';if(!source.includes(marker))throw Error('Hero marker missing');
+source=source.replace(marker,'<p class="support-link"><a href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">前往爱发电 <span aria-hidden="true">↗</span></a><span>支持 FluentStudio 的持续开发</span></p>'+marker);
+source=source.replace('<p class="final-meta">','<div class="support-actions"><a class="button secondary" href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">前往爱发电 <span aria-hidden="true">↗</span></a><a class="support-address" href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">ifdian.net/a/fluentstudio</a></div><p class="final-meta">');
+source=source.replace('src="/assets/product-film.mp4"','src="/portal-api/film"');
+fs.mkdirSync('.local/promo-site-before',{recursive:true});fs.copyFileSync(file,'.local/promo-site-before/index.html');fs.copyFileSync('site/public/style.css','.local/promo-site-before/style.css');fs.writeFileSync(file,source);
+fs.appendFileSync('site/public/style.css','\n.support-link{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0;color:#90a57d;font-size:12px}.support-link a{display:inline-flex;gap:17px;align-items:center;padding:8px 13px;border:1px solid #607744;border-radius:5px;color:#dfff98;background:#1d2915;font-size:13px;font-weight:600}.support-link a:hover{border-color:#dfff00;background:#26391a}.support-link a span{font-size:16px}.support-actions{display:flex;flex-direction:column;align-items:center;gap:13px;margin:22px 0}.support-address{font-size:12px;color:#a5b897}.support-address:hover{color:#dfff00}@media(max-width:600px){.hero{min-height:1150px}.hero-product{top:730px}.support-link{gap:8px;margin:17px 0}.support-link>span{font-size:11px}}\n');
+console.log('Added explicit ifdian support actions and S3 film entry; beian text untouched.');

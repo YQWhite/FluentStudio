@@ -1,0 +1,143 @@
+import { useSyncExternalStore } from "react";
+import { io } from "socket.io-client";
+import { defaults, emptyMatch, merge } from "../../shared/model.mjs";
+import type { KillEvent, Match, Settings, Status } from "../types";
+import { resolveTeams } from "../hud/identity";
+
+function atom<T>(initial: T) {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (next: T) => {
+      value = next;
+      listeners.forEach((fn) => fn());
+    },
+    subscribe: (fn: () => void) => {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+  };
+}
+export const settingsStore = atom<Settings>(defaults as Settings);
+export const matchStore = atom<Match>(emptyMatch() as Match);
+export const gsiStore = atom<Record<string, unknown>>({});
+export const useGsi = () => useSyncExternalStore(gsiStore.subscribe, gsiStore.get);
+const hudStore = atom<Match>(emptyMatch() as Match);
+let hudSignature = "";
+function receiveMatch(match: Match) {
+  matchStore.set(match);
+  // Position-only packets never rerender React HUD or control panels.
+  const signature = JSON.stringify({
+    ...match,
+    clockAt: 0,
+    receivedAt: 0,
+    grenades: [],
+    players: match.players.map(({ position, forward, ...player }) => player),
+    bomb: match.bomb ? { ...match.bomb, position: null } : null,
+  });
+  if (signature !== hudSignature) {
+    hudSignature = signature;
+    hudStore.set(match);
+  }
+}
+export const statusStore = atom<Status>({
+  mode: "live",
+  connected: false,
+  clients: 0,
+  lastGsi: 0,
+  packets: 0,
+  uptime: 0,
+  gsiPort: 3199,
+});
+export const connectionStore = atom(false);
+let editorSettings: Partial<Settings> | null = null;
+let editorMatch = false;
+let liveSettings = defaults as Settings;
+// 画布、工作台、媒体和逻辑按整块覆盖，避免深度合并把草稿中删掉的条目带回预览。
+function withEditorSettings(settings: Settings) {
+  let next = editorSettings ? merge(settings, editorSettings) as Settings : settings;
+  if (editorSettings?.canvas) next.canvas = editorSettings.canvas;
+  if (editorSettings?.studio) next.studio = editorSettings.studio;
+  if (editorSettings?.media) next.media = editorSettings.media;
+  if (editorSettings?.logic) next.logic = editorSettings.logic;
+  if (location.pathname === "/preview" && new URLSearchParams(location.search).get("editor") === "1") {
+    next = { ...next, library: { ...next.library, players: next.library.players.map(player => ({ ...player, cameraUrl: "", cameraEnabled: false })) } };
+  }
+  return next;
+}
+// This override exists only inside the editor's same-origin preview iframe.
+export function setEditorPreview(next: { settings?: Partial<Settings> | null; match?: Match; status?: Partial<Status> }) {
+  if (location.pathname !== "/preview" || new URLSearchParams(location.search).get("editor") !== "1") return;
+  if (next.settings !== undefined) { editorSettings = next.settings; settingsStore.set(withEditorSettings(liveSettings)); }
+  if (next.match) { editorMatch = true; receiveMatch(next.match); }
+  if (next.status) statusStore.set({ ...statusStore.get(), ...next.status });
+}
+const eventsStore = atom<KillEvent[]>([]);
+export const useEvents = () =>
+  useSyncExternalStore(eventsStore.subscribe, eventsStore.get);
+// Settings/status are independent from the 10Hz position stream.
+export const useSettings = () =>
+  useSyncExternalStore(settingsStore.subscribe, settingsStore.get);
+export const useMatch = () =>
+  useSyncExternalStore(hudStore.subscribe, hudStore.get);
+export const useTeams = () => resolveTeams(useSettings(), useMatch());
+export const useStatus = () =>
+  useSyncExternalStore(statusStore.subscribe, statusStore.get);
+export const useConnection = () =>
+  useSyncExternalStore(connectionStore.subscribe, connectionStore.get);
+let socket: ReturnType<typeof io> | undefined;
+const diagnosticsActive = atom(false);
+export const diagnosticsRadar = { frames: 0, drawMs: null as number | null };
+export const observeDiagnostics = (fn: (active: boolean) => void) => {
+  fn(diagnosticsActive.get());
+  return diagnosticsActive.subscribe(() => fn(diagnosticsActive.get()));
+};
+export function submitDiagnosticSample(sample: Record<string, number | string | null>) {
+  if (diagnosticsActive.get() && socket?.connected) socket.volatile.emit('diagnostics:sample', sample);
+}
+export function connect({ control = false, editor = false }: { control?: boolean; editor?: boolean } = {}) {
+  if (socket) return;
+  socket = io({ transports: ["websocket", "polling"], auth: { scope: control ? "control" : editor ? "editor" : "output" } });
+  socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
+  socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
+  // 编辑器开始提供模拟帧后，比赛和状态快照都由预览维护，避免实时推送覆盖场景演示。
+  socket.on("match", (match: Match) => { if (!editorMatch) receiveMatch(match); });
+  socket.on("status", (status: Status) => { if (!editorMatch) statusStore.set(status); });
+  socket.on("events", eventsStore.set);
+  if (!control && !editor) socket.on("diagnostics:active", (active: boolean) => diagnosticsActive.set(active === true));
+  socket.on("authorization", ({ allowed }: { allowed: boolean }) => {
+    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); }
+  });
+  socket.on("connect", () => connectionStore.set(true));
+  socket.on("disconnect", () => {
+    diagnosticsActive.set(false);
+    connectionStore.set(false);
+    statusStore.set({ ...statusStore.get(), connected: false });
+  });
+}
+export function disconnect() {
+  socket?.disconnect(); socket = undefined;
+  connectionStore.set(false);
+  diagnosticsActive.set(false);
+  receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]);
+}
+export async function api<T = unknown>(
+  url: string,
+  method = "GET",
+  body?: unknown,
+): Promise<T> {
+  const response = await fetch(`/api/${url}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "请求失败");
+  return data as T;
+}
+export async function patchSettings(patch: unknown) {
+  return api<Settings>("settings", "PATCH", patch);
+}

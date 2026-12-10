@@ -1,0 +1,26 @@
+[Unit]
+Description=Fluent Studio Independent Administration Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fluentstudio
+Group=fluentstudio
+WorkingDirectory=/opt/fluentstudio/admin
+EnvironmentFile=/etc/fluentstudio/service.env
+Environment=NODE_ENV=production
+ExecStart=/opt/fluentstudio/runtime/node /opt/fluentstudio/admin/admin.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fluentstudio
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

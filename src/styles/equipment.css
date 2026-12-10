@@ -1,0 +1,50 @@
+/* Reserve every loadout column, including empty armour / gun slots. */
+.overlay-viewport .equipment-weapons {
+  display: grid;
+  grid-template-columns: 22px 98px 112px 71px;
+  grid-template-areas: "armor grenades primary secondary";
+  gap: 6px;
+  padding: 0 7px;
+  justify-content: normal;
+}
+.overlay-viewport .equipment-weapons > .equipment-slot {
+  display: flex;
+  min-width: 0;
+  height: 37.6px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.overlay-viewport .equipment-armor {
+  grid-area: armor;
+}
+.overlay-viewport .equipment-grenades {
+  grid-area: grenades;
+}
+.overlay-viewport .equipment-primary {
+  grid-area: primary;
+}
+.overlay-viewport .equipment-secondary {
+  grid-area: secondary;
+}
+.overlay-viewport .equipment-armor > svg {
+  width: 19px;
+  height: 20px;
+  flex: none;
+}
+.overlay-viewport .equipment-primary > .table-gun {
+  width: 100px;
+  height: 27px;
+}
+.overlay-viewport .equipment-secondary > .table-gun {
+  width: 64px;
+  height: 25px;
+}
+.overlay-viewport .equipment-table.right .equipment-weapons {
+  grid-template-columns: 71px 112px 98px 22px;
+  grid-template-areas: "secondary primary grenades armor";
+}
+.overlay-viewport .equipment-table.right .table-gun {
+  transform: scaleX(-1);
+}

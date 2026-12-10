@@ -1,0 +1,18 @@
+.lan-entry-dialog { width: min(480px, calc(100vw - 32px)); padding: 23px; color: #f1f7f4; background: #182020; border: 1px solid #3a504a; border-radius: 17px; box-shadow: 0 20px 60px #0008; }
+.lan-entry-dialog::backdrop { background: #070b0bd0; }
+.lan-entry-dialog header, .lan-entry-dialog footer, .lan-entry-row, .lan-entry-pair { display: flex; align-items: center; gap: 10px; }
+.lan-entry-dialog header { margin-bottom: 15px; }
+.lan-entry-icon { display: grid; width: 37px; height: 37px; place-items: center; flex: none; border-radius: 9px; background: #c1f0c8; color: #14231a; }
+.lan-entry-dialog h2 { margin: 0; font-size: 19px; letter-spacing: 0; }
+.lan-entry-close { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; border: 0; border-radius: 7px; color: #e3eee8; background: #283733; cursor: pointer; }
+.lan-entry-dialog p { margin: 0 0 15px; color: #b6c7c1; }
+.lan-entry-dialog label, .lan-entry-pair span, .lan-entry-dialog footer span { display: block; color: #b6c7c1; font-size: 13px; }
+.lan-entry-dialog label { margin-bottom: 5px; }
+.lan-entry-dialog input, .lan-entry-dialog select { min-width: 0; min-height: 37px; width: 100%; background: #111919; border: 1px solid #455852; border-radius: 7px; color: #f1f7f4; padding: 7px 10px; }
+.lan-entry-dialog button { white-space: nowrap; }
+.lan-entry-pair { justify-content: space-between; padding: 12px; margin-top: 14px; border: 1px solid #364944; border-radius: 9px; background: #111919; }
+.lan-entry-pair strong { display: block; margin-block: 1px 3px; color: #c1f0c8; font-size: 25px; letter-spacing: .17em; font-variant-numeric: tabular-nums; }
+.lan-entry-pair small { font-size: 12px; color: #b6c7c1; }
+.lan-entry-dialog footer { justify-content: flex-end; margin-top: 16px; }
+.lan-entry-dialog footer span { margin-right: auto; }
+.lan-entry-dialog .lan-entry-error { padding: 8px 10px; border-radius: 7px; background: #472822; color: #ffd0c3; }

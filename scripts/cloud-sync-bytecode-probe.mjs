@@ -1,0 +1,29 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {build} from 'esbuild';
+const require=createRequire(import.meta.url),root=path.resolve(import.meta.dirname,'..');
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'fluent-sync-bytecode-'));
+async function electron(args){return new Promise((resolve,reject)=>{const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NODE_OPTIONS;const child=spawn(require('electron'),args,{cwd:directory,env,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',data=>output+=data);child.stderr.on('data',data=>output+=data);const timeout=setTimeout(()=>{child.kill();reject(new Error('Cloud sync bytecode probe timed out: '+output));},20000);child.once('error',error=>{clearTimeout(timeout);reject(error);});child.once('exit',(code,signal)=>{clearTimeout(timeout);code===0?resolve(output):reject(new Error(`Cloud sync bytecode failed ${code??signal}: ${output}`));});});}
+try{
+  const source=path.join(directory,'sync.cjs'),binary=path.join(directory,'sync.jsc');
+  await build({entryPoints:[path.join(root,'electron/cloud-sync.cjs')],outfile:source,bundle:true,platform:'node',format:'cjs',target:'node24',minify:true,sourcemap:false,legalComments:'none',external:['original-fs']});
+  await electron([path.join(root,'scripts/compile-main.cjs'),source,binary]);fs.unlinkSync(source);
+  const harness=String.raw`
+const{app}=require('electron'),fs=require('original-fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+app.disableHardwareAcceleration();app.whenReady().then(async()=>{
+ require(BYTENODE);const{createCloudSync}=require('./sync.jsc');let remote={enabled:false,decidedAt:null,revision:0},files=[],objects=new Map(),puts=0,gets=0;
+ const url=file=>'https://cn-nb2.rains3.com/fluentstudio/users/bytecode-user/config-sync/v1/assets/'+file.sha256+'/'+path.basename(file.path)+'?fixture=yes';
+ const request=async(route,body,method)=>{if(route.endsWith('/state')){if(method==='PATCH')remote={...remote,enabled:body.enabled,decidedAt:Date.now()};return structuredClone(remote);}if(route.endsWith('/prepare')){assert.equal(body.baseRevision,remote.revision);files=body.files;return{uploadId:'fixture-upload',baseRevision:remote.revision,uploads:files.map(file=>({path:file.path,url:url(file),headers:{'Content-Type':'application/octet-stream','Content-Length':String(file.size),'x-amz-checksum-sha256':Buffer.from(file.sha256,'hex').toString('base64')}}))};}if(route.endsWith('/commit'))return(remote={...remote,revision:remote.revision+1});if(route.endsWith('/snapshot'))return{...remote,files:files.map(file=>({...file,url:url(file),headers:{}}))};throw new Error(route);};
+ const direct=async(target,options)=>{assert.equal(options.redirect,'error');assert.equal(new URL(target).hostname,'cn-nb2.rains3.com');if(options.method==='PUT'){puts++;objects.set(new URL(target).pathname,Buffer.from(options.body));return new Response(null,{status:200});}gets++;return new Response(objects.get(new URL(target).pathname));};
+ function client(name,initial){const dataDir=path.join(__dirname,name);fs.mkdirSync(dataDir);let settings=initial;fs.writeFileSync(path.join(dataDir,'settings.json'),JSON.stringify(settings));return{dataDir,get settings(){return settings;},engine:createCloudSync({dataDir,clientVersion:'2.5.4',getAccount:()=>({user:{id:'bytecode-user'}}),cloudRequest:request,readSettings:()=>settings,applySettings:next=>{settings=next;fs.writeFileSync(path.join(dataDir,'settings.json'),JSON.stringify(next));},defaultSettings:()=>({schemaVersion:1,event:'Default'}),fetchImpl:direct})};}
+ const first=client('first',{schemaVersion:1,event:'Bytecode tournament',token:'must-exclude'});fs.mkdirSync(path.join(first.dataDir,'uploads'));fs.writeFileSync(path.join(first.dataDir,'uploads/player.png'),'image-fixture');fs.writeFileSync(path.join(first.dataDir,'uploads/font.woff2'),'font-fixture');fs.writeFileSync(path.join(first.dataDir,'gsi-token'),'never-upload');
+ await first.engine.syncNow();assert.equal(first.engine.getState().prompt,true);await first.engine.setEnabled(true);assert.equal(first.engine.getState().phase,'synced');assert.equal(puts,3);assert.ok(!objects.get(new URL(url(files.find(file=>file.path==='settings.json'))).pathname).toString().includes('must-exclude'));first.engine.close();
+ const second=client('second',{schemaVersion:1,event:'New device local'});await second.engine.syncNow();assert.equal(second.engine.getState().phase,'synced');assert.equal(second.settings.event,'Bytecode tournament');assert.equal(fs.readFileSync(path.join(second.dataDir,'uploads/player.png'),'utf8'),'image-fixture');assert.equal(fs.readFileSync(path.join(second.dataDir,'uploads/font.woff2'),'utf8'),'font-fixture');assert.equal(gets,3);assert.ok(fs.existsSync(path.join(second.dataDir,'cloud-sync-backups')));await second.engine.setEnabled(false);assert.equal(second.engine.getState().phase,'disabled');second.engine.close();
+ process.stdout.write(JSON.stringify({ok:true,electron:process.versions.electron,bytecodeBytes:fs.statSync(path.join(__dirname,'sync.jsc')).size,directS3Puts:puts,directS3Gets:gets,settingsAndAssetsRestored:true,localBackup:true,credentialsExcluded:true})+'\n');app.exit(0);
+}).catch(error=>{process.stderr.write(error.stack+'\n');app.exit(1)});`;
+  fs.writeFileSync(path.join(directory,'harness.cjs'),harness.replace('BYTENODE',JSON.stringify(require.resolve('bytenode'))));
+  process.stdout.write(await electron([path.join(directory,'harness.cjs')]));
+}finally{if(path.dirname(directory)!==os.tmpdir()||!path.basename(directory).startsWith('fluent-sync-bytecode-'))throw new Error('Unsafe bytecode cleanup');fs.rmSync(directory,{recursive:true,force:true,maxRetries:10,retryDelay:100});}

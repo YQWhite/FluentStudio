@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { build } from 'esbuild';
+const root = path.resolve(import.meta.dirname, '..'), require = createRequire(import.meta.url);
+const temporary = await fsp.mkdtemp(path.join(os.tmpdir(), 'fluent-tool-window-smoke-'));
+let server, child;
+try {
+  const component = path.join(root, 'src/studio/StudioToolPanel.tsx').replaceAll('\\', '/');
+  const built = await build({ stdin: { contents: `import React,{createContext,useContext,useState} from 'react';import{createRoot}from'react-dom/client';import Panel from ${JSON.stringify(component)};const C=createContext('missing');function Counter(){const[n,s]=useState(1);return <div><input aria-label="draft" defaultValue="unsaved-draft"/><button id="increment" onClick={()=>s(n+1)}>increment</button><b id="count">{n}</b><span id="context">{useContext(C)}</span></div>}function App(){const[mode,set]=useState('docked');return <C.Provider value="preserved-context"><Panel id="inspector" side="right" title="属性" mode={mode} onModeChange={set}><Counter/></Panel></C.Provider>}createRoot(document.getElementById('root')).render(<App/>);`, loader: 'tsx', resolveDir: root }, outfile: path.join(temporary, 'fixture.js'), bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic', write: false, logLevel: 'silent' });
+  const js = built.outputFiles.find(item => item.path.endsWith('.js')).contents;
+  const css = built.outputFiles.find(item => item.path.endsWith('.css'))?.contents || '';
+  server = http.createServer((req, res) => {
+    if (req.url === '/fixture.js') { res.setHeader('Content-Type', 'application/javascript'); res.end(js); }
+    else if (req.url === '/fixture.css') { res.setHeader('Content-Type', 'text/css'); res.end(css); }
+    else { res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fixture.css"><div id="root"></div><script src="/fixture.js"></script>'); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const entry = path.join(temporary, 'main.cjs'), output = path.join(temporary, 'result.json');
+  await fsp.writeFile(entry, String.raw`const{app,BrowserWindow,screen,ipcMain}=require('electron'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');app.disableHardwareAcceleration();app.setPath('userData',path.join(__dirname,'profile'));const{createStudioToolWindows}=require(${JSON.stringify(path.join(root, 'electron/studio-tool-windows.cjs'))});const delay=ms=>new Promise(r=>setTimeout(r,ms));let parent,manager;async function until(fn){for(let i=0;i<100;i++){if(await fn())return;await delay(50)}throw Error('Timed out waiting for fixture state')}app.whenReady().then(async()=>{let report;try{parent=new BrowserWindow({show:false,skipTaskbar:true,width:1200,height:850,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false,preload:${JSON.stringify(path.join(root,'electron/preload.cjs'))}}});ipcMain.handle('desktop',e=>{if(e.sender!==parent.webContents)throw Error('IPC rejected');return{ok:true}});manager=createStudioToolWindows({parent,screen,hidden:true});parent.webContents.setWindowOpenHandler(manager.handler);await parent.loadURL('http://127.0.0.1:${server.address().port}');const run=async js=>{try{return await parent.webContents.executeJavaScript(js,true)}catch(e){throw Error(js+': '+e.message)}};await until(()=>run('!!document.querySelector(\'#increment\')'));await run('document.querySelector(\'#increment\').click()');assert.equal(await run('document.querySelector(\'#count\').textContent'),'2');const denied=await run("[window.open('about:blank','other'),window.open('https://example.invalid','studio-tools-inspector-right')].every(x=>x===null)");assert.equal(denied,true);await run("(()=>{const s=document.querySelector('select');s.value='detached';s.dispatchEvent(new Event('change',{bubbles:true}))})()");await until(()=>manager.count()===1);let tool=BrowserWindow.getAllWindows().find(w=>w!==parent);await until(()=>tool.webContents.executeJavaScript("!!document.querySelector('#increment')"));assert.equal(tool.isVisible(),false);assert.equal(parent.isVisible(),false);assert.equal(tool.isAlwaysOnTop(),false);const prefs=tool.webContents.getLastWebPreferences();assert.equal(prefs.nodeIntegration,false);assert.equal(prefs.contextIsolation,true);assert.equal(prefs.sandbox,true);assert.equal(await tool.webContents.executeJavaScript("document.querySelector('#context').textContent"),'preserved-context');assert.equal(await tool.webContents.executeJavaScript("document.querySelector('#count').textContent"),'2');assert.equal(await tool.webContents.executeJavaScript("document.querySelector('input').value"),'unsaved-draft');const elevated=await tool.webContents.executeJavaScript("window.desktop ? window.desktop.invoke('state').then(()=>false,()=>true) : true");assert.equal(elevated,true);await tool.webContents.executeJavaScript("document.querySelector('#increment').click()");assert.equal(await tool.webContents.executeJavaScript("document.querySelector('#count').textContent"),'3');assert.equal(await tool.webContents.executeJavaScript("window.open('about:blank','studio-tools-tools-left')===null"),true);tool.close();await until(()=>manager.count()===0);await until(()=>run("document.querySelector('[data-tool-id]').dataset.mode==='docked'"));assert.equal(await run("document.querySelector('#count').textContent"),'3');assert.equal(await run("document.querySelector('input').value"),'unsaved-draft');await run("(()=>{const s=document.querySelector('select');s.value='floating';s.dispatchEvent(new Event('change',{bubbles:true}))})()");await until(()=>run("document.querySelector('[data-tool-id]').dataset.mode==='floating'"));assert.equal(await run("document.querySelector('#context').textContent"),'preserved-context');parent.webContents.setWindowOpenHandler(()=>({action:'deny'}));await run("(()=>{const s=document.querySelector('select');s.value='detached';s.dispatchEvent(new Event('change',{bubbles:true}))})()");await until(()=>run("document.querySelector('[data-tool-id]').dataset.mode==='docked'"));assert.equal(await run("!!document.querySelector('.studio-tool-message')"),true);assert.equal(await run("document.querySelector('#count').textContent"),'3');report={ok:true,electron:process.versions.electron,allWindowsHidden:true,realNativeAboutBlank:true,contextPreserved:true,childStatePreserved:true,draftPreserved:true,closeReattaches:true,blockedPopupFallback:true,unsafePopupsDenied:true,nestedPopupsDenied:true,childIpcRejected:true,temporaryProfile:true};}catch(e){report={ok:false,error:e.stack};process.exitCode=1}finally{manager?.close();parent?.destroy();fs.writeFileSync(${JSON.stringify(output)},JSON.stringify(report,null,2));app.exit(report.ok?0:1)}});`);
+  const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.NODE_OPTIONS; delete env.NODE_EXTRA_CA_CERTS;
+  child = spawn(require('electron'), [entry], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env });
+  let diagnostic = ''; child.stdout.on('data', chunk => diagnostic += chunk); child.stderr.on('data', chunk => diagnostic += chunk);
+  const result = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { child.kill(); reject(new Error('Hidden native fixture timed out: ' + diagnostic)); }, 45000);
+    child.once('error', error => { clearTimeout(timeout); reject(error); });
+    child.once('exit', code => { clearTimeout(timeout); resolve(code); });
+  });
+  const report = JSON.parse(await fsp.readFile(output, 'utf8'));
+  if (result !== 0 || !report.ok) throw new Error(report.error || diagnostic);
+  const destination = path.join(root, '.local/studio-tool-windows-smoke.json');
+  await fsp.mkdir(path.dirname(destination), { recursive: true }); await fsp.writeFile(destination, JSON.stringify(report, null, 2) + '\n');
+  console.log('PASS hidden native tool windows, stable React portal state/context, IPC boundary, close/reattach: ' + destination);
+} finally {
+  if (child && child.exitCode === null) child.kill();
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (path.dirname(temporary) !== path.resolve(os.tmpdir()) || !path.basename(temporary).startsWith('fluent-tool-window-smoke-')) throw new Error('Unsafe cleanup path');
+  await fsp.rm(temporary, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+}

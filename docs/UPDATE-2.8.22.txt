@@ -1,0 +1,3 @@
+Fluent Studio 2.8.22 LTS
+
+• 修复性能诊断已获 Windows 授权却仍无法记录 CS2 帧率的问题。

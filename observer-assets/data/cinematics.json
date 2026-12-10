@@ -1,0 +1,2869 @@
+{
+  "schemaVersion": 4,
+  "settings": {
+    "enabled": false,
+    "playbackMode": "in_game_hlae",
+    "safeKillThreshold": 0.25,
+    "interruptKillThreshold": 0.42,
+    "combatLockoutSec": 4.5,
+    "imminentEnemyDist": 950,
+    "imminentLookaheadSec": 2.5,
+    "probTrendBlockDelta": 0.08,
+    "preferSpawnSlowmoAfterRoundEnd": true,
+    "enablePauseCinematics": true,
+    "defaultLookaheadSec": 1.5,
+    "globalCooldownSec": 5,
+    "dynamicChainEnabled": true,
+    "autoQueueAnyMatchingZone": true,
+    "defaultChainHandoff": "on_complete",
+    "minChainProgress": 0.15,
+    "maxChainDepth": 0
+  },
+  "cinematics": [
+    {
+      "id": "ancient_mid_lane",
+      "name": "Ancient · 中路开局争夺区",
+      "map": "de_ancient",
+      "enabled": true,
+      "priority": 8,
+      "weight": 75,
+      "source": "builtin-zone-v2",
+      "trigger": {
+        "type": "mid_standoff",
+        "center": [
+          -460,
+          -280,
+          40
+        ],
+        "radius": 520,
+        "team": "ANY",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 90,
+        "headingTolerance": 180,
+        "minSpeed": 50,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 40,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 24,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "ancient_mid_cam1",
+          "name": "中路纵贯俯冲横移",
+          "weight": 65,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 4.8,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -490,
+              "y": -960,
+              "z": 320,
+              "rX": 25,
+              "rY": 90,
+              "rZ": 0,
+              "fov": 95
+            },
+            {
+              "x": -470,
+              "y": -320,
+              "z": 230,
+              "rX": 18,
+              "rY": 90,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -450,
+              "y": 240,
+              "z": 190,
+              "rX": 12,
+              "rY": 90,
+              "rZ": 0,
+              "fov": 82
+            }
+          ]
+        },
+        {
+          "id": "ancient_mid_cam2",
+          "name": "甜甜圈侧翼高位斜扫",
+          "weight": 35,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.1,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 5,
+            "lookAtMode": "blend",
+            "lookAtWeight": 0.7,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -820,
+              "y": -620,
+              "z": 290,
+              "rX": 22,
+              "rY": 38,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -510,
+              "y": -240,
+              "z": 260,
+              "rX": 20,
+              "rY": 75,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -240,
+              "y": 120,
+              "z": 240,
+              "rX": 16,
+              "rY": 128,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 4.8,
+        "speedMultiplier": 1,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "track_centroid",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -490,
+          "y": -960,
+          "z": 320,
+          "rX": 25,
+          "rY": 90,
+          "rZ": 0,
+          "fov": 95
+        },
+        {
+          "x": -470,
+          "y": -320,
+          "z": 230,
+          "rX": 18,
+          "rY": 90,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": -450,
+          "y": 240,
+          "z": 190,
+          "rX": 12,
+          "rY": 90,
+          "rZ": 0,
+          "fov": 82
+        }
+      ]
+    },
+    {
+      "id": "mirage_a_ramp",
+      "name": "Mirage · A 坡集结方向推进点",
+      "map": "de_mirage",
+      "enabled": true,
+      "priority": 8,
+      "weight": 70,
+      "source": "builtin-zone-v2",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -180,
+          -1820,
+          -120
+        ],
+        "radius": 430,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 175,
+        "headingTolerance": 75,
+        "minSpeed": 70,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 240,
+        "roundTimeMinSec": 8,
+        "roundTimeMaxSec": 50,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 24,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "mirage_aramp_cam1",
+          "name": "A1 门内第三人称飞越",
+          "weight": 60,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 4.8,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "blend",
+            "lookAtWeight": 0.6,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 420,
+              "y": -1950,
+              "z": 95,
+              "rX": 15,
+              "rY": 168,
+              "rZ": 0,
+              "fov": 95
+            },
+            {
+              "x": -180,
+              "y": -1780,
+              "z": 65,
+              "rX": 12,
+              "rY": 160,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -640,
+              "y": -1580,
+              "z": 50,
+              "rX": 10,
+              "rY": 145,
+              "rZ": 0,
+              "fov": 82
+            }
+          ]
+        },
+        {
+          "id": "mirage_aramp_cam2",
+          "name": "跳台高空斜角切入",
+          "weight": 40,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.2,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 5,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.8,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -880,
+              "y": -1240,
+              "z": 180,
+              "rX": 20,
+              "rY": -45,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -460,
+              "y": -1580,
+              "z": 120,
+              "rX": 14,
+              "rY": -22,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": 60,
+              "y": -1820,
+              "z": 90,
+              "rX": 10,
+              "rY": -10,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 4.8,
+        "speedMultiplier": 1,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "blend",
+        "lookAtWeight": 0.6,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 420,
+          "y": -1950,
+          "z": 95,
+          "rX": 15,
+          "rY": 168,
+          "rZ": 0,
+          "fov": 95
+        },
+        {
+          "x": -180,
+          "y": -1780,
+          "z": 65,
+          "rX": 12,
+          "rY": 160,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": -640,
+          "y": -1580,
+          "z": 50,
+          "rX": 10,
+          "rY": 145,
+          "rZ": 0,
+          "fov": 82
+        }
+      ]
+    },
+    {
+      "id": "inferno_banana_ctrl",
+      "name": "Inferno · 香蕉道控图轨迹走廊",
+      "map": "de_inferno",
+      "enabled": true,
+      "priority": 8,
+      "weight": 72,
+      "source": "builtin-zone-v2",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          420,
+          1450,
+          140
+        ],
+        "radius": 430,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "trajectory",
+        "headingDeg": 72,
+        "headingTolerance": 70,
+        "minSpeed": 70,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [
+          [
+            140,
+            820,
+            120
+          ],
+          [
+            380,
+            1420,
+            140
+          ],
+          [
+            560,
+            2060,
+            155
+          ]
+        ],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 45,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 24,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "inferno_banana_cam1",
+          "name": "木板石墙低空推进轨道",
+          "weight": 55,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 5,
+            "lookAtMode": "blend",
+            "lookAtWeight": 0.65,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 180,
+              "y": 920,
+              "z": 240,
+              "rX": 18,
+              "rY": 70,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": 390,
+              "y": 1460,
+              "z": 235,
+              "rX": 16,
+              "rY": 74,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": 540,
+              "y": 2020,
+              "z": 255,
+              "rX": 14,
+              "rY": 82,
+              "rZ": 0,
+              "fov": 82
+            }
+          ]
+        },
+        {
+          "id": "inferno_banana_cam2",
+          "name": "沙袋俯瞰斜角回拉",
+          "weight": 45,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.2,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.78,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 640,
+              "y": 2120,
+              "z": 310,
+              "rX": 22,
+              "rY": -108,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": 440,
+              "y": 1580,
+              "z": 270,
+              "rX": 18,
+              "rY": -112,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": 240,
+              "y": 1020,
+              "z": 235,
+              "rX": 14,
+              "rY": -115,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 5,
+        "speedMultiplier": 1,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 5,
+        "lookAtMode": "blend",
+        "lookAtWeight": 0.65,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 180,
+          "y": 920,
+          "z": 240,
+          "rX": 18,
+          "rY": 70,
+          "rZ": 0,
+          "fov": 94
+        },
+        {
+          "x": 390,
+          "y": 1460,
+          "z": 235,
+          "rX": 16,
+          "rY": 74,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": 540,
+          "y": 2020,
+          "z": 255,
+          "rX": 14,
+          "rY": 82,
+          "rZ": 0,
+          "fov": 82
+        }
+      ]
+    },
+    {
+      "id": "ancient_spawn_slowmo",
+      "name": "Ancient · 开局出生点慢镜头全景",
+      "map": "de_ancient",
+      "enabled": true,
+      "priority": 10,
+      "weight": 95,
+      "source": "builtin-spawn-slowmo",
+      "trigger": {
+        "type": "round_freeze_start",
+        "center": [
+          -360,
+          -1580,
+          120
+        ],
+        "radius": 900,
+        "team": "ANY",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 90,
+        "headingTolerance": 180,
+        "minSpeed": 0,
+        "maxHoldSpeed": 80,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 12,
+        "timeDecayHalfLifeSec": 10,
+        "minTimeWeightFactor": 0.05,
+        "cooldownSec": 10,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "ancient_spawn_cam_t",
+          "name": "T 家出生点慢镜头推轨",
+          "weight": 55,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.62,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.8,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -640,
+              "y": -1780,
+              "z": 310,
+              "rX": 22,
+              "rY": 58,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -380,
+              "y": -1520,
+              "z": 255,
+              "rX": 18,
+              "rY": 85,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -160,
+              "y": -1220,
+              "z": 220,
+              "rX": 14,
+              "rY": 112,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        },
+        {
+          "id": "ancient_spawn_cam_ct",
+          "name": "CT 家出生点慢镜头纵览",
+          "weight": 45,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.65,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.78,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -180,
+              "y": 1480,
+              "z": 300,
+              "rX": 22,
+              "rY": -125,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -420,
+              "y": 1280,
+              "z": 250,
+              "rX": 16,
+              "rY": -90,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -680,
+              "y": 1020,
+              "z": 220,
+              "rX": 12,
+              "rY": -55,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 5.5,
+        "speedMultiplier": 0.62,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "track_centroid",
+        "lookAtWeight": 0.8,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -640,
+          "y": -1780,
+          "z": 310,
+          "rX": 22,
+          "rY": 58,
+          "rZ": 0,
+          "fov": 94
+        },
+        {
+          "x": -380,
+          "y": -1520,
+          "z": 255,
+          "rX": 18,
+          "rY": 85,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": -160,
+          "y": -1220,
+          "z": 220,
+          "rX": 14,
+          "rY": 112,
+          "rZ": 0,
+          "fov": 84
+        }
+      ]
+    },
+    {
+      "id": "mirage_spawn_slowmo",
+      "name": "Mirage · 开局出生点慢镜头全景",
+      "map": "de_mirage",
+      "enabled": true,
+      "priority": 10,
+      "weight": 95,
+      "source": "builtin-spawn-slowmo",
+      "trigger": {
+        "type": "round_freeze_start",
+        "center": [
+          1220,
+          -240,
+          80
+        ],
+        "radius": 900,
+        "team": "ANY",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 180,
+        "headingTolerance": 180,
+        "minSpeed": 0,
+        "maxHoldSpeed": 80,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 12,
+        "timeDecayHalfLifeSec": 10,
+        "minTimeWeightFactor": 0.05,
+        "cooldownSec": 10,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "mirage_spawn_cam_t",
+          "name": "T 家出生点慢镜头横移",
+          "weight": 55,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.62,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.8,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 1460,
+              "y": -460,
+              "z": 240,
+              "rX": 20,
+              "rY": 148,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": 1180,
+              "y": -210,
+              "z": 210,
+              "rX": 16,
+              "rY": 175,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": 860,
+              "y": -40,
+              "z": 185,
+              "rX": 12,
+              "rY": -165,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        },
+        {
+          "id": "mirage_spawn_cam_ct",
+          "name": "CT 家出生点慢镜头俯瞰",
+          "weight": 45,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.65,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.78,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -1780,
+              "y": -1620,
+              "z": 230,
+              "rX": 20,
+              "rY": 42,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -1460,
+              "y": -1420,
+              "z": 195,
+              "rX": 16,
+              "rY": 68,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -1120,
+              "y": -1180,
+              "z": 175,
+              "rX": 12,
+              "rY": 88,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 5.5,
+        "speedMultiplier": 0.62,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "track_centroid",
+        "lookAtWeight": 0.8,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 1460,
+          "y": -460,
+          "z": 240,
+          "rX": 20,
+          "rY": 148,
+          "rZ": 0,
+          "fov": 94
+        },
+        {
+          "x": 1180,
+          "y": -210,
+          "z": 210,
+          "rX": 16,
+          "rY": 175,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": 860,
+          "y": -40,
+          "z": 185,
+          "rX": 12,
+          "rY": -165,
+          "rZ": 0,
+          "fov": 84
+        }
+      ]
+    },
+    {
+      "id": "inferno_spawn_slowmo",
+      "name": "Inferno · 开局出生点慢镜头全景",
+      "map": "de_inferno",
+      "enabled": true,
+      "priority": 10,
+      "weight": 95,
+      "source": "builtin-spawn-slowmo",
+      "trigger": {
+        "type": "round_freeze_start",
+        "center": [
+          -1420,
+          420,
+          140
+        ],
+        "radius": 900,
+        "team": "ANY",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 20,
+        "headingTolerance": 180,
+        "minSpeed": 0,
+        "maxHoldSpeed": 80,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 12,
+        "timeDecayHalfLifeSec": 10,
+        "minTimeWeightFactor": 0.05,
+        "cooldownSec": 10,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "inferno_spawn_cam_t",
+          "name": "T 家出生点慢镜头穿行",
+          "weight": 55,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.62,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.8,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -1620,
+              "y": 240,
+              "z": 280,
+              "rX": 18,
+              "rY": 28,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": -1340,
+              "y": 420,
+              "z": 245,
+              "rX": 15,
+              "rY": 16,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": -980,
+              "y": 540,
+              "z": 215,
+              "rX": 12,
+              "rY": 12,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        },
+        {
+          "id": "inferno_spawn_cam_ct",
+          "name": "CT 家出生点慢镜头俯冲",
+          "weight": 45,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 0.65,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "track_centroid",
+            "lookAtWeight": 0.78,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 2240,
+              "y": 1980,
+              "z": 320,
+              "rX": 20,
+              "rY": -152,
+              "rZ": 0,
+              "fov": 94
+            },
+            {
+              "x": 1920,
+              "y": 1820,
+              "z": 280,
+              "rX": 16,
+              "rY": -138,
+              "rZ": 0,
+              "fov": 88
+            },
+            {
+              "x": 1560,
+              "y": 1620,
+              "z": 250,
+              "rX": 12,
+              "rY": -120,
+              "rZ": 0,
+              "fov": 84
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 5.5,
+        "speedMultiplier": 0.62,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "track_centroid",
+        "lookAtWeight": 0.8,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -1620,
+          "y": 240,
+          "z": 280,
+          "rX": 18,
+          "rY": 28,
+          "rZ": 0,
+          "fov": 94
+        },
+        {
+          "x": -1340,
+          "y": 420,
+          "z": 245,
+          "rX": 15,
+          "rY": 16,
+          "rZ": 0,
+          "fov": 88
+        },
+        {
+          "x": -980,
+          "y": 540,
+          "z": 215,
+          "rX": 12,
+          "rY": 12,
+          "rZ": 0,
+          "fov": 84
+        }
+      ]
+    },
+    {
+      "id": "custom_hlae_cam",
+      "name": "CT起始1",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 84,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "round_freeze_start",
+        "center": [
+          622,
+          2292,
+          20
+        ],
+        "radius": 480,
+        "team": "CT",
+        "minPlayers": 4,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": -5,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 8,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 15,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "custom_hlae_cam_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 18,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -7.328556060791016,
+              "y": 2214.208251953125,
+              "z": -55.73298263549805,
+              "rX": 4.085330963134766,
+              "rY": 54.18070602416992,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 225.7417449951172,
+              "y": 2124.852294921875,
+              "z": -58.51359558105469,
+              "rX": 4.27012825012207,
+              "rY": 80.41571044921875,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 533.541015625,
+              "y": 2168.230224609375,
+              "z": -61.45060729980469,
+              "rX": 3.412135362625122,
+              "rY": 120.91305541992188,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        },
+        {
+          "id": "hlae_cam_1795768316114_1",
+          "name": "机位 #2",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 18,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 370.68499755859375,
+              "y": 2646.223388671875,
+              "z": -43.2702522277832,
+              "rX": 3.5840864181518555,
+              "rY": -105.96854400634766,
+              "rZ": -0.000484481017338112,
+              "fov": 90
+            },
+            {
+              "x": 286.486572265625,
+              "y": 2662.994140625,
+              "z": -43.2695198059082,
+              "rX": 3.204005718231201,
+              "rY": -90.48682403564453,
+              "rZ": -0.000484481017338112,
+              "fov": 90
+            },
+            {
+              "x": 219.55459594726562,
+              "y": 2652.152099609375,
+              "z": -43.268959045410156,
+              "rX": 4.097498893737793,
+              "rY": -74.58814239501953,
+              "rZ": -0.000484481017338112,
+              "fov": 90
+            }
+          ]
+        },
+        {
+          "id": "hlae_cam_1795768455449_2",
+          "name": "机位 #3",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 18,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 462.9904479980469,
+              "y": 2503.899658203125,
+              "z": -13.27488899230957,
+              "rX": 17.79857063293457,
+              "rY": -139.43569946289062,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 380.6993103027344,
+              "y": 2549.03955078125,
+              "z": -19.688217163085938,
+              "rX": 18.885725021362305,
+              "rY": -119.86722564697266,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 298.0776062011719,
+              "y": 2555.412353515625,
+              "z": -28.214662551879883,
+              "rX": 21.742219924926758,
+              "rY": -86.51151275634766,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 204.20706176757812,
+              "y": 2539.31396484375,
+              "z": -28.214662551879883,
+              "rX": 20.1193904876709,
+              "rY": -65.54745483398438,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 83.08646392822266,
+              "y": 2442.61181640625,
+              "z": -28.214662551879883,
+              "rX": 20.707799911499023,
+              "rY": -27.256267547607422,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        },
+        {
+          "id": "hlae_cam_1795768564111_3",
+          "name": "机位 #4",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 18,
+            "speedMultiplier": 1,
+            "easeMode": "ease_out",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 128.8992919921875,
+              "y": 2485.04736328125,
+              "z": -64.38416290283203,
+              "rX": 7.054635524749756,
+              "rY": -227.9059295654297,
+              "rZ": -1.1912670135498047,
+              "fov": 90
+            },
+            {
+              "x": 590.8110961914062,
+              "y": 2094.525390625,
+              "z": 11.161067008972168,
+              "rX": 13.625701904296875,
+              "rY": -219.7279510498047,
+              "rZ": -1.1912670135498047,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [
+        {
+          "id": "custom_hlae_cam_chain_1310",
+          "name": "衔接 → DUST2 · HLAE 录制点位 #2",
+          "enabled": true,
+          "targetZoneId": "custom_hlae_cam_2",
+          "targetCameraId": "",
+          "conditionMode": "trajectory",
+          "handoffMode": "immediate",
+          "minProgress": 0.15,
+          "priority": 8,
+          "weight": 80,
+          "team": "CT",
+          "minPlayers": 1,
+          "center": null,
+          "radius": 440,
+          "headingDeg": 90,
+          "headingTolerance": 75,
+          "minSpeed": 60,
+          "maxHoldSpeed": 45,
+          "checkAimYawOnHold": false,
+          "movementPath": [
+            [
+              383,
+              2251,
+              20
+            ],
+            [
+              1256,
+              2169,
+              20
+            ]
+          ],
+          "pathCorridorRadius": 260
+        }
+      ],
+      "suppressionRules": [
+        {
+          "id": "custom_hlae_cam_supp_3050",
+          "enabled": true,
+          "mode": "block",
+          "durationSec": 0,
+          "probMultiplier": 0.3,
+          "targetZoneIds": [
+            "hlae_cam_1795760941818_1",
+            "hlae_cam_1795761201411_2"
+          ]
+        }
+      ],
+      "camera": {
+        "durationSec": 18,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -7.328556060791016,
+          "y": 2214.208251953125,
+          "z": -55.73298263549805,
+          "rX": 4.085330963134766,
+          "rY": 54.18070602416992,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 225.7417449951172,
+          "y": 2124.852294921875,
+          "z": -58.51359558105469,
+          "rX": 4.27012825012207,
+          "rY": 80.41571044921875,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 533.541015625,
+          "y": 2168.230224609375,
+          "z": -61.45060729980469,
+          "rX": 3.412135362625122,
+          "rY": 120.91305541992188,
+          "rZ": 0,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795427800712_1",
+      "name": "A大CT",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 84,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          1433,
+          2137,
+          20
+        ],
+        "radius": 480,
+        "team": "CT",
+        "minPlayers": 1,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": -91,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 13,
+        "roundTimeMaxSec": 22,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795427800712_1_cam_1",
+          "name": "主镜头",
+          "weight": 60,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 15.4,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 1558.459716796875,
+              "y": 1044.0670166015625,
+              "z": 183.4253387451172,
+              "rX": 18.8963565826416,
+              "rY": 153.68638610839844,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 1538.7532958984375,
+              "y": 777.7449951171875,
+              "z": 236.30596923828125,
+              "rX": 20.451723098754883,
+              "rY": 132.50709533691406,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 1239.28564453125,
+              "y": 585.0059814453125,
+              "z": 203.26480102539062,
+              "rX": 18.505826950073242,
+              "rY": 104.81069946289062,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 15.4,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 1558.459716796875,
+          "y": 1044.0670166015625,
+          "z": 183.4253387451172,
+          "rX": 18.8963565826416,
+          "rY": 153.68638610839844,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 1538.7532958984375,
+          "y": 777.7449951171875,
+          "z": 236.30596923828125,
+          "rX": 20.451723098754883,
+          "rY": 132.50709533691406,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 1239.28564453125,
+          "y": 585.0059814453125,
+          "z": 203.26480102539062,
+          "rX": 18.505826950073242,
+          "rY": 104.81069946289062,
+          "rZ": 0,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795428994883_1",
+      "name": "A包",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "bomb_planted",
+        "center": [
+          1154,
+          2510,
+          20
+        ],
+        "radius": 460,
+        "team": "ANY",
+        "minPlayers": 1,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 3,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 34,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795428994883_1_cam_1",
+          "name": "主镜头",
+          "weight": 60,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 14.5,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 790.115234375,
+              "y": 2192.20556640625,
+              "z": 300.62152099609375,
+              "rX": 24.019716262817383,
+              "rY": 56.470489501953125,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 1178.9300537109375,
+              "y": 2035.6414794921875,
+              "z": 348.0367431640625,
+              "rX": 25.943897247314453,
+              "rY": 93.28231048583984,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": 1542.572998046875,
+              "y": 2236.85791015625,
+              "z": 425.0967712402344,
+              "rX": 35.764244079589844,
+              "rY": 149.94107055664062,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 14.5,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 790.115234375,
+          "y": 2192.20556640625,
+          "z": 300.62152099609375,
+          "rX": 24.019716262817383,
+          "rY": 56.470489501953125,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 1178.9300537109375,
+          "y": 2035.6414794921875,
+          "z": 348.0367431640625,
+          "rX": 25.943897247314453,
+          "rY": 93.28231048583984,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": 1542.572998046875,
+          "y": 2236.85791015625,
+          "z": 425.0967712402344,
+          "rX": 35.764244079589844,
+          "rY": 149.94107055664062,
+          "rZ": 0,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795760941818_1",
+      "name": "T起始1",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 84,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "round_freeze_start",
+        "center": [
+          -692,
+          -975,
+          284
+        ],
+        "radius": 640,
+        "team": "T",
+        "minPlayers": 3,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 3,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 6,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795760941818_1_cam_1",
+          "name": "主镜头",
+          "weight": 60,
+          "enabled": true,
+          "stopOnPlayerExit": true,
+          "camera": {
+            "durationSec": 24.9,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -1328.9022216796875,
+              "y": -954.7385864257812,
+              "z": 344.7080078125,
+              "rX": 31.987260818481445,
+              "rY": 34.03200912475586,
+              "rZ": -0.38939017057418823,
+              "fov": 90
+            },
+            {
+              "x": -691.9593505859375,
+              "y": -975.083740234375,
+              "z": 284.0006103515625,
+              "rX": 36.461421966552734,
+              "rY": 67.04360961914062,
+              "rZ": -0.38939017057418823,
+              "fov": 90
+            },
+            {
+              "x": 210.45208740234375,
+              "y": -863.3715209960938,
+              "z": 94.6663818359375,
+              "rX": 8.898496627807617,
+              "rY": 169.6837158203125,
+              "rZ": -0.23122943937778473,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [
+        {
+          "id": "hlae_cam_1795760941818_1_chain_9827",
+          "name": "衔接 → TA大",
+          "enabled": true,
+          "targetZoneId": "hlae_cam_1795761201411_2",
+          "targetCameraId": "",
+          "conditionMode": "target_trigger",
+          "handoffMode": "immediate",
+          "minProgress": 0.15,
+          "priority": 8,
+          "weight": 80,
+          "team": "",
+          "minPlayers": 1,
+          "center": null,
+          "radius": 440,
+          "headingDeg": 90,
+          "headingTolerance": 75,
+          "minSpeed": 60,
+          "maxHoldSpeed": 45,
+          "checkAimYawOnHold": false,
+          "movementPath": [],
+          "pathCorridorRadius": 260
+        }
+      ],
+      "suppressionRules": [
+        {
+          "id": "hlae_cam_1795760941818_1_supp_1390",
+          "enabled": true,
+          "mode": "block",
+          "durationSec": 0,
+          "probMultiplier": 0.3,
+          "targetZoneIds": [
+            "custom_hlae_cam",
+            "hlae_cam_1795427800712_1"
+          ]
+        }
+      ],
+      "camera": {
+        "durationSec": 24.9,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -1328.9022216796875,
+          "y": -954.7385864257812,
+          "z": 344.7080078125,
+          "rX": 31.987260818481445,
+          "rY": 34.03200912475586,
+          "rZ": -0.38939017057418823,
+          "fov": 90
+        },
+        {
+          "x": -691.9593505859375,
+          "y": -975.083740234375,
+          "z": 284.0006103515625,
+          "rX": 36.461421966552734,
+          "rY": 67.04360961914062,
+          "rZ": -0.38939017057418823,
+          "fov": 90
+        },
+        {
+          "x": 210.45208740234375,
+          "y": -863.3715209960938,
+          "z": 94.6663818359375,
+          "rX": 8.898496627807617,
+          "rY": 169.6837158203125,
+          "rZ": -0.23122943937778473,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795761201411_2",
+      "name": "T A大方向衔接1",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          97,
+          -691,
+          20
+        ],
+        "radius": 460,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 61,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 18,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795761201411_2_cam_1",
+          "name": "主镜头",
+          "weight": 60,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5.5,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 154.3931884765625,
+              "y": 228.2875213623047,
+              "z": 155.85060119628906,
+              "rX": 25.045583724975586,
+              "rY": -61.313934326171875,
+              "rZ": 0.00011869325680891052,
+              "fov": 90
+            },
+            {
+              "x": 408.437255859375,
+              "y": 330.2411193847656,
+              "z": 165.8990020751953,
+              "rX": 30.081527709960938,
+              "rY": -88.7012710571289,
+              "rZ": 0.00011869325680891052,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [
+        {
+          "id": "hlae_cam_1795761201411_2_supp_2786",
+          "enabled": true,
+          "mode": "block",
+          "durationSec": 0,
+          "probMultiplier": 0.3,
+          "targetZoneIds": [
+            "hlae_cam_1795769422284_6"
+          ]
+        }
+      ],
+      "camera": {
+        "durationSec": 5.5,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 154.3931884765625,
+          "y": 228.2875213623047,
+          "z": 155.85060119628906,
+          "rX": 25.045583724975586,
+          "rY": -61.313934326171875,
+          "rZ": 0.00011869325680891052,
+          "fov": 90
+        },
+        {
+          "x": 408.437255859375,
+          "y": 330.2411193847656,
+          "z": 165.8990020751953,
+          "rX": 30.081527709960938,
+          "rY": -88.7012710571289,
+          "rZ": 0.00011869325680891052,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795768736967_4",
+      "name": "A小交火",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 9,
+      "weight": 90,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "combat_third_person",
+        "center": [
+          404,
+          1651,
+          20
+        ],
+        "radius": 460,
+        "team": "ANY",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": 42,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 21,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 18,
+        "maxTriggersPerRound": 2,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795768736967_4_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 12,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 338.1615905761719,
+              "y": 1360.402587890625,
+              "z": 181.23558044433594,
+              "rX": 20.15190315246582,
+              "rY": 130.96746826171875,
+              "rZ": -0.000032211377401836216,
+              "fov": 111.568115234375
+            },
+            {
+              "x": 403.4411315917969,
+              "y": 1418.1793212890625,
+              "z": 201.53985595703125,
+              "rX": 22.26072883605957,
+              "rY": 141.6856231689453,
+              "rZ": -0.000032211377401836216,
+              "fov": 111.568115234375
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 12,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 338.1615905761719,
+          "y": 1360.402587890625,
+          "z": 181.23558044433594,
+          "rX": 20.15190315246582,
+          "rY": 130.96746826171875,
+          "rZ": -0.000032211377401836216,
+          "fov": 111.568115234375
+        },
+        {
+          "x": 403.4411315917969,
+          "y": 1418.1793212890625,
+          "z": 201.53985595703125,
+          "rX": 22.26072883605957,
+          "rY": 141.6856231689453,
+          "rZ": -0.000032211377401836216,
+          "fov": 111.568115234375
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795768909156_5",
+      "name": "A大近距离",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          636,
+          263,
+          20
+        ],
+        "radius": 300,
+        "team": "T",
+        "minPlayers": 1,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 84,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 10,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795768909156_5_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 5,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": 733.2642211914062,
+              "y": 420.5426025390625,
+              "z": 189.90968322753906,
+              "rX": 42.59178924560547,
+              "rY": 226.8160400390625,
+              "rZ": -0.12431340664625168,
+              "fov": 111.568115234375
+            },
+            {
+              "x": 728.170166015625,
+              "y": 650.8583984375,
+              "z": 189.1495819091797,
+              "rX": 33.32804489135742,
+              "rY": 207.128173828125,
+              "rZ": -0.12431340664625168,
+              "fov": 111.568115234375
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 5,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": 733.2642211914062,
+          "y": 420.5426025390625,
+          "z": 189.90968322753906,
+          "rX": 42.59178924560547,
+          "rY": 226.8160400390625,
+          "rZ": -0.12431340664625168,
+          "fov": 111.568115234375
+        },
+        {
+          "x": 728.170166015625,
+          "y": 650.8583984375,
+          "z": 189.1495819091797,
+          "rX": 33.32804489135742,
+          "rY": 207.128173828125,
+          "rZ": -0.12431340664625168,
+          "fov": 111.568115234375
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795769422284_6",
+      "name": "T B通方向衔接",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -1682,
+          -23,
+          20
+        ],
+        "radius": 460,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 90,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795769422284_6_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 12,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -1702.078125,
+              "y": 81.0890884399414,
+              "z": 257.633056640625,
+              "rX": 6.832724571228027,
+              "rY": 272.58416748046875,
+              "rZ": 0,
+              "fov": 94.82464599609375
+            },
+            {
+              "x": -1649.3671875,
+              "y": 801.1697387695312,
+              "z": 129.47079467773438,
+              "rX": 6.910569190979004,
+              "rY": 262.80377197265625,
+              "rZ": 0,
+              "fov": 94.82464599609375
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [
+        {
+          "id": "hlae_cam_1795769422284_6_supp_3036",
+          "enabled": true,
+          "mode": "block",
+          "durationSec": 0,
+          "probMultiplier": 0.3,
+          "targetZoneIds": [
+            "hlae_cam_1795761201411_2"
+          ]
+        }
+      ],
+      "camera": {
+        "durationSec": 12,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -1702.078125,
+          "y": 81.0890884399414,
+          "z": 257.633056640625,
+          "rX": 6.832724571228027,
+          "rY": 272.58416748046875,
+          "rZ": 0,
+          "fov": 94.82464599609375
+        },
+        {
+          "x": -1649.3671875,
+          "y": 801.1697387695312,
+          "z": 129.47079467773438,
+          "rX": 6.910569190979004,
+          "rY": 262.80377197265625,
+          "rZ": 0,
+          "fov": 94.82464599609375
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795769810107_7",
+      "name": "T B2",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -1743,
+          1129,
+          20
+        ],
+        "radius": 460,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "any",
+        "headingDeg": -88,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 10,
+        "roundTimeMaxSec": 34,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795769810107_7_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": true,
+          "camera": {
+            "durationSec": 12,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -2181.279052734375,
+              "y": 1253.6134033203125,
+              "z": 256.4736328125,
+              "rX": 19.694887161254883,
+              "rY": -19.014623641967773,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": -2175.696533203125,
+              "y": 1074.74072265625,
+              "z": 256.4736328125,
+              "rX": 23.65959930419922,
+              "rY": 19.2070255279541,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [
+        {
+          "id": "hlae_cam_1795769810107_7_chain_9283",
+          "name": "衔接 → T B1",
+          "enabled": true,
+          "targetZoneId": "hlae_cam_1795769913686_8",
+          "targetCameraId": "",
+          "conditionMode": "target_trigger",
+          "handoffMode": "immediate",
+          "minProgress": 0.15,
+          "priority": 8,
+          "weight": 80,
+          "team": "",
+          "minPlayers": 1,
+          "center": null,
+          "radius": 440,
+          "headingDeg": 90,
+          "headingTolerance": 75,
+          "minSpeed": 60,
+          "maxHoldSpeed": 45,
+          "checkAimYawOnHold": false,
+          "movementPath": [],
+          "pathCorridorRadius": 260
+        }
+      ],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 12,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -2181.279052734375,
+          "y": 1253.6134033203125,
+          "z": 256.4736328125,
+          "rX": 19.694887161254883,
+          "rY": -19.014623641967773,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": -2175.696533203125,
+          "y": 1074.74072265625,
+          "z": 256.4736328125,
+          "rX": 23.65959930419922,
+          "rY": 19.2070255279541,
+          "rZ": 0,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795769913686_8",
+      "name": "T B1",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -1082,
+          1276,
+          20
+        ],
+        "radius": 460,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 37,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795769913686_8_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 12,
+            "speedMultiplier": 1,
+            "easeMode": "cosine",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -1165.9842529296875,
+              "y": 1447.9239501953125,
+              "z": 55.27919006347656,
+              "rX": 19.790342330932617,
+              "rY": -35.822044372558594,
+              "rZ": -0.45115384459495544,
+              "fov": 107.46251678466797
+            },
+            {
+              "x": -1078.845703125,
+              "y": 1521.166015625,
+              "z": 48.958152770996094,
+              "rX": 14.05231761932373,
+              "rY": -55.25080490112305,
+              "rZ": -0.45115384459495544,
+              "fov": 107.46251678466797
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 12,
+        "speedMultiplier": 1,
+        "easeMode": "cosine",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -1165.9842529296875,
+          "y": 1447.9239501953125,
+          "z": 55.27919006347656,
+          "rX": 19.790342330932617,
+          "rY": -35.822044372558594,
+          "rZ": -0.45115384459495544,
+          "fov": 107.46251678466797
+        },
+        {
+          "x": -1078.845703125,
+          "y": 1521.166015625,
+          "z": 48.958152770996094,
+          "rX": 14.05231761932373,
+          "rY": -55.25080490112305,
+          "rZ": -0.45115384459495544,
+          "fov": 107.46251678466797
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795770074769_9",
+      "name": "CT 中门过点",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -414,
+          2140,
+          20
+        ],
+        "radius": 460,
+        "team": "CT",
+        "minPlayers": 1,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 175,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 15,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795770074769_9_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 3,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -369.7637634277344,
+              "y": 1762.6534423828125,
+              "z": 76.14378356933594,
+              "rX": 22.06065559387207,
+              "rY": 101.94232940673828,
+              "rZ": -0.4447230100631714,
+              "fov": 90
+            },
+            {
+              "x": -526.0036010742188,
+              "y": 1749.1312255859375,
+              "z": 75.00959014892578,
+              "rX": 22.310667037963867,
+              "rY": 78.96116638183594,
+              "rZ": -0.4447230100631714,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 3,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -369.7637634277344,
+          "y": 1762.6534423828125,
+          "z": 76.14378356933594,
+          "rX": 22.06065559387207,
+          "rY": 101.94232940673828,
+          "rZ": -0.4447230100631714,
+          "fov": 90
+        },
+        {
+          "x": -526.0036010742188,
+          "y": 1749.1312255859375,
+          "z": 75.00959014892578,
+          "rX": 22.310667037963867,
+          "rY": 78.96116638183594,
+          "rZ": -0.4447230100631714,
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "id": "hlae_cam_1795770229782_10",
+      "name": "T 匪口",
+      "map": "de_dust2",
+      "enabled": true,
+      "priority": 7,
+      "weight": 65,
+      "source": "hlae-recorded",
+      "trigger": {
+        "type": "zone_entry",
+        "center": [
+          -114,
+          424,
+          20
+        ],
+        "radius": 460,
+        "team": "T",
+        "minPlayers": 2,
+        "minCTPlayers": 1,
+        "minTPlayers": 1,
+        "movementMode": "directional",
+        "headingDeg": 135,
+        "headingTolerance": 85,
+        "minSpeed": 60,
+        "maxHoldSpeed": 45,
+        "checkAimYawOnHold": false,
+        "movementPath": [],
+        "pathCorridorRadius": 260,
+        "roundTimeMinSec": 0,
+        "roundTimeMaxSec": 115,
+        "timeDecayHalfLifeSec": 18,
+        "minTimeWeightFactor": 0.08,
+        "cooldownSec": 22,
+        "maxTriggersPerRound": 1,
+        "requireReentry": true,
+        "predictLookaheadSec": 1.5
+      },
+      "cameras": [
+        {
+          "id": "hlae_cam_1795770229782_10_cam_1",
+          "name": "主镜头",
+          "weight": 50,
+          "enabled": true,
+          "stopOnPlayerExit": false,
+          "camera": {
+            "durationSec": 8,
+            "speedMultiplier": 1,
+            "easeMode": "linear",
+            "reverse": false,
+            "blendInSec": 0,
+            "fovOffset": 0,
+            "zOffset": 0,
+            "rollBankDeg": 4,
+            "lookAtMode": "path",
+            "lookAtWeight": 0.55,
+            "lookAtSmoothness": 6.5
+          },
+          "waypoints": [
+            {
+              "x": -303.34271240234375,
+              "y": 634.6222534179688,
+              "z": 151.45904541015625,
+              "rX": 10.619375228881836,
+              "rY": -48.57487106323242,
+              "rZ": 0,
+              "fov": 90
+            },
+            {
+              "x": -368.41644287109375,
+              "y": 859.9464721679688,
+              "z": 225.92984008789062,
+              "rX": 20.69480323791504,
+              "rY": -71.85757446289062,
+              "rZ": 0,
+              "fov": 90
+            }
+          ]
+        }
+      ],
+      "chainRules": [],
+      "suppressionRules": [],
+      "camera": {
+        "durationSec": 8,
+        "speedMultiplier": 1,
+        "easeMode": "linear",
+        "reverse": false,
+        "blendInSec": 0,
+        "fovOffset": 0,
+        "zOffset": 0,
+        "rollBankDeg": 4,
+        "lookAtMode": "path",
+        "lookAtWeight": 0.55,
+        "lookAtSmoothness": 6.5
+      },
+      "waypoints": [
+        {
+          "x": -303.34271240234375,
+          "y": 634.6222534179688,
+          "z": 151.45904541015625,
+          "rX": 10.619375228881836,
+          "rY": -48.57487106323242,
+          "rZ": 0,
+          "fov": 90
+        },
+        {
+          "x": -368.41644287109375,
+          "y": 859.9464721679688,
+          "z": 225.92984008789062,
+          "rX": 20.69480323791504,
+          "rY": -71.85757446289062,
+          "rZ": 0,
+          "fov": 90
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.performance-diagnostics-card p { margin: 8px 0; line-height: 1.65; overflow-wrap: anywhere; }
+.performance-diagnostics-option { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.performance-diagnostics-option .toggle { flex: none; }
+.performance-diagnostics-option p { color: #a5b198; }
+.performance-diagnostics-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.performance-diagnostics-error { color: #ffb7a4; }
+.performance-diagnostics-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 14px; padding: 7px 10px; border: 1px solid #816033;
+  border-radius: 7px; background: #302414; color: #ffe3ab;
+}
+.performance-diagnostics-banner button {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent;
+  color: inherit; font: inherit; padding: 6px 8px; cursor: pointer;
+}
+.performance-diagnostics-banner button:first-child { font-weight: 650; }
+.performance-diagnostics-banner button:last-child { border-radius: 4px; background: #6c4c26; }

@@ -1,0 +1,30 @@
+[Unit]
+Description=Fluent Studio website and account portal
+After=network-online.target fluentstudio-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fluentstudio
+Group=fluentstudio
+WorkingDirectory=/opt/fluentstudio/website
+EnvironmentFile=/etc/fluentstudio/service.env
+Environment=FLUENT_SITE_DIR=/opt/fluentstudio/website/public
+Environment=FLUENT_SITE_HOST=127.0.0.1
+Environment=FLUENT_SITE_PORT=32102
+ExecStart=/opt/fluentstudio/runtime/node /opt/fluentstudio/website/site.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fluentstudio
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

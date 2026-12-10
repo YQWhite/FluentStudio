@@ -1,0 +1,32 @@
+FFmpeg in Fluent Studio Replay
+
+FFmpeg and FFprobe are separate programs from the FFmpeg project.
+Copyright (c) 2000–2026 the FFmpeg developers. Distributed without warranty.
+This Windows x64 shared build is licensed under the GNU Lesser General Public
+License, version 3 or later. See FFmpeg-LICENSE.txt, COPYING.LGPLv3 and
+COPYING.GPLv3 in this directory. The executables and DLLs are unmodified.
+
+Upstream binary distribution
+FFmpeg-Builds (formerly BtbN/FFmpeg-Builds), November 30, 2026
+ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-shared-8.1.zip
+SHA-256 ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-11-30-12-45
+
+Source and build instructions are supplied in the ffmpeg-source directory.
+
+  FFmpeg-945159fc5ba05803b630b64bfe62ace6d50b85ad.tar.gz
+  https://github.com/FFmpeg/FFmpeg/tree/945159fc5ba05803b630b64bfe62ace6d50b85ad
+
+  FFmpeg-Builds-c749f2e6531ef8ff4b83c5babe7af739d5243aa6.tar.gz
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/c749f2e6531ef8ff4b83c5babe7af739d5243aa6
+
+The build repository provides the win64/lgpl-shared recipe, dependency source
+URLs and revisions in scripts.d and the build workflow in .github/workflows.
+Run ffmpeg.exe -buildconf to display the configure flags used for this build.
+
+See FFmpeg-CODEC-LICENSES.txt for the libvpx and OpenH264 notices. Their source
+revisions are pinned in scripts.d/50-libvpx.sh and scripts.d/50-openh264.sh.
+
+Recipients may modify FFmpeg and replace these executables and DLLs with
+compatible builds. The LGPL permits reverse engineering for debugging such
+modifications.

@@ -1,0 +1,4 @@
+Fluent Studio 2.8.25 LTS
+
+• 主机新增「副机击杀回放」页，支持同账号局域网配对、GOTV 2 流延迟设置及回放片段列表。
+• 副机使用单独的 Fluent Studio Replay 应用，支持只读回放 HUD、GSI 安装和专用 OBS 场景配置。

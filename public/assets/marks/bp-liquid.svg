@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <filter id="haze" filterUnits="userSpaceOnUse" x="-620" y="-620" width="3160" height="2320" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="112"/>
+    </filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-480" y="-480" width="2880" height="2040" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="67"/>
+    </filter>
+    <linearGradient id="cool" x1="0" y1="0" x2="1150" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#456b70" stop-opacity=".52"/>
+      <stop offset=".56" stop-color="#668c86"/>
+      <stop offset="1" stop-color="#3d5977" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="1550" y1="165" x2="1800" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#526775" stop-opacity=".54"/>
+      <stop offset=".5" stop-color="#837e6e"/>
+      <stop offset="1" stop-color="#625b67" stop-opacity=".62"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#haze)">
+    <path fill="url(#cool)" d="M-332-245C-56-180 281-78 368 104c99 208-188 311-90 511 84 172 336 50 518 152 160 90 186 260 492 399l-491 208C734 1113 497 1002 256 1061-14 1127-263 902-245 667c14-179 135-278 84-435C-208 87-304 33-374-41Z"/>
+    <path fill="url(#warm)" d="M1287-291c99 162 391 190 535 335 184 184 4 297 77 474 61 149 212 144 354 220l-63 537c-182-184-401-134-573-325-170-189-12-362-84-500-79-151-285-134-416-304Z"/>
+    <path fill="#3b5068" opacity=".8" d="M565-252C718 13 903 83 1126 41c167-31 281-18 387 90-243-59-352 154-643 75C674 152 582 52 486-85Z"/>
+  </g>
+  <g filter="url(#soft)">
+    <path fill="#82a29a" opacity=".58" d="M-164 254C60 191 152 338 113 474c-39 140 40 315 254 310 143-3 241-57 371 9-167-19-264 146-483 148C47 943-74 787-72 596c1-127 28-213-92-230Z"/>
+    <path fill="#9a8b72" opacity=".54" d="M1460 6c222 12 383 130 342 302-34 140 30 277 286 325l-26 187c-314-47-458-216-412-420 31-134-8-285-190-394Z"/>
+    <path fill="#536e84" opacity=".5" d="M464 1154c137-240 408-280 600-170 172 99 354 18 510-28-137 167-357 246-562 180-169-54-248-22-342 100Z"/>
+  </g>
+</svg>

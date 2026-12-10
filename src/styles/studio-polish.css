@@ -1,0 +1,65 @@
+/* 2.8.7 visual polish — same palette (#101214 base, #16191b panels, lime accent),
+   more depth and clearer interaction states. Selectors stay at class-level specificity
+   so panel-specific rules (and the canvas editor) keep their own look. */
+
+/* Cards: faint top sheen and inset highlight instead of flat panels. */
+.card {
+  background-image: linear-gradient(180deg, #ffffff06 0, #ffffff00 150px);
+  box-shadow: inset 0 1px 0 #ffffff07, 0 22px 44px -36px #000;
+}
+.card-heading > div > span {
+  font-size: 8px;
+  letter-spacing: 1.6px;
+  color: #77866d;
+}
+
+/* Buttons: smooth state changes, tactile press and a soft glow on primary actions. */
+.button {
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .2s ease, transform .08s ease;
+}
+.button:not(:disabled):active { transform: translateY(1px); }
+.button.primary:not(:disabled) { box-shadow: 0 10px 24px -16px #dfff00cc; }
+.button.primary:not(:disabled):hover { box-shadow: 0 12px 28px -14px #dfff00e6; }
+.button.secondary:not(:disabled):hover { color: #dbe6d2; }
+
+/* Sidebar navigation: accent rail on the selected page, softer hover. */
+.sidebar nav button { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.sidebar nav button:not(.selected):not(:disabled):hover { color: #c5cec8; }
+.sidebar nav button:not(.selected):not(:disabled):hover > svg { color: #c9e36d; }
+.sidebar nav button.selected {
+  background: linear-gradient(90deg, #29321f 0%, #222a1d 100%);
+  box-shadow: inset 2px 0 0 var(--lime), 0 10px 24px -20px #000;
+}
+
+/* Form controls: visible hover/focus without changing sizes. */
+.field input:not([type="range"]),
+.field select,
+select,
+.account-field input {
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.field input:not([type="range"]):hover,
+.field select:hover,
+select:hover { border-color: #4b5d3b; }
+.field input:not([type="range"]):focus,
+.field select:focus,
+select:focus,
+.account-field input:focus {
+  border-color: #8aa646;
+  box-shadow: 0 0 0 3px #dfff0012;
+}
+
+/* Callouts, toasts and headings. */
+.callout { background-image: linear-gradient(120deg, #ffffff05, #ffffff00 60%); }
+.toast { backdrop-filter: blur(10px); }
+.page-heading h1 { letter-spacing: .6px; }
+.page-heading p { color: #86928a; }
+::-webkit-scrollbar-thumb:hover { background: #4b5251; }
+
+/* Team workspace page lines up with the page heading like every other page. */
+.workspace-page-content { max-width: 1180px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .sidebar nav button, .field input, .field select, select { transition: none; }
+  .button:not(:disabled):active { transform: none; }
+}

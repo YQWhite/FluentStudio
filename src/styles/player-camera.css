@@ -1,0 +1,96 @@
+.camera-view,
+.camera-deck {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.camera-view[data-selected="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.camera-view[data-selected="true"] {
+  z-index: 1;
+}
+.camera-view-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+}
+.camera-view-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+.camera-fallback {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+.camera-deck[data-show-background="true"] > .camera-fallback {
+  background: #050911e8;
+}
+.camera-deck:has(
+    > .camera-view[data-selected="true"][data-camera-state="ready"]
+  )
+  > .camera-fallback {
+  visibility: hidden;
+}
+.focus-information {
+  position: absolute;
+  inset: 0;
+}
+.focus-information.is-leaving {
+  animation: layer-exit 0.28s ease-in both;
+}
+.camera-config {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #34412d;
+}
+.camera-config > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.camera-config .field input {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+.camera-config-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.camera-config-actions > span {
+  margin-left: auto;
+  font-size: 11px;
+  color: #94aa7e;
+}
+.camera-config .camera-error {
+  color: #e9ac8f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.camera-preview-surface {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100%, 520px);
+  margin-top: 16px;
+  background: #0b1117;
+  border: 1px solid #43513a;
+  overflow: hidden;
+}

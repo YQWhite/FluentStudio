@@ -1,0 +1,17 @@
+instance_name = "fluent-replay-coordinator"
+listeners = ["udp://0.0.0.0:50084"]
+stun_servers = []
+stun_servers_v6 = []
+
+[network_identity]
+network_name = "fluent-rendezvous-internal"
+network_secret = "REPLACE_WITH_RANDOM_SECRET"
+
+[flags]
+no_tun = true
+disable_upnp = true
+disable_relay_data = true
+relay_network_whitelist = "fluent-rendezvous-internal"
+relay_all_peer_rpc = true
+disable_relay_kcp = true
+disable_relay_quic = true

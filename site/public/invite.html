@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0e0b">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>团队空间邀请 · FluentStudio</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/invite.css">
+  <script type="module" src="/invite.js"></script>
+</head>
+<body class="invite-page">
+  <header class="invite-header"><a href="/" aria-label="FluentStudio 首页"><img src="/assets/brand-light.svg" width="224" height="40" alt="FluentStudio"></a><a class="text-button" href="/">返回官网 <span aria-hidden="true">↗</span></a></header>
+  <main class="invite-main" id="main">
+    <section class="invite-card" aria-labelledby="invite-title">
+      <p class="eyebrow">FLUENT / TEAM WORKSPACE</p>
+      <h1 id="invite-title">你收到一份空间邀请。</h1>
+      <div id="invite-content" aria-live="polite"><p class="invite-loading">正在读取邀请…</p></div>
+      <p id="invite-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+    <p class="invite-footnote">共享一套工作台，让团队接着你的进度继续。</p>
+  </main>
+  <footer class="invite-footer">
+    <div class="beian-box"><a class="beian-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026059361号-1</a><span class="beian-separator" aria-hidden="true"></span><img class="beian-icon" src="https://shamirocloud.cn/beian.png" width="20" height="20" alt="公安备案图标"><a class="beian-link" href="https://beian.mps.gov.cn/#/query/webSearch?code=11010502062960" target="_blank" rel="noopener noreferrer">京公网安备11010502062960号</a></div>
+  </footer>
+  <dialog class="account-dialog" id="invite-auth" aria-labelledby="auth-title">
+    <button type="button" class="dialog-close" data-action="close-auth" aria-label="关闭登录窗口">×</button>
+    <div class="account-brand"><img src="/assets/icon.svg" width="39" height="39" alt=""><span>FLUENT / ACCOUNT</span></div>
+    <div id="auth-content"></div><p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,175 @@
+.canvas-css-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000b;
+  backdrop-filter: blur(5px);
+}
+.canvas-css-dialog {
+  width: min(1100px, 100%);
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  color: #e0e6df;
+  background: #161a1c;
+  border: 1px solid #49533f;
+  border-radius: 12px;
+  box-shadow: 0 24px 100px #000b;
+  overflow: hidden;
+}
+.canvas-css-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid #303a31;
+}
+.canvas-css-dialog header span {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #9eab91;
+}
+.canvas-css-dialog h2 {
+  margin: 7px 0 0;
+  font-size: 18px;
+}
+.canvas-css-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 11px;
+  color: #d4decb;
+  border: 1px solid #45513d;
+  background: #242c24;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.canvas-css-dialog button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.canvas-css-dialog button:focus-visible {
+  outline: 2px solid #dfff00;
+  outline-offset: 2px;
+}
+.canvas-css-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  min-height: 340px;
+  overflow: auto;
+}
+.canvas-css-code {
+  min-width: 0;
+  background: #282c34;
+}
+.canvas-css-caption {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #3d444b;
+  font-size: 11px;
+  color: #c0c9b8;
+}
+.canvas-css-caption span {
+  color: #8b9a87;
+  font-variant-numeric: tabular-nums;
+}
+.canvas-css-codemirror .cm-editor {
+  height: min(55vh, 540px);
+  min-height: 300px;
+  font-size: 13px;
+}
+.canvas-css-codemirror .cm-scroller {
+  overflow: auto;
+  font-family: Consolas, monospace;
+}
+.canvas-css-codemirror .cm-content {
+  padding: 12px 0;
+}
+.canvas-css-codemirror .cm-focused {
+  outline: none;
+}
+.canvas-css-body aside {
+  border-left: 1px solid #35402f;
+  padding: 18px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #9da992;
+}
+.canvas-css-body aside strong {
+  color: #d1dec5;
+  font-size: 12px;
+}
+.canvas-css-body aside p {
+  margin: 8px 0 14px;
+}
+.canvas-css-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #c5d5b4;
+  padding: 10px;
+  border-radius: 5px;
+  background: #0f1516;
+  font:
+    11px/1.7 Consolas,
+    monospace;
+}
+.canvas-css-original {
+  max-height: 170px;
+  overflow: auto;
+}
+.canvas-css-body summary {
+  cursor: pointer;
+  color: #d0ddbf;
+}
+.canvas-css-diagnostic {
+  padding: 10px 20px;
+  color: #b8cda4;
+  background: #182317;
+  font-size: 11px;
+  border-top: 1px solid #34432d;
+}
+.canvas-css-diagnostic.invalid {
+  background: #35201d;
+  border-color: #684138;
+  color: #f0b7a4;
+}
+.canvas-css-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #30392d;
+}
+.canvas-css-dialog footer span {
+  margin-right: auto;
+  font-size: 10px;
+  color: #91a085;
+}
+.canvas-css-dialog .canvas-css-done {
+  background: #dfff00;
+  color: #172000;
+  border-color: #dfff00;
+}
+@media (max-width: 760px) {
+  .canvas-css-backdrop {
+    padding: 10px;
+  }
+  .canvas-css-body {
+    grid-template-columns: 1fr;
+  }
+  .canvas-css-body aside {
+    display: none;
+  }
+  .canvas-css-dialog footer span {
+    display: none;
+  }
+  .canvas-css-dialog footer button:first-child {
+    margin-right: auto;
+  }
+}

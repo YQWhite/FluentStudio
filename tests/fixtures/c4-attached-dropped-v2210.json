@@ -1,0 +1,4477 @@
+{
+  "source": "12 frames captured read-only from the running 2.1.9 local service; names omitted; old bombCarrier metadata deliberately removed",
+  "frames": [
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 79.8,
+      "clockAt": 1794615103818,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1426.81,
+            2001.75,
+            4.34
+          ],
+          "forward": [
+            0.52,
+            0.85,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1559.93,
+            2336.51,
+            16.18
+          ],
+          "forward": [
+            -0.99,
+            -0.13,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 7,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            669.2,
+            790.62,
+            0.58
+          ],
+          "forward": [
+            -0.2,
+            -0.98,
+            0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            467.5,
+            2233.48,
+            -128.97
+          ],
+          "forward": [
+            -1,
+            -0.08,
+            0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 4,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.16,
+            2020.18,
+            -49.97
+          ],
+          "forward": [
+            -0.97,
+            0.2,
+            -0.12
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1905.37,
+            1381.59,
+            35.71
+          ],
+          "forward": [
+            -0.09,
+            1,
+            -0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -396.08,
+            2238.16,
+            -88.34
+          ],
+          "forward": [
+            -0.99,
+            -0.05,
+            0.12
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -340.45,
+            1901.72,
+            -121.57
+          ],
+          "forward": [
+            -0.76,
+            0.65,
+            0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -580.23,
+            2121.37,
+            -118.84
+          ],
+          "forward": [
+            -0.88,
+            0.24,
+            -0.41
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -570.88,
+            2227.02,
+            -121.49
+          ],
+          "forward": [
+            -0.87,
+            0.45,
+            0.19
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -570.88,
+          2227.02,
+          -81.49
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 79.4,
+      "clockAt": 1794615104233,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1405.72,
+            2046.83,
+            4.16
+          ],
+          "forward": [
+            0.54,
+            0.84,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1540.44,
+            2331.53,
+            14.7
+          ],
+          "forward": [
+            -0.99,
+            -0.15,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 5,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            639.89,
+            756.69,
+            0.82
+          ],
+          "forward": [
+            0.03,
+            -1,
+            0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            441.4,
+            2254.83,
+            -127.91
+          ],
+          "forward": [
+            -0.95,
+            -0.3,
+            0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 2,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.65,
+            2050.87,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.22,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1933.14,
+            1383.19,
+            32.98
+          ],
+          "forward": [
+            0.02,
+            1,
+            -0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -381.64,
+            2326.35,
+            -110.62
+          ],
+          "forward": [
+            -0.73,
+            -0.68,
+            -0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -351.99,
+            1915.13,
+            -124.79
+          ],
+          "forward": [
+            -0.79,
+            0.61,
+            0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -580.23,
+            2121.37,
+            -118.84
+          ],
+          "forward": [
+            -0.87,
+            0.25,
+            -0.42
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -632.14,
+            2270.85,
+            -119.7
+          ],
+          "forward": [
+            0.7,
+            -0.71,
+            0
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -632.14,
+          2270.85,
+          -79.7
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 79.2,
+      "clockAt": 1794615104440,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1403.44,
+            2072.28,
+            3.7
+          ],
+          "forward": [
+            0.56,
+            0.82,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1530.3,
+            2334.37,
+            11.3
+          ],
+          "forward": [
+            -0.99,
+            -0.15,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 5,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            626.71,
+            745.79,
+            0.9
+          ],
+          "forward": [
+            0.19,
+            -0.98,
+            0
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            426.77,
+            2263.19,
+            -127.05
+          ],
+          "forward": [
+            -0.94,
+            -0.33,
+            0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 1,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.94,
+            2056.01,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.23,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1918.86,
+            1382.88,
+            34.56
+          ],
+          "forward": [
+            -0.01,
+            1,
+            -0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -383.05,
+            2369.72,
+            -102.78
+          ],
+          "forward": [
+            0.47,
+            -0.88,
+            -0.09
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -340.51,
+            1934.52,
+            -124.97
+          ],
+          "forward": [
+            -0.83,
+            0.55,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -580.23,
+            2121.37,
+            -118.84
+          ],
+          "forward": [
+            -0.87,
+            0.25,
+            -0.42
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -661.68,
+            2301.47,
+            -116.68
+          ],
+          "forward": [
+            0.52,
+            -0.86,
+            0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -661.68,
+          2301.47,
+          -76.68
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 78.8,
+      "clockAt": 1794615104847,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1391.78,
+            2120.41,
+            2.26
+          ],
+          "forward": [
+            0.62,
+            0.79,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1506.56,
+            2336.34,
+            8.36
+          ],
+          "forward": [
+            -0.99,
+            -0.16,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 3,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            612.75,
+            707.05,
+            1
+          ],
+          "forward": [
+            0.41,
+            -0.91,
+            0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            397.27,
+            2278.57,
+            -123.25
+          ],
+          "forward": [
+            -0.96,
+            -0.29,
+            0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 0,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.92,
+            2059.41,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.24,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1932.45,
+            1382.52,
+            33.02
+          ],
+          "forward": [
+            -0.01,
+            1,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -365.39,
+            2404.09,
+            -93.67
+          ],
+          "forward": [
+            -0.72,
+            -0.69,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -341.48,
+            1937.57,
+            -125.08
+          ],
+          "forward": [
+            -0.84,
+            0.54,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -580.23,
+            2121.37,
+            -118.84
+          ],
+          "forward": [
+            -0.87,
+            0.25,
+            -0.42
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -748.33,
+            2335.12,
+            -104.83
+          ],
+          "forward": [
+            -0.97,
+            0.14,
+            0.19
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -748.33,
+          2335.12,
+          -64.83
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 78.6,
+      "clockAt": 1794615105050,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1377.76,
+            2141.44,
+            1.64
+          ],
+          "forward": [
+            0.61,
+            0.79,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1492.5,
+            2336.24,
+            7.93
+          ],
+          "forward": [
+            -0.99,
+            -0.15,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 3,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            605.11,
+            682.95,
+            1.05
+          ],
+          "forward": [
+            0.57,
+            -0.82,
+            0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            382.5,
+            2286.07,
+            -118.97
+          ],
+          "forward": [
+            -0.96,
+            -0.29,
+            0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 0,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.62,
+            2058.42,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.24,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1911.74,
+            1382.8,
+            35.34
+          ],
+          "forward": [
+            -0.03,
+            1,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -397.5,
+            2409.16,
+            -93.21
+          ],
+          "forward": [
+            -0.97,
+            0.14,
+            0.18
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -341.48,
+            1937.57,
+            -125.08
+          ],
+          "forward": [
+            -0.84,
+            0.54,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -580.23,
+            2121.37,
+            -118.84
+          ],
+          "forward": [
+            -0.87,
+            0.25,
+            -0.42
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -795.65,
+            2346.25,
+            -92.83
+          ],
+          "forward": [
+            -0.89,
+            0.39,
+            0.22
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -795.65,
+          2346.25,
+          -52.83
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 78.2,
+      "clockAt": 1794615105455,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1347.23,
+            2181.67,
+            2.13
+          ],
+          "forward": [
+            0.72,
+            0.69,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1468.1,
+            2321.22,
+            4.59
+          ],
+          "forward": [
+            -0.99,
+            -0.15,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 3,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            599.87,
+            633.01,
+            1.1
+          ],
+          "forward": [
+            0.87,
+            -0.5,
+            0
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            327.7,
+            2304.13,
+            -118.97
+          ],
+          "forward": [
+            -0.98,
+            0.19,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 0,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -63.07,
+            2058.5,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.25,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1906.34,
+            1382.92,
+            35.74
+          ],
+          "forward": [
+            -0.06,
+            1,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -489.58,
+            2419.55,
+            -91.65
+          ],
+          "forward": [
+            -0.94,
+            0.24,
+            0.24
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -341.48,
+            1937.57,
+            -125.08
+          ],
+          "forward": [
+            -0.84,
+            0.53,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -1906.34,
+            1382.92,
+            35.74
+          ],
+          "forward": [
+            -0.06,
+            1,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -889.95,
+            2361.8,
+            -64.52
+          ],
+          "forward": [
+            -0.95,
+            -0.24,
+            0.18
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -889.95,
+          2361.8,
+          -24.52
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 78,
+      "clockAt": 1794615105660,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1336.3,
+            2204.38,
+            2.33
+          ],
+          "forward": [
+            0.78,
+            0.62,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1456.46,
+            2321.51,
+            4.75
+          ],
+          "forward": [
+            -0.99,
+            -0.15,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 3,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            605.55,
+            608.45,
+            1.09
+          ],
+          "forward": [
+            0.13,
+            -0.99,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            281.65,
+            2314.74,
+            -118.97
+          ],
+          "forward": [
+            -0.99,
+            0.14,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 0,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -64.93,
+            2056.99,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.25,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1923.72,
+            1381.92,
+            33.95
+          ],
+          "forward": [
+            -0.04,
+            1,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -537.62,
+            2419.81,
+            -92.91
+          ],
+          "forward": [
+            -0.93,
+            0.26,
+            0.26
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -344.73,
+            1939.61,
+            -125.25
+          ],
+          "forward": [
+            -0.84,
+            0.53,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": true,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -1923.72,
+            1381.92,
+            33.95
+          ],
+          "forward": [
+            -0.04,
+            1,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -938.11,
+            2363.63,
+            -51.59
+          ],
+          "forward": [
+            -0.95,
+            -0.26,
+            0.17
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -938.11,
+          2363.63,
+          -11.59
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 77.6,
+      "clockAt": 1794615106065,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1309.59,
+            2246.88,
+            1.72
+          ],
+          "forward": [
+            0.74,
+            0.67,
+            -0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1431.75,
+            2326.11,
+            7.85
+          ],
+          "forward": [
+            -0.99,
+            -0.16,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 1,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            632.11,
+            565.87,
+            0.97
+          ],
+          "forward": [
+            0.01,
+            -1,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            185.21,
+            2327.11,
+            -88.76
+          ],
+          "forward": [
+            -1,
+            0.07,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 12,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -63.43,
+            2055.22,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.25,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1913.76,
+            1381.74,
+            35.04
+          ],
+          "forward": [
+            -0.04,
+            1,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -629.34,
+            2440.58,
+            -88.8
+          ],
+          "forward": [
+            -0.92,
+            0.27,
+            0.28
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -364.29,
+            1951.93,
+            -72.32
+          ],
+          "forward": [
+            -0.84,
+            0.53,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": true,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -364.29,
+            1951.93,
+            -72.32
+          ],
+          "forward": [
+            -0.85,
+            0.53,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -1035.97,
+            2361.34,
+            7.04
+          ],
+          "forward": [
+            -1,
+            0.01,
+            0
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -1035.97,
+          2361.34,
+          47.04
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 77.4,
+      "clockAt": 1794615106269,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1297.2,
+            2268.57,
+            4.08
+          ],
+          "forward": [
+            0.6,
+            0.8,
+            0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1418.19,
+            2329.04,
+            9.18
+          ],
+          "forward": [
+            -0.99,
+            0.14,
+            -0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 1,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            643.71,
+            543.34,
+            0.92
+          ],
+          "forward": [
+            -0.04,
+            -1,
+            -0.01
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            136.34,
+            2331.37,
+            -57.97
+          ],
+          "forward": [
+            -1,
+            0.07,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 12,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -63.86,
+            2052.13,
+            -49.89
+          ],
+          "forward": [
+            -0.96,
+            -0.25,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1929.55,
+            1381.12,
+            33.24
+          ],
+          "forward": [
+            -0.02,
+            1,
+            -0.06
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -670.75,
+            2464.15,
+            -84.74
+          ],
+          "forward": [
+            -0.92,
+            0.26,
+            0.29
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -359.11,
+            1948.65,
+            -76.11
+          ],
+          "forward": [
+            -0.84,
+            0.53,
+            0.08
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -359.11,
+            1948.65,
+            -76.11
+          ],
+          "forward": [
+            -0.84,
+            0.54,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -1085.26,
+            2355.19,
+            1.5
+          ],
+          "forward": [
+            -0.97,
+            -0.24,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -1085.26,
+          2355.19,
+          41.5
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 77,
+      "clockAt": 1794615106674,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1276.75,
+            2277.51,
+            5.47
+          ],
+          "forward": [
+            0.27,
+            0.96,
+            0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1374.62,
+            2359.72,
+            20.41
+          ],
+          "forward": [
+            -0.98,
+            -0.21,
+            -0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 1,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            656.77,
+            479.65,
+            0.89
+          ],
+          "forward": [
+            -0.29,
+            -0.96,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            103,
+            2345.78,
+            -37.41
+          ],
+          "forward": [
+            -0.53,
+            0.82,
+            -0.22
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 12,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -65.2,
+            2068.47,
+            -49.97
+          ],
+          "forward": [
+            -0.96,
+            -0.24,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1952.24,
+            1383.17,
+            30.88
+          ],
+          "forward": [
+            0.04,
+            1,
+            -0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -757.32,
+            2507.62,
+            -81.83
+          ],
+          "forward": [
+            -0.93,
+            -0.26,
+            0.26
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -348.59,
+            1968.32,
+            -126.41
+          ],
+          "forward": [
+            -0.81,
+            0.58,
+            0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -1172.39,
+            2321.47,
+            9.58
+          ],
+          "forward": [
+            -0.85,
+            -0.53,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -1172.39,
+            2321.47,
+            9.58
+          ],
+          "forward": [
+            -0.85,
+            -0.53,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -1172.39,
+          2321.47,
+          49.58
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 76.8,
+      "clockAt": 1794615106879,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1274.46,
+            2277.94,
+            5.55
+          ],
+          "forward": [
+            0.23,
+            0.97,
+            0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1348.87,
+            2382.04,
+            30.8
+          ],
+          "forward": [
+            -0.97,
+            -0.21,
+            -0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 1,
+              "reserve": 2
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            668.42,
+            434.46,
+            0.85
+          ],
+          "forward": [
+            -0.44,
+            -0.9,
+            -0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            91.64,
+            2349.56,
+            -29.47
+          ],
+          "forward": [
+            -0.42,
+            0.88,
+            -0.22
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 12,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -70.37,
+            2068.05,
+            -49.97
+          ],
+          "forward": [
+            -0.96,
+            -0.23,
+            -0.15
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1955.86,
+            1407.12,
+            31.55
+          ],
+          "forward": [
+            0.05,
+            1,
+            -0.02
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -800.82,
+            2530.65,
+            -62.53
+          ],
+          "forward": [
+            -0.54,
+            -0.84,
+            0.05
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -353.05,
+            2008.38,
+            -127.02
+          ],
+          "forward": [
+            -0.82,
+            0.57,
+            0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -353.05,
+            2008.38,
+            -127.02
+          ],
+          "forward": [
+            -0.82,
+            0.57,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -1205.45,
+            2289.67,
+            6.93
+          ],
+          "forward": [
+            -0.84,
+            -0.55,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -1205.45,
+          2289.67,
+          46.93
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    },
+    {
+      "map": "de_dust2",
+      "round": 1,
+      "phase": "live",
+      "roundState": "live",
+      "providerId": "76561199999999911",
+      "countdown": 76.4,
+      "clockAt": 1794615107289,
+      "observed": "76561199999999902",
+      "score": {
+        "CT": 0,
+        "T": 0
+      },
+      "players": [
+        {
+          "id": "76561199999999909",
+          "slot": 0,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -1266.49,
+            2296.45,
+            7.56
+          ],
+          "forward": [
+            -0.01,
+            1,
+            0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "elite",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 30,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999906",
+          "slot": 1,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            1335.68,
+            2318.52,
+            19.79
+          ],
+          "forward": [
+            -0.99,
+            -0.1,
+            -0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_karambit",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": false,
+              "ammo": 12,
+              "reserve": 1
+            },
+            {
+              "id": "weapon_2",
+              "name": "flashbang",
+              "type": "Grenade",
+              "active": false,
+              "ammo": 0,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999901",
+          "slot": 2,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            679.51,
+            339.3,
+            0.84
+          ],
+          "forward": [
+            -0.78,
+            -0.63,
+            0
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_flip",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999910",
+          "slot": 3,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            52.05,
+            2336.43,
+            -29.47
+          ],
+          "forward": [
+            -0.32,
+            0.92,
+            -0.22
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 12,
+              "reserve": 1
+            }
+          ]
+        },
+        {
+          "id": "76561199999999908",
+          "slot": 4,
+          "team": "CT",
+          "hp": 100,
+          "position": [
+            -117.45,
+            2068.06,
+            -49.97
+          ],
+          "forward": [
+            -0.9,
+            -0.36,
+            -0.26
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "usp_silencer",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 11,
+              "reserve": 2
+            }
+          ]
+        },
+        {
+          "id": "76561199999999905",
+          "slot": 5,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -1958.55,
+            1448.75,
+            32.9
+          ],
+          "forward": [
+            0.08,
+            1,
+            -0.03
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_skeleton",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999907",
+          "slot": 6,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -895.36,
+            2529.97,
+            -26.84
+          ],
+          "forward": [
+            0.84,
+            -0.52,
+            -0.17
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999904",
+          "slot": 7,
+          "team": "T",
+          "hp": 100,
+          "position": [
+            -370.06,
+            2104.2,
+            -128.65
+          ],
+          "forward": [
+            -0.83,
+            0.55,
+            0.07
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_butterfly",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            }
+          ]
+        },
+        {
+          "id": "76561199999999903",
+          "slot": 8,
+          "team": "T",
+          "hp": 0,
+          "position": [
+            -370.06,
+            2104.2,
+            -128.65
+          ],
+          "forward": [
+            -0.83,
+            0.55,
+            0
+          ],
+          "weapons": []
+        },
+        {
+          "id": "76561199999999902",
+          "slot": 9,
+          "team": "T",
+          "hp": 83,
+          "position": [
+            -1250.51,
+            2219.95,
+            3.56
+          ],
+          "forward": [
+            0.09,
+            -0.99,
+            -0.04
+          ],
+          "weapons": [
+            {
+              "id": "weapon_0",
+              "name": "knife_m9_bayonet",
+              "type": "Knife",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            },
+            {
+              "id": "weapon_1",
+              "name": "glock",
+              "type": "Pistol",
+              "active": true,
+              "ammo": 20,
+              "reserve": 3
+            },
+            {
+              "id": "weapon_2",
+              "name": "c4",
+              "type": "C4",
+              "active": false,
+              "ammo": 0,
+              "reserve": 0
+            }
+          ]
+        }
+      ],
+      "bomb": {
+        "state": "dropped",
+        "position": [
+          -1250.51,
+          2219.95,
+          43.56
+        ],
+        "countdown": 0,
+        "player": "76561199999999902",
+        "explosionEndsAt": 0,
+        "explosionDuration": 40,
+        "explosionEstimated": true
+      }
+    }
+  ]
+}
