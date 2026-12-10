@@ -18,4 +18,4 @@ npm run export:delivery
 
 `npm run package` 已指向受保护构建。2.2.1 的同一个管理 Studio 常驻，登录/兑换不计时，只有手动开启总开关才创建服务器租约。管理资源单独在本机加密，HUD 专用代码通过云端独立密钥授权；后台同步周期为 2 秒。`npm run dev` 是维护用本地开发环境，明确返回 development 标记；正式 EXE 始终使用服务器授权，禁用环境变量绕过。
 
-不要分发本目录或 build-online 中间产物。只把上一级“客户端”整个目录发给使用者。原项目说明保留在 README.md，历史界面文档保留在 docs。
+不要分发本目录或 build-online 中间产物。只把上一级“客户端”整个目录发给使用者。原项目说明已归档至 [开发历史](docs/DEVELOPMENT-HISTORY.md)。
