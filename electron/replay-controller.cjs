@@ -15,6 +15,7 @@ const defaults = { gotvDelay: 5, pre: 3, post: 2, ndiName: '', retentionRounds: 
 const maxClipMs = 18000, minLeadMs = 1600, minSwitchMs = 250, clusterGapMs = 2500;
 const handoffTailMs = 120, handoffLeadMs = 310;
 const maxRetainedClips = 256;
+const returnLeadMs = 550;
 const steam = id => typeof id === 'string' && /^7656119\d{10}$/.test(id);
 const uuid = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id);
 const clamp = (x, a, b, fallback) => Number.isFinite(x) ? Math.min(b, Math.max(a, Math.round(x * 10) / 10)) : fallback;
@@ -72,7 +73,7 @@ function nativeWorker(binary, onEvent) {
 
 function createReplayController({ role, dataDir, identity, isOnAir, service, binary, ffmpeg, ffprobe, gsiInstaller, notify,
   launcher = nativeWorker, encodeMedia, lanOptions = {}, clientVersion = '', autoDiscover = true,
-  rendezvous, p2pDirectory, startP2p = startReplayP2p, ndiConfig = process.env.ProgramData && path.join(process.env.ProgramData, 'NDI', 'ndi-config.v1.json') }) {
+  rendezvous, p2pDirectory, startP2p = startReplayP2p, prepareStinger, ndiConfig = process.env.ProgramData && path.join(process.env.ProgramData, 'NDI', 'ndi-config.v1.json') }) {
   const settingsPath = path.join(dataDir, 'replay-control.json');
   let config = defaults, currentFrame, previous, peerReady = false, synchronized = false, obsConnected = false, obsReady = false,
     gsiInstalling = false, gsiAutoScan, obsRestartRequired = false, version = '', enabled = false, busy = '', error = '', notice = '', ndiName = '', playback, prepared = false,
@@ -105,7 +106,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   }
   const player = mediaEnabled ? createReplayPlayer(() => {
     if (playback) send({ type: 'ended', id: playback });
-    void restore();
+    // 主机确认切回后才发 stop；即使转场失败，也保留最后一帧等待重试。
   }, issue => {
     fail(issue);
     send({ type: 'ended', failed: true });
@@ -203,28 +204,27 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     const { encodeReplay, joinReplay } = encodeMedia || require('./replay-encode.cjs');
     const file = path.join(mediaRoot, crypto.randomUUID() + '.mp4');
     const controller = new AbortController();
-    const singles = segments.length > 1 ? segments.map(clip => enqueueReplay([clip], priority)) : [];
+    const singles = segments.length > 1 ? segments.map(clip => cachedReplays.get(clip.id)) : [];
     const raw = segments.map(clip => ({ file: clip.file, tailMs: clip.milliseconds, endOffsetMs: clip.endOffsetMs }));
     const start = async () => {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]);
       signal.throwIfAborted();
-      if (singles.length) {
+      if (singles.length && singles.every(item => item?.ready)) {
         try {
           const parts = await Promise.all(singles.map(async item => ({ file: item.file, durationMs: (await item.result)[0] })));
-          return await joinReplay({ ffmpeg, ffprobe, segments: parts, output: file, signal });
+          return await joinReplay({ ffmpeg, ffprobe, segments: parts, output: file, signal, fast: true });
         } catch {
           signal.throwIfAborted();
         }
       }
-      return await encodeReplay({ ffmpeg, ffprobe, segments: raw, output: file, signal });
+      return await encodeReplay({ ffmpeg, ffprobe, segments: raw, output: file, signal, fast: true });
     };
-    // Serialize the heavy encodes while recording. A requested round can join
-    // as soon as its own clips are ready, ahead of unrelated background jobs.
+    // 整回合优先一次编码；已有完整单片缓存时才直接拼接，避免先分段编码再合并。
     const result = segments.length > 1 && priority ? start() : encodeQueue.then(start);
     if (!(segments.length > 1 && priority)) encodeQueue = result.catch(() => {});
-    const entry = { key, file, controller, result, segments };
+    const entry = { key, file, controller, result, segments, ready: false };
     cachedReplays.set(key, entry);
-    void result.catch(() => { if (cachedReplays.get(key) === entry) cachedReplays.delete(key); });
+    void result.then(() => { entry.ready = true; }, () => { if (cachedReplays.get(key) === entry) cachedReplays.delete(key); });
     return entry;
   }
   function folderFor(roundId) {
@@ -716,7 +716,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
         const segment = { ...clip, file: result.file, marks, endOffsetMs: Math.max(0, savedAt - item.cutAt) };
         replayFiles.set(clip.id, segment);
         if (replayFiles.size > maxRetainedClips) replayFiles.delete(replayFiles.keys().next().value);
-        enqueueReplay([segment]);
+        if (shots.length === 1) enqueueReplay([segment]);
         send({ type: 'clip', clip });
       }
     } catch (issue) { fail(issue); send({ type: 'fault', message: errorText(issue) }); }
@@ -958,16 +958,20 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   async function endMain(stopReplay) {
     if (!playback) return;
     const current = playback; playback = undefined; clearTimeout(current.timer);
-    transport = undefined;
     endingPlayback = true;
+    changed();
     try {
-      try { await worker.call('return'); } catch (issue) { fail(issue); }
+      // 取消可能发生在切入转场中，必须等它完成后再请求切回。
+      await current.switching?.catch(() => {});
+      try { await worker.call('return', { transitions: !!prepareStinger && !!current.switching }); }
+      catch (issue) { fail(issue); if (current.switching && lan.status().paired) { playback = current; return; } }
       if (stopReplay && lan.status().paired) await request('stop').catch(fail);
-    } finally { endingPlayback = false; changed(); }
+    } finally { if (!playback) transport = undefined; endingPlayback = false; changed(); }
   }
   function scheduleEnd(current, remaining) {
     clearTimeout(current.timer);
-    current.timer = after(() => void endMain(true), Math.max(0, remaining) + 2000);
+    // Give the return transition time to cover the last replay frame.
+    current.timer = after(() => void endMain(true), Math.max(0, remaining - (current.transition ? returnLeadMs : 0)));
   }
   // 先让副机准备素材并预留 NDI 连接时间，再切主机场景并发出播放指令。等待期间允许停止。
   async function playTimeline(current, queue) {
@@ -981,11 +985,9 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     })) : [];
     transport = { durationMs, positionMs: 0, rate: 1, playing: false, kills };
     changed();
-    await sleep(350);
-    if (playback !== current) return;
-    await worker.call('switch', { ndiName: selectedNdiName() });
+    const switched = await (current.switching = worker.call('switch', { ndiName: selectedNdiName(), transitions: !!prepareStinger }));
+    current.transition = switched?.transition === true;
     if (playback !== current) {
-      await worker.call('return').catch(fail);
       return;
     }
     await request('play-timeline', undefined, { onSent: id => { current.playId = id; } });
@@ -997,9 +999,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   async function playClip(current, clip, first) {
     const result = await request('prepare', clip, { sequence: current.sequence || undefined });
     if (first) {
-      await sleep(350); // Give the NDI receiver a moment to open the sender.
       if (playback !== current) return;
-      await worker.call('switch', { ndiName: selectedNdiName() });
+      await (current.switching = worker.call('switch', { ndiName: selectedNdiName(), transitions: !!prepareStinger }));
     }
     if (playback !== current) return;
     let playId;
@@ -1022,6 +1023,10 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   async function setup() {
     if (playback || prepared || sequencePlayback || endingPlayback || armedSince) throw new Error('请先结束当前录制或回放');
     obsConnected = obsReady = false;
+    if (role === 'main' && prepareStinger) {
+      const file = await prepareStinger(dataDir);
+      await worker.call('install-transitions', { file });
+    }
     await worker.call('connect', { launch: true });
     obsConnected = true;
     changed();

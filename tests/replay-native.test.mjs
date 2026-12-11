@@ -19,6 +19,8 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
   let proc;
   const calls = [], scenes = [], events = [];
   const inputs = new Map(), inputTracks = new Map(), monitorOnly = new Set(), muted = new Set();
+  const overrides = new Map();
+  let transitionFinished = false, videoFinished = false;
   let active = 'Match live', buffering = false, announced = false;
   let bufferAvailable = false, mode = 'Simple', recordingType = 'Stream';
   const parameters = new Map([['SimpleOutput/RecRB', 'false'], ['SimpleOutput/RecRBTime', '10']]);
@@ -36,6 +38,12 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
     await fs.mkdir(config, { recursive: true });
     await fs.writeFile(path.join(config, 'config.json'), JSON.stringify({ server_port: server.address().port, server_password: 'fixture' }));
     await fs.writeFile(recording, 'fixture');
+    const collection = path.join(tmp, 'obs-studio/basic/scenes');
+    await fs.mkdir(collection, { recursive: true });
+    await fs.writeFile(path.join(tmp, 'obs-studio/user.ini'), '[Basic]\nSceneCollectionFile=fixture.json\n');
+    const sceneFile = path.join(collection, 'fixture.json');
+    const original = { name: 'Fixture', current_scene: 'Match live', transitions: [{ name: 'Custom fade', id: 'fade_transition', settings: {} }] };
+    await fs.writeFile(sceneFile, JSON.stringify(original));
     let identified = false, connections = 0;
     server.on('connection', socket => {
       const attempt = ++connections;
@@ -46,7 +54,7 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
       socket.on('message', raw => {
         const { op, d } = JSON.parse(raw);
         if (op === 1) {
-          identified = d.authentication === auth(auth('fixturesalt') + 'challenge') && d.eventSubscriptions === 320;
+          identified = d.authentication === auth(auth('fixturesalt') + 'challenge') && d.eventSubscriptions === 336;
           send(identified ? 2 : 0, {});
           return;
         }
@@ -95,7 +103,27 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
           case 'GetSceneItemId': responseData = { sceneItemId: 1 }; break;
           case 'GetSourceFilterList': responseData = { filters: [] }; break;
           case 'GetVideoSettings': responseData = { baseWidth: 1920, baseHeight: 1080 }; break;
-          case 'SetCurrentProgramScene': active = data.sceneName; break;
+          case 'GetSceneSceneTransitionOverride':
+            responseData = overrides.get(data.sceneName) || { transitionName: null, transitionDuration: null };
+            break;
+          case 'SetSceneSceneTransitionOverride':
+            overrides.set(data.sceneName, { transitionName: data.transitionName, transitionDuration: data.transitionDuration });
+            break;
+          case 'SetCurrentProgramScene': {
+            active = data.sceneName;
+            const transition = overrides.get(active)?.transitionName;
+            if (transition) {
+              transitionFinished = videoFinished = false;
+              event('SceneTransitionVideoEnded', { transitionName: 'Unrelated transition' });
+              event('SceneTransitionEnded', { transitionName: transition });
+              transitionFinished = true;
+              setTimeout(() => {
+                videoFinished = true;
+                if (socket.readyState === 1) event('SceneTransitionVideoEnded', { transitionName: transition });
+              }, 120);
+            }
+            break;
+          }
           case 'GetCurrentProgramScene': responseData = { sceneName: active }; break;
           case 'GetReplayBufferStatus': responseData = { outputActive: buffering }; break;
           case 'GetProfileParameter':
@@ -138,9 +166,23 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
     assert.ok(identified);
     assert.equal(connections, 5);
     assert.ok(!events.includes('disconnected'), 'Incomplete connection attempts must not affect the client state');
+    await task('install-transitions', { file: recording });
+    const installed = JSON.parse(await fs.readFile(sceneFile, 'utf8'));
+    assert.deepEqual(installed.transitions[0], original.transitions[0]);
+    assert.equal(installed.transitions.length, 3);
+    assert.equal(installed.transitions[1].settings.transition_point, 750);
+    assert.equal(installed.transitions[1].settings.preload, true);
+    assert.equal(installed.transitions[2].settings.switch_point, 23);
+    assert.equal(installed.transitions[2].settings.color, 4291940817);
+    assert.deepEqual(JSON.parse(await fs.readFile(sceneFile + '.fluent-replay.bak', 'utf8')), original);
+    await task('install-transitions', { file: recording });
+    assert.deepEqual(JSON.parse(await fs.readFile(sceneFile, 'utf8')), installed);
     await task('setup-main', { ndiName: ndi });
     assert.equal(inputs.get(receiver).settings.ndi_audio, true);
     assert.equal(inputs.get(receiver).settings.ndi_behavior, 0);
+    assert.equal(inputs.get(receiver).settings.ndi_bw_mode, 1);
+    assert.equal(inputs.get(receiver).settings.latency, 2);
+    assert.equal(inputs.get(receiver).settings.ndi_framesync, false);
     await assert.rejects(task('switch', { ndiName: ndi }), /已保持直播场景/);
     assert.equal(active, 'Match live');
     announced = true;
@@ -149,6 +191,16 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
     assert.equal(calls.findLast(x => x.requestType === 'SetInputSettings').requestData.inputSettings.ndi_source_name, ndi.toUpperCase());
     await task('return');
     assert.equal(active, 'Match live');
+    const custom = { transitionName: 'Custom fade', transitionDuration: 900 };
+    overrides.set('Match live', custom);
+    assert.deepEqual(await task('switch', { ndiName: ndi, transitions: true }), { transition: true });
+    assert.equal(transitionFinished, true);
+    assert.equal(videoFinished, true, 'The stinger cut point must not complete playback preparation');
+    assert.deepEqual(overrides.get(receive), { transitionName: null, transitionDuration: null });
+    await task('return', { transitions: true });
+    assert.equal(videoFinished, true);
+    assert.equal(active, 'Match live');
+    assert.deepEqual(overrides.get('Match live'), custom);
     await task('setup-replay', { ndiName: 'FluentReplay-TEST-PC', url: 'http://127.0.0.1:3209/overlay?layer=replay' });
     assert.equal(inputs.get(camera).settings.capture_audio, true);
     assert.equal(inputs.get(camera).settings.capture_cursor, false);

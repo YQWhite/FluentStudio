@@ -15,6 +15,28 @@ const replayModule = require.resolve('../electron/replay-encode.cjs');
 const available = [ffmpeg, ffprobe].every(binary =>
   childProcess.spawnSync(binary, ['-version'], { stdio: 'ignore', windowsHide: true }).status === 0);
 
+test('fast replay emits a single 720p30 timeline with synchronized audio and bounded size', {
+  skip: !available && 'FFmpeg and FFprobe must be on PATH', timeout: 30000,
+}, async t => {
+  const { encodeReplay } = await import('../electron/replay-encode.cjs');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'fluent-fast-replay-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const input = path.join(dir, 'source.mkv'), output = path.join(dir, 'fast.mp4');
+  await ff(['-f', 'lavfi', '-i', 'testsrc2=s=1920x1080:r=60:d=2',
+    '-f', 'lavfi', '-i', 'sine=frequency=500:r=48000:d=2', '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'pcm_s16le', input]);
+  const durations = await encodeReplay({ ffmpeg, ffprobe, fast: true, output,
+    segments: [{ file: input, tailMs: 700, endOffsetMs: 900 }, { file: input, tailMs: 900 }] });
+  assert.deepEqual(durations, [700, 900]);
+  const { streams } = await inspect(output, ['-show_streams']);
+  assert.deepEqual(streams.map(stream => stream.codec_name), ['h264', 'aac']);
+  assert.equal(streams[0].width, 1280);
+  assert.equal(streams[0].height, 720);
+  assert.equal(streams[0].avg_frame_rate, '30/1');
+  assert.equal(Number(streams[0].nb_frames), 48);
+  assert.equal(Number(streams[1].duration_ts), 76800);
+  assert.ok((await fs.stat(output)).size < (await fs.stat(input)).size / 2);
+});
+
 async function ff(args) {
   const { stdout } = await execFile(ffmpeg, ['-v', 'error', '-nostdin', ...args], {
     windowsHide: true, encoding: 'buffer', maxBuffer: 4 * 1024 * 1024,

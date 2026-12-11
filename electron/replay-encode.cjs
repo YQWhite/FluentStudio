@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const sampleRate = 48000;
+const fastEncoders = new Map();
 
 function run(binary, args, signal, capture = false) {
   signal?.throwIfAborted();
@@ -144,7 +145,7 @@ function buildTimeline(clips, fps, width, height) {
   return { inputs, filter: filters.join(';\n'), durations, totalFrames };
 }
 
-function encoders(width, height, fps) {
+function encoders(width, height, fps, fast) {
   const bitrate = String(Math.max(1000000, Math.round(width * height * fps * 0.12)));
   const hardware = process.platform === 'win32' ? [
     ['-c:v', 'h264_nvenc', '-preset', 'p2', '-b:v', bitrate],
@@ -153,7 +154,7 @@ function encoders(width, height, fps) {
     ['-c:v', 'h264_mf', '-hw_encoding', '1', '-b:v', bitrate],
   ] : [];
   const software = [
-    ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-threads:v', '6'],
+    ['-c:v', 'libx264', '-preset', fast ? 'ultrafast' : 'veryfast', '-crf', fast ? '25' : '20', '-threads:v', '6'],
     ['-c:v', 'libopenh264', '-b:v', bitrate],
   ];
   if (process.platform === 'win32') software.push(['-c:v', 'h264_mf', '-b:v', bitrate]);
@@ -161,7 +162,7 @@ function encoders(width, height, fps) {
 }
 
 // 同一录制文件可提供多个剪辑区间，只探测一次。优先尝试硬编，输出须通过帧数和音频时长校验。
-async function encodeReplay({ ffmpeg, ffprobe, segments, output, signal }) {
+async function encodeReplay({ ffmpeg, ffprobe, segments, output, signal, fast = false }) {
   signal?.throwIfAborted();
   if (!Array.isArray(segments) || !segments.length) throw new TypeError('Replay needs at least one clip');
   for (const segment of segments) {
@@ -178,9 +179,9 @@ async function encodeReplay({ ffmpeg, ffprobe, segments, output, signal }) {
     if (!sources.has(localFile)) sources.set(localFile, inspectClip(ffprobe, localFile, signal));
     return { ...await sources.get(localFile), tailMs, endOffsetMs };
   }));
-  const fps = Math.min(60, Math.max(1, Math.round(Math.max(...clips.map(clip => clip.rate)))));
-  const width = Math.max(2, clips[0].width & ~1);
-  const height = Math.max(2, clips[0].height & ~1);
+  const fps = fast ? 30 : Math.min(60, Math.max(1, Math.round(Math.max(...clips.map(clip => clip.rate)))));
+  const width = fast ? 1280 : Math.max(2, clips[0].width & ~1);
+  const height = fast ? 720 : Math.max(2, clips[0].height & ~1);
   const { inputs, filter, durations, totalFrames } = buildTimeline(clips, fps, width, height);
 
   const destination = path.resolve(output);
@@ -191,14 +192,17 @@ async function encodeReplay({ ffmpeg, ffprobe, segments, output, signal }) {
     const encoded = path.join(temporary, 'replay.mp4');
     await fs.writeFile(graph, filter, { signal });
     const failures = [];
-    for (const encoder of encoders(width, height, fps)) {
+    const choices = encoders(width, height, fps, fast);
+    const preferred = fast && fastEncoders.get(ffmpeg);
+    if (preferred) choices.sort((a,b) => Number(b[1] === preferred) - Number(a[1] === preferred));
+    for (const encoder of choices) {
       try {
         await run(ffmpeg, [
           '-hide_banner', '-loglevel', 'error', '-nostdin', '-xerror', '-y', '-filter_complex_threads', '2',
           ...inputs, '-filter_complex_script', graph, '-map', '[video]', '-map', '[audio]',
           '-map_metadata', '-1', '-map_chapters', '-1', '-r:v', String(fps),
           '-fps_mode:v', 'cfr', '-pix_fmt', 'yuv420p',
-          ...encoder, '-bf', '0', '-g', String(fps * 2), '-c:a', 'aac', '-b:a', '192k',
+          ...encoder, '-bf', '0', '-g', String(fps * (fast ? 1 : 2)), '-c:a', 'aac', '-b:a', fast ? '128k' : '192k',
           '-video_track_timescale', String(fps * 1000), '-movie_timescale', String(fps * sampleRate),
           '-movflags', '+faststart', '-f', 'mp4', encoded,
         ], signal);
@@ -220,6 +224,7 @@ async function encodeReplay({ ffmpeg, ffprobe, segments, output, signal }) {
       }
       signal?.throwIfAborted();
       await fs.rename(encoded, destination);
+      if (fast) fastEncoders.set(ffmpeg, encoder[1]);
       return durations;
     }
     throw new Error(`Could not encode H.264/AAC replay MP4.\n${failures.join('\n')}`);
@@ -262,7 +267,7 @@ function concatFileLine(file) {
 }
 
 // 已准备片段须共享同一视频编码参数和时基，满足条件时可直接拼接视频流，只重编码音频。
-async function joinReplay({ ffmpeg, ffprobe, segments, output, signal }) {
+async function joinReplay({ ffmpeg, ffprobe, segments, output, signal, fast = false }) {
   signal?.throwIfAborted();
   if (!Array.isArray(segments) || !segments.length) throw new TypeError('Replay needs at least one clip');
   for (const segment of segments) {
@@ -326,7 +331,7 @@ async function joinReplay({ ffmpeg, ffprobe, segments, output, signal }) {
         '-hide_banner', '-loglevel', 'error', '-nostdin', '-xerror', '-y', '-filter_complex_threads', '2', '-copyts',
         '-f', 'concat', '-safe', '0', '-auto_convert', '0', '-protocol_whitelist', 'file', '-an', '-i', playlist,
         ...audioInputs, '-filter_complex_script', graph, '-map', '0:v:0', '-map', '[audio]',
-        '-map_metadata', '-1', '-map_chapters', '-1', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
+        '-map_metadata', '-1', '-map_chapters', '-1', '-c:v', 'copy', '-c:a', 'aac', '-b:a', fast ? '128k' : '192k',
         '-avoid_negative_ts', 'disabled',
         '-video_track_timescale', String(fps * 1000), '-movie_timescale', String(fps * sampleRate),
         '-movflags', '+faststart', '-f', 'mp4', joined,

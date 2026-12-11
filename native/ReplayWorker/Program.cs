@@ -16,6 +16,7 @@ const string Transport = "Fluent · Replay Player";
 const string Camera = "Fluent · CS2 Capture";
 const string Hud = "Fluent · Replay HUD";
 const string Ndi = "Fluent · Replay Receiver";
+const int ReplayWidth = 1280, ReplayHeight = 720;
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = new UTF8Encoding(false);
 var gate = new object();
@@ -57,10 +58,46 @@ while (await Console.In.ReadLineAsync() is { } line)
             var slot = input["slot"]!.GetValue<int>();
             output = GameKeys.Select(slot);
         }
+        else if (action == "install-transitions")
+        {
+            ReplayTransitions.Install(input["file"]!.GetValue<string>());
+        }
         else
         {
             var client = obs ?? throw new InvalidOperationException("请先连接本机 OBS");
             Task<JsonNode> Call(string name, object? data = null) => client.Call(name, data, token);
+            async Task<bool> SwitchWithTransition(string scene, string name, int duration, bool enabled)
+            {
+                if (!enabled)
+                {
+                    await Call("SetCurrentProgramScene", new { sceneName = scene });
+                    return false;
+                }
+                var prior = await Call("GetSceneSceneTransitionOverride", new { sceneName = scene });
+                await Call("SetSceneSceneTransitionOverride", new { sceneName = scene, transitionName = name, transitionDuration = duration });
+                using var wait = CancellationTokenSource.CreateLinkedTokenSource(token);
+                wait.CancelAfter(duration + 450);
+                // Stinger 的 Ended 只是切点，VideoEnded 才代表视频完全播完。
+                var ended = client.NextEvent("SceneTransitionVideoEnded", wait.Token,
+                    data => data["transitionName"]?.GetValue<string>() == name);
+                try
+                {
+                    await Call("SetCurrentProgramScene", new { sceneName = scene });
+                    try { await ended; }
+                    catch (OperationCanceledException) when (!token.IsCancellationRequested) {}
+                    if (SceneName(await Call("GetCurrentProgramScene")) != scene)
+                        throw new InvalidOperationException("OBS 未完成场景切换，已保留回放画面，请重试。");
+                }
+                finally
+                {
+                    wait.Cancel();
+                    try { await ended; } catch (OperationCanceledException) {}
+                    await Call("SetSceneSceneTransitionOverride", new { sceneName = scene,
+                        transitionName = prior["transitionName"]?.GetValue<string>(),
+                        transitionDuration = prior["transitionDuration"]?.GetValue<int>() is >= 50 and var old ? old : (int?)null });
+                }
+                return true;
+            }
             async Task<bool?> BufferActive()
             {
                 try { return (await Call("GetReplayBufferStatus"))["outputActive"]!.GetValue<bool>(); }
@@ -199,7 +236,7 @@ while (await Console.In.ReadLineAsync() is { } line)
                         throw new InvalidOperationException("主机 OBS 未加载 DistroAV 的 NDI 输入源。请检查回放组件，安装后重新打开 OBS。");
                     await Scene(Receive);
                     // Connect before the replay scene goes on air so short clips keep their opening audio.
-                    await Input(Receive, Ndi, "ndi_source", new { ndi_source_name = ndiName, ndi_audio = true, ndi_behavior = 0 });
+                    await Input(Receive, Ndi, "ndi_source", new { ndi_source_name = ndiName, ndi_audio = true, ndi_behavior = 0, ndi_bw_mode = 1, latency = 2, ndi_framesync = false });
                     await EnsureAudioOutput(Ndi);
                     await Fit(Receive, Ndi, await Call("GetVideoSettings"));
                     break;
@@ -230,7 +267,7 @@ while (await Console.In.ReadLineAsync() is { } line)
                     if (playerUrl != null)
                     {
                         await Input(Replay, Transport, "browser_source", new { url = playerUrl,
-                            width = video["baseWidth"]!.GetValue<int>(), height = video["baseHeight"]!.GetValue<int>(),
+                            width = ReplayWidth, height = ReplayHeight, fps = 30, fps_custom = true,
                             reroute_audio = true, shutdown = false, restart_when_active = false });
                         await Fit(Replay, Transport, video);
                         await EnsureAudioOutput(Transport);
@@ -369,14 +406,16 @@ while (await Console.In.ReadLineAsync() is { } line)
                         if (discovered == null) await Task.Delay(250, token);
                     }
                     if (discovered == null) throw new InvalidOperationException("主机 OBS 未发现副机 NDI 视频源，已保持直播场景");
-                    await Call("SetInputSettings", new { inputName = Ndi, inputSettings = new { ndi_source_name = discovered }, overlay = true });
+                    await Call("SetInputSettings", new { inputName = Ndi, inputSettings = new { ndi_source_name = discovered, ndi_bw_mode = 1, latency = 2, ndi_framesync = false }, overlay = true });
                     var current = await Call("GetCurrentProgramScene");
                     var previous = SceneName(current);
                     if (previous != Receive)
                     {
                         if (string.IsNullOrEmpty(previous)) throw new InvalidOperationException("OBS 当前节目场景未知");
-                        await Call("SetCurrentProgramScene", new { sceneName = Receive });
                         returnScene = previous;
+                        var transition = await SwitchWithTransition(Receive, ReplayTransitions.EnterName, ReplayTransitions.EnterMs,
+                            input["transitions"]?.GetValue<bool>() == true);
+                        output = new { transition };
                     }
                     break;
                 case "return":
@@ -384,7 +423,8 @@ while (await Console.In.ReadLineAsync() is { } line)
                     {
                         var active = await Call("GetCurrentProgramScene");
                         if (SceneName(active) == Receive)
-                            await Call("SetCurrentProgramScene", new { sceneName = sceneToRestore });
+                            await SwitchWithTransition(sceneToRestore, ReplayTransitions.ReturnName, ReplayTransitions.ReturnMs,
+                                input["transitions"]?.GetValue<bool>() == true);
                         returnScene = null;
                     }
                     break;
@@ -414,7 +454,7 @@ sealed class Obs : IAsyncDisposable
     readonly CancellationTokenSource lifetime = new();
     readonly Channel<JsonNode> responses = Channel.CreateUnbounded<JsonNode>();
     readonly object gate = new();
-    readonly Dictionary<string, TaskCompletionSource<JsonNode>> waiters = new();
+    readonly Dictionary<string, (TaskCompletionSource<JsonNode> Completion, Func<JsonNode, bool>? Match)> waiters = new();
     Action<string, JsonNode>? observer;
     bool disconnected;
 
@@ -427,7 +467,7 @@ sealed class Obs : IAsyncDisposable
             var hello = await obs.Read(token);
             if (hello["op"]?.GetValue<int>() != 0) throw new InvalidOperationException("OBS WebSocket 协议版本不支持");
             string Hash(string value) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
-            var data = new Dictionary<string, object> { ["rpcVersion"] = 1, ["eventSubscriptions"] = 320 };
+            var data = new Dictionary<string, object> { ["rpcVersion"] = 1, ["eventSubscriptions"] = 336 };
             if (hello["d"]?["authentication"] is JsonNode auth)
                 data["authentication"] = Hash(Hash(password + auth["salt"]!.GetValue<string>()) + auth["challenge"]!.GetValue<string>());
             await obs.Send(new { op = 1, d = data }, token);
@@ -449,7 +489,11 @@ sealed class Obs : IAsyncDisposable
                 else if (next["op"]?.GetValue<int>() == 5 && data["eventType"]?.GetValue<string>() is { } name)
                 {
                     var payload = data["eventData"] ?? new JsonObject();
-                    lock (gate) if (waiters.Remove(name, out var pending)) pending.TrySetResult(payload);
+                    lock (gate) if (waiters.TryGetValue(name, out var pending) && (pending.Match?.Invoke(payload) ?? true))
+                    {
+                        waiters.Remove(name);
+                        pending.Completion.TrySetResult(payload);
+                    }
                     observer?.Invoke(name, payload);
                 }
             }
@@ -492,12 +536,12 @@ sealed class Obs : IAsyncDisposable
             if (result.EndOfMessage) return JsonNode.Parse(stream.GetBuffer().AsSpan(0, (int)stream.Length))!;
         }
     }
-    public async Task<JsonNode> NextEvent(string name, CancellationToken token)
+    public async Task<JsonNode> NextEvent(string name, CancellationToken token, Func<JsonNode, bool>? match = null)
     {
         var pending = new TaskCompletionSource<JsonNode>(TaskCreationOptions.RunContinuationsAsynchronously);
-        lock (gate) waiters[name] = pending;
+        lock (gate) waiters[name] = (pending, match);
         try { return await pending.Task.WaitAsync(token); }
-        finally { lock (gate) if (waiters.TryGetValue(name, out var last) && last == pending) waiters.Remove(name); }
+        finally { lock (gate) if (waiters.TryGetValue(name, out var last) && last.Completion == pending) waiters.Remove(name); }
     }
     // 调用方串行发送请求。超时后仍可能收到上一条响应，按请求 ID 丢弃迟到结果。
     public async Task<JsonNode> Call(string name, object? data, CancellationToken token)

@@ -6,6 +6,14 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/replay-stinger`,
+    directory: 'replay-stinger',
+    filename: 'fluent-replay-stinger.webm',
+    contentType: 'video/webm',
+    size: 878593,
+    sha256: 'cb2b0cba5bcdf25bc378712481308c810c598c6140776e292a9f5b799b92aecf',
+  },
+  {
     route: hlaePath,
     directory: 'hlae/2.193.2',
     filename: 'hlae_2_193_2.zip',

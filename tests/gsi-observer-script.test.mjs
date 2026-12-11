@@ -8,7 +8,7 @@ const endpoint = 'ws://127.0.0.1:41399/observer-hlae?token=observer-test';
 const source = (await readFile(new URL('fluent_observer_hlae.mjs', dir), 'utf8'))
   .replace('__FLUENT_OBSERVER_WS_URL__', JSON.stringify(endpoint));
 const cfg = await readFile(new URL('fluent_campath_recorder.cfg', dir), 'utf8');
-const bind = Object.fromEntries(Array.from(cfg.matchAll(/^bind "([0-9])" "([^"]+)"/gm), match => match.slice(1)));
+assert.doesNotMatch(cfg, /^bind "[0-9]"/m);
 const stage = { curStage: 0, isBefore: true };
 const view = { x: 0, y: 0, z: 0, rX: 0, rY: 0, rZ: 0, fov: 90 };
 const shot = {
@@ -20,6 +20,8 @@ const shot = {
 function setup() {
   let now = 2000, inFlight = 0, selected = 1, observerMode = 2;
   const commands = new Map(), hooks = new Map();
+  const bind = {};
+  const steamId = i => `765611980000000${String(i).padStart(2, '0')}`;
   const outgoing = [], executed = [], warnings = [], peers = [];
   const runGameCommand = (value) => {
     for (const command of value.split(';').map(part => part.trim())) {
@@ -68,10 +70,12 @@ function setup() {
       getEntityFromSplitScreenPlayer: () => ({ isPlayerController: () => true, getPlayerPawnHandle: () => 100 }),
       getEntityFromIndex: i => i === 100
         ? { getObserverMode: () => observerMode, getObserverTargetHandle: () => observerMode === 4 ? 0 : selected, isPlayerPawn: () => false }
-        : i <= 10 ? { isPlayerController: () => true, isPlayerPawn: () => false, getTeam: () => 1, getSteamId: () => `fake${i}` } : null,
+        : i <= 34 && i > 0 ? { isPlayerController: () => true, isPlayerPawn: () => false, getTeam: () => 1, getSteamId: () => i <= 10 ? `fake${i}` : steamId(i) } : null,
       isHandleValid: value => value > 0,
       getHandleEntryIndex: value => value,
       exec: value => {
+        const binding = /^bind ([0-9]) "([^"]+)"$/.exec(value);
+        if (binding) { assert.ok(commands.has('fo_manual_spec')); bind[binding[1]] = binding[2]; return; }
         executed.push(value);
         runGameCommand(value);
       },
@@ -92,7 +96,7 @@ function setup() {
       await settle();
     },
     async disconnect() { peers.at(-1).receive(null); await settle(); },
-    command,
+    command, steamId,
     get selected() { return selected; },
     get observerMode() { return observerMode; },
     key(num) {
@@ -118,7 +122,7 @@ test('observer loads, connects and reconnects without manipulating the camera un
   await h.receive('set_waypoints', []);
   await h.receive('set_recording_mode', { enabled: false });
   await h.tick();
-  assert.deepEqual(h.executed, []);
+  assert.deepEqual(h.executed, ['spec_autodirector 0; slot5']);
   assert.equal(h.selected, 5);
   assert.equal(h.outgoing.filter(message => message.type === 'manual_spec_press').length, 0);
 
@@ -160,7 +164,8 @@ test('manual slot keys interrupt automatic wall-clock playback, roll the window 
   h.key('2');
   assert.equal(h.selected, 2);
   await h.tick();
-  assert.deepEqual(h.executed, []);
+  assert.deepEqual(h.executed, ['spec_autodirector 0; slot2']);
+  h.executed.length = 0;
   const presses = h.outgoing.filter(message => message.type === 'manual_spec_press').map(message => message.data);
   assert.deepEqual(presses, [
     { slot: 2, at: 2000, cameraEpoch: 1 },
@@ -209,6 +214,30 @@ test('slot 0 interrupts an automatic cinematic even with manual suppression off'
   await h.receive('play_cinematic', { ...shot, clipId: 'after-takeover' }, 1);
   await h.tick();
   assert.ok(h.view());
+});
+
+test('number keys resolve a GSI slot against game entities with AI disabled', async () => {
+  const h = setup();
+  h.load();
+  await h.tick();
+  const slots = Array(10).fill(null);
+  slots[0] = h.steamId(24);
+  slots[9] = h.steamId(33);
+  await h.receive('observer_slots', slots);
+  await h.tick();
+  h.key('1');
+  assert.equal(h.selected, 1);
+  await h.tick();
+  assert.equal(h.selected, 24);
+  h.key('0');
+  await h.tick();
+  assert.equal(h.selected, 33);
+  assert.deepEqual(h.executed, ['spec_autodirector 0; spec_player 24', 'spec_autodirector 0; spec_player 33']);
+
+  h.advance(5100);
+  h.key('1');
+  await h.tick();
+  assert.equal(h.executed.at(-1), 'spec_autodirector 0; slot1');
 });
 
 test('reload the script registration without leaving a live callback or replaying the prior WS inbox', async () => {

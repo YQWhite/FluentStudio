@@ -859,6 +859,7 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
   function ingestGsi(payload, resolvedPhase) {
     if (!ensureAccess()) return;
     const now = Date.now();
+    if (payload.allplayers) hlaeBridge.updateObserverSlots(payload.allplayers, now);
     liveConnected = true;
     lastLiveAt = now;
     lastGsiAt = now;

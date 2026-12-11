@@ -346,12 +346,13 @@ test('replay covers a rapid trade, drops an overlapping POV, and prepares the sa
   const mainService = await startServer({ port: 0, dataDir: path.join(dir, 'main') });
   const replayService = await startServer({ port: 0, dataDir: path.join(dir, 'sub'), replayOnly: true });
   const calls = [], preprocessed = [], joins = [];
-  let playerUrl, revision, timer;
+  let playerUrl, revision, timer, releaseReturn, releaseSwitch, failReturn = false;
   const forRole = role => {
     const sub = role === 'replay', self = identity(role);
     return createReplayController({
       role, dataDir: path.join(dir, sub ? 'sub' : 'main'), service: sub ? replayService : mainService,
       identity: () => self, isOnAir: () => true, lanOptions: options, autoDiscover: false,
+      ...(!sub && { prepareStinger: async () => 'test-stinger.webm' }),
       ...(sub && { ffmpeg: 'fixture', ffprobe: 'fixture', encodeMedia: {
         async encodeReplay({ segments, output }) {
           preprocessed.push(...segments);
@@ -367,6 +368,14 @@ test('replay covers a rapid trade, drops an overlapping POV, and prepares the sa
       launcher: () => ({ async call(action, data) {
         calls.push({ role, action, data });
         if (action === 'setup-replay') playerUrl = data.playerUrl;
+        if (action === 'return') {
+          if (failReturn) throw new Error('OBS return failed');
+          if (releaseReturn) await new Promise(resolve => { releaseReturn = resolve; });
+        }
+        if (action === 'switch') {
+          if (releaseSwitch) await new Promise(resolve => { releaseSwitch = resolve; });
+          return { transition: true };
+        }
         if (action === 'save') {
           const clip = crypto.randomUUID(), file = path.join(data.folder, clip + '.mkv');
           fs.mkdirSync(data.folder, { recursive: true });
@@ -414,7 +423,7 @@ test('replay covers a rapid trade, drops an overlapping POV, and prepares the sa
       await sleep(180);
     }
     packet(replayService, C, 1, 1, 1, true);
-    await until(() => main.state().latestRecordedRound?.count === 2 && joins.length === 1, 'round was not preprocessed');
+    await until(() => main.state().latestRecordedRound?.count === 2 && preprocessed.length === 2, 'round was not preprocessed');
     assert.equal(calls.filter(call => call.action === 'save').length, 1);
     assert.deepEqual(main.state().clips.map(clip => [clip.player, clip.confirmed]), [['C', true], ['A', true]]);
     assert.equal(preprocessed.length, 2);
@@ -423,10 +432,57 @@ test('replay covers a rapid trade, drops an overlapping POV, and prepares the sa
     assert.ok(preprocessed[1].endOffsetMs < 100);
     timer = setInterval(() => void clock().catch(() => {}), 30);
     await main.invoke('play-last-round');
-    assert.equal(joins.length, 1, 'clicking play should reuse the prepared file');
+    assert.equal(joins.length, 0, 'one buffer must not require an extra join');
+    assert.equal(preprocessed.length, 2, 'clicking play should reuse the prepared file');
     assert.deepEqual(main.state().transport.kills.map(kill => kill.player), ['A', 'C']);
     assert.equal(calls.filter(call => call.action === 'switch').length, 1);
+    assert.deepEqual(calls.find(call => call.action === 'install-transitions').data, { file: 'test-stinger.webm' });
+    // 自然结束前预留尾帧，切回未完成时副机继续输出画面。
+    clearInterval(timer);
+    releaseReturn = true;
+    const duration = main.state().transport.durationMs;
+    await fetch(playerUrl + '/clock', { method: 'POST', body: JSON.stringify({ revision, state: 'playing', positionMs: duration - 450 }) });
+    await until(() => typeof releaseReturn === 'function', 'tail did not trigger the return transition');
+    const ended = await fetch(playerUrl + '/clock', { method: 'POST', body: JSON.stringify({ revision, state: 'ended', positionMs: duration }) });
+    assert.equal((await ended.json()).revision, revision, 'the ended frame must stay loaded');
+    assert.equal(sub.state().playing, true);
+    assert.equal(calls.filter(call => call.action === 'restore').length, 0);
+    releaseReturn(); releaseReturn = undefined;
+    await until(() => !sub.state().playing && !main.state().playing, 'replay did not stop after return completed');
+    assert.equal(calls.filter(call => call.action === 'restore').length, 1);
+
+    timer = setInterval(() => void clock().catch(() => {}), 30);
+    await main.invoke('play-last-round');
+    failReturn = true;
+    await main.invoke('stop');
+    assert.equal(main.state().playing, true);
+    assert.equal(sub.state().playing, true);
+    assert.equal(calls.filter(call => call.action === 'restore').length, 1);
+    failReturn = false;
+    await main.invoke('stop');
+    assert.equal(calls.filter(call => call.action === 'restore').length, 2);
+    clearInterval(timer);
+
+    // 切入过程中点击停止，也要等切入和切回全部结束后再停副机。
+    releaseSwitch = true;
+    timer = setInterval(() => void clock().catch(() => {}), 30);
+    const next = main.invoke('play-last-round');
+    await until(() => typeof releaseSwitch === 'function', 'second entry transition did not start');
+    releaseReturn = true;
+    const stop = main.invoke('stop');
+    await sleep(80);
+    assert.equal(calls.filter(call => call.action === 'return').length, 3);
+    assert.equal(sub.state().playing, true);
+    releaseSwitch(); releaseSwitch = undefined;
+    await until(() => typeof releaseReturn === 'function', 'cancel did not start the return transition');
+    assert.equal(calls.filter(call => call.action === 'restore').length, 2);
+    releaseReturn(); releaseReturn = undefined;
+    await Promise.all([next, stop]);
+    assert.equal(calls.filter(call => call.action === 'restore').length, 3);
+    assert.equal(sub.state().playing, false);
   } finally {
+    if (typeof releaseSwitch === 'function') releaseSwitch();
+    if (typeof releaseReturn === 'function') releaseReturn();
     clearInterval(timer);
     await main.close(); await sub.close(); await mainService.close(); await replayService.close();
     fs.rmSync(dir, { recursive: true, force: true });

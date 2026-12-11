@@ -599,6 +599,7 @@ if (locked)
       if (accountBridge && service.replayEvents) {
         const { createReplayController } = require('./replay-controller.cjs');
         replayController = createReplayController({
+          prepareStinger: app.isPackaged ? require('./replay-stinger.cjs').ensureReplayStinger : undefined,
           role: replayOnly ? 'replay' : 'main', dataDir, service, gsiInstaller, notify, clientVersion: app.getVersion(),
           identity: accountBridge.replayIdentity, isOnAir: accountBridge.isAllowed,
           rendezvous: accountBridge.replayRendezvous,

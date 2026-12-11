@@ -30,6 +30,7 @@ export class HlaeBridge extends EventEmitter {
     this.onRecorderMenuAction = onRecorderMenuAction;
     this.onManualSpecPress = onManualSpecPress;
     this.clients = new Set();
+    this.observerSlots = null;
     this.waypoints = [
       { x: -1780, y: 1120, z: 220, rX: 18, rY: 72, rZ: 0, fov: 96 },
       { x: -1620, y: 1460, z: 165, rX: 14, rY: 85, rZ: 0, fov: 88 },
@@ -99,6 +100,8 @@ export class HlaeBridge extends EventEmitter {
       ws.observerAccount = account;
       ws.cameraEpoch = 0;
       this.clients.add(ws);
+      if (this.observerSlots && Date.now() - this.observerSlots.at < 5000)
+        this.send("observer_slots", this.observerSlots.slots);
       this.state.connected = true;
       this.state.lastMessageAt = Date.now();
       this.emit("status", this.getStatus());
@@ -295,6 +298,19 @@ export class HlaeBridge extends EventEmitter {
       }
     }
     return sent;
+  }
+
+  updateObserverSlots(players, now = Date.now()) {
+    const slots = Array(10).fill(null);
+    for (const [id, player] of Object.entries(players || {})) {
+      const slot = player?.observer_slot;
+      if (/^7656119\d{10}$/.test(id) && (player?.team === "CT" || player?.team === "T") &&
+          Number.isInteger(slot) && slot >= 0 && slot < 10) slots[slot] = id;
+    }
+    const previous = this.observerSlots;
+    if (previous && now - previous.at < 1500 && slots.every((id, i) => previous.slots[i] === id)) return;
+    this.observerSlots = { at: now, slots };
+    this.send("observer_slots", slots);
   }
 
   specPlayer(observed) {

@@ -93,6 +93,8 @@
         manualSuppressSlot: 0,
         cinematicTakeoverUntilMs: 0,
         pendingPovSlot: 0,
+        observerSlots: [],
+        observerSlotsAt: 0,
         cameraEpoch: 0,
         recorderPrefs: {
             durationSec: 5.5,
@@ -484,6 +486,22 @@
         } else if (explicitPress && state.pendingPovSlot) {
             state.pendingPovSlot = slot;
         }
+    }
+
+    // GSI 的数字键位与 HLAE 的实体编号不是同一个值。
+    function selectManualPlayer(slot) {
+        if (state.recordingMode || state.playback.active && state.playback.isManual) return;
+        protectManualSelection(slot);
+        state.pendingPovSlot = slot;
+    }
+
+    function applyManualPlayer(slot) {
+        const id = Date.now() - state.observerSlotsAt < 5000 && state.observerSlots[slot - 1];
+        const target = id ? findControllerIndexForTarget({ steamid: id }) : 0;
+        const obs = getLocalObserverState();
+        if (target) state.expectedAutoTarget = { controller: target, until: Date.now() + 700 };
+        const select = target ? `spec_player ${target}` : `slot${slot}`;
+        mirv.exec(`spec_autodirector 0; ${!obs || obs.obsMode !== 2 ? "spec_mode 2; " : ""}${select}`);
     }
 
     function observeNativeTarget() {
@@ -998,7 +1016,7 @@
         if (state.pendingPovSlot) {
             const slot = state.pendingPovSlot;
             state.pendingPovSlot = 0;
-            mirv.exec(`spec_autodirector 0; spec_mode 2; slot${slot}`);
+            applyManualPlayer(slot);
         }
         // Keep target detection for mouse wheel and other native selection inputs.
         observeNativeTarget();
@@ -1074,6 +1092,12 @@
                     case "spec_player":
                         if (canSwitch) {
                             switchObserverToTarget(msg.data);
+                        }
+                        break;
+                    case "observer_slots":
+                        if (Array.isArray(msg.data) && msg.data.length === 10) {
+                            state.observerSlots = msg.data.map(id => typeof id === "string" && /^7656119\d{10}$/.test(id) ? id : null);
+                            state.observerSlotsAt = Date.now();
                         }
                         break;
                     case "set_waypoints":
@@ -1325,11 +1349,12 @@
     });
 
     // Manual 1-10 spectator key suppression
-    registerCmd("fo_manual_spec", "Protect a manual spectator selection: fo_manual_spec 1-10", (args) => {
+    registerCmd("fo_manual_spec", "Select a spectator slot: fo_manual_spec 1-10", (args) => {
         const slot = args.argC() >= 2 ? Number(args.argV(1)) : 0;
         if (!Number.isInteger(slot) || slot < 1 || slot > 10) return;
-        protectManualSelection(slot);
+        selectManualPlayer(slot);
     });
+    for (let slot = 1; slot <= 10; slot++) mirv.exec(`bind ${slot % 10} "fo_manual_spec ${slot}"`);
 
     registerCmd("fo_stop", "Stop smooth playback (stays in free-cam when Config Mode or Recording Mode is enabled)", () => {
         stopCinematic(true);
