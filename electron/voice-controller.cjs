@@ -8,14 +8,15 @@ const steam = value => typeof value === 'string' && /^7656119\d{10}$/.test(value
 const identifier = value => typeof value === 'string' && /^[\w-]{1,100}$/.test(value);
 const text = (value, max = 100) => typeof value === 'string' ? value.slice(0, max) : '';
 const fresh = id => ({ id, account: null, teamId: '', area: null, channel: null, bindings: [],
-  phase: 'offline', error: '', members: [], loggedIn: false, busy: false, updatedAt: 0, saved: false });
+  phase: 'offline', error: '', loginMessage: '', members: [], loggedIn: false, busy: false, updatedAt: 0, saved: false });
 
 function createVoiceController({ directory, safeStorage, identity = () => 'development', settings, onActivity,
-  notify = () => {}, runtime: injectedRuntime, workerFactory = createVoiceWorker }) {
+  notify = () => {}, runtime: injectedRuntime, workerFactory = createVoiceWorker, loginWithCode }) {
   fs.mkdirSync(directory, { recursive: true });
   let owner, generation = 0, worker, starting, closing = false, signature = '', lastSnapshot = 0;
   let bots = [fresh('A'), fresh('B')];
   const tokens = new Map();
+  const logins = new Map();
   const runtime = injectedRuntime || createVoiceRuntime({ directory: path.join(directory, 'engine'), onChange: notify });
   const filename = () => path.join(directory, crypto.createHash('sha256').update(String(owner)).digest('hex').slice(0, 32) + '.json');
   function persist() {
@@ -37,6 +38,8 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     const next = identity();
     if (next === owner) return;
     owner = next; generation++; lastSnapshot = 0;
+    for (const login of logins.values()) login.abort();
+    logins.clear();
     const previous = worker; worker = undefined; starting = undefined;
     tokens.clear(); bots = [fresh('A'), fresh('B')];
     if (owner) {
@@ -62,7 +65,7 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     lastSnapshot = Date.now();
     for (const bot of bots) {
       const source = teams[bot.id];
-      if (!source || !bot.loggedIn || !bot.channel || bot.phase === 'selecting' || bot.phase === 'logging-in' || bot.busy && bot.phase === 'joining') continue;
+      if (!source || !bot.loggedIn || !bot.channel || bot.phase === 'selecting' || bot.phase === 'logging-in' || bot.phase === 'awaiting-code' || bot.busy && bot.phase === 'joining') continue;
       bot.phase = ['connected', 'connecting', 'starting_browser', 'joining', 'reconnecting', 'disconnected', 'stopped'].includes(source.state) ? source.state : 'joining';
       bot.error = source.error ? (bot.phase === 'stopped' ? 'OOPZ 已离开频道或授权失效，请重新选择频道或登录。' : '连接或成员信息暂不可用，正在重试…') : '';
       bot.updatedAt = Date.now();
@@ -109,6 +112,7 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     if (action === 'cancel-install') { runtime.cancel(); return state(); }
     const bot = bots.find(bot => bot.id === input.id);
     if (!bot) throw new Error('最多配置两个 OOPZ BOT。');
+    if (action === 'cancel-login') { logins.get(bot.id)?.abort(); return {}; }
     if (bot.busy) throw new Error('请等待此 BOT 当前操作完成。');
     const epoch = generation;
     if (action === 'binding') {
@@ -122,20 +126,36 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
       if (bot.bindings.length > 1500) bot.bindings.splice(0, bot.bindings.length - 1500);
       persist(); publish(); return state();
     }
-    bot.busy = true; bot.error = ''; publish();
+    bot.busy = true; bot.error = ''; bot.loginMessage = ''; publish();
     try {
       const service = await ensureWorker();
       let result;
-      if (action === 'login' || action === 'resume') {
-        const auth = action === 'resume' && tokens.get(bot.id);
-        if (action === 'resume' && !auth) throw new Error('登录已过期，请重新输入账号和密码。');
-        if (!auth && (!/^\+?[\d -]{5,24}$/.test(input.phone || '') || typeof input.password !== 'string' || !input.password || input.password.length > 300)) throw new Error('请输入 OOPZ 手机号和密码。');
+      if (action === 'login-sms' || action === 'resume') {
+        let auth = action === 'resume' && tokens.get(bot.id);
+        if (action === 'resume' && !auth) throw new Error('保存的登录已过期，请重新使用短信验证码登录。');
+        if (!auth) {
+          if (!loginWithCode) throw new Error('请更新桌面客户端以使用 OOPZ 验证码登录。');
+          bot.phase = 'awaiting-code'; bot.members = []; bot.loggedIn = false; publish();
+          const pending = new AbortController(); logins.set(bot.id, pending);
+          try {
+            auth = await loginWithCode({ botId: bot.id, signal: pending.signal, onMessage: message => {
+              if (epoch === generation) { bot.loginMessage = text(message, 250); publish(); }
+            } });
+          } finally { if (logins.get(bot.id) === pending) logins.delete(bot.id); }
+          if (epoch !== generation) throw new Error('Fluent Studio 账号已切换。');
+          if (bots.some(other => other.id !== bot.id && other.account?.uid === auth.person_uid && other.loggedIn))
+            throw new Error('此 OOPZ 账号已由另一个 BOT 使用，请登录不同的账号。');
+        }
         bot.phase = 'logging-in'; bot.members = []; bot.loggedIn = false; publish();
-        result = await service.call('login', bot.id, auth ? { credentials: auth } : { phone: input.phone, password: input.password });
+        try { result = await service.call('login', bot.id, { credentials: auth }); }
+        catch (error) {
+          throw new Error(action === 'login-sms' ? `OOPZ 验证码已验证，但语音组件读取账号资料失败：${error.message}`
+            : `保存的 OOPZ 会话恢复失败，请重新使用验证码登录。${error.message}`);
+        }
         if (epoch !== generation) throw new Error('Fluent Studio 账号已切换。');
         tokens.set(bot.id, result.credentials);
         bot.account = { uid: text(result.account.uid), name: text(result.account.name) };
-        bot.loggedIn = true; bot.phase = 'selecting'; bot.members = [];
+        bot.loggedIn = true; bot.phase = 'selecting'; bot.members = []; bot.loginMessage = '';
         persist(); return { account: bot.account };
       }
       if (action === 'logout') {
@@ -168,7 +188,7 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     } catch (error) {
       if (epoch === generation) {
         bot.error = error.message;
-        if (['login', 'resume'].includes(action)) { bot.phase = 'offline'; tokens.delete(bot.id); bot.saved = false; persist(); }
+        if (['login-sms', 'resume'].includes(action)) { bot.phase = 'offline'; bot.loginMessage = ''; tokens.delete(bot.id); bot.saved = false; persist(); }
       }
       throw error;
     } finally { bot.busy = false; publish(); }
@@ -185,6 +205,6 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
   const state = () => ({ runtime: runtime.state(), bots: bots.map(bot => ({ ...bot, bindings: bot.bindings.filter(entry => entry.channel === bot.channel?.id) })) });
   void switchOwner();
   return { state, invoke, idle: () => !bots.some(bot => bot.loggedIn || bot.busy) && !['downloading', 'installing'].includes(runtime.state().phase),
-    close: async () => { closing = true; generation++; clearInterval(timer); runtime.cancel(); onActivity?.([]); await worker?.close(); } };
+    close: async () => { closing = true; generation++; for (const login of logins.values()) login.abort(); logins.clear(); clearInterval(timer); runtime.cancel(); onActivity?.([]); await worker?.close(); } };
 }
 module.exports = { createVoiceController };

@@ -10,7 +10,7 @@ const invoke = async <T,>(action: string, value: object = {}): Promise<T> => {
   if (!window.desktop) throw new Error('语音捕获需要主机桌面客户端。');
   return window.desktop.invoke('voice', { ...value, action });
 };
-const phaseNames: Record<string, string> = { offline: '尚未连接', selecting: '等待选择频道', 'logging-in': '正在登录', connected: '正在监听', connecting: '连接中', joining: '正在加入', starting_browser: '正在准备语音', reconnecting: '重新连接中', disconnected: '连接中断', stopped: '已停止' };
+const phaseNames: Record<string, string> = { offline: '尚未连接', selecting: '等待选择频道', 'awaiting-code': '等待验证码登录', 'logging-in': '正在读取账号', connected: '正在监听', connecting: '连接中', joining: '正在加入', starting_browser: '正在准备语音', reconnecting: '重新连接中', disconnected: '连接中断', stopped: '已停止' };
 const cleanError = (error: unknown) => error instanceof Error ? error.message.replace(/^Error invoking remote method 'desktop': (?:Error: )?/, '') : '操作失败，请重试。';
 type TeamChoice = ReturnType<typeof voiceTeams>[number];
 
@@ -39,8 +39,8 @@ export default function VoiceCapture({ context: c, state: provided }: { context:
     catch (issue) { setError(cleanError(issue)); return undefined; }
     finally { setPending(false); }
   }
-  async function login(input: object, resume = false) {
-    const result = await run<{ account: unknown }>(resume ? 'resume' : 'login', input);
+  async function login(resume = false) {
+    const result = await run<{ account: unknown }>(resume ? 'resume' : 'login-sms');
     if (result) setWizard(selected);
   }
   return <div className="voice-page">
@@ -66,7 +66,8 @@ export default function VoiceCapture({ context: c, state: provided }: { context:
       {bot.members.length > 0 ? <div className="voice-members"><div className="voice-member-columns"><span>OOPZ 成员</span><span>所属队伍</span><span>选手 / 教练</span><span>STEAMID64</span></div>{bot.members.map(member => <MemberRow key={`${bot.id}:${bot.channel?.id}:${member.uid || member.rtc}`} bot={bot} member={member} teams={teams} context={c} gsi={gsi}
         onSave={async value => { await invoke('binding', { id: bot.id, ...value }); setSnapshot(await invoke<VoiceState>('status')); }} />)}</div>
         : <div className="voice-empty"><Users size={32} /><strong>{bot.phase === 'connected' ? '等待频道成员加入' : bot.phase === 'selecting' ? '选择频道后，成员会出现在这里' : '正在连接队伍语音'}</strong><p>{bot.phase === 'connected' ? '名单会自动更新，开麦并说话后可看到发言状态。' : 'BOT 加入后会自动获取成员，无需手动填写 OOPZ ID。'}</p></div>}
-    </section> : <LoginCard key={selected} bot={bot} index={selected === 'A' ? 1 : 2} busy={pending || runtimeBusy} login={login} />}
+    </section> : <LoginCard key={selected} bot={bot} index={selected === 'A' ? 1 : 2} busy={pending || runtimeBusy || bot?.busy === true} login={login}
+      cancel={() => { void invoke('cancel-login', { id: selected }).catch(issue => setError(cleanError(issue))); }} />}
     <footer className="voice-footer"><ShieldCheck size={15} /><span>发言灯依据收到的语音判断，开麦但未说话不会亮起。账号会话加密保存在本机。</span><span className="voice-footer-end">OOPZ SDK <i>/</i> FLUENT VOICE</span></footer>
     {wizard && state?.bots.find(bot => bot.id === wizard) && <ChannelWizard bot={state.bots.find(bot => bot.id === wizard)!} teams={teams} onClose={() => setWizard(null)} onJoined={async () => { setSnapshot(await invoke<VoiceState>('status')); setWizard(null); }} />}
   </div>;
@@ -76,14 +77,17 @@ function Status({ phase }: { phase: string }) {
   return <span className="voice-status" data-live={phase === 'connected'}><i />{phaseNames[phase] || '连接中'}</span>;
 }
 
-function LoginCard({ bot, index, busy, login }: { bot?: VoiceBot; index: number; busy: boolean; login: (input: object, resume?: boolean) => Promise<void> }) {
-  const [phone, setPhone] = useState(''), [password, setPassword] = useState(''), [change, setChange] = useState(false);
+function LoginCard({ bot, index, busy, login, cancel }: { bot?: VoiceBot; index: number; busy: boolean; login: (resume?: boolean) => Promise<void>; cancel: () => void }) {
+  const [change, setChange] = useState(false);
+  const waiting = bot?.phase === 'awaiting-code';
   return <section className="voice-login card"><div className="voice-login-art"><div className="voice-orbit"><AudioLines size={58} /></div><span>ONE TEAM. ONE CHANNEL.</span><h3>听见每个人的声音</h3><p>连接队伍的 OOPZ 账号，为场上选手和教练建立清晰的身份关联。</p><div><span><CheckCircle2 size={14} />双队独立监听</span><span><CheckCircle2 size={14} />实际发言检测</span></div></div>
-    <form className="voice-login-form" onSubmit={e => { e.preventDefault(); void login({ phone, password }).finally(() => setPassword('')); }}>
-      <span className="voice-eyebrow">CONNECT BOT / 0{index}</span><h3>{bot?.saved && !change ? `继续使用 ${bot.account?.name}` : '登录 OOPZ BOT'}</h3><p>登录后，先选择队伍，再选择要监听的语音频道。</p>
-      {bot?.saved && !change ? <><button type="button" className="button primary" disabled={busy} onClick={() => void login({}, true)}>{busy ? <LoaderCircle className="voice-spin" size={16} /> : <LogIn size={16} />}连接已保存的账号</button><button type="button" className="voice-text-button" disabled={busy} onClick={() => setChange(true)}>使用其他账号登录</button></> : <><label>手机号<input type="tel" aria-label="OOPZ 手机号" autoComplete="username" placeholder="BOT 的 OOPZ 登录手机号" value={phone} onChange={e => setPhone(e.target.value)} disabled={busy} /></label><label>密码<input type="password" aria-label="OOPZ 密码" autoComplete="current-password" placeholder="请输入登录密码" value={password} onChange={e => setPassword(e.target.value)} disabled={busy} /></label><button className="button primary" type="submit" disabled={busy || !phone.trim() || !password}>{busy ? <LoaderCircle className="voice-spin" size={16} /> : <LogIn size={16} />}{busy ? '正在连接…' : '登录并配置频道'}<ArrowRight size={15} /></button></>}
-      <small>密码仅用于本次登录，不会保存。首次连接会自动准备语音组件。</small>
-    </form></section>;
+    <div className="voice-login-form">
+      <span className="voice-eyebrow">SMS VERIFICATION / 0{index}</span><h3>{bot?.saved && !change ? `继续使用 ${bot.account?.name}` : '使用验证码连接 OOPZ'}</h3><p>在 OOPZ 官方登录窗口验证手机号，成功后自动返回并配置队伍和频道。</p>
+      {bot?.saved && !change ? <><button type="button" className="button primary" disabled={busy} onClick={() => void login(true)}>{busy ? <LoaderCircle className="voice-spin" size={16} /> : <LogIn size={16} />}连接已保存的账号</button><button type="button" className="voice-text-button" disabled={busy} onClick={() => setChange(true)}>使用验证码登录其他账号</button></> : <><ol className="voice-login-steps"><li><i>1</i><span>打开官方窗口，输入 BOT 手机号</span></li><li><i>2</i><span>获取短信验证码并完成登录</span></li><li><i>3</i><span>返回软件，选择队伍和语音频道</span></li></ol><button className="button primary" type="button" disabled={busy} onClick={() => void login()}>{busy ? <LoaderCircle className="voice-spin" size={16} /> : <LogIn size={16} />}{waiting ? '等待官方窗口完成登录…' : busy ? '正在准备连接…' : '使用短信验证码登录'}<ArrowRight size={15} /></button></>}
+      {bot?.loginMessage && <p className="voice-login-notice" role="status">{bot.loginMessage}</p>}
+      {waiting && <button className="voice-text-button" type="button" onClick={cancel}>取消本次登录</button>}
+      <small>验证码与安全验证由 OOPZ 官方页面处理。登录会话加密保存在本机。</small>
+    </div></section>;
 }
 
 function MemberRow({ bot, member, teams, context: c, gsi, onSave }: { bot: VoiceBot; member: VoiceMember; teams: TeamChoice[]; context: PanelContext; gsi: VoiceGsiPlayer[]; onSave: (value: Pick<VoiceBinding, 'uid' | 'steamId' | 'teamId'>) => Promise<void> }) {

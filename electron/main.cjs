@@ -608,8 +608,10 @@ if (locked)
       if (accountBridge && service.replayEvents) {
         if (!replayOnly) {
           const { createVoiceController } = require('./voice-controller.cjs');
+          const { createOopzLogin } = require('./oopz-login.cjs');
           const developmentRuntime = !app.isPackaged && process.env.FLUENT_VOICE_RUNTIME;
           voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
+            loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
             identity: () => accountBridge.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
             settings: service.getSettings, onActivity: service.setVoiceBots, notify,
             ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},

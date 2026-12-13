@@ -39,6 +39,7 @@ try {
   assert.equal(response.status, 200);
   controller = createVoiceController({ directory: path.join(directory, 'voice'), settings: service.getSettings,
     identity: () => 'voice-test', onActivity: service.setVoiceBots, notify,
+    loginWithCode: async ({ botId }) => ({ person_uid: 'bot-' + botId }),
     runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, binary: () => 'fixture', assets: () => 'fixture', cancel() {} },
     workerFactory({ onSnapshot }) {
       snapshot = onSnapshot;
@@ -75,11 +76,10 @@ try {
   const url = `http://127.0.0.1:${vite.httpServer.address().port}`;
   await page.goto(url);
   await page.getByRole('button', { name: '语音捕获' }).click();
-  await page.getByRole('heading', { name: '登录 OOPZ BOT' }).waitFor();
+  await page.getByRole('heading', { name: '使用验证码连接 OOPZ' }).waitFor();
   await shot('01-login.png');
-  await page.getByLabel('OOPZ 手机号').fill('13800000000');
-  await page.getByLabel('OOPZ 密码').fill('synthetic-test-only');
-  await page.getByRole('button', { name: '登录并配置频道' }).click();
+  assert.equal(await page.locator('input[type="password"]').count(), 0);
+  await page.getByRole('button', { name: '使用短信验证码登录' }).click();
   await page.getByRole('dialog').waitFor();
   await page.getByRole('button', { name: /Team Vitality.*比赛队伍 A/ }).click();
   await page.screenshot({ path: path.join(output, '02-team-dialog.png') });
@@ -107,9 +107,7 @@ try {
   assert.equal(overflow, false, 'The page must not overflow horizontally');
   await page.setViewportSize({ width: 1480, height: 1000 });
   await page.getByRole('button', { name: /连接 BOT 2/ }).click();
-  await page.getByLabel('OOPZ 手机号').fill('13900000000');
-  await page.getByLabel('OOPZ 密码').fill('synthetic-test-only');
-  await page.getByRole('button', { name: '登录并配置频道' }).click();
+  await page.getByRole('button', { name: '使用短信验证码登录' }).click();
   await page.getByRole('button', { name: /Natus Vincere.*比赛队伍 B/ }).click();
   await page.getByRole('button', { name: '下一步 · 选择频道' }).click();
   await page.getByRole('button', { name: '赛事训练与转播' }).click();

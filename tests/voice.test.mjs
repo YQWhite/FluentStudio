@@ -11,6 +11,7 @@ import { build } from 'esbuild';
 import { defaults, merge, validateSettings } from '../shared/model.mjs';
 import { timeoutCoach, voiceActivity, voiceTeams } from '../shared/voice.mjs';
 import { createVoiceController } from '../electron/voice-controller.cjs';
+import { createCredentialCollector, loginNotice } from '../electron/oopz-login.cjs';
 import { startServer } from '../server/index.mjs';
 
 const playerA = '76561198000000001', playerB = '76561198000000002', coachId = '76561198000000006';
@@ -28,6 +29,22 @@ test('voice runtime bundles with local ZIP support and no optional S3 transport 
   const inputs = Object.keys(result.metafile.inputs);
   assert.ok(inputs.some(name => name.endsWith('unzipper/lib/Open/directory.js')));
   assert.ok(!inputs.some(name => name.endsWith('unzipper/lib/Open/index.js') || name.includes('@aws-sdk')));
+});
+
+test('official code login collects only a complete SDK session and sanitizes login errors', () => {
+  const a = createCredentialCollector(), b = createCredentialCollector();
+  a.headers({ 'OOPZ-Person': 'user-a', 'oopz-device-id': 'device-a', 'oopz-signature': 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhIn0.fixture-signature' });
+  assert.equal(a.result(), null, 'A signing key is required before accepting a login');
+  a.key('invalid-key'); assert.equal(a.result(), null);
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  a.key(privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n'));
+  assert.equal(a.result().person_uid, 'user-a');
+  assert.equal(b.result(), null, 'Another BOT never inherits the first BOT session');
+  assert.equal(a.response({ status: false, data: { uid: 'wrong' } }), false);
+  assert.equal(a.result().person_uid, 'user-a');
+  assert.match(loginNotice({ message: '验证码错误', code: 'SMS_INVALID' }), /验证码错误.*SMS_INVALID/);
+  assert.ok(!loginNotice({ message: 'phone 13800000000 code 123456' }).includes('13800000000'));
+  assert.ok(!loginNotice({ message: 'token=secret' }).includes('secret'));
 });
 
 test('voice activity uses confirmed Oopz identities and PCM speech, isolates matching RTC IDs, and clears on loss', () => {
@@ -57,6 +74,39 @@ test('pause coach is a coach pool profile and follows name/avatar overrides rath
   assert.throws(() => validateSettings({ broadcast: { coaches: { A: { steamId: 'not-a-steamid' } } } }));
 });
 
+test('code login can be cancelled, stops on account switch, and distinguishes SDK failure after verification', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-code-login-'));
+  let owner = 'one', announce, mode = 'waiting', loginCalls = 0;
+  let waiting = new Promise(resolve => { announce = resolve; });
+  const controller = createVoiceController({ directory, identity: () => owner, settings,
+    runtime: { state: () => ({ phase: 'ready' }), install: async () => {}, cancel() {}, binary: () => 'fake', assets: () => 'fake' },
+    loginWithCode: async ({ signal, onMessage }) => {
+      if (mode === 'complete') return { person_uid: 'verified-user' };
+      onMessage('验证码错误，请在官方窗口重试。'); announce();
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new Error('已取消验证码登录。')), { once: true }));
+    },
+    workerFactory: () => ({ async call(action) { if (action === 'login') { loginCalls++; throw new Error('连接失败'); } return {}; }, async close() {} }),
+  });
+  t.after(async () => { await controller.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  const first = controller.invoke('login-sms', { id: 'A' });
+  await waiting;
+  assert.equal(controller.state().bots[0].phase, 'awaiting-code');
+  assert.match(controller.state().bots[0].loginMessage, /验证码错误/);
+  const cancelled = assert.rejects(first, /取消/);
+  await controller.invoke('cancel-login', { id: 'A' }); await cancelled;
+  assert.equal(loginCalls, 0);
+  assert.equal(controller.state().bots[0].busy, false);
+  waiting = new Promise(resolve => { announce = resolve; });
+  const second = controller.invoke('login-sms', { id: 'A' });
+  await waiting;
+  const switched = assert.rejects(second, /取消|切换/);
+  owner = 'two'; await controller.invoke('status'); await switched;
+  assert.ok(controller.state().bots.every(bot => !bot.account && !bot.busy));
+  mode = 'complete';
+  await assert.rejects(controller.invoke('login-sms', { id: 'A' }), /验证码已验证.*资料失败/);
+  assert.equal(loginCalls, 1);
+});
+
 test('voice controller keeps two encrypted logins isolated, validates binding, retains room identity, and drops stale activity', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-voice-'));
   const key = crypto.randomBytes(32), iv = crypto.randomBytes(16);
@@ -66,17 +116,22 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
   const config = settings(), activities = [], calls = [];
   let emit, owner = 'operator-a', closed = 0;
   const make = () => createVoiceController({ directory, settings: () => config, identity: () => owner, safeStorage: vault,
+    loginWithCode: async ({ botId }) => ({ person_uid: 'bot-' + botId, jwt_token: 'secret-token-' + botId }),
     runtime: { state: () => ({ phase: 'ready' }), install: async () => {}, cancel() {}, binary: () => 'fake', assets: () => 'fake' },
     onActivity: bots => activities.push(voiceActivity(bots, config)),
     workerFactory({ onSnapshot }) { emit = onSnapshot; return { async call(action, id, data) {
       calls.push([action, id]);
-      if (action === 'login') return { account: { uid: 'bot-' + id, name: 'Bot ' + id }, credentials: { jwt_token: 'secret-token-' + id } };
+      if (action === 'login') {
+        assert.equal(data.password, undefined); assert.equal(data.phone, undefined);
+        assert.equal(data.credentials.person_uid, 'bot-' + id);
+        return { account: { uid: 'bot-' + id, name: 'Bot ' + id }, credentials: data.credentials };
+      }
       return {};
     }, async close() { closed++; } }; } });
   let controller = make();
   t.after(async () => { await controller.close(); fs.rmSync(directory, { force: true, recursive: true }); });
   for (const id of ['A', 'B']) {
-    await controller.invoke('login', { id, phone: '13800000000', password: 'PASSWORD-MUST-NOT-PERSIST' });
+    await controller.invoke('login-sms', { id });
     await controller.invoke('join', { id, teamId: id === 'A' ? 'team-a' : 'team-b', area: { id: 'area', name: 'Area' }, channel: { id: 'room-' + id, name: 'Room ' + id } });
   }
   emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });

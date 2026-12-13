@@ -40,6 +40,10 @@
 .voice-login-form > .button svg:last-child { margin-left: auto; }
 .voice-login-form > .button svg:first-child { margin-right: auto; }
 .voice-login-form > small { font-size: 10px; color: #6e7e66; line-height: 1.7; }
+.voice-login-steps { display: grid; gap: 12px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.voice-login-steps li { display: flex; align-items: center; gap: 10px; color: #a8b69e; font-size: 11px; }
+.voice-login-steps i { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #465738; border-radius: 50%; background: #a3c5470a; color: #bed590; font-size: 10px; font-style: normal; flex: none; }
+.voice-login-form > .voice-login-notice { margin: 0; padding: 10px 12px; border: 1px solid #4e633b; background: #a3c54708; border-radius: 4px; color: #b8cc9e; font-size: 11px; line-height: 1.8; }
 .voice-text-button { border: 0; background: none; color: #9bab8c; font-size: 11px; cursor: pointer; padding: 3px; }
 .voice-runtime { padding: 22px; display: flex; gap: 17px; align-items: center; color: var(--lime); }
 .voice-runtime > div { flex: 1; }
