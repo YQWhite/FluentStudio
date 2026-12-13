@@ -36,7 +36,7 @@ function seal(files) {
 async function harness(options = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-account-bridge-'));
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
-  const privateUi = seal([file('index.html', `<!doctype html><html>${privateMarker}</html>`), file(options.badPath ? '../escape.js' : 'assets/private-ui.js', `window.__privateHUD = '${privateMarker}';`)]);
+  const privateUi = seal([file('index.html', `<!doctype html><html>${privateMarker}</html>`), file(options.badPath ? '../escape.js' : 'assets/private-ui.js', `window.__privateHUD = '${privateMarker}';`), file('assets/listen-cue.wav', fs.readFileSync(new URL('../public/assets/audio/listen-in-connect.wav', import.meta.url)))]);
   const publicUi = seal([file('index.html', `<!doctype html><html><body>${managementMarker}<script src="/assets/management.js"></script></body></html>`), file('assets/management.js', 'window.__residentManagement = true;')]);
   const residentPath = path.join(temp, 'management.enc'); fs.writeFileSync(residentPath, publicUi.bytes);
   const localUi = { path: residentPath, metadata: { ...publicUi.payload, key: publicUi.key.toString('base64') } };
@@ -254,6 +254,9 @@ test('login, verify and redeem keep resident UI and never start billing; manual 
     assert.equal(h.bridge.isAllowed(), true); assert.equal(h.count('/v1/usage/start'), 1); assert.equal(h.count('/v1/ui/key'), 1);
     assert.equal(await (await fetch(h.base)).text(), rootBefore, 'Starting output must not replace the management document');
     assert.match(await (await fetch(h.base + '/assets/private-ui.js')).text(), new RegExp(privateMarker));
+    const cue = await fetch(h.base + '/assets/listen-cue.wav');
+    assert.equal(cue.status, 200); assert.equal(cue.headers.get('content-type'), 'audio/wav');
+    assert.deepEqual(Buffer.from(await cue.arrayBuffer()), fs.readFileSync(new URL('../public/assets/audio/listen-in-connect.wav', import.meta.url)));
     assert.equal((await fetch(h.base + '/api/state')).status, 200);
     const disk = fs.readFileSync(path.join(h.temp, 'account', 'account-session.bin')); assert.equal(disk.includes(Buffer.from(authToken)), false);
     const cached = fs.readdirSync(path.join(h.temp, 'account', 'ui-cache')); assert.equal(cached.length, 1); assert.match(cached[0], /^[a-f0-9]{64}\.enc$/);
