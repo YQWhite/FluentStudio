@@ -17,8 +17,62 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
   let bots = [fresh('A'), fresh('B')];
   const tokens = new Map();
   const logins = new Map();
+  const pendingRecordings = new Map();
+  const pendingRecordingLimit = 64, pendingRecordingTtl = 2 * 60 * 1000;
+  function discardPendingRecording(entry) {
+    if (!entry?.directory || !/^[a-f0-9-]{36}$/.test(entry?.recording?.id || '')) return;
+    fs.rmSync(path.join(entry.directory, entry.recording.id + '.wav'), { force: true });
+  }
   const runtime = injectedRuntime || createVoiceRuntime({ directory: path.join(directory, 'engine'), onChange: notify });
   const filename = () => path.join(directory, crypto.createHash('sha256').update(String(owner)).digest('hex').slice(0, 32) + '.json');
+  function deliverRecording(recording, binding) {
+    const profile = settings().library.players.find(player => player.steamId === binding.steamId);
+    onRecording?.({ ...recording, steamId: binding.steamId, teamId: binding.teamId,
+      name: profile?.name || recording.name, isCoach: profile?.isCoach === true }, owner);
+  }
+  function prunePendingRecordings(now = Date.now()) {
+    for (const [key, recordings] of pendingRecordings) {
+      const fresh = recordings.filter(entry => now - entry.savedAt < pendingRecordingTtl);
+      for (const entry of recordings) if (now - entry.savedAt >= pendingRecordingTtl) discardPendingRecording(entry);
+      if (fresh.length) pendingRecordings.set(key, fresh); else pendingRecordings.delete(key);
+    }
+    let count = [...pendingRecordings.values()].reduce((sum, recordings) => sum + recordings.length, 0);
+    while (count > pendingRecordingLimit) {
+      let oldestKey, oldestTime = Infinity;
+      for (const [key, recordings] of pendingRecordings) if (recordings[0]?.savedAt < oldestTime) {
+        oldestKey = key; oldestTime = recordings[0].savedAt;
+      }
+      if (!oldestKey) break;
+      const recordings = pendingRecordings.get(oldestKey), dropped = recordings.shift();
+      discardPendingRecording(dropped); count--;
+      if (!recordings.length) pendingRecordings.delete(oldestKey);
+    }
+  }
+  function receiveRecording(recording, epoch) {
+    if (epoch !== generation || closing || !recording || typeof recording !== 'object') return;
+    const bot = bots.find(item => item.id === recording.bot);
+    if (!bot || !identifier(recording.uid)) return;
+    const channel = identifier(recording.channel) ? recording.channel : bot.channel?.id;
+    if (!identifier(channel)) return;
+    const binding = bot.bindings.find(entry => entry.uid === recording.uid && entry.channel === channel);
+    if (binding) { deliverRecording(recording, binding); return; }
+    prunePendingRecordings();
+    const key = JSON.stringify([bot.id, channel, recording.uid]);
+    const recordings = pendingRecordings.get(key) || [];
+    recordings.push({ recording, directory: runtimeRecordings?.(), savedAt: Date.now() });
+    pendingRecordings.set(key, recordings);
+    prunePendingRecordings();
+  }
+  function flushPendingRecordings(bot, binding) {
+    const key = JSON.stringify([bot.id, binding.channel, binding.uid]);
+    const recordings = pendingRecordings.get(key) || [];
+    pendingRecordings.delete(key);
+    for (const entry of recordings) deliverRecording(entry.recording, binding);
+  }
+  function clearPendingRecordings() {
+    for (const recordings of pendingRecordings.values()) for (const entry of recordings) discardPendingRecording(entry);
+    pendingRecordings.clear();
+  }
   function persist() {
     if (!owner) return;
     const value = { version: 1, bots: bots.map(({ id, account, teamId, area, channel, bindings }) => ({ id, account, teamId, area, channel, bindings,
@@ -41,7 +95,7 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     for (const login of logins.values()) login.abort();
     logins.clear();
     const previous = worker; worker = undefined; starting = undefined;
-    tokens.clear(); bots = [fresh('A'), fresh('B')];
+    tokens.clear(); clearPendingRecordings(); bots = [fresh('A'), fresh('B')];
     if (owner) {
       try {
         const saved = JSON.parse(fs.readFileSync(filename(), 'utf8'));
@@ -97,13 +151,7 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
           for (const bot of bots) { bot.loggedIn = false; bot.members = []; bot.phase = 'offline'; }
           publish();
         }, onRecording: recording => {
-          if (epoch !== generation || closing) return;
-          const bot = bots.find(bot => bot.id === recording.bot);
-          const binding = bot?.bindings.find(entry => entry.uid === recording.uid && entry.channel === recording.channel);
-          if (!binding) return;
-          const profile = settings().library.players.find(player => player.steamId === binding.steamId);
-          onRecording?.({ ...recording, steamId: binding.steamId, teamId: binding.teamId,
-            name: profile?.name || recording.name, isCoach: profile?.isCoach === true }, owner);
+          receiveRecording(recording, epoch);
         }, onCaptureError });
       worker = instance;
       await instance.call('ping');
@@ -134,7 +182,11 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
       if (input.steamId && bots.some(other => other.bindings.some(entry => entry.channel === other.channel?.id && entry.steamId === input.steamId && (other.id !== bot.id || entry.uid !== input.uid))))
         throw new Error('此 SteamID 已绑定另一位频道成员，请先解除原绑定。');
       bot.bindings = bot.bindings.filter(entry => !(entry.uid === input.uid && entry.channel === bot.channel.id));
-      if (input.steamId) bot.bindings.push({ uid: input.uid, channel: bot.channel.id, steamId: input.steamId, teamId: input.teamId });
+      if (input.steamId) {
+        const binding = { uid: input.uid, channel: bot.channel.id, steamId: input.steamId, teamId: input.teamId };
+        bot.bindings.push(binding);
+        flushPendingRecordings(bot, binding);
+      }
       if (bot.bindings.length > 1500) bot.bindings.splice(0, bot.bindings.length - 1500);
       persist(); publish(); return state();
     }
@@ -217,6 +269,6 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
   const state = () => ({ runtime: runtime.state(), bots: bots.map(bot => ({ ...bot, bindings: bot.bindings.filter(entry => entry.channel === bot.channel?.id) })) });
   void switchOwner();
   return { state, invoke, idle: () => !bots.some(bot => bot.loggedIn || bot.busy) && !['downloading', 'installing'].includes(runtime.state().phase),
-    close: async () => { closing = true; generation++; for (const login of logins.values()) login.abort(); logins.clear(); clearInterval(timer); runtime.cancel(); onActivity?.([]); await worker?.close(); } };
+    close: async () => { closing = true; generation++; for (const login of logins.values()) login.abort(); logins.clear(); clearPendingRecordings(); clearInterval(timer); runtime.cancel(); onActivity?.([]); await worker?.close(); } };
 }
 module.exports = { createVoiceController };

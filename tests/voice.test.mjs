@@ -12,6 +12,7 @@ import { defaults, merge, validateSettings } from '../shared/model.mjs';
 import { timeoutCoach, voiceActivity, voiceTeams } from '../shared/voice.mjs';
 import { createVoiceController } from '../electron/voice-controller.cjs';
 import { createCredentialCollector, loginNotice } from '../electron/oopz-login.cjs';
+import { createListenIn } from '../server/listen-in.mjs';
 import { startServer } from '../server/index.mjs';
 
 const playerA = '76561198000000001', playerB = '76561198000000002', coachId = '76561198000000006';
@@ -114,12 +115,15 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
     encryptString(value) { const cipher = crypto.createCipheriv('aes-256-ctr', key, iv); return Buffer.concat([cipher.update(value), cipher.final()]); },
     decryptString(value) { const cipher = crypto.createDecipheriv('aes-256-ctr', key, iv); return Buffer.concat([cipher.update(value), cipher.final()]).toString(); } };
   const config = settings(), activities = [], calls = [];
-  let emit, owner = 'operator-a', closed = 0;
+  let emit, emitRecording, owner = 'operator-a', closed = 0;
+  const listenIn = createListenIn({ directory: path.join(directory, 'listen-in'), identity: () => owner,
+    settings: () => config, match: () => ({ players: [], score: { CT: 0, T: 0 } }) });
   const make = () => createVoiceController({ directory, settings: () => config, identity: () => owner, safeStorage: vault,
     loginWithCode: async ({ botId }) => ({ person_uid: 'bot-' + botId, jwt_token: 'secret-token-' + botId }),
     runtime: { state: () => ({ phase: 'ready' }), install: async () => {}, cancel() {}, binary: () => 'fake', assets: () => 'fake' },
+    runtimeRecordings: () => listenIn.directory(), onRecording: (recording, account) => listenIn.add(recording, account),
     onActivity: bots => activities.push(voiceActivity(bots, config)),
-    workerFactory({ onSnapshot }) { emit = onSnapshot; return { async call(action, id, data) {
+    workerFactory({ onSnapshot, onRecording }) { emit = onSnapshot; emitRecording = onRecording; return { async call(action, id, data) {
       calls.push([action, id]);
       if (action === 'login') {
         assert.equal(data.password, undefined); assert.equal(data.phone, undefined);
@@ -129,7 +133,7 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
       return {};
     }, async close() { closed++; } }; } });
   let controller = make();
-  t.after(async () => { await controller.close(); fs.rmSync(directory, { force: true, recursive: true }); });
+  t.after(async () => { await controller.close(); listenIn.close(); fs.rmSync(directory, { force: true, recursive: true }); });
   for (const id of ['A', 'B']) {
     await controller.invoke('login-sms', { id });
     await controller.invoke('join', { id, teamId: id === 'A' ? 'team-a' : 'team-b', area: { id: 'area', name: 'Area' }, channel: { id: 'room-' + id, name: 'Room ' + id } });
@@ -142,7 +146,25 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
   await controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: playerA, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'A', uid: 'oopz-coach', steamId: coachId, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerB, teamId: 'team-b' });
+  const emitClip = data => {
+    const recording = { id: crypto.randomUUID(), start: Date.now() - 1000, end: Date.now(), ...data };
+    fs.writeFileSync(path.join(listenIn.directory(), recording.id + '.wav'), Buffer.from([1, 2]));
+    emitRecording(recording);
+    return recording;
+  };
+  emitClip({ bot: 'A', uid: 'oopz-a', channel: 'room-A', name: 'OOPZ name' });
+  assert.deepEqual({ steamId: listenIn.state().clips.at(-1).steamId, teamId: listenIn.state().clips.at(-1).teamId,
+    name: listenIn.state().clips.at(-1).name }, { steamId: playerA, teamId: 'team-a', name: 'Player A' },
+    'A finalized speech clip reaches the replay list through its saved player binding.');
+  const channelLessClip = emitClip({ bot: 'A', uid: 'oopz-a', name: 'OOPZ name' });
+  assert.ok(listenIn.state().clips.some(clip => clip.id === channelLessClip.id), 'Capture metadata can use the BOT current channel when the clip omits it.');
   assert.equal(Object.keys(activities.at(-1)).length, 3);
+  const lateUid = 'oopz-late-binding', lateSteamId = '76561198000000007';
+  emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' }), track(lateUid)] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
+  const lateClip = emitClip({ bot: 'A', uid: lateUid, channel: 'room-A', name: 'Late OOPZ name' });
+  assert.ok(!listenIn.state().clips.some(clip => clip.id === lateClip.id), 'Unmatched clips wait briefly for their binding instead of being discarded.');
+  await controller.invoke('binding', { id: 'A', uid: lateUid, steamId: lateSteamId, teamId: 'team-a' });
+  assert.equal(listenIn.state().clips.find(clip => clip.id === lateClip.id)?.steamId, lateSteamId);
   await assert.rejects(controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerA, teamId: 'team-b' }), /已绑定/);
   await assert.rejects(controller.invoke('binding', { id: 'A', uid: 'unknown', steamId: playerA, teamId: 'team-a' }), /确认/);
   await assert.rejects(controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: 76561198000000001, teamId: 'team-a' }), /17 位/);
