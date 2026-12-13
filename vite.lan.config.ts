@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fluentI18n } from './scripts/i18n-plugin.mjs';
 
 const gameAssets = "api/lan/game-assets";
 
@@ -19,7 +20,7 @@ const lanRadarMaps = () => ({
 export default defineConfig({
   root: fileURLToPath(new URL("./src/lan/", import.meta.url)),
   publicDir: false,
-  plugins: [react(), lanRadarMaps()],
+  plugins: [fluentI18n(), react(), lanRadarMaps()],
   worker: {
     format: "es",
     plugins: () => [lanRadarMaps()],

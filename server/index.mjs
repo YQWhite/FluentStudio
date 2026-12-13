@@ -45,6 +45,7 @@ import { normalizeLaunchOptions } from '../electron/hlae-launch.cjs';
 import { voiceActivity } from '../shared/voice.mjs';
 import { createListenIn } from './listen-in.mjs';
 import { createChatDisplay } from './chat-display.mjs';
+import { createDataSource } from './data-source.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -286,7 +287,7 @@ export async function startServer({
     return readLanObserver();
   };
   app.use((req, res, next) => {
-    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
+    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
     if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '不能导入较新版本的配置；请使用匹配版本，原配置未被修改。', code: 'SETTINGS_VERSION_TOO_NEW' });
     next();
   });
@@ -506,6 +507,17 @@ export async function startServer({
   });
   const uploadDir = path.join(dataDir, "uploads");
   fs.mkdirSync(uploadDir, { recursive: true });
+  const dataSource = replayOnly ? null : createDataSource({ directory: path.join(dataDir, 'data-sources'), uploadDir,
+    getSettings: () => settings, applySettings: persist,
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+  });
+  if (dataSource) {
+    app.get('/api/data-source', (_req, res) => res.set('Cache-Control', 'no-store').json(dataSource.snapshot()));
+    app.put('/api/data-source', (req, res, next) => { try { res.json(dataSource.configure(req.body)); } catch (error) { next(error); } });
+    app.post('/api/data-source/pull', async (_req, res, next) => { try { res.json(await dataSource.pull()); } catch (error) { next(error); } });
+    app.post('/api/data-source/avatar', async (req, res, next) => { try { res.json(await dataSource.avatar(req.body || {})); } catch (error) { next(error); } });
+  }
   const layoutList = () => currentLayoutLibrary(settings);
   const layoutItem = id => { const item = layoutList().items.find(item => item.id === id); if (!item) throw new Error('布局不存在'); return item; };
   const storeLayouts = library => { validateLayoutLibrary(library, validateSettings); persist({ ...settings, layoutLibrary: library }); return layoutList(); };
@@ -863,6 +875,7 @@ export async function startServer({
   } catch (e) {
     clearInterval(demoTimer);
     clearInterval(healthTimer);
+    dataSource?.close();
     observer?.close();
     throw e;
   }
@@ -916,6 +929,7 @@ export async function startServer({
     setVoiceBots: updateVoice,
     listenIn,
     chatDisplay,
+    dataSource,
     getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
     applyCompleteConfiguration,
@@ -936,6 +950,7 @@ export async function startServer({
       await accountBridge?.close();
       listenIn?.close();
       chatDisplay?.close();
+      dataSource?.close();
       await new Promise((resolve) => io.close(resolve));
     },
   };
@@ -945,6 +960,7 @@ export async function startServer({
     const migration = migrateSettings(main);
     if (migration.readOnly) throw Object.assign(new Error('配置来自较新版本，请先更新客户端。'), { status: 409 });
     validateSettings(migration.settings);
+    dataSource?.suspend();
     const imported = persist(migration.settings);
     mapSeriesSync.reset({ requireLive: frame.phase !== "waiting" });
     roundDisplay.reset();

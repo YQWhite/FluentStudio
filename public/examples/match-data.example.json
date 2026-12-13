@@ -1,0 +1,352 @@
+{
+  "format": "fluent-match-data",
+  "version": 1,
+  "matchId": "example-final-bo3",
+  "updatedAt": "2026-12-13T15:00:00+08:00",
+  "settings": {
+    "event": "示例电竞超级联赛",
+    "stage": "总决赛 · BO3",
+    "mapScoreSync": true,
+    "matchRules": {
+      "bestOf": 3,
+      "autoSides": true,
+      "regulationHalf": 12,
+      "overtimeHalf": 3
+    },
+    "broadcast": {
+      "title": "总决赛即将开始",
+      "subtitle": "ALPHA VS BRAVO · BEST OF THREE",
+      "brandText": "EXAMPLE\nCHAMPIONSHIP",
+      "location": "上海 · 2026",
+      "ctColor": "#9bdcf1",
+      "tColor": "#f2d489",
+      "sponsorLogo": "",
+      "scene": "game",
+      "motion": "full",
+      "showGG": false,
+      "autoResults": false,
+      "economyCurve": false,
+      "overtimePersistent": true,
+      "pauseBrowserAudio": true,
+      "pauseSystemAudio": true,
+      "overtimeIntroSeconds": 10,
+      "transition": {
+        "style": "fade",
+        "durationMs": 700,
+        "color": "#101a45",
+        "accent": "#9bdcf1",
+        "logo": ""
+      }
+    },
+    "focus": {
+      "showAvatar": true,
+      "showAvatarBackground": true,
+      "showPortrait": true,
+      "hideDefaultAvatar": false,
+      "hideRosterDefaultAvatars": false
+    },
+    "visible": {
+      "scoreboard": true,
+      "rosters": true,
+      "radar": true,
+      "focus": true,
+      "series": true,
+      "announcement": true,
+      "killfeed": false
+    },
+    "announcement": {
+      "visible": false,
+      "title": "比赛暂停",
+      "subtitle": "技术暂停 · 请稍候"
+    },
+    "sponsors": {
+      "enabled": false,
+      "interval": 10,
+      "items": [
+        {
+          "id": "example-sponsor",
+          "name": "示例赞助商",
+          "image": "/assets/logos/g2.webp"
+        }
+      ]
+    },
+    "radar": {
+      "fps": 30,
+      "effects": true,
+      "quality": "balanced",
+      "size": 452,
+      "opacity": 0.88
+    },
+    "output": {
+      "width": 1920,
+      "height": 1080,
+      "safeArea": 28
+    }
+  },
+  "players": [
+    {
+      "steamId": "76561198000000001",
+      "name": "ALPHA 1",
+      "realName": "示例成员 1",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-01.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000002",
+      "name": "ALPHA 2",
+      "realName": "示例成员 2",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-02.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000003",
+      "name": "ALPHA 3",
+      "realName": "示例成员 3",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-03.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000004",
+      "name": "ALPHA 4",
+      "realName": "示例成员 4",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-04.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000005",
+      "name": "ALPHA 5",
+      "realName": "示例成员 5",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-05.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000006",
+      "name": "ALPHA COACH",
+      "realName": "示例成员 6",
+      "country": "CN",
+      "isCoach": true,
+      "avatar": "https://your-server.example/players/player-06.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000007",
+      "name": "BRAVO 1",
+      "realName": "示例成员 7",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-07.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000008",
+      "name": "BRAVO 2",
+      "realName": "示例成员 8",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-08.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000009",
+      "name": "BRAVO 3",
+      "realName": "示例成员 9",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-09.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000010",
+      "name": "BRAVO 4",
+      "realName": "示例成员 10",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-10.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000011",
+      "name": "BRAVO 5",
+      "realName": "示例成员 11",
+      "country": "CN",
+      "isCoach": false,
+      "avatar": "https://your-server.example/players/player-11.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    },
+    {
+      "steamId": "76561198000000012",
+      "name": "BRAVO COACH",
+      "realName": "示例成员 12",
+      "country": "CN",
+      "isCoach": true,
+      "avatar": "https://your-server.example/players/player-12.png",
+      "portrait": "",
+      "avatarJsonUrl": "",
+      "avatarJsonPath": "avatar",
+      "cameraUrl": "",
+      "cameraEnabled": false
+    }
+  ],
+  "teams": {
+    "A": {
+      "id": "team-example-alpha",
+      "name": "ALPHA ESPORTS",
+      "short": "ALP",
+      "logo": "/assets/logos/g2.webp",
+      "color": "#9bdcf1",
+      "side": "CT",
+      "series": 1,
+      "roster": [
+        "76561198000000001",
+        "76561198000000002",
+        "76561198000000003",
+        "76561198000000004",
+        "76561198000000005"
+      ],
+      "coachSteamId": "76561198000000006"
+    },
+    "B": {
+      "id": "team-example-bravo",
+      "name": "BRAVO ESPORTS",
+      "short": "BRV",
+      "logo": "/assets/logos/falcons.webp",
+      "color": "#f2d489",
+      "side": "T",
+      "series": 0,
+      "roster": [
+        "76561198000000007",
+        "76561198000000008",
+        "76561198000000009",
+        "76561198000000010",
+        "76561198000000011"
+      ],
+      "coachSteamId": "76561198000000012"
+    }
+  },
+  "veto": [
+    {
+      "map": "Dust2",
+      "pickerKey": "A",
+      "action": "ban",
+      "picker": "ALP BAN",
+      "state": "next",
+      "score": "",
+      "resultKnown": false,
+      "order": 1
+    },
+    {
+      "map": "Inferno",
+      "pickerKey": "B",
+      "action": "ban",
+      "picker": "BRV BAN",
+      "state": "next",
+      "score": "",
+      "resultKnown": false,
+      "order": 2
+    },
+    {
+      "map": "Ancient",
+      "pickerKey": "A",
+      "action": "pick",
+      "picker": "ALP PICK",
+      "state": "complete",
+      "score": "13 : 9",
+      "resultKnown": true,
+      "order": 3
+    },
+    {
+      "map": "Mirage",
+      "pickerKey": "B",
+      "action": "pick",
+      "picker": "BRV PICK",
+      "state": "live",
+      "score": "8 : 7",
+      "resultKnown": true,
+      "order": 4
+    },
+    {
+      "map": "Anubis",
+      "pickerKey": "A",
+      "action": "ban",
+      "picker": "ALP BAN",
+      "state": "next",
+      "score": "",
+      "resultKnown": false,
+      "order": 5
+    },
+    {
+      "map": "Train",
+      "pickerKey": "B",
+      "action": "ban",
+      "picker": "BRV BAN",
+      "state": "next",
+      "score": "",
+      "resultKnown": false,
+      "order": 6
+    },
+    {
+      "map": "Nuke",
+      "pickerKey": "decider",
+      "action": "pick",
+      "picker": "DECIDER",
+      "state": "next",
+      "score": "",
+      "resultKnown": false,
+      "order": 7
+    }
+  ]
+}

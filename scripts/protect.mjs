@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { selectManagementResources } from "./protect-management.mjs";
 import { prepareReplayFfmpeg } from "./prepare-replay-ffmpeg.mjs";
 import { prepareEasyTier } from "./prepare-easytier.mjs";
+import { nativeI18nPlugin } from './i18n-plugin.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -280,6 +281,7 @@ async function main() {
     // grammar JSON. The ESM entry calls createRequire(import.meta.url), which
     // becomes undefined inside a bundled CJS/bytecode module.
     alias: { "css-tree": require.resolve("css-tree") },
+    plugins: [nativeI18nPlugin()],
     define: { __FLUENT_PROTECTED__: "true", __FLUENT_REPLAY__: JSON.stringify(replayBuild), __FLUENT_LOCAL_UI__: JSON.stringify(localUiMetadata), __FLUENT_RELEASE_NOTES__: JSON.stringify(fs.readFileSync(path.join(root, "docs", `UPDATE-${version}.txt`), "utf8")), __FLUENT_UPDATE_HELPER__: JSON.stringify(fs.readFileSync(path.join(root, "scripts", "update-helper.ps1"), "utf8")), __FLUENT_UPDATE_LAUNCHER__: JSON.stringify(updateLauncher.base64), __FLUENT_OBSERVER_TRAINER__: observerWorker ? JSON.stringify(observerWorker.outputFiles[0].text) : "undefined", "process.env.NODE_ENV": '"production"' },
     logLevel: "warning",
   });

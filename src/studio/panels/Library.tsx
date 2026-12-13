@@ -17,6 +17,7 @@ import { AssetField, Card, Toggle } from "../controls";
 import type { PanelContext } from "../types";
 import RosterPicker from "../RosterPicker";
 import PlayerCameraSettings from "../PlayerCameraSettings";
+import AvatarJsonField from '../AvatarJsonField';
 
 const emptyPlayer: PoolPlayer = {
   steamId: "",
@@ -348,6 +349,7 @@ export default function Library({ context: c }: { context: PanelContext }) {
                 value={player.portrait || ""}
                 onSave={(portrait) => changePlayer({ portrait })}
               />
+              <AvatarJsonField key={player.steamId} steamId={player.steamId} url={player.avatarJsonUrl} field={player.avatarJsonPath} onChange={changePlayer} />
               <p className="hint">
                 半身立绘按 SteamID64 绑定，独立显示在观战信息条上方。透明 PNG
                 可保留轮廓，不受摄像头和备用头像开关影响。

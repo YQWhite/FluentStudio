@@ -8,15 +8,16 @@ import type { PanelContext } from "../types";
 import { AssetField, Card, Toggle } from "../controls";
 import "../../styles/customization.css";
 import StudioPageSlots from '../StudioPageSlots';
+import AvatarJsonField from '../AvatarJsonField';
 
-interface Draft { steamId: string; name: string; avatar: string; portrait: string; isCoach: boolean }
+interface Draft { steamId: string; name: string; avatar: string; portrait: string; isCoach: boolean; avatarJsonUrl: string; avatarJsonPath: string }
 interface Entry extends Draft { live: boolean; saved: boolean; side: string; slot: number | null; liveName: string }
 type Target = { steamId?: string; section?: string };
-const emptyDraft: Draft = { steamId: "", name: "", avatar: "", portrait: "", isCoach: false };
+const emptyDraft: Draft = { steamId: "", name: "", avatar: "", portrait: "", isCoach: false, avatarJsonUrl: '', avatarJsonPath: 'avatar' };
 const signature = (value: Draft) => JSON.stringify(value);
 // 旧版单独覆盖的昵称和头像优先，立绘和教练标记从选手档案读取。
 function playerDraft(player: PoolPlayer | undefined, fallback: Entry | undefined, steamId: string, legacy?: { name?: string; avatar?: string }): Draft {
-  return { steamId, name: legacy?.name || player?.name || fallback?.name || "", avatar: legacy?.avatar || player?.avatar || "", portrait: player?.portrait || "", isCoach: player?.isCoach === true };
+  return { steamId, name: legacy?.name || player?.name || fallback?.name || "", avatar: legacy?.avatar || player?.avatar || "", portrait: player?.portrait || "", isCoach: player?.isCoach === true, avatarJsonUrl: player?.avatarJsonUrl || '', avatarJsonPath: player?.avatarJsonPath ?? 'avatar' };
 }
 
 export default function Customization({ context: c }: { context: PanelContext }) {
@@ -24,11 +25,11 @@ export default function Customization({ context: c }: { context: PanelContext })
   const canvasAllowed = account?.development === true || ["professional", "developer", "flagship"].includes(account?.user?.tier || "");
   const entries = useMemo(() => {
     const found = new Map<string, Entry>();
-    for (const player of c.settings.library.players) found.set(player.steamId, { steamId: player.steamId, name: c.settings.players[player.steamId]?.name || player.name, avatar: c.settings.players[player.steamId]?.avatar || player.avatar || "", portrait: player.portrait || "", isCoach: player.isCoach === true, live: false, saved: true, side: "", slot: null, liveName: "" });
+    for (const player of c.settings.library.players) found.set(player.steamId, { ...playerDraft(player, undefined, player.steamId, c.settings.players[player.steamId]), live: false, saved: true, side: "", slot: null, liveName: "" });
     for (const player of c.match.players) {
       if (!isSteamId(player.id)) continue;
       const saved = found.get(player.id);
-      found.set(player.id, { steamId: player.id, name: c.settings.players[player.id]?.name || saved?.name || player.name, avatar: c.settings.players[player.id]?.avatar || saved?.avatar || "", portrait: saved?.portrait || "", isCoach: saved?.isCoach === true, live: true, saved: !!saved, side: player.team, slot: player.slot, liveName: player.name });
+      found.set(player.id, { ...playerDraft(c.settings.library.players.find(entry => entry.steamId === player.id), saved, player.id, c.settings.players[player.id]), name: c.settings.players[player.id]?.name || saved?.name || player.name, live: true, saved: !!saved, side: player.team, slot: player.slot, liveName: player.name });
     }
     return [...found.values()].sort((a, b) => Number(b.live) - Number(a.live) || (a.slot ?? 999) - (b.slot ?? 999) || a.name.localeCompare(b.name));
   }, [c.settings.library.players, c.settings.players, c.match.players]);
@@ -88,11 +89,13 @@ export default function Customization({ context: c }: { context: PanelContext })
     const submitted = { ...draft }, submittedRevision = revision.current;
     const existing = c.settings.library.players.find((player) => player.steamId === submitted.steamId);
     if (!submitted.name.trim() && (existing || !submitted.isCoach)) { setError("请填写选手显示名。"); return; }
-    const body: { steamId: string; name?: string; avatar?: string; portrait?: string; isCoach?: boolean } = { steamId: submitted.steamId };
+    const body: { steamId: string; name?: string; avatar?: string; portrait?: string; isCoach?: boolean; avatarJsonUrl?: string; avatarJsonPath?: string } = { steamId: submitted.steamId };
     if (submitted.name.trim() && (!existing || submitted.name !== baseline.name)) body.name = submitted.name.trim();
     if (!existing || submitted.avatar !== baseline.avatar) body.avatar = submitted.avatar;
     if (!existing || submitted.portrait !== baseline.portrait) body.portrait = submitted.portrait;
     if (submitted.isCoach !== baseline.isCoach) body.isCoach = submitted.isCoach;
+    if (submitted.avatarJsonUrl !== baseline.avatarJsonUrl) body.avatarJsonUrl = submitted.avatarJsonUrl;
+    if (submitted.avatarJsonPath !== baseline.avatarJsonPath) body.avatarJsonPath = submitted.avatarJsonPath;
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await api<Library>("customization/player", "POST", body);
@@ -131,6 +134,7 @@ export default function Customization({ context: c }: { context: PanelContext })
               <Toggle label="设为教练" checked={draft.isCoach} onChange={(isCoach) => change(draft.steamId, { isCoach })} disabled={busy} />
             </div>
             <div className="customization-uploads"><section data-customization-section="avatar"><AssetField key={`${draft.steamId}:avatar`} label="绑定头像" value={draft.avatar} onSave={(avatar) => change(draft.steamId, { avatar })} /><p>用于双侧选手栏、观战卡备用头像、暂停装备表与阵容介绍。</p></section><section data-customization-section="portrait"><AssetField key={`${draft.steamId}:portrait`} label="绑定半身立绘" value={draft.portrait} onSave={(portrait) => change(draft.steamId, { portrait })} /><p>用于当前观战卡上方的独立立绘。透明 PNG 可保留人物轮廓。</p></section></div>
+            <AvatarJsonField key={draft.steamId} steamId={draft.steamId} url={draft.avatarJsonUrl} field={draft.avatarJsonPath} onChange={patch => change(draft.steamId, patch)} />
             {error && <p role="alert" className="customization-error">{error}</p>}
             {notice && <p role="status" className="customization-notice"><Check size={15} />{notice}</p>}
             <div className="customization-savebar"><span>素材绑定当前 SteamID64</span><button type="button" className="button secondary" onClick={cancel} disabled={!dirty || busy}><RotateCcw size={14} />取消修改</button><button type="button" className="button primary" onClick={() => void save()} disabled={!dirty || busy}><Save size={14} />{busy ? "正在保存…" : "保存选手素材"}</button></div>

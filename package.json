@@ -1,7 +1,7 @@
 {
   "name": "fluent-observer",
   "productName": "Fluent Studio",
-  "version": "2.11.1",
+  "version": "2.11.2",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -16,6 +16,8 @@
     "start": "electron .",
     "package": "node scripts/protect.mjs",
     "test": "node --test tests/*.test.mjs",
+    "i18n:extract": "node scripts/i18n.mjs",
+    "i18n:check": "node scripts/i18n.mjs --check",
     "test:ui": "node scripts/smoke.mjs",
     "test:animation": "node scripts/animation-smoke.mjs",
     "test:details": "node scripts/detail-smoke.mjs",

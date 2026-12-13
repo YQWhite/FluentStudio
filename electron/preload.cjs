@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 const actions = new Set([
   "state",
+  "language-state",
+  "language-set",
   "replay",
   "voice",
   "lan-console",

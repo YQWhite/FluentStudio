@@ -120,7 +120,7 @@ export class RadarEngine {
                 width: 1024,
                 height: 1024,
               }),
-        context = probe.getContext("2d", { willReadFrequently: true })!;
+        context = probe.getContext("2d", { willReadFrequently: true }) as Context;
       context.drawImage(bitmap, 0, 0, 1024, 1024);
       const pixels = context.getImageData(0, 0, 1024, 1024).data;
       let left = 1024,

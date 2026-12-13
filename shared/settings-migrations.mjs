@@ -112,7 +112,7 @@ export function migrateSettings(input) {
     const steamId = entry.steamId || entry.steamid;
     const previous = players.find((player) => player.steamId === steamId);
     const fallback = { steamId, name: steamId, realName: '', country: '', avatar: '' };
-    const repaired = repairRecord(previous ? merge(previous, entry) : { ...entry, steamId }, fallback, (value) => validateLibrary({ players: [value], teams: [] }), `library.players[${index}]`, { portrait: '', cameraUrl: '', cameraEnabled: true, lastSeenName: '', isCoach: false });
+    const repaired = repairRecord(previous ? merge(previous, entry) : { ...entry, steamId }, fallback, (value) => validateLibrary({ players: [value], teams: [] }), `library.players[${index}]`, { portrait: '', cameraUrl: '', cameraEnabled: true, lastSeenName: '', isCoach: false, avatarJsonUrl: '', avatarJsonPath: 'avatar' });
     if (repaired.cameraUrl !== undefined) repaired.cameraUrl = cameraUrl(repaired.cameraUrl);
     if (previous) { Object.assign(previous, repaired); report(`library.players[${index}]`, '重复 SteamID 档案已合并，保留素材与未知扩展字段。'); }
     else { players.push(repaired); playerIds.add(steamId); }

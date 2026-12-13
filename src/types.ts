@@ -114,6 +114,8 @@ export interface PoolPlayer {
   country: string;
   avatar: string;
   portrait?: string;
+  avatarJsonUrl?: string;
+  avatarJsonPath?: string;
   cameraUrl?: string;
   cameraEnabled?: boolean;
   lastSeenName?: string;

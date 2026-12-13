@@ -11,6 +11,7 @@ import { Game } from "./Game";
 import ListenInPanel from '../listen-in/CommunicationsPanel';
 import type { ListenRequest } from '../listen-in/types';
 import "./style.css";
+import LanguageGate from '../i18n/LanguageGate';
 
 const listenMobileRequest: ListenRequest = <T,>(body?: object) => request<T>('listenin', body);
 const chatMobileRequest: ListenRequest = <T,>(body?: object) => request<T>('chat-display', body);
@@ -347,4 +348,4 @@ function App() {
   </div>;
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<LanguageGate><App /></LanguageGate>);

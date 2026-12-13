@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fluentI18n } from './scripts/i18n-plugin.mjs';
 export default defineConfig({
-  plugins: [react()],
+  plugins: [fluentI18n(), react()],
   server: {
     port: 5173,
     strictPort: true,

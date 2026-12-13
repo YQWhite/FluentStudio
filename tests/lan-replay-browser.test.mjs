@@ -53,11 +53,12 @@ test('built mobile Replay recovers lost requests and bounds confirmation when th
   const browser = await chromium.launch({ args: ['--no-proxy-server'] });
   t.after(() => browser.close());
 
-  const page = await browser.newPage({ ...devices['iPhone 13'] });
+  const page = await browser.newPage({ ...devices['iPhone 13'], locale: 'zh-CN' });
   page.setDefaultTimeout(9000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(session.url);
+  await page.locator('[data-language-confirm]').tap();
   assert.equal(await page.evaluate(() => isSecureContext), false);
   await page.getByLabel('六位配对码').fill(session.code);
   const paired = page.waitForResponse(response => response.url().endsWith('/api/lan/pair'));

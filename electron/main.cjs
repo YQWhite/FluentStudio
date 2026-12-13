@@ -70,6 +70,12 @@ const backendOrigin = `http://127.0.0.1:${serverPort}`;
 const origin = (!app.isPackaged && process.env.FLUENT_DEV_URL) || backendOrigin;
 const dataDir =
   (!app.isPackaged && process.env.FLUENT_DATA_DIR) || path.join(app.getPath("userData"), "data");
+const nativeLanguage = require('../shared/native-i18n.cjs');
+const languagePreferences = require('./language-preferences.cjs').createLanguagePreferences({
+  directory: app.getPath('userData'), version: app.getVersion(), languages: nativeLanguage.languages,
+  preferred: () => app.getPreferredSystemLanguages?.() || [app.getLocale()],
+  onChange: locale => { nativeLanguage.setLocale(locale); updateTray(); },
+});
 if (app.isPackaged) {
   for (const name of ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"]) app.commandLine.removeSwitch(name);
   app.on("web-contents-created", (_event, contents) => {
@@ -305,6 +311,11 @@ ipcMain.handle("desktop", async (event, action, payload) => {
   if (!control || event.sender !== control.webContents)
     throw new Error("非法 IPC 来源");
   switch (action) {
+    case 'language-state':
+      return languagePreferences.snapshot();
+    case 'language-set':
+      if (event.senderFrame !== control.webContents.mainFrame) throw new Error('请在软件主窗口选择语言');
+      return languagePreferences.select(payload?.selection);
     case "state":
       return state();
     case 'voice':
@@ -509,6 +520,7 @@ ipcMain.handle("desktop", async (event, action, payload) => {
 if (locked)
   app.whenReady().then(async () => {
     try {
+      languagePreferences.snapshot();
       if (!app.isPackaged && process.env.FLUENT_EXTERNAL_SERVER === "1") {
         let settings = await (
           await fetch(`${backendOrigin}/api/settings`)

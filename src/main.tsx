@@ -5,6 +5,7 @@ import { connect, disconnect } from "./state/store";
 import { accountAllowed, accountCanvasAllowed, accountFlagship, refreshAccount, useAccount } from "./state/account";
 import { MediaController } from "./hud/MediaController";
 import "./styles/base.css";
+import LanguageGate from './i18n/LanguageGate';
 const Studio = lazy(() =>
   import("./components/Studio").then((m) => ({ default: m.Studio })),
 );
@@ -55,6 +56,6 @@ function OnlineGate() {
 }
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary name="Fluent Observer" silent={observerHud}>
-    {observerHud ? <ObserverHudGate /> : <OnlineGate />}
+    {observerHud ? <ObserverHudGate /> : overlay || preview ? <OnlineGate /> : <LanguageGate><OnlineGate /></LanguageGate>}
   </ErrorBoundary>,
 );

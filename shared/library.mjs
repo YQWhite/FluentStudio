@@ -1,4 +1,5 @@
 import { cameraUrl } from "./camera.mjs";
+import { validateAvatarSource } from './data-source.mjs';
 // SteamID64 is always a decimal string: Number loses precision beyond 2^53.
 export const isSteamId = (value) =>
   typeof value === "string" && /^7656119\d{10}$/.test(value);
@@ -37,6 +38,7 @@ export function validateLibrary(library) {
     )
       throw new Error("选手姓名、地区或头像路径无效");
     cameraUrl(player.cameraUrl);
+    validateAvatarSource(player.avatarJsonUrl === undefined ? '' : player.avatarJsonUrl, player.avatarJsonPath === undefined ? 'avatar' : player.avatarJsonPath);
     if (player.portrait !== undefined && !localImage(player.portrait))
       throw new Error("选手半身立绘路径无效");
     if (

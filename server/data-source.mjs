@@ -1,0 +1,202 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { dataSourceDefaults, validateDataSource, expandSourceUrl, readAvatarJson, validateAvatarSource } from '../shared/data-source.mjs';
+import { validateMatchData, buildMatchImport, changedMatchData } from './match-data-import.mjs';
+
+export function createSourceDownloader({ uploadDir, fetchImpl = fetch }) {
+  const imageCache = new Map();
+  async function request(url, { signal, limit, headers = {} }) {
+    for (let redirects = 0; redirects < 5; redirects++) {
+      url = expandSourceUrl(url);
+      const response = await fetchImpl(url, { redirect: 'manual', signal: AbortSignal.any([signal || new AbortController().signal, AbortSignal.timeout(20000)]), headers });
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        const location = response.headers.get('location'); await response.body?.cancel();
+        if (!location) throw new Error('下载服务器的跳转地址为空');
+        url = new URL(location, url).href; continue;
+      }
+      if (response.status === 304) { await response.body?.cancel(); return { response, bytes: null }; }
+      if (!response.ok) { await response.body?.cancel(); throw new Error(`第三方服务器返回 HTTP ${response.status}`); }
+      if (Number(response.headers.get('content-length')) > limit) { await response.body?.cancel(); throw new Error('服务器返回的文件超过大小限制'); }
+      const chunks = []; let length = 0;
+      if (!response.body) throw new Error('第三方服务器返回了空内容');
+      for await (const chunk of response.body) {
+        length += chunk.length;
+        if (length > limit) throw new Error('服务器返回的文件超过大小限制');
+        chunks.push(Buffer.from(chunk));
+      }
+      return { response, bytes: Buffer.concat(chunks) };
+    }
+    throw new Error('第三方服务器跳转次数过多');
+  }
+  async function json(url, signal) {
+    const { bytes } = await request(url, { signal, limit: 2 * 1024 ** 2, headers: { Accept: 'application/json' } });
+    try { return JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, '')); } catch { throw new Error('第三方服务器未返回有效 JSON'); }
+  }
+  async function image(url, signal) {
+    const cached = imageCache.get(url), usable = cached && fs.existsSync(path.join(uploadDir, path.basename(cached.path)));
+    const { bytes, response } = await request(url, { signal, limit: 8 * 1024 ** 2, headers: { Accept: 'image/png,image/jpeg,image/webp',
+      ...(usable && cached.etag && { 'If-None-Match': cached.etag }), ...(usable && !cached.etag && cached.modified && { 'If-Modified-Since': cached.modified }) } });
+    if (!bytes && usable) return { path: cached.path, bytes: 0 };
+    if (!bytes || bytes.length < 12) throw new Error('图片内容为空或无效');
+    const extension = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'png'
+      : bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 ? 'jpg'
+      : bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP' ? 'webp' : null;
+    if (!extension) throw new Error('图片直链需要返回 PNG、JPEG 或 WebP 图片');
+    const name = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 24) + '.' + extension;
+    fs.mkdirSync(uploadDir, { recursive: true });
+    const filename = path.join(uploadDir, name);
+    if (!fs.existsSync(filename)) {
+      const temporary = filename + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+      try { fs.writeFileSync(temporary, bytes, { flag: 'wx' }); fs.renameSync(temporary, filename); }
+      finally { fs.rmSync(temporary, { force: true }); }
+    }
+    const result = { path: '/uploads/' + name, etag: response.headers.get('etag'), modified: response.headers.get('last-modified') };
+    imageCache.set(url, result);
+    if (imageCache.size > 2000) imageCache.delete(imageCache.keys().next().value);
+    return { path: result.path, bytes: bytes.length };
+  }
+  async function avatar({ url, field = 'avatar', context = {}, signal }) {
+    validateAvatarSource(url, field);
+    if (!url) throw new Error('请填写头像 JSON 链接');
+    const endpoint = expandSourceUrl(url, context);
+    const value = readAvatarJson(await json(endpoint, signal), field);
+    return image(expandSourceUrl(new URL(value, endpoint).href, context), signal);
+  }
+  return { json, image, avatar };
+}
+
+export function createDataSource({ directory, uploadDir, getSettings, applySettings, identity = () => 'development', canWrite = () => true, fetchImpl, now = Date.now }) {
+  fs.mkdirSync(directory, { recursive: true });
+  const downloader = createSourceDownloader({ uploadDir, fetchImpl });
+  let owner, config = { ...dataSourceDefaults }, state, previous, generation = 0, busy = false, controller, closed = false;
+  const emptyState = () => ({ phase: 'idle', error: '', lastAttempt: 0, lastSuccess: 0, nextPullAt: 0, completed: 0, total: 0, summary: null, matchId: '', updatedAt: '', unchanged: false });
+  function configFile() { return path.join(directory, crypto.createHash('sha256').update(owner).digest('hex') + '.json'); }
+  function reset() { generation++; controller?.abort(); previous = null; state = emptyState(); }
+  function ensureOwner() {
+    const next = String(identity() || 'signed-out');
+    if (next === owner) return;
+    owner = next; reset(); config = { ...dataSourceDefaults };
+    try { config = validateDataSource(JSON.parse(fs.readFileSync(configFile(), 'utf8'))); } catch {}
+  }
+  function snapshot() { ensureOwner(); return { config: { ...config }, ...state, busy }; }
+  function configure(input) {
+    ensureOwner();
+    const next = validateDataSource(input);
+    const filename = configFile(), temporary = filename + '.tmp';
+    fs.writeFileSync(temporary, JSON.stringify(next, null, 2)); fs.renameSync(temporary, filename);
+    reset(); config = next;
+    return snapshot();
+  }
+  async function hydrate(document, context, signal, epoch, source, abortTask) {
+    const result = structuredClone(document), jobs = [], existing = getSettings().library.players;
+    function add(target, key, label) {
+      if (!Object.hasOwn(target, key)) return;
+      const value = target[key];
+      if (typeof value !== 'string') throw new Error(`${label} 图片地址必须为字符串`);
+      if (!value || /^\/(assets|uploads)\//.test(value)) return;
+      const url = expandSourceUrl(value, context);
+      jobs.push({ label, target, key, run: () => downloader.image(url, signal) });
+      target[key] = '';
+    }
+    for (const row of result.players || []) {
+      const saved = existing.find(player => player.steamId === row.steamId);
+      const url = row.avatarJsonUrl ?? saved?.avatarJsonUrl ?? source.avatarJsonUrl;
+      if (url) {
+        const field = row.avatarJsonPath ?? saved?.avatarJsonPath ?? source.avatarJsonPath;
+        row.avatarJsonUrl = url; row.avatarJsonPath = field;
+        jobs.push({ label: `${row.name || row.steamId} 的头像`, target: row, key: 'avatar',
+          run: () => downloader.avatar({ url, field, context: { ...context, steamId: row.steamId }, signal }) });
+        row.avatar = '';
+      } else add(row, 'avatar', `${row.name || row.steamId} 的头像`);
+      add(row, 'portrait', `${row.name || row.steamId} 的立绘`);
+    }
+    for (const [slot, team] of Object.entries(result.teams || {})) add(team, 'logo', `${slot} 队队标`);
+    if (result.settings?.broadcast) {
+      add(result.settings.broadcast, 'sponsorLogo', '品牌图片');
+      if (result.settings.broadcast.transition) add(result.settings.broadcast.transition, 'logo', '转场图片');
+    }
+    for (const sponsor of result.settings?.sponsors?.items || []) add(sponsor, 'image', `赞助商 ${sponsor.name || ''}`);
+    // Validate references, SteamIDs and all settings before doing any image downloads.
+    buildMatchImport(getSettings(), result);
+    if (jobs.length > 256) throw new Error('一次拉取最多下载 256 张图片，请分批维护大型选手池');
+    signal.throwIfAborted();
+    if (generation !== epoch) throw new Error('配置已切换，本次拉取已取消');
+    state = { ...state, phase: jobs.length ? 'images' : 'applying', total: jobs.length, completed: 0 };
+    let cursor = 0, bytes = 0, failure;
+    const cache = new Map();
+    async function worker() {
+      while (cursor < jobs.length) {
+        const job = jobs[cursor++];
+        signal.throwIfAborted();
+        const key = job.key + ':' + JSON.stringify(job.target);
+        try {
+          if (!cache.has(key)) cache.set(key, job.run());
+          const image = await cache.get(key);
+          bytes += image.bytes;
+          if (bytes > 128 * 1024 ** 2) throw new Error('本次图片总大小超过 128 MB');
+          job.target[job.key] = image.path;
+          if (generation === epoch && !signal.aborted) state.completed++;
+        } catch (error) {
+          failure ||= new Error(`${job.label}：${error.message}`, { cause: error });
+          abortTask(); throw failure;
+        }
+      }
+    }
+    const settled = await Promise.allSettled(Array.from({ length: Math.min(4, jobs.length) }, worker));
+    const failed = settled.find(result => result.status === 'rejected');
+    if (failed) throw failure || failed.reason;
+    return result;
+  }
+  async function pull({ force = true } = {}) {
+    ensureOwner();
+    if (closed) throw new Error('数据拉取服务已关闭');
+    if (busy) throw new Error('已有拉取任务正在进行');
+    if (!canWrite()) throw new Error('当前无法修改比赛配置，请先登录并确认配置可编辑');
+    if (!config.url) throw new Error('请先填写并保存比赛 JSON 拉取地址');
+    const epoch = generation, taskOwner = owner, source = { ...config }, abort = new AbortController();
+    controller = abort; busy = true;
+    state = { ...state, phase: 'fetching', error: '', lastAttempt: now(), nextPullAt: 0, completed: 0, total: 0 };
+    const current = () => !closed && generation === epoch && String(identity() || 'signed-out') === taskOwner && canWrite();
+    try {
+      const context = { now: new Date(now()), timeZone: source.timeZone, matchId: source.matchId };
+      const document = validateMatchData(await downloader.json(expandSourceUrl(source.url, context), abort.signal));
+      if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
+      const hydrated = await hydrate(document, { ...context, matchId: document.matchId || context.matchId }, abort.signal, epoch, source, () => abort.abort());
+      if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
+      const patch = force ? hydrated : changedMatchData(previous, hydrated);
+      const unchanged = !['settings', 'players', 'teams', 'veto'].some(key => Object.hasOwn(patch, key));
+      const result = buildMatchImport(getSettings(), patch);
+      state.phase = 'applying';
+      if (!unchanged) applySettings(result.settings);
+      previous = hydrated;
+      state = { ...state, phase: 'success', lastSuccess: now(), error: '', unchanged,
+        matchId: document.matchId || '', updatedAt: document.updatedAt || '', summary: { ...result.summary, images: state.completed } };
+    } catch (error) {
+      abort.abort();
+      if (generation === epoch) state = { ...state, phase: 'error', error: error.name === 'TimeoutError' ? '第三方服务器请求超时，请检查地址或网络后重试' : error.name === 'AbortError' ? '拉取已取消' : error.message || '第三方数据拉取失败' };
+    } finally {
+      if (controller === abort) controller = null;
+      busy = false;
+      if (generation === epoch) state.nextPullAt = config.enabled ? now() + config.intervalSeconds * 1000 : 0;
+    }
+    return snapshot();
+  }
+  const timer = setInterval(() => {
+    ensureOwner();
+    if (!closed && config.enabled && canWrite() && !busy && now() >= state.nextPullAt) void pull({ force: false }).catch(() => {});
+  }, 1000); timer.unref?.();
+  ensureOwner();
+  return { snapshot, configure, pull,
+    async avatar(input) {
+      ensureOwner();
+      const source = { ...config }, taskOwner = owner, epoch = generation;
+      const result = await downloader.avatar({ url: input.url, field: input.field ?? 'avatar',
+        context: { timeZone: source.timeZone, matchId: source.matchId, steamId: input.steamId || '' } });
+      if (epoch !== generation || String(identity() || 'signed-out') !== taskOwner || !canWrite()) throw new Error('账号或配置已切换，请重新拉取头像');
+      return result;
+    },
+    suspend() { ensureOwner(); configure({ ...config, enabled: false }); },
+    close() { closed = true; clearInterval(timer); reset(); },
+  };
+}
