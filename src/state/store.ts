@@ -25,6 +25,9 @@ export const settingsStore = atom<Settings>(defaults as Settings);
 export const matchStore = atom<Match>(emptyMatch() as Match);
 export const gsiStore = atom<Record<string, unknown>>({});
 export const useGsi = () => useSyncExternalStore(gsiStore.subscribe, gsiStore.get);
+export type VoiceActivity = Record<string, { speaking: boolean; team: 'A' | 'B'; level: number }>;
+export const voiceStore = atom<VoiceActivity>({});
+export const useVoice = () => useSyncExternalStore(voiceStore.subscribe, voiceStore.get);
 const hudStore = atom<Match>(emptyMatch() as Match);
 let hudSignature = "";
 function receiveMatch(match: Match) {
@@ -103,22 +106,25 @@ export function connect({ control = false, editor = false }: { control?: boolean
   socket = io({ transports: ["websocket", "polling"], auth: { scope: control ? "control" : editor ? "editor" : "output" } });
   socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
   socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
+  socket.on('voice', (activity: VoiceActivity) => voiceStore.set(activity));
   // 编辑器开始提供模拟帧后，比赛和状态快照都由预览维护，避免实时推送覆盖场景演示。
   socket.on("match", (match: Match) => { if (!editorMatch) receiveMatch(match); });
   socket.on("status", (status: Status) => { if (!editorMatch) statusStore.set(status); });
   socket.on("events", eventsStore.set);
   if (!control && !editor) socket.on("diagnostics:active", (active: boolean) => diagnosticsActive.set(active === true));
   socket.on("authorization", ({ allowed }: { allowed: boolean }) => {
-    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); }
+    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); voiceStore.set({}); }
   });
   socket.on("connect", () => connectionStore.set(true));
   socket.on("disconnect", () => {
+    voiceStore.set({});
     diagnosticsActive.set(false);
     connectionStore.set(false);
     statusStore.set({ ...statusStore.get(), connected: false });
   });
 }
 export function disconnect() {
+  voiceStore.set({});
   socket?.disconnect(); socket = undefined;
   connectionStore.set(false);
   diagnosticsActive.set(false);

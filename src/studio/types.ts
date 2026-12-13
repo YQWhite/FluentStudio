@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { DesktopState, Match, Settings, Status } from "../types";
 export type Tab =
-  "overview" | "match" | "radar" | "output" | "setup" | "canvas" | "customize" | "workspace" | "replay" | "observer";
+  "overview" | "match" | "radar" | "output" | "setup" | "canvas" | "customize" | "workspace" | "replay" | "observer" | "voice";
 export interface PanelContext {
   settings: Settings;
   status: Status;

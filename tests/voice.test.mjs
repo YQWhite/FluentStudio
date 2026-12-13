@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { once } from 'node:events';
+import { setTimeout as sleep } from 'node:timers/promises';
+import test from 'node:test';
+import { io } from 'socket.io-client';
+import { build } from 'esbuild';
+import { defaults, merge, validateSettings } from '../shared/model.mjs';
+import { timeoutCoach, voiceActivity, voiceTeams } from '../shared/voice.mjs';
+import { createVoiceController } from '../electron/voice-controller.cjs';
+import { startServer } from '../server/index.mjs';
+
+const playerA = '76561198000000001', playerB = '76561198000000002', coachId = '76561198000000006';
+const poolPlayer = (steamId, name, isCoach = false) => ({ steamId, name, isCoach, avatar: '', country: '', realName: '' });
+const settings = () => merge(defaults, { teams: { A: { poolId: 'team-a', roster: [playerA, coachId] }, B: { poolId: 'team-b', roster: [playerB] } },
+  library: { players: [poolPlayer(playerA, 'Player A'), poolPlayer(playerB, 'Player B'), poolPlayer(coachId, 'Coach A', true)],
+    teams: [{ id: 'team-a', name: 'Team A', short: 'A', color: '#ffffff', logo: '', roster: [playerA, coachId] }, { id: 'team-b', name: 'Team B', short: 'B', color: '#ffffff', logo: '', roster: [playerB] }] } });
+const track = (uid, changes = {}) => ({ uid, rtc: '1001', name: uid, inChannel: true, connected: true, published: true, micMuted: false, speaking: true, volume: .3, ...changes });
+const bot = (id, teamId, steamId, uid = id) => ({ id, teamId, channel: { id: 'room-' + id }, phase: 'connected', updatedAt: Date.now(),
+  bindings: [{ uid, channel: 'room-' + id, steamId, teamId }], members: [track(uid)] });
+
+test('voice runtime bundles with local ZIP support and no optional S3 transport dependencies', async () => {
+  const result = await build({ entryPoints: ['electron/voice-controller.cjs'], bundle: true, write: false,
+    platform: 'node', format: 'cjs', metafile: true, logLevel: 'silent' });
+  const inputs = Object.keys(result.metafile.inputs);
+  assert.ok(inputs.some(name => name.endsWith('unzipper/lib/Open/directory.js')));
+  assert.ok(!inputs.some(name => name.endsWith('unzipper/lib/Open/index.js') || name.includes('@aws-sdk')));
+});
+
+test('voice activity uses confirmed Oopz identities and PCM speech, isolates matching RTC IDs, and clears on loss', () => {
+  const config = settings(), a = bot('A', 'team-a', playerA), b = bot('B', 'team-b', playerB);
+  assert.deepEqual(voiceActivity([a, b], config), { [playerA]: { speaking: true, team: 'A', level: .3 }, [playerB]: { speaking: true, team: 'B', level: .3 } });
+  for (const change of [{ speaking: false }, { micMuted: true }, { inChannel: false }, { published: false }, { connected: false }, { identityConflict: true }, { uid: '' }]) {
+    assert.deepEqual(voiceActivity([{ ...a, members: [track('A', change)] }], config), {});
+  }
+  assert.ok(voiceActivity([{ ...a, members: [track('A', { micMuted: null })] }], config)[playerA], 'Unknown mic signal must not hide real detected speech');
+  assert.deepEqual(voiceActivity([{ ...a, phase: 'disconnected' }], config), {});
+  assert.deepEqual(voiceActivity([a], config, a.updatedAt + 1801), {});
+  assert.deepEqual(voiceActivity([{ ...a, channel: { id: 'another-channel' } }], config), {});
+  const swapped = merge(config, { teams: { A: config.teams.B, B: config.teams.A } });
+  assert.equal(voiceActivity([a], swapped)[playerA].team, 'B');
+  assert.equal(voiceTeams(config).length, 2);
+});
+
+test('pause coach is a coach pool profile and follows name/avatar overrides rather than legacy free text', () => {
+  const config = settings();
+  assert.equal(timeoutCoach(config, 'A').steamId, coachId);
+  assert.equal(timeoutCoach(config, 'B'), null);
+  config.broadcast.coaches.A = { steamId: coachId, name: 'old free text', avatar: '' };
+  config.players[coachId] = { name: 'Live Coach' };
+  assert.equal(timeoutCoach(config, 'A').name, 'Live Coach');
+  config.library.players.find(player => player.steamId === coachId).isCoach = false;
+  assert.equal(timeoutCoach(config, 'A'), null);
+  assert.throws(() => validateSettings({ broadcast: { coaches: { A: { steamId: 'not-a-steamid' } } } }));
+});
+
+test('voice controller keeps two encrypted logins isolated, validates binding, retains room identity, and drops stale activity', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-voice-'));
+  const key = crypto.randomBytes(32), iv = crypto.randomBytes(16);
+  const vault = { isEncryptionAvailable: () => true,
+    encryptString(value) { const cipher = crypto.createCipheriv('aes-256-ctr', key, iv); return Buffer.concat([cipher.update(value), cipher.final()]); },
+    decryptString(value) { const cipher = crypto.createDecipheriv('aes-256-ctr', key, iv); return Buffer.concat([cipher.update(value), cipher.final()]).toString(); } };
+  const config = settings(), activities = [], calls = [];
+  let emit, owner = 'operator-a', closed = 0;
+  const make = () => createVoiceController({ directory, settings: () => config, identity: () => owner, safeStorage: vault,
+    runtime: { state: () => ({ phase: 'ready' }), install: async () => {}, cancel() {}, binary: () => 'fake', assets: () => 'fake' },
+    onActivity: bots => activities.push(voiceActivity(bots, config)),
+    workerFactory({ onSnapshot }) { emit = onSnapshot; return { async call(action, id, data) {
+      calls.push([action, id]);
+      if (action === 'login') return { account: { uid: 'bot-' + id, name: 'Bot ' + id }, credentials: { jwt_token: 'secret-token-' + id } };
+      return {};
+    }, async close() { closed++; } }; } });
+  let controller = make();
+  t.after(async () => { await controller.close(); fs.rmSync(directory, { force: true, recursive: true }); });
+  for (const id of ['A', 'B']) {
+    await controller.invoke('login', { id, phone: '13800000000', password: 'PASSWORD-MUST-NOT-PERSIST' });
+    await controller.invoke('join', { id, teamId: id === 'A' ? 'team-a' : 'team-b', area: { id: 'area', name: 'Area' }, channel: { id: 'room-' + id, name: 'Room ' + id } });
+  }
+  emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
+  await controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: playerA, teamId: 'team-a' });
+  await controller.invoke('binding', { id: 'A', uid: 'oopz-coach', steamId: coachId, teamId: 'team-a' });
+  await controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerB, teamId: 'team-b' });
+  assert.equal(Object.keys(activities.at(-1)).length, 3);
+  await assert.rejects(controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerA, teamId: 'team-b' }), /已绑定/);
+  await assert.rejects(controller.invoke('binding', { id: 'A', uid: 'unknown', steamId: playerA, teamId: 'team-a' }), /确认/);
+  await assert.rejects(controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: 76561198000000001, teamId: 'team-a' }), /17 位/);
+  await assert.rejects(controller.invoke('join', { id: 'B', teamId: 'team-b', area: { id: 'area' }, channel: { id: 'room-A' } }), /不同/);
+  const disk = fs.readdirSync(directory).filter(name => name.endsWith('.json')).map(name => fs.readFileSync(path.join(directory, name), 'utf8')).join();
+  assert.ok(!disk.includes('secret-token') && !disk.includes('PASSWORD-MUST-NOT-PERSIST'));
+  assert.ok(!JSON.stringify(controller.state()).includes('secret-token'));
+  await sleep(2400);
+  assert.deepEqual(activities.at(-1), {});
+  await controller.close(); controller = make();
+  assert.ok(controller.state().bots.every(bot => bot.saved));
+  await controller.invoke('resume', { id: 'A' });
+  assert.equal(controller.state().bots[0].phase, 'selecting');
+  owner = 'operator-b';
+  await controller.invoke('status');
+  assert.ok(controller.state().bots.every(bot => !bot.account && !bot.members.length && !bot.bindings.length));
+  assert.ok(closed >= 2);
+});
+
+test('Studio publishes only Steam speech state to HUD and retains GSI coach identities for the capture picker', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-voice-server-'));
+  const service = await startServer({ port: 0, dataDir: directory });
+  const socket = io('http://127.0.0.1:' + service.port, { auth: { scope: 'output' }, forceNew: true });
+  t.after(async () => { socket.close(); await service.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  await once(socket, 'connect');
+  const url = 'http://127.0.0.1:' + service.port;
+  await fetch(url + '/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings()) });
+  const incoming = once(socket, 'voice');
+  service.setVoiceBots([bot('A', 'team-a', playerA, 'private-oopz-id')]);
+  const [value] = await incoming;
+  assert.equal(value[playerA].speaking, true);
+  assert.ok(!JSON.stringify(value).includes('oopz'));
+  const token = fs.readFileSync(path.join(directory, 'gsi-token'), 'utf8');
+  await fetch(url + '/gsi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auth: { token }, provider: { appid: 730 }, allplayers: {
+    [playerA]: { name: 'GSI Player', team: 'CT' }, [coachId]: { name: 'GSI Coach', team: 'CT' } } }) });
+  assert.deepEqual(service.getVoicePlayers().map(player => player.name), ['GSI Player', 'GSI Coach']);
+  const cleared = once(socket, 'voice'); service.setVoiceBots([]);
+  assert.deepEqual((await cleared)[0], {});
+});

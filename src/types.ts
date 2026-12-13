@@ -219,8 +219,8 @@ export interface Settings {
     title: string;
     subtitle: string;
     coaches: {
-      A: { name: string; avatar: string };
-      B: { name: string; avatar: string };
+      A: { name: string; avatar: string; steamId?: string };
+      B: { name: string; avatar: string; steamId?: string };
     };
     sponsorLogo: string;
     brandText: string;
@@ -311,6 +311,7 @@ export function replayIsPreparing({ playing, transport, busy }: ReplayStatus) {
 }
 
 export interface DesktopState {
+  voice?: import('./studio/voice-types').VoiceState;
   layoutImports?: {id:string;name:string;size:number;status:'pending'|'importing'|'imported'|'error';error?:string}[];
   overlay: boolean;
   fullscreen?: boolean;

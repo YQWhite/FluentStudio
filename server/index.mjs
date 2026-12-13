@@ -42,6 +42,7 @@ import { attachObserverEngine } from './observer/director.mjs';
 import { observerHlaeToken } from './observer/hlae-bridge.mjs';
 import { validateObserverConfiguration } from './observer/configuration.mjs';
 import { normalizeLaunchOptions } from '../electron/hlae-launch.cjs';
+import { voiceActivity } from '../shared/voice.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -128,6 +129,12 @@ export async function startServer({
   let demoSeries = null;
   let demoFinishedFrame = null;
   let rawGsi = {};
+  let voiceBots = [], voiceState = {}, voiceGsiPlayers = [];
+  function updateVoice(bots = voiceBots) {
+    voiceBots = bots;
+    const next = voiceActivity(voiceBots, settings);
+    if (JSON.stringify(next) !== JSON.stringify(voiceState)) { voiceState = next; publishOutput('voice', next); }
+  }
   const replayEvents = new EventEmitter();
   const lanGame = replayOnly ? null : createLanGameLog();
   const readLanGame = () => lanGame?.snapshot(frame, settings, status(), !accountBridge || accountBridge.isAllowed());
@@ -317,6 +324,7 @@ export async function startServer({
     observerConfigOwner = owner;
     coachIds = getCoachIds();
     replayEvents.emit('settings');
+    updateVoice();
   }
   // 演示比分只更新独立的模拟系列赛。直播比分只在有新对局数据时用于更新 BP。
   function syncSeries(next, { observe = true, scoresPresent = true } = {}) {
@@ -709,6 +717,8 @@ export async function startServer({
       diagnosticGsiGap = diagnosticGsiAt === null ? null : diagnosticStart - diagnosticGsiAt;
       diagnosticGsiAt = diagnosticStart;
     }
+    voiceGsiPlayers = Object.entries(req.body.allplayers || {}).filter(([id]) => /^7656119\d{10}$/.test(id)).slice(0, 128)
+      .map(([id, player]) => ({ steamId: id, name: String(player?.name || '').slice(0, 100), side: player?.team === 'CT' ? 'CT' : player?.team === 'T' ? 'T' : null }));
     const gsi = excludeGsiCoaches(req.body, coachIds);
     const next = enrich(pauseTracker.resolve(normalizeGsi(gsi), gsi));
     if (observer && canAccessObserver()) {
@@ -765,6 +775,7 @@ export async function startServer({
     if (!accountBridge || accountBridge.isAllowed()) socket.emit("gsi", rawGsi);
     socket.emit("status", status());
     if (!accountBridge || accountBridge.isAllowed()) socket.emit("events", events);
+    if (!accountBridge || accountBridge.isAllowed()) socket.emit('voice', voiceState);
   });
   let editorTick = 0;
   // 编辑器用独立的演示帧预览布局，直播和播出授权的变化不会切换其数据源。
@@ -859,6 +870,8 @@ export async function startServer({
     },
     setReplayAuthorized: active => accountBridge?.setReplayPair?.(active),
     getSettings: () => settings,
+    setVoiceBots: updateVoice,
+    getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
     applyCompleteConfiguration,
     getDefaultCompleteConfiguration: () => ({ ...structuredClone(defaults), schemaVersion: SETTINGS_SCHEMA_VERSION,

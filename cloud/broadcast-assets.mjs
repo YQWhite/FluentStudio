@@ -6,6 +6,14 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/voice-runtime-v1`,
+    directory: 'voice-runtime-v1',
+    filename: 'fluent-voice-runtime-v1-win32-x64.zip',
+    contentType: 'application/zip',
+    size: 412479130,
+    sha256: '4d2a68bea11adbcc0ca5980dafc940e9f97d4d4e0aee92ff9a75fefed8b16b6f',
+  },
+  {
     route: `${prefix}/replay-stinger`,
     directory: 'replay-stinger',
     filename: 'fluent-replay-stinger.webm',

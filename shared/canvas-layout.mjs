@@ -323,7 +323,7 @@ function classify(entry) {
   }
   if ((match = /^timeout\.coach\.(left|right)(?:\.(.+))?$/.exec(id))) {
     const team = match[1] === 'left' ? 'A' : 'B';
-    return match[2] ? configured(`broadcast.coaches.${team}.${match[2]}`, `${team} 队教练${entry.name}，在「比赛准备」中配置。`) : group(`broadcast.coaches.${team}`, `${team} 队教练名称和头像。`);
+    return match[2] ? configured(`library.players[教练 SteamID].${match[2]}`, `${team} 队教练${entry.name}，跟随「比赛准备」选择的教练档案。`) : group(`broadcast.coaches.${team}.steamId / library.players`, `${team} 队教练选手池档案；发言状态来自语音捕获。`);
   }
   const specific = {
     'scoreboard.event': configured('event', '赛事名称，来自「比赛准备」中的赛事设置。'),

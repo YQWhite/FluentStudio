@@ -1,0 +1,190 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { createVoiceRuntime } = require('./voice-runtime.cjs');
+const { createVoiceWorker } = require('./voice-worker.cjs');
+
+const steam = value => typeof value === 'string' && /^7656119\d{10}$/.test(value);
+const identifier = value => typeof value === 'string' && /^[\w-]{1,100}$/.test(value);
+const text = (value, max = 100) => typeof value === 'string' ? value.slice(0, max) : '';
+const fresh = id => ({ id, account: null, teamId: '', area: null, channel: null, bindings: [],
+  phase: 'offline', error: '', members: [], loggedIn: false, busy: false, updatedAt: 0, saved: false });
+
+function createVoiceController({ directory, safeStorage, identity = () => 'development', settings, onActivity,
+  notify = () => {}, runtime: injectedRuntime, workerFactory = createVoiceWorker }) {
+  fs.mkdirSync(directory, { recursive: true });
+  let owner, generation = 0, worker, starting, closing = false, signature = '', lastSnapshot = 0;
+  let bots = [fresh('A'), fresh('B')];
+  const tokens = new Map();
+  const runtime = injectedRuntime || createVoiceRuntime({ directory: path.join(directory, 'engine'), onChange: notify });
+  const filename = () => path.join(directory, crypto.createHash('sha256').update(String(owner)).digest('hex').slice(0, 32) + '.json');
+  function persist() {
+    if (!owner) return;
+    const value = { version: 1, bots: bots.map(({ id, account, teamId, area, channel, bindings }) => ({ id, account, teamId, area, channel, bindings,
+      ...(tokens.get(id) && safeStorage?.isEncryptionAvailable() && { session: safeStorage.encryptString(JSON.stringify(tokens.get(id))).toString('base64') }) })) };
+    const target = filename(), temporary = target + '.' + crypto.randomUUID() + '.tmp';
+    try { fs.writeFileSync(temporary, JSON.stringify(value), { mode: 0o600, flag: 'wx' }); fs.renameSync(temporary, target); }
+    finally { fs.rmSync(temporary, { force: true }); }
+    for (const bot of bots) bot.saved = !!value.bots.find(item => item.id === bot.id)?.session;
+  }
+  function publish() {
+    const value = bots.map(bot => ({ ...bot, updatedAt: bot.updatedAt && Math.floor(bot.updatedAt / 1000) * 1000 }));
+    const next = JSON.stringify(value);
+    if (next !== signature) { signature = next; notify(); }
+    onActivity?.(bots);
+  }
+  async function switchOwner() {
+    const next = identity();
+    if (next === owner) return;
+    owner = next; generation++; lastSnapshot = 0;
+    const previous = worker; worker = undefined; starting = undefined;
+    tokens.clear(); bots = [fresh('A'), fresh('B')];
+    if (owner) {
+      try {
+        const saved = JSON.parse(fs.readFileSync(filename(), 'utf8'));
+        if (saved.version === 1 && Array.isArray(saved.bots)) for (const bot of bots) {
+          const item = saved.bots.find(item => item.id === bot.id);
+          if (!item) continue;
+          bot.account = item.account && identifier(item.account.uid) ? { uid: item.account.uid, name: text(item.account.name) } : null;
+          bot.teamId = identifier(item.teamId) ? item.teamId : '';
+          for (const key of ['area', 'channel']) if (identifier(item[key]?.id)) bot[key] = { id: item[key].id, name: text(item[key].name, 150) };
+          bot.bindings = Array.isArray(item.bindings) ? item.bindings.slice(0, 1500).filter(entry => identifier(entry.uid) && identifier(entry.channel) && identifier(entry.teamId) && steam(entry.steamId)) : [];
+          if (item.session && safeStorage?.isEncryptionAvailable()) {
+            try { tokens.set(bot.id, JSON.parse(safeStorage.decryptString(Buffer.from(item.session, 'base64')))); bot.saved = true; } catch {}
+          }
+        }
+      } catch {}
+    }
+    publish(); await previous?.close();
+  }
+  function receive(teams, epoch) {
+    if (epoch !== generation || closing || !teams || typeof teams !== 'object') return;
+    lastSnapshot = Date.now();
+    for (const bot of bots) {
+      const source = teams[bot.id];
+      if (!source || !bot.loggedIn || !bot.channel || bot.phase === 'selecting' || bot.phase === 'logging-in' || bot.busy && bot.phase === 'joining') continue;
+      bot.phase = ['connected', 'connecting', 'starting_browser', 'joining', 'reconnecting', 'disconnected', 'stopped'].includes(source.state) ? source.state : 'joining';
+      bot.error = source.error ? (bot.phase === 'stopped' ? 'OOPZ 已离开频道或授权失效，请重新选择频道或登录。' : '连接或成员信息暂不可用，正在重试…') : '';
+      bot.updatedAt = Date.now();
+      bot.members = Array.isArray(source.tracks) ? source.tracks.slice(0, 500)
+        .filter(entry => entry.inChannel === true || entry.connected === true)
+        .map(entry => ({ uid: identifier(entry.uid) ? entry.uid : '', rtc: text(entry.rtc, 16), name: text(entry.name),
+          identityConflict: entry.identityConflict === true || entry.identitySource === 'conflict',
+          inChannel: entry.inChannel === true, connected: entry.connected === true, published: entry.published === true,
+          micMuted: typeof entry.micMuted === 'boolean' ? entry.micMuted : null,
+          speaking: bot.phase === 'connected' && entry.speaking === true, volume: Math.round(Math.min(1, Math.max(0, Number(entry.volume) || 0)) * 100) / 100 })) : [];
+    }
+    publish();
+  }
+  async function ensureWorker() {
+    if (worker) return worker;
+    if (starting) return starting;
+    const epoch = generation;
+    starting = (async () => {
+      await runtime.install();
+      if (closing || generation !== epoch) throw new Error('账号已切换，请重新连接。');
+      const instance = workerFactory({ binary: runtime.binary(), env: { FLUENT_VOICE_ASSETS: runtime.assets() },
+        onSnapshot: teams => receive(teams, epoch), onExit: () => {
+          if (worker !== instance) return;
+          worker = undefined; lastSnapshot = 0;
+          for (const bot of bots) { bot.loggedIn = false; bot.members = []; bot.phase = 'offline'; }
+          publish();
+        } });
+      worker = instance;
+      await instance.call('ping');
+      return instance;
+    })();
+    try { return await starting; } finally { starting = undefined; }
+  }
+  function teams() {
+    const current = settings(), result = [];
+    for (const key of ['A', 'B']) result.push(current.teams[key].poolId || key);
+    return new Set([...result, ...current.library.teams.map(team => team.id)]);
+  }
+  async function invoke(action, input = {}) {
+    await switchOwner();
+    if (action === 'status') return state();
+    if (!owner) throw new Error('请先登录 Fluent Studio。');
+    if (action === 'install') { await runtime.install(); return state(); }
+    if (action === 'cancel-install') { runtime.cancel(); return state(); }
+    const bot = bots.find(bot => bot.id === input.id);
+    if (!bot) throw new Error('最多配置两个 OOPZ BOT。');
+    if (bot.busy) throw new Error('请等待此 BOT 当前操作完成。');
+    const epoch = generation;
+    if (action === 'binding') {
+      if (!bot.channel || !identifier(input.uid) || !bot.members.some(member => member.uid === input.uid && !member.identityConflict)) throw new Error('请等待 OOPZ 确认此频道成员。');
+      if (!teams().has(input.teamId)) throw new Error('请选择有效的队伍。');
+      if (input.steamId && !steam(input.steamId)) throw new Error('请输入有效的 17 位 SteamID64。');
+      if (input.steamId && bots.some(other => other.bindings.some(entry => entry.channel === other.channel?.id && entry.steamId === input.steamId && (other.id !== bot.id || entry.uid !== input.uid))))
+        throw new Error('此 SteamID 已绑定另一位频道成员，请先解除原绑定。');
+      bot.bindings = bot.bindings.filter(entry => !(entry.uid === input.uid && entry.channel === bot.channel.id));
+      if (input.steamId) bot.bindings.push({ uid: input.uid, channel: bot.channel.id, steamId: input.steamId, teamId: input.teamId });
+      if (bot.bindings.length > 1500) bot.bindings.splice(0, bot.bindings.length - 1500);
+      persist(); publish(); return state();
+    }
+    bot.busy = true; bot.error = ''; publish();
+    try {
+      const service = await ensureWorker();
+      let result;
+      if (action === 'login' || action === 'resume') {
+        const auth = action === 'resume' && tokens.get(bot.id);
+        if (action === 'resume' && !auth) throw new Error('登录已过期，请重新输入账号和密码。');
+        if (!auth && (!/^\+?[\d -]{5,24}$/.test(input.phone || '') || typeof input.password !== 'string' || !input.password || input.password.length > 300)) throw new Error('请输入 OOPZ 手机号和密码。');
+        bot.phase = 'logging-in'; bot.members = []; bot.loggedIn = false; publish();
+        result = await service.call('login', bot.id, auth ? { credentials: auth } : { phone: input.phone, password: input.password });
+        if (epoch !== generation) throw new Error('Fluent Studio 账号已切换。');
+        tokens.set(bot.id, result.credentials);
+        bot.account = { uid: text(result.account.uid), name: text(result.account.name) };
+        bot.loggedIn = true; bot.phase = 'selecting'; bot.members = [];
+        persist(); return { account: bot.account };
+      }
+      if (action === 'logout') {
+        await service.call('logout', bot.id);
+        tokens.delete(bot.id);
+        Object.assign(bot, fresh(bot.id)); persist(); return {};
+      }
+      if (!bot.loggedIn) throw new Error('请先登录此 OOPZ BOT。');
+      if (action === 'areas') return await service.call('areas', bot.id);
+      if (action === 'channels') {
+        if (!identifier(input.area)) throw new Error('请选择域。');
+        return await service.call('channels', bot.id, { area: input.area });
+      }
+      if (action === 'leave') {
+        bot.phase = 'selecting'; bot.members = []; publish();
+        await service.call('leave', bot.id); return {};
+      }
+      if (action === 'join') {
+        if (!teams().has(input.teamId) || !identifier(input.area?.id) || !identifier(input.channel?.id)) throw new Error('请先选择队伍、域和语音频道。');
+        if (bots.some(other => other.id !== bot.id && other.loggedIn && other.channel?.id === input.channel.id && other.area?.id === input.area.id)) throw new Error('两个 BOT 需要选择不同的语音频道。');
+        bot.phase = 'joining'; bot.members = []; publish();
+        await service.call('join', bot.id, { area: input.area.id, channel: input.channel.id });
+        if (epoch !== generation) throw new Error('Fluent Studio 账号已切换。');
+        bot.teamId = input.teamId;
+        bot.area = { id: input.area.id, name: text(input.area.name, 150) };
+        bot.channel = { id: input.channel.id, name: text(input.channel.name, 150) };
+        bot.phase = 'joining'; persist(); return {};
+      }
+      throw new Error('未知的语音捕获操作。');
+    } catch (error) {
+      if (epoch === generation) {
+        bot.error = error.message;
+        if (['login', 'resume'].includes(action)) { bot.phase = 'offline'; tokens.delete(bot.id); bot.saved = false; persist(); }
+      }
+      throw error;
+    } finally { bot.busy = false; publish(); }
+  }
+  const timer = setInterval(() => {
+    void switchOwner().catch(() => {});
+    if (lastSnapshot && Date.now() - lastSnapshot > 1800) {
+      lastSnapshot = 0;
+      for (const bot of bots) { bot.members = []; if (bot.loggedIn && bot.channel) { bot.phase = 'disconnected'; bot.error = '未收到语音状态，正在等待重新连接。'; } }
+    }
+    publish();
+  }, 500);
+  timer.unref();
+  const state = () => ({ runtime: runtime.state(), bots: bots.map(bot => ({ ...bot, bindings: bot.bindings.filter(entry => entry.channel === bot.channel?.id) })) });
+  void switchOwner();
+  return { state, invoke, idle: () => !bots.some(bot => bot.loggedIn || bot.busy) && !['downloading', 'installing'].includes(runtime.state().phase),
+    close: async () => { closing = true; generation++; clearInterval(timer); runtime.cancel(); onActivity?.([]); await worker?.close(); } };
+}
+module.exports = { createVoiceController };

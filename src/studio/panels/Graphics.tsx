@@ -1,5 +1,5 @@
 import "../../styles/library.css";
-import { AssetField, Card, Field } from "../controls";
+import { Card, Field } from "../controls";
 import type { PanelContext } from "../types";
 import SponsorSettings from "./SponsorSettings";
 import "../../styles/focus-settings.css";
@@ -54,26 +54,19 @@ export default function Graphics({ context }: { context: PanelContext }) {
         <div className="form-grid">
           {(["A", "B"] as const).map((key) => (
             <div key={key}>
-              <Field
-                label={`队伍 ${key} 教练姓名`}
-                value={settings.broadcast.coaches[key].name}
-                onSave={(v) =>
-                  save({ broadcast: { coaches: { [key]: { name: v } } } })
-                }
-              />
-              <AssetField
-                label={`队伍 ${key} 教练头像`}
-                value={settings.broadcast.coaches[key].avatar}
-                onSave={(v) =>
-                  save({ broadcast: { coaches: { [key]: { avatar: v } } } })
-                }
-              />
+              <label className="field">{settings.teams[key].name} · 暂停教练
+                <select aria-label={`队伍 ${key} 暂停教练`} value={settings.broadcast.coaches[key].steamId || ''}
+                  onChange={e => save({ broadcast: { coaches: { [key]: { steamId: e.target.value } } } })}>
+                  <option value="">跟随当前队伍阵容中的教练</option>
+                  {settings.library.players.filter(player => player.isCoach).map(player =>
+                    <option key={player.steamId} value={player.steamId}>{player.name} · {player.steamId}</option>)}
+                </select>
+              </label>
             </div>
           ))}
         </div>
         <p className="hint">
-          暂停次数、连败奖励、装备价值从 GSI 读取；字段缺失时显示破折号。GSI
-          不提供语音活动，扬声器图标保持中性。
+          在选手池打开「设为教练」后即可选择，姓名和头像跟随选手档案。暂停次数与装备从 GSI 读取，发言状态在「语音捕获」中连接 OOPZ。
         </p>
       </Card>
       <SponsorSettings context={context} />

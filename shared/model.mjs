@@ -1,4 +1,5 @@
 import { validateLibrary } from "./library.mjs";
+import { isSteamId } from './library.mjs';
 import { matchRuleDefaults } from "./match-rules.mjs";
 import { grenadeOwner } from "./radar-utility.mjs";
 import { bombPlayerId } from "./bomb-carrier.mjs";
@@ -428,6 +429,8 @@ export function validateSettings(patch) {
     throw new Error("转播包装配置无效");
   for (const key of ["A", "B"]) {
     const coach = merged.broadcast.coaches?.[key];
+    if (coach?.steamId !== undefined && coach.steamId !== '' && !isSteamId(coach.steamId))
+      throw new Error('暂停教练需要选择有效的选手池 SteamID');
     if (
       !coach ||
       typeof coach.name !== "string" ||

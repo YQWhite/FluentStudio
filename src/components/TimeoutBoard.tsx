@@ -1,7 +1,8 @@
 import { Shield, Volume2, Infinity as InfinityIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { identity, lossBonus, sideColor } from "../hud/identity";
-import { useMatch, useSettings, useTeams } from "../state/store";
+import { useMatch, useSettings, useTeams, useVoice } from "../state/store";
+import { timeoutCoach } from '../../shared/voice.mjs';
 import type { Player, Side } from "../types";
 import {
   selectEquipmentWeapons,
@@ -86,7 +87,9 @@ export function TimeoutBoard({
           }}
         />
       </div>
-      {(["A", "B"] as const).map((key) => (
+      {(["A", "B"] as const).map((key) => {
+        const coach = timeoutCoach(s, key);
+        return (
         <div
           key={key}
           className={`coach-label ${key === "A" ? "left" : "right"}`}
@@ -96,14 +99,14 @@ export function TimeoutBoard({
         >
           <span>COACH</span>
           <div>
-            <Volume2 size={28} />
-            {s.broadcast.coaches[key].avatar && (
-              <img src={s.broadcast.coaches[key].avatar} alt="" />
+            <VoiceState steamId={coach?.steamId || ''} teamKey={key} size={28} />
+            {coach?.avatar && (
+              <img src={coach.avatar} alt="" />
             )}
-            <strong>{s.broadcast.coaches[key].name}</strong>
+            <strong>{coach?.name || '—'}</strong>
           </div>
         </div>
-      ))}
+      ); })}
       <div className="economy-summary broadcast-blue">
         <Stat
           title="EQUIPMENT VALUE"
@@ -217,9 +220,7 @@ function EquipmentRow({ player: p }: { player: Player }) {
       data-steamid={p.id}
       style={{ "--team": sideColor(s, p.team) } as React.CSSProperties}
     >
-      <span className="voice-state" title="GSI 不提供语音状态">
-        <Volume2 size={20} />
-      </span>
+      <VoiceState steamId={p.id} side={p.team} size={20} />
       <div className="equipment-identity">
         <img src={who.avatar} alt="" />
         <strong>{who.name}</strong>
@@ -256,4 +257,12 @@ function EquipmentRow({ player: p }: { player: Player }) {
       <b className="equipment-money">${p.money.toLocaleString()}</b>
     </div>
   );
+}
+
+function VoiceState({ steamId, teamKey, side, size }: { steamId: string; teamKey?: 'A' | 'B'; side?: Side; size: number }) {
+  const voices = useVoice(), teams = useTeams();
+  const voice = voices[steamId];
+  const speaking = voice?.speaking === true && (teamKey ? voice.team === teamKey : teams[voice.team]?.side === side);
+  return <span className="voice-state" data-speaking={speaking} title={speaking ? '正在说话' : '未检测到发言'}
+    aria-label={speaking ? '正在说话' : '未检测到发言'}><Volume2 size={size} /></span>;
 }

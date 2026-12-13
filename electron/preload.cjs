@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 const actions = new Set([
   "state",
   "replay",
+  "voice",
   "lan-console",
   "performance-start", "performance-stop", "performance-retry", "performance-discard",
   "sso-begin", "sso-poll", "sso-cancel", "sso-profile", "sso-archives",

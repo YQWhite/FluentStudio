@@ -142,7 +142,7 @@ const schema = {
   radar: { fps: number, effects: boolean, quality: string, size: number, opacity: number }, output: { width: number, height: number, safeArea: number },
   announcement: { visible: boolean, title: string, subtitle: string }, veto: [{ map: string, picker: string, pickerKey: string, score: string, state: string, resultKnown: boolean }],
   players: { '*': { name: string, avatar: image } }, library: { players: [player], teams: [team] },
-  broadcast: { showGG:boolean, overtimePersistent:boolean, pauseBrowserAudio:boolean, pauseSystemAudio:boolean, overtimeIntroSeconds:number, motion: string, ctColor: string, tColor: string, scene: string, title: string, subtitle: string, coaches: { A: { name: string, avatar: image }, B: { name: string, avatar: image } }, sponsorLogo: image, brandText: string, location: string },
+  broadcast: { showGG:boolean, overtimePersistent:boolean, pauseBrowserAudio:boolean, pauseSystemAudio:boolean, overtimeIntroSeconds:number, motion: string, ctColor: string, tColor: string, scene: string, title: string, subtitle: string, coaches: { A: { name: string, avatar: image, steamId: string }, B: { name: string, avatar: image, steamId: string } }, sponsorLogo: image, brandText: string, location: string },
   media:{enabled:boolean,volume:number,fadeInMs:number,fadeOutMs:number,pause:{enabled:boolean,splitKinds:boolean,splitSides:boolean,resume:boolean},roundWin:{enabled:boolean,splitMatchWin:boolean}},
 };
 function pathParts(value) {

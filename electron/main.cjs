@@ -41,6 +41,7 @@ let control,
   clientNotices,
   performanceDiagnostics,
   replayController,
+  voiceController,
   versionNotice,
   controlPresentation,
   studioToolWindows,
@@ -92,6 +93,7 @@ function state() {
     cloudSync: cloudSync?.getState(),
     workspace: workspaceContext?.getState(),
     workspaceSync: workspaceContext?.workspaceSync?.getState(),
+    voice: voiceController?.state(),
     layoutImports: layoutFileQueue.list(),
     configImports: configFileQueue?.list()||[],
     displays: screen.getAllDisplays().map((d, i) => ({
@@ -304,6 +306,13 @@ ipcMain.handle("desktop", async (event, action, payload) => {
   switch (action) {
     case "state":
       return state();
+    case 'voice':
+      if (!voiceController || quitting || event.senderFrame !== control.webContents.mainFrame)
+        throw new Error('请在主机语音捕获页面操作。');
+      if (['ready', 'installing'].includes(updater?.getState().phase) && !['status', 'leave', 'logout', 'cancel-install'].includes(payload?.action))
+        throw new Error('软件正在安装更新，请在重启后操作。');
+      if (payload?.action === 'gsi-players') return service.getVoicePlayers();
+      return voiceController.invoke(payload?.action, payload);
     case 'observer-hud':
     case 'toggle-observer-hud':
       if (!observerHud || quitting || event.senderFrame !== control.webContents.mainFrame)
@@ -597,6 +606,16 @@ if (locked)
         });
       }
       if (accountBridge && service.replayEvents) {
+        if (!replayOnly) {
+          const { createVoiceController } = require('./voice-controller.cjs');
+          const developmentRuntime = !app.isPackaged && process.env.FLUENT_VOICE_RUNTIME;
+          voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
+            identity: () => accountBridge.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
+            settings: service.getSettings, onActivity: service.setVoiceBots, notify,
+            ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},
+              binary: () => path.join(developmentRuntime, 'Fluent.VoiceWorker.exe'), assets: () => developmentRuntime } }),
+          });
+        }
         const { createReplayController } = require('./replay-controller.cjs');
         replayController = createReplayController({
           prepareStinger: app.isPackaged ? require('./replay-stinger.cjs').ensureReplayStinger : undefined,
@@ -624,14 +643,14 @@ if (locked)
             const replay = replayController?.state();
             return !replay?.recording && !replay?.playing && !replay?.busy;
           };
-          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && !overlayVisible && !accountBridge?.isAllowed();
+          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible && !accountBridge?.isAllowed();
           const outputIdle = () => installationIdle() && (replayOnly || !service.hasRecentLiveInput());
           updater = createUpdater({
             apiUrl: cloudConfig.apiUrl, publicKey: cloudConfig.publicKey,
             currentVersion: app.getVersion(), appDir: path.dirname(process.execPath), dataDir,
             ...(replayOnly && { channel: 'replay', exeName: 'Fluent Studio Replay.exe' }),
             canInstall: installationIdle,
-            installBlockedMessage: replayOnly ? '请先停止副机录制和回放，再安装更新' : '请先关闭 UI 输出并结束回放，再安装更新',
+            installBlockedMessage: replayOnly ? '请先停止副机录制和回放，再安装更新' : '请先关闭 UI 输出、结束回放并断开语音 BOT，再安装更新',
             canPromptRequired: outputIdle,
             canAutoInstall: () => outputIdle() && powerMonitor.getSystemIdleTime() >= 120,
             // An aborted update quit leaves sync settled; let the workspace context decide which
@@ -810,7 +829,7 @@ app.on("before-quit", (event) => {
     closingService = true;
     Promise.race([
       Promise.allSettled([closingLan, closingWorkspace, closingCloudSync, (async () => {
-        try { await replayController?.close(); await performanceDiagnostics?.finish(); }
+        try { await voiceController?.close(); await replayController?.close(); await performanceDiagnostics?.finish(); }
         finally { await service.close(); }
       })()]),
       new Promise((resolve) => setTimeout(resolve, 4000)),
