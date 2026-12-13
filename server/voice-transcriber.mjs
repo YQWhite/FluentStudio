@@ -6,10 +6,13 @@ import os from 'node:os';
 import openZipDirectory from 'unzipper/lib/Open/directory.js';
 import { wav } from './listen-in.mjs';
 
-const ZIP = { url: 'https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.3/whisper-bin-x64.zip',
-  sha: 'd824b1e37599f882b396e73f1ee0bfd5d0529f700314c48311dcbd00b803321d', size: 3968674 };
-const MODEL = { url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin',
-  sha: '818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7', size: 32152673 };
+export const voiceRecognitionAssets = Object.freeze({
+  runtime: { url: 'https://fluentapi.shamirocloud.cn/v1/client/broadcast-assets/whisper-cpp-1.8.3-win32-x64', label: '识别程序',
+    sha: 'd824b1e37599f882b396e73f1ee0bfd5d0529f700314c48311dcbd00b803321d', size: 3968674 },
+  model: { url: 'https://fluentapi.shamirocloud.cn/v1/client/broadcast-assets/whisper-tiny-q5-1', label: '语音识别模型',
+    sha: '818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7', size: 32152673 },
+});
+const ZIP = voiceRecognitionAssets.runtime, MODEL = voiceRecognitionAssets.model;
 
 async function digest(file) {
   const hash = crypto.createHash('sha256');
@@ -25,19 +28,23 @@ export function createVoiceTranscriber({ directory, onState, onResult }) {
     const walk = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : [path.join(folder, item.name)]) : [];
     return walk(bin).find(file => path.basename(file).toLowerCase() === 'whisper-cli.exe');
   }
-  async function get(asset, destination, offset) {
+  async function get(asset, destination, completed, total) {
     const temporary = destination + '.download';
-    const process = spawn('curl.exe', ['--fail', '--location', '--silent', '--show-error', '--retry', '2', '--connect-timeout', '20', '--max-time', '600', '--output', temporary, asset.url], { windowsHide: true, stdio: 'ignore' });
+    const emit = (phase, size) => onState({ phase, component: asset.label, progress: Math.min(1, (completed + size) / total),
+      downloadedBytes: completed + size, totalBytes: total });
+    emit('downloading', 0);
+    const process = spawn('curl.exe', ['--fail', '--location', '--proto', '=https', '--proto-redir', '=https', '--silent', '--show-error', '--retry', '2', '--connect-timeout', '20', '--max-time', '600', '--output', temporary, asset.url], { windowsHide: true, stdio: 'ignore' });
     download = process;
     const progress = setInterval(() => {
       try {
         const size = fs.statSync(temporary).size;
         if (size > asset.size) { process.kill(); return; }
-        onState({ phase: 'downloading', progress: Math.min(.99, offset + size / (ZIP.size + MODEL.size)) });
+        emit('downloading', size);
       } catch {}
     }, 500);
     try {
       await new Promise((resolve, reject) => { process.once('error', reject); process.once('exit', code => code === 0 ? resolve() : reject(new Error('模型下载未完成，请检查网络后重试'))); });
+      emit('verifying', Math.min(asset.size, fs.statSync(temporary).size));
       if (fs.statSync(temporary).size !== asset.size || await digest(temporary) !== asset.sha) throw new Error('识别组件校验失败，请重试');
       fs.renameSync(temporary, destination);
     } finally { clearInterval(progress); if (download === process) download = undefined; fs.rmSync(temporary, { force: true }); }
@@ -46,26 +53,31 @@ export function createVoiceTranscriber({ directory, onState, onResult }) {
     if (installing) return installing;
     installing = (async () => {
       fs.mkdirSync(directory, { recursive: true });
-      if (!executable()) {
+      const needRuntime = !executable();
+      const needModel = !fs.existsSync(model) || fs.statSync(model).size !== MODEL.size || await digest(model) !== MODEL.sha;
+      const total = (needRuntime ? ZIP.size : 0) + (needModel ? MODEL.size : 0);
+      let completed = 0;
+      if (needRuntime) {
         if (process.platform !== 'win32') throw new Error('轻量识别组件需要 Windows 桌面客户端');
-        onState({ phase: 'downloading', progress: 0 });
         const archive = path.join(directory, 'whisper-1.8.3.zip');
-        await get(ZIP, archive, 0);
+        await get(ZIP, archive, completed, total);
+        completed += ZIP.size;
+        onState({ phase: 'installing', component: ZIP.label, progress: completed / total, downloadedBytes: completed, totalBytes: total });
         const zip = await openZipDirectory({
           size: () => Promise.resolve(fs.statSync(archive).size),
           stream: (offset, length) => fs.createReadStream(archive, { start: offset, ...(length && { end: offset + length - 1 }) }),
         });
-        let total = 0;
+        let extractedBytes = 0;
         for (const entry of zip.files) {
           if (entry.type === 'Directory' || !/\.(exe|dll)$/i.test(entry.path)) continue;
-          if (!/^[\w .\/-]+$/.test(entry.path) || entry.path.split('/').includes('..') || (total += entry.uncompressedSize) > 60 * 1024 ** 2) throw new Error('识别组件内容无效');
+          if (!/^[\w .\/-]+$/.test(entry.path) || entry.path.split('/').includes('..') || (extractedBytes += entry.uncompressedSize) > 60 * 1024 ** 2) throw new Error('识别组件内容无效');
           const target = path.join(bin, path.basename(entry.path));
           fs.mkdirSync(bin, { recursive: true });
           await fs.promises.writeFile(target, await entry.buffer());
         }
         fs.rmSync(archive, { force: true });
       }
-      if (!fs.existsSync(model) || fs.statSync(model).size !== MODEL.size || await digest(model) !== MODEL.sha) await get(MODEL, model, ZIP.size / (ZIP.size + MODEL.size));
+      if (needModel) await get(MODEL, model, completed, total);
       if (!executable()) throw new Error('语音识别程序缺失，请重新下载组件');
     })();
     try { await installing; } finally { installing = undefined; }

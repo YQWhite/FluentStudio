@@ -111,6 +111,23 @@
 .li-modal::backdrop { background: #060a08b8; backdrop-filter: blur(9px); }
 .li-modal { margin: auto; max-height: calc(100dvh - 40px); overflow-y: auto; }
 .li-onboarding-error { position: fixed; bottom: 20px; z-index: 4600; left: 50%; transform: translateX(-50%); color: #ffc4ac; }
+.li-model-download { border: 1px solid #b8df7e32; border-radius: 10px; padding: 17px 19px; background: #b8df7e08; }
+.li-model-status-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.li-model-status-title { display: flex; align-items: center; gap: 9px; color: #c8dfa9; min-width: 0; }
+.li-model-status-title svg { flex: none; }
+.li-model-status-title strong { font-size: 13px; font-weight: 600; }
+.li-model-status-value { color: #c8dfa9; font: 12px/1.4 Consolas, monospace; white-space: nowrap; }
+.li-model-progress { height: 7px; background: #ffffff0c; border-radius: 5px; overflow: hidden; margin: 13px 0 10px; }
+.li-model-progress > i { display: block; height: 100%; border-radius: inherit; background: #b8df7e; transition: width 300ms ease; }
+.li-model-progress.indeterminate > i { width: 30% !important; animation: li-model-indeterminate 1.4s ease-in-out infinite; }
+.li-model-download .li-model-help { color: #93a18d; font-size: 11px; line-height: 1.6; margin: 0; }
+.li-model-bytes { color: #aab89e; font: 11px/1.4 Consolas, monospace; white-space: nowrap; }
+.li-model-download.failed { border-color: #ec9e7750; background: #c65a2510; }
+.li-model-download.failed .li-model-status-title, .li-model-download.failed .li-model-status-value { color: #edb394; }
+.li-model-download.failed .li-model-progress > i { background: #edb394; }
+.li-model-download.failed .li-button { flex: none; font-size: 11px; min-height: 32px; padding: 6px 9px; }
+.li-modal .li-model-download { margin-top: 20px; }
+@keyframes li-model-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(435%); } }
 .li-spin { animation: li-spin 1s linear infinite; }
 @keyframes li-spin { to { transform: rotate(360deg); } }
 @media (max-width: 1200px) { .li-top-grid { grid-template-columns: 1fr 340px; } .li-range-inputs { gap: 9px; } .li-audition-progress small { max-width: 260px; } }
@@ -144,4 +161,8 @@
   .li-phrase > small { grid-column: 4; grid-row: 1; }
   .li-modal { padding: 26px 22px; } .li-modal h2 { font-size: 21px; }
   .li-modal-actions .li-button { flex: 1; padding: 10px 8px; font-size: 11px; }
+  .li-model-download { padding: 15px; }
+  .li-model-download > .li-model-status-row:last-child { flex-wrap: wrap; gap: 7px; }
+  .li-model-download .li-model-help { font-size: 10px; }
 }
+@media (prefers-reduced-motion: reduce) { .li-model-progress > i { transition: none; animation: none !important; } }

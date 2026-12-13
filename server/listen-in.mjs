@@ -55,7 +55,8 @@ export function mixRecordings(recordings, start, end, read = item => readPcm(ite
 export function createListenIn({ directory, identity = () => 'development', settings, match, publish = () => {}, canOutput = () => true }) {
   directory = path.resolve(directory);
   fs.mkdirSync(directory, { recursive: true });
-  let owner, root, clips = [], preferences, recognition = { phase: 'off', progress: 0, error: '' };
+  const emptyRecognition = () => ({ phase: 'off', progress: 0, error: '', component: '', downloadedBytes: 0, totalBytes: 0 });
+  let owner, root, clips = [], preferences, recognition = emptyRecognition();
   let program = null, hideTimer, revision = 0, lastPrune = 0, rendering = false;
   const lease = createMediaLease();
   const transcriber = createVoiceTranscriber({ directory: path.join(directory, 'recognizer'),
@@ -75,7 +76,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
     root = path.join(directory, crypto.createHash('sha256').update(String(next || 'signed-out')).digest('hex').slice(0, 32));
     fs.mkdirSync(root, { recursive: true });
     clips = []; preferences = { recognition: null, label: 'DURING HALFTIME' };
-    recognition = { phase: 'off', progress: 0, error: '' };
+    recognition = emptyRecognition();
     try {
       const saved = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8'));
       if (saved.version === 1) {
@@ -142,7 +143,9 @@ export function createListenIn({ directory, identity = () => 'development', sett
         end: clip.start + Math.min(clip.end - clip.start, Math.max(0, Number(segment.end) || 0)),
       })).filter(segment => segment.end > segment.start);
       save();
-    } else recognition = { phase: String(event.phase || 'off'), progress: Math.min(1, Math.max(0, Number(event.progress) || 0)), error: String(event.error || '').slice(0, 300) };
+    } else recognition = { phase: String(event.phase || 'off'), progress: Math.min(1, Math.max(0, Number(event.progress) || 0)),
+      error: String(event.error || '').slice(0, 300), component: String(event.component || '').slice(0, 60),
+      downloadedBytes: Math.max(0, Number(event.downloadedBytes) || 0), totalBytes: Math.max(0, Number(event.totalBytes) || 0) };
   }
   function publicProgram() {
     if (!program || program.endAt < Date.now() - 600) return null;

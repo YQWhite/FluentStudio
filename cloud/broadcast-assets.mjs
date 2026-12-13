@@ -6,6 +6,22 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/whisper-cpp-1.8.3-win32-x64`,
+    directory: 'voice-recognition/whisper.cpp/1.8.3',
+    filename: 'whisper-bin-x64.zip',
+    contentType: 'application/zip',
+    size: 3968674,
+    sha256: 'd824b1e37599f882b396e73f1ee0bfd5d0529f700314c48311dcbd00b803321d',
+  },
+  {
+    route: `${prefix}/whisper-tiny-q5-1`,
+    directory: 'voice-recognition/models/whisper-tiny-q5_1',
+    filename: 'ggml-tiny-q5_1.bin',
+    contentType: 'application/octet-stream',
+    size: 32152673,
+    sha256: '818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7',
+  },
+  {
     route: `${prefix}/voice-runtime-v2`,
     directory: 'voice-runtime-v2',
     filename: 'fluent-voice-runtime-v2-win32-x64.zip',

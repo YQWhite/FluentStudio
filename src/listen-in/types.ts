@@ -6,7 +6,7 @@ export type ListenProgram = { id: string; url: string; startAt: number; endAt: n
   sourceStart: number; sourceEnd: number;
   label: string; peaks: number[]; outputError: string };
 export type ListenState = { revision: number; preferences: { recognition: boolean | null; label: string };
-  recognition: { phase: string; progress: number; error: string }; clips: VoiceClip[]; teams: ListenTeam[];
+  recognition: { phase: string; progress: number; error: string; component?: string; downloadedBytes?: number; totalBytes?: number }; clips: VoiceClip[]; teams: ListenTeam[];
   program: ListenProgram | null; engineAvailable: boolean; retentionMinutes: number };
 export type ListenRequest = <T>(body?: object) => Promise<T>;
 export const listenRequest: ListenRequest = async <T,>(body?: object): Promise<T> => {

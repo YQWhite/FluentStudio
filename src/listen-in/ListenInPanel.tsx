@@ -93,6 +93,8 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
   }
   const recognitionText = !state?.preferences.recognition ? '手动剪选'
     : state.recognition.phase === 'downloading' ? `下载模型 ${Math.round(state.recognition.progress * 100)}%`
+    : state.recognition.phase === 'verifying' ? '正在校验识别组件'
+    : state.recognition.phase === 'installing' ? '正在安装识别程序'
     : state.recognition.phase === 'recognizing' ? '后台逐人识别中'
     : state.recognition.phase === 'error' ? '识别暂不可用' : '轻量识别已开启';
   const program = state?.program;
@@ -101,7 +103,9 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
   return <div className={`listen-in-panel${mobile ? ' mobile' : ''}`}>
     <header className="li-page-intro"><div><span className="li-eyebrow">TEAM COMMUNICATIONS</span><h2>让赛场里的声音，被听见。</h2><p>独立记录每一位选手，选取对话，多轨合成后送往直播。</p></div>
       <button className="li-button" onClick={() => setSettingsOpen(true)}><Settings2 size={16} />{recognitionText}</button></header>
-    {(error || state?.recognition.error || program?.outputError) && <div className="li-error" role="alert">{error || program?.outputError || state?.recognition.error}<button aria-label="关闭提示" onClick={() => setError('')}><X size={15} /></button></div>}
+    {(error || program?.outputError) && <div className="li-error" role="alert">{error || program?.outputError}<button aria-label="关闭提示" onClick={() => setError('')}><X size={15} /></button></div>}
+    {state?.preferences.recognition && <RecognitionModelStatus recognition={state.recognition} busy={!!busy}
+      onRetry={() => { void command({ action: 'preferences', recognition: true }, 'preferences'); }} />}
     <div className="li-top-grid">
       <section className="li-card li-source"><div className="li-section-heading"><span><AudioLines size={18} />语音来源</span><span className="li-count">{clips.length} 段独立录音</span></div>
         <div className="li-team-tabs">{state?.teams.map(team => <button key={team.id} aria-pressed={team.id === teamId} onClick={() => changeTeam(team.id)}>
@@ -150,6 +154,28 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
   </div>;
 }
 
+export function RecognitionModelStatus({ recognition, onRetry, busy = false }: {
+  recognition: ListenState['recognition']; onRetry?: () => void; busy?: boolean;
+}) {
+  const ready = ['ready', 'recognizing'].includes(recognition.phase), failed = recognition.phase === 'error';
+  const total = recognition.totalBytes || 0, received = Math.min(total, recognition.downloadedBytes || 0);
+  const percent = ready ? 100 : Math.round(Math.max(0, Math.min(1, recognition.progress)) * 100);
+  const title = ready ? '语音识别模型已就绪' : failed ? '语音识别暂不可用'
+    : recognition.phase === 'verifying' ? `正在校验${recognition.component || '识别组件'}`
+    : recognition.phase === 'installing' ? '正在安装识别程序'
+    : recognition.phase === 'downloading' ? `正在下载${recognition.component || '识别组件'}` : '正在检查识别组件';
+  const detail = total ? `${(received / 1000000).toFixed(1)} / ${(total / 1000000).toFixed(1)} MB` : '正在准备下载';
+  return <section className={`li-model-download${ready ? ' ready' : ''}${failed ? ' failed' : ''}`} aria-label="语音识别模型状态">
+    <div className="li-model-status-row"><span className="li-model-status-title">{ready ? <Check size={17} /> : failed ? <X size={17} /> : <LoaderCircle className="li-spin" size={17} />}<strong role="status">{title}</strong></span>
+      <span className="li-model-status-value">{ready ? '已完成' : failed ? '未完成' : `${percent}%`}</span></div>
+    <div className={`li-model-progress${!total && !ready && !failed ? ' indeterminate' : ''}`} role="progressbar" aria-label="语音识别组件下载进度"
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={total || ready || failed ? percent : undefined} aria-valuetext={ready ? '下载并校验完成' : failed ? '未完成' : `${title}，${detail}`}>
+      <i style={{ width: `${percent}%` }} /></div>
+    <div className="li-model-status-row"><p className="li-model-help">{ready ? '已下载并通过校验，现在可在本机离线识别。' : failed ? recognition.error || '请检查网络后重试，已完成的组件会保留。' : '首次下载完成并通过校验后，会自动开始识别录音。'}</p>
+      {failed && onRetry ? <button className="li-button" disabled={busy} onClick={onRetry}><RefreshCw size={14} />重新下载 / 重试</button> : !ready && <span className="li-model-bytes">{detail}</span>}</div>
+  </section>;
+}
+
 export function RecognitionDialog({ state, onDecide, onClose, busy }: { state: ListenState; onDecide: (value: boolean) => void; onClose?: () => void; busy: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const element = dialog.current!; element.showModal(); return () => element.close(); }, []);
@@ -158,6 +184,7 @@ export function RecognitionDialog({ state, onDecide, onClose, busy }: { state: L
     <div className="li-modal-icon"><Sparkles size={26} /></div><span className="li-eyebrow">INTRODUCING LISTEN-IN</span><h2>把对话，变成可选取的片段。</h2>
     <p>是否启用轻量语音识别？每位选手和教练的录音会分别在本机后台转成文字，附上大致时间，便于导播挑选。</p>
     <div className="li-model-facts"><span><Check size={15} />首次下载约 36 MB，之后本机离线识别</span><span><Check size={15} />两条 CPU 线程，后台逐段处理</span><span><Check size={15} />关闭后仍可独立录音、试听和手动剪选</span></div>
+    {state.preferences.recognition && <RecognitionModelStatus recognition={state.recognition} busy={busy} onRetry={() => onDecide(true)} />}
     <div className="li-modal-actions"><button className="li-button" disabled={busy} onClick={() => onDecide(false)}>使用手动剪选</button>
       <button className="li-button li-primary" disabled={busy} onClick={() => onDecide(true)}>{busy ? <LoaderCircle className="li-spin" size={16} /> : <Sparkles size={16} />}{state.preferences.recognition ? '保持开启 / 重试下载' : '启用轻量识别'}</button></div>
   </dialog>;
