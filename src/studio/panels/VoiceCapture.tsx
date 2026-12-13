@@ -109,7 +109,7 @@ function MemberRow({ bot, member, teams, context: c, gsi, onSave }: { bot: Voice
   }
   const option = (player: typeof pool[number]) => <option key={player.steamId} value={player.steamId}>{player.name}{player.isCoach ? ' · 教练' : ''} · {player.steamId}</option>;
   return <div className="voice-member" data-speaking={member.speaking}>
-    <div className="voice-person"><span className="voice-person-icon">{member.speaking ? <Volume2 size={19} /> : <Mic size={18} />}</span><div><strong>{member.name || (member.identityConflict ? '身份信息冲突' : '等待识别成员')}</strong><small>{member.uid || `RTC ${member.rtc}`}</small><span>{member.speaking ? '正在说话' : member.micMuted === true ? '已静音' : '未发言'}{selected?.isCoach ? ' / 教练' : ''}</span></div></div>
+    <div className="voice-person"><span className="voice-person-icon">{member.speaking ? <Volume2 size={19} /> : <Mic size={18} />}</span><div><strong>{member.name || (member.identityConflict ? '身份信息冲突' : '等待识别成员')}</strong><small>{member.uid || (member.identityConflict ? '身份信息冲突' : '等待识别成员')}</small><span>{member.speaking ? '正在说话' : member.micMuted === true ? '已静音' : '未发言'}{selected?.isCoach ? ' / 教练' : ''}</span></div></div>
     <label className="voice-sr-only">{member.name} 所属队伍</label><select aria-label={`${member.name} 所属队伍`} value={teamId} disabled={disabled} onChange={e => { setTeam(e.target.value); if (binding) void save(steamId, e.target.value); }}>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select>
     <select aria-label={`${member.name} 选手或教练`} value={steamId} disabled={disabled} onChange={e => { setSteam(e.target.value); void save(e.target.value); }}>
       <option value="">选择选手 / 教练</option>

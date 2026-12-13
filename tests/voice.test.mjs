@@ -134,7 +134,11 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
     await controller.invoke('login-sms', { id });
     await controller.invoke('join', { id, teamId: id === 'A' ? 'team-a' : 'team-b', area: { id: 'area', name: 'Area' }, channel: { id: 'room-' + id, name: 'Room ' + id } });
   }
-  emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
+  emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' }),
+    track('unmatched-rtc-track', { rtc: '99001', inChannel: false }),
+    track('conflicting-rtc-track', { rtc: '99002', identityConflict: true })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
+  assert.deepEqual(controller.state().bots[0].members.map(member => member.uid), ['oopz-a', 'oopz-coach'],
+    'The member list includes only unique OOPZ identities confirmed in this voice channel.');
   await controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: playerA, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'A', uid: 'oopz-coach', steamId: coachId, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerB, teamId: 'team-b' });

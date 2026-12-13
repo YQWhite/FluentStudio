@@ -618,22 +618,22 @@ if (locked)
           onState: notify,
         });
       }
+      if (!replayOnly && service.replayEvents && (!app.isPackaged || accountBridge)) {
+        const { createVoiceController } = require('./voice-controller.cjs');
+        const { createOopzLogin } = require('./oopz-login.cjs');
+        const developmentRuntime = !app.isPackaged && process.env.FLUENT_VOICE_RUNTIME;
+        voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
+          loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
+          identity: () => accountBridge?.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
+          settings: service.getSettings, onActivity: service.setVoiceBots, notify,
+          runtimeRecordings: () => service.listenIn.directory(),
+          onRecording: recording => service.listenIn.add(recording),
+          onCaptureError: error => service.listenIn.recognized({ phase: 'error', error }),
+          ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},
+            binary: () => path.join(developmentRuntime, 'Fluent.VoiceWorker.exe'), assets: () => developmentRuntime } }),
+        });
+      }
       if (accountBridge && service.replayEvents) {
-        if (!replayOnly) {
-          const { createVoiceController } = require('./voice-controller.cjs');
-          const { createOopzLogin } = require('./oopz-login.cjs');
-          const developmentRuntime = !app.isPackaged && process.env.FLUENT_VOICE_RUNTIME;
-          voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
-            loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
-            identity: () => accountBridge.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
-            settings: service.getSettings, onActivity: service.setVoiceBots, notify,
-            runtimeRecordings: () => service.listenIn.directory(),
-            onRecording: recording => service.listenIn.add(recording),
-            onCaptureError: error => service.listenIn.recognized({ phase: 'error', error }),
-            ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},
-              binary: () => path.join(developmentRuntime, 'Fluent.VoiceWorker.exe'), assets: () => developmentRuntime } }),
-          });
-        }
         const { createReplayController } = require('./replay-controller.cjs');
         replayController = createReplayController({
           prepareStinger: app.isPackaged ? require('./replay-stinger.cjs').ensureReplayStinger : undefined,

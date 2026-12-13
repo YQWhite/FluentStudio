@@ -5,7 +5,7 @@ import electron from "electron";
 import path from "node:path";
 await build({ configFile: "vite.lan.config.ts" });
 const backend = await startServer({ observerResourcesDir: path.resolve('observer-assets') });
-const vite = await createServer();
+const vite = await createServer({ server: { host: "127.0.0.1" } });
 await vite.listen();
 const env = {
   ...process.env,

@@ -69,13 +69,17 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
       bot.phase = ['connected', 'connecting', 'starting_browser', 'joining', 'reconnecting', 'disconnected', 'stopped'].includes(source.state) ? source.state : 'joining';
       bot.error = source.error ? (bot.phase === 'stopped' ? 'OOPZ 已离开频道或授权失效，请重新选择频道或登录。' : '连接或成员信息暂不可用，正在重试…') : '';
       bot.updatedAt = Date.now();
-      bot.members = Array.isArray(source.tracks) ? source.tracks.slice(0, 500)
-        .filter(entry => entry.inChannel === true || entry.connected === true)
-        .map(entry => ({ uid: identifier(entry.uid) ? entry.uid : '', rtc: text(entry.rtc, 16), name: text(entry.name),
-          identityConflict: entry.identityConflict === true || entry.identitySource === 'conflict',
-          inChannel: entry.inChannel === true, connected: entry.connected === true, published: entry.published === true,
+      const candidates = Array.isArray(source.tracks) ? source.tracks.filter(entry => {
+        const conflict = entry?.identityConflict === true || entry?.identitySource === 'conflict';
+        return entry?.inChannel === true && !conflict && identifier(entry?.uid);
+      }) : [];
+      const uidCounts = new Map();
+      for (const entry of candidates) uidCounts.set(entry.uid, (uidCounts.get(entry.uid) || 0) + 1);
+      bot.members = candidates.filter(entry => uidCounts.get(entry.uid) === 1).slice(0, 500)
+        .map(entry => ({ uid: entry.uid, rtc: text(entry.rtc, 16), name: text(entry.name),
+          identityConflict: false, inChannel: true, connected: entry.connected === true, published: entry.published === true,
           micMuted: typeof entry.micMuted === 'boolean' ? entry.micMuted : null,
-          speaking: bot.phase === 'connected' && entry.speaking === true, volume: Math.round(Math.min(1, Math.max(0, Number(entry.volume) || 0)) * 100) / 100 })) : [];
+          speaking: bot.phase === 'connected' && entry.speaking === true, volume: Math.round(Math.min(1, Math.max(0, Number(entry.volume) || 0)) * 100) / 100 }));
     }
     publish();
   }
