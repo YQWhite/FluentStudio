@@ -103,12 +103,13 @@ function state() {
   };
 }
 function notify() {
+  if (quitting) return;
   if (control && !control.isDestroyed())
     control.webContents.send("desktop-state", state());
   updateTray();
 }
 function showControl() {
-  if (!control || control.isDestroyed()) return;
+  if (quitting || !control || control.isDestroyed()) return;
   control.show();
   if (control.isMinimized()) control.restore();
   control.focus();
@@ -260,7 +261,7 @@ function toggleOverlay() {
   return state();
 }
 function updateTray() {
-  if (!tray) return;
+  if (quitting || !tray || tray.isDestroyed()) return;
   tray.setToolTip(
     `Fluent Observer · ${overlayVisible ? "遮罩已开启" : "控制台待命"}`,
   );
@@ -756,6 +757,7 @@ if (locked)
       // Keep geometry in sync with settings without coupling renderer updates to Electron IPC.
       let displayId = service.getSettings().output.displayId;
       const timer = setInterval(() => {
+        if (quitting) return;
         const next = service.getSettings().output.displayId;
         if (next !== displayId) {
           displayId = next;
@@ -815,6 +817,9 @@ let closingService = false, serviceClosed = false;
 // 首次退出先清理回放、诊断和同步服务；完成或超时后再次退出，避免后台任务无限阻塞。
 app.on("before-quit", (event) => {
   quitting = true;
+  if (serviceClosed) return;
+  if (closingService) { event.preventDefault(); return; }
+  closingService = true;
   const closingLan = lanConsole?.stop();
   updater?.close();
   studioToolWindows?.close();
@@ -824,11 +829,11 @@ app.on("before-quit", (event) => {
   const closingCloudSync=cloudSync?.close();
   globalShortcut.unregisterAll();
   for (const { win } of layers.values()) if (!win.isDestroyed()) win.destroy();
-  tray?.destroy();
+  const closingTray = tray;
+  tray = undefined;
+  if (closingTray && !closingTray.isDestroyed()) closingTray.destroy();
   if (service && !serviceClosed) {
     event.preventDefault();
-    if (closingService) return;
-    closingService = true;
     Promise.race([
       Promise.allSettled([closingLan, closingWorkspace, closingCloudSync, (async () => {
         try { await voiceController?.close(); await replayController?.close(); await performanceDiagnostics?.finish(); }
@@ -836,5 +841,5 @@ app.on("before-quit", (event) => {
       })()]),
       new Promise((resolve) => setTimeout(resolve, 4000)),
     ]).catch(() => {}).finally(() => { serviceClosed = true; app.quit(); });
-  }
+  } else serviceClosed = true;
 });
