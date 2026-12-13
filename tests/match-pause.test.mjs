@@ -55,8 +55,8 @@ test('live GSI distinguishes explicit and unconfirmed pauses from tactical pause
 
     await expectPause(packet('freezetime', '8', 3, 3), 'freezetime');
     await expectPause(packet('timeout_ct', '120', 3, 3), 'timeout', media.pause.asset);
-    await expectPause(packet('timeout_ct', '48', 2, 3, { roundPhase: 'paused' }), 'paused', media.pause.asset, byType.pause.technical);
-    await expectPause(packet('timeout_ct', '47', 2, 3), 'paused', media.pause.asset, byType.pause.technical);
+    await expectPause(packet('timeout_ct', '48', 2, 3, { roundPhase: 'paused' }), 'timeout_ct', media.pause.CT);
+    await expectPause(packet('timeout_ct', '47', 2, 3), 'timeout_ct', media.pause.CT);
     await expectPause(packet('freezetime', '9', 2, 3), 'freezetime');
     await expectPause(packet('timeout_ct', '25', '1', 3), 'timeout_ct', media.pause.CT);
     await expectPause(packet('timeout_ct', '0', '1', 3), 'timeout_ct', media.pause.CT);
@@ -70,6 +70,34 @@ test('live GSI distinguishes explicit and unconfirmed pauses from tactical pause
     assert.equal(path.dirname(dataDir), os.tmpdir());
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
+});
+
+test('a neutral PAUSED becomes tactical when one counter changes, including early and delayed counter packets', () => {
+  const tracker = createMatchPauseTracker(); let now = 1000;
+  const phase = data => tracker.resolve(normalizeGsi(data, now += 100), data).phase;
+  phase(packet('freezetime', '8', 3, 3));
+  assert.equal(phase(packet('paused', '30', 2, 3)), 'timeout_ct');
+  assert.equal(phase(packet('paused', '29', undefined, 3)), 'timeout_ct');
+  assert.equal(phase(packet('paused', '28', 2, 3)), 'timeout_ct');
+  phase(packet('freezetime', '8', 2, 3));
+  assert.equal(phase(packet('paused', '30', 2, 3)), 'paused');
+  assert.equal(phase(packet('paused', '29', 2, 2)), 'timeout_t');
+  phase(packet('live', '50', 2, 2));
+  assert.equal(phase(packet('freezetime', '8', 1, 2)), 'freezetime');
+  assert.equal(phase(packet('paused', '30', 1, 2)), 'timeout_ct');
+  assert.equal(phase(packet('technical_timeout', '29', 1, 2)), 'paused');
+});
+
+test('ambiguous, stale and cross-match timeout counts cannot assign a pause side', () => {
+  const tracker = createMatchPauseTracker(); let now = 1000;
+  const phase = data => tracker.resolve(normalizeGsi(data, now += 100), data).phase;
+  phase(packet('freezetime', '8', 3, 3));
+  assert.equal(phase(packet('paused', '30', 2, 2)), 'paused');
+  phase(packet('live', '30', 2, 2));
+  assert.equal(phase(packet('paused', '30', 1, 2, { name: 'de_nuke' })), 'paused');
+  tracker.reset(); phase(packet('freezetime', '8', 3, 3));
+  phase(packet('freezetime', '7', 2, 3)); now += 9000;
+  assert.equal(phase(packet('paused', '30', 2, 3)), 'paused');
 });
 
 test('connecting mid-pause needs evidence of a tactical timeout from this map and round', () => {

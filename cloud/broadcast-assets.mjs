@@ -6,6 +6,14 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/voice-runtime-v3`,
+    directory: 'voice-runtime-v3',
+    filename: 'fluent-voice-runtime-v3-win32-x64.zip',
+    contentType: 'application/zip',
+    size: 412489658,
+    sha256: '12eeeb3fa2863c90c8b816ad858283aa404d48ee3e5ef8a3a3cb163ad48efcc1',
+  },
+  {
     route: `${prefix}/whisper-cpp-1.8.3-win32-x64`,
     directory: 'voice-recognition/whisper.cpp/1.8.3',
     filename: 'whisper-bin-x64.zip',

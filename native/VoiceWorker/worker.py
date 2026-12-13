@@ -20,6 +20,7 @@ from oopz_sdk import OopzConfig, OopzRESTClient
 from oopz_sdk.voice_bridge import VoiceBridge
 from oopz_sdk.voice_bridge.session import areas, channels
 from capture import SpeechCapture
+from roster import RosterTeam, RosterSession
 
 WIRE_LOCK = threading.Lock()
 
@@ -33,8 +34,23 @@ def send(value):
 class CaptureBridge(VoiceBridge):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.teams = {side: RosterTeam(side, self.buffer_ms) for side in "AB"}
         folder = os.environ.get("FLUENT_VOICE_RECORDINGS")
         self.capture = SpeechCapture(folder, send) if folder else None
+
+    async def attach(self, side, config, area, channel):
+        if self.recorder or self._closed:
+            raise RuntimeError("attach requires a live bridge with recording stopped")
+        if side not in self.teams or not area or not channel or not config.person_uid:
+            raise ValueError("invalid account or channel")
+        for key, session in self.sessions.items():
+            if key != side and (session.config.person_uid == config.person_uid
+                                or (session.area, session.channel) == (area, channel)):
+                raise ValueError("A and B require separate accounts and channels")
+        await self.detach(side)
+        self.teams[side] = RosterTeam(side, self.buffer_ms)
+        self.sessions[side] = RosterSession(self.teams[side], config, area, channel)
+        self.sessions[side].start()
 
     def tick(self):
         # The pinned SDK clock remains the single source for every participant.

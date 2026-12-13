@@ -6,7 +6,7 @@ import { Card, Toggle } from './controls';
 import '../styles/data-source.css';
 
 type Config = typeof dataSourceDefaults;
-type SourceState = { config: Config; phase: string; busy: boolean; error: string; lastAttempt: number; lastSuccess: number; nextPullAt: number; completed: number; total: number; unchanged: boolean;
+type SourceState = { config: Config; phase: string; busy: boolean; paused?: boolean; error: string; lastAttempt: number; lastSuccess: number; nextPullAt: number; completed: number; total: number; unchanged: boolean;
   matchId: string; summary: null | { addedPlayers: number; updatedPlayers: number; teams: number; coaches: number; images: number } };
 export default function DataSourceSettings({ readOnly = false }: { readOnly?: boolean }) {
   const [draft, setDraft] = useState<Config>({ ...dataSourceDefaults }), [state, setState] = useState<SourceState | null>(null);
@@ -37,7 +37,7 @@ export default function DataSourceSettings({ readOnly = false }: { readOnly?: bo
     requestAnimationFrame(() => { input?.focus(); input?.setSelectionRange(start + token.length, start + token.length); });
   }
   const pulling = busy || !!state?.busy, disabled = readOnly || pulling || !loaded.current;
-  const phase = state?.phase === 'fetching' ? '正在请求比赛 JSON' : state?.phase === 'images' ? `正在保存图片 ${state.completed} / ${state.total}`
+  const phase = state?.paused ? 'GSI 已标记比赛开始，数据拉取已暂停' : state?.phase === 'fetching' ? '正在请求比赛 JSON' : state?.phase === 'images' ? `正在保存图片 ${state.completed} / ${state.total}`
     : state?.phase === 'applying' ? '正在应用比赛数据' : state?.phase === 'error' ? '本次拉取失败，比赛配置已保留'
     : state?.phase === 'success' ? state.unchanged ? '数据未变化，已保留当前比赛进度' : '比赛数据已应用' : draft.enabled ? '等待自动拉取' : '自动拉取未开启';
   return <Card title="自动获取比赛数据" kicker="EXTERNAL JSON DATA SOURCE" className="data-source-card">
@@ -48,6 +48,7 @@ export default function DataSourceSettings({ readOnly = false }: { readOnly?: bo
         <label className="field">日期与时间使用的时区<select aria-label="拉取时区" value={draft.timeZone} onChange={event => change({ timeZone: event.target.value })}><option value="local">本机时区</option><option value="Asia/Shanghai">北京时间 · Asia/Shanghai</option><option value="UTC">UTC</option>{!['local', 'Asia/Shanghai', 'UTC'].includes(draft.timeZone) && <option value={draft.timeZone}>{draft.timeZone}</option>}</select></label>
         <label className="field">拉取间隔（秒）<input aria-label="自动拉取间隔" type="number" min={5} max={3600} value={draft.intervalSeconds} onChange={event => change({ intervalSeconds: Number(event.target.value) })} /></label>
         <div className="ds-switch"><div><strong>定时自动拉取</strong><small>软件运行时按间隔检查</small></div><Toggle label="定时自动拉取" checked={draft.enabled} onChange={enabled => change({ enabled })} disabled={disabled} /></div></div>
+      <div className="ds-switch"><div><strong>比赛开始时暂停拉取</strong><small>以真实 GSI 的比赛开始标识为准，热身或比赛结束后恢复。</small></div><Toggle label="比赛开始时暂停拉取" checked={draft.pauseOnMatchStart} onChange={pauseOnMatchStart => change({ pauseOnMatchStart })} disabled={disabled} /></div>
       <details className="ds-placeholders"><summary>常用占位符 · 点击插入拉取地址</summary><div>{dataSourcePlaceholders.filter(([key]) => key !== 'steamId').map(([key, description]) => <button type="button" title={description} key={key} onClick={() => insert(key)}><code>{`{${key}}`}</code><span>{description}</span></button>)}</div><p>每次请求重新计算；使用所选时区，时间戳与 UTC 时间不受时区影响。占位符值会自动进行 URL 编码。</p></details>
       <div className="ds-preview"><span>本次地址预览</span><code>{invalid || preview || '填写地址后显示实际请求链接'}</code></div>
       <details className="ds-avatar-default"><summary>默认选手头像 JSON 接口（可选）</summary><div className="ds-avatar-fields"><label className="field">头像 JSON 地址模板<input aria-label="默认头像 JSON 链接" placeholder="https://your-server.example/avatar?steamId={steamId}" value={draft.avatarJsonUrl} onChange={event => change({ avatarJsonUrl: event.target.value })} /></label><label className="field">图片直链所在字段<input aria-label="默认头像 JSON 字段" placeholder="avatar 或 data.avatar" value={draft.avatarJsonPath} onChange={event => change({ avatarJsonPath: event.target.value })} /></label></div><p>为拉取数据中的选手补充头像。支持日期占位符和 {'{steamId}'}；单个选手可配置独立链接。字段留空表示 JSON 本身是图片链接字符串。</p></details>

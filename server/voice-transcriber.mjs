@@ -14,13 +14,20 @@ export const voiceRecognitionAssets = Object.freeze({
 });
 const ZIP = voiceRecognitionAssets.runtime, MODEL = voiceRecognitionAssets.model;
 
+export const recognitionScheduling = Object.freeze({
+  priority: os.constants.priority.PRIORITY_LOW,
+  environment: { OMP_NUM_THREADS: '1', OMP_THREAD_LIMIT: '1', OMP_WAIT_POLICY: 'PASSIVE', OPENBLAS_NUM_THREADS: '1',
+    MKL_NUM_THREADS: '1', MKL_DYNAMIC: 'FALSE', GGML_N_THREADS: '1', BLIS_NUM_THREADS: '1', VECLIB_MAXIMUM_THREADS: '1' },
+  threads: '1', cooldownMs: 750,
+});
+
 async function digest(file) {
   const hash = crypto.createHash('sha256');
   for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
   return hash.digest('hex');
 }
 
-export function createVoiceTranscriber({ directory, onState, onResult }) {
+export function createVoiceTranscriber({ directory, onState, onResult, spawnImpl = spawn }) {
   let enabled = false, generation = 0, queue = [], pending = new Set(), busy = false, installing, child, download;
   const model = path.join(directory, 'ggml-tiny-q5_1.bin'), bin = path.join(directory, 'whisper-1.8.3');
   function executable() {
@@ -90,19 +97,22 @@ export function createVoiceTranscriber({ directory, onState, onResult }) {
       await fs.promises.writeFile(input, wav(pcm, 16000));
       if (!enabled || generation !== epoch) return;
       await new Promise((resolve, reject) => {
-        const running = spawn(executable(), ['-m', model, '-f', input, '-l', 'auto', '-t', '2', '-p', '1', '-ng', '-bs', '1', '-bo', '1', '-nf', '-oj', '-of', output],
-          { windowsHide: true, stdio: 'ignore' });
+        const running = spawnImpl(executable(), ['-m', model, '-f', input, '-l', 'auto', '-t', recognitionScheduling.threads, '-p', '1', '-ng', '-bs', '1', '-bo', '1', '-nf', '-oj', '-of', output],
+          { windowsHide: true, stdio: 'ignore', env: { ...process.env, ...recognitionScheduling.environment } });
         child = running;
-        try { os.setPriority(running.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}
         const timer = setTimeout(() => { running.kill(); reject(new Error('此段识别超时，可继续手动试听')); }, 90000);
-        running.once('error', error => { clearTimeout(timer); reject(error); });
+        running.once('error', error => { clearTimeout(timer); if (child === running) child = undefined; reject(error); });
         running.once('exit', code => { clearTimeout(timer); if (child === running) child = undefined; code === 0 ? resolve() : reject(new Error('此段识别未完成，可继续手动试听')); });
+        if (running.pid) {
+          try { os.setPriority(running.pid, recognitionScheduling.priority); }
+          catch { running.kill(); reject(new Error('无法降低识别任务优先级，已停止以保留直播性能')); return; }
+        }
       });
       const result = JSON.parse(await fs.promises.readFile(output + '.json', 'utf8'));
       const segments = (result.transcription || []).map(segment => ({ text: String(segment.text || '').trim(),
         start: Math.max(0, Number(segment.offsets?.from) || 0), end: Math.max(0, Number(segment.offsets?.to) || 0) })).filter(segment => segment.text);
-      if (enabled && epoch === generation) onResult({ id: item.id, text: segments.map(segment => segment.text).join(' '), segments }, item.owner);
-    } catch (error) { if (enabled && epoch === generation) onResult({ id: item.id, error: error.message }, item.owner); }
+      if (enabled && epoch === generation) onResult({ id: item.id, start: item.start, text: segments.map(segment => segment.text).join(' '), segments }, item.owner);
+    } catch (error) { if (enabled && epoch === generation) onResult({ id: item.id, start: item.start, error: error.message }, item.owner); }
     finally { for (const filename of [input, output + '.json']) await fs.promises.rm(filename, { force: true }).catch(() => {}); }
   }
   async function pump() {
@@ -115,6 +125,7 @@ export function createVoiceTranscriber({ directory, onState, onResult }) {
         onState({ phase: 'recognizing', progress: 1 });
         const item = queue.shift();
         await run(item, epoch); pending.delete(item.id);
+        if (queue.length) await new Promise(resolve => setTimeout(resolve, recognitionScheduling.cooldownMs));
       }
       if (enabled && epoch === generation) onState({ phase: 'ready', progress: 1 });
     } catch (error) { if (enabled) onState({ phase: 'error', error: error.message, progress: 0 }); }

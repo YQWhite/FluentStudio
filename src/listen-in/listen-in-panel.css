@@ -31,6 +31,13 @@
 .li-people p { color: var(--li-muted); margin: 0; font-size: 12px; }
 .li-record-note { padding: 10px 20px; border-top: 1px solid #ffffff0a; display: flex; align-items: center; gap: 7px; color: #89978d; font-size: 10px; }
 .li-record-note i { width: 5px; height: 5px; border-radius: 50%; background: #b8df7e; }
+.li-retention-settings, .li-history-selector { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; padding: 12px 20px; }
+.li-retention-settings label, .li-history-selector label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--li-muted); }
+.li-retention-settings select, .li-retention-settings input, .li-history-selector select { min-height: 38px; max-width: 100%; padding: 7px 10px; border: 1px solid #ffffff20; border-radius: 6px; background: #151c18; color: #e9eeeb; font: inherit; }
+.li-retention-settings input { width: 110px; }
+.li-retention-settings small { flex-basis: 100%; color: var(--li-muted); }
+.li-history-selector { padding: 0; align-items: center; }
+.li-history-selector small { color: var(--li-muted); font-size: 11px; flex: 1; min-width: 160px; }
 .li-preview-card { display: flex; flex-direction: column; }
 .li-hud-preview { min-height: 138px; background: radial-gradient(ellipse at 50% 40%, #3d483936, transparent 70%), #101613; display: grid; place-items: center; flex: 1; padding: 15px; }
 .li-caption-field { display: flex; gap: 9px; align-items: center; padding: 14px 18px; color: var(--li-muted); font-size: 11px; }

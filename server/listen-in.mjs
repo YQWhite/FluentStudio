@@ -5,8 +5,9 @@ import { createMediaLease } from './media-lease.mjs';
 import { voiceTeams } from '../shared/voice.mjs';
 import { resolveTeams } from '../shared/match-rules.mjs';
 import { createVoiceTranscriber } from './voice-transcriber.mjs';
+import { createRecordingStore } from './voice-recordings.mjs';
 
-const RATE = 48000, MAX_DURATION = 180, RETENTION = 2 * 60 * 60 * 1000;
+const RATE = 48000, MAX_DURATION = 180, DEFAULT_RETENTION = 120;
 const validId = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
 const fail = message => Object.assign(new Error(message), { status: 400 });
 
@@ -52,11 +53,11 @@ export function mixRecordings(recordings, start, end, read = item => readPcm(ite
   return { audio: wav(pcm), peaks, duration: (end - start) / 1000 };
 }
 
-export function createListenIn({ directory, identity = () => 'development', settings, match, publish = () => {}, canOutput = () => true }) {
+export function createListenIn({ directory, identity = () => 'development', settings, match, publish = () => {}, canOutput = () => true, now = Date.now }) {
   directory = path.resolve(directory);
   fs.mkdirSync(directory, { recursive: true });
   const emptyRecognition = () => ({ phase: 'off', progress: 0, error: '', component: '', downloadedBytes: 0, totalBytes: 0 });
-  let owner, root, clips = [], preferences, recognition = emptyRecognition();
+  let owner, root, store, clips = [], preferences, recognition = emptyRecognition();
   let program = null, hideTimer, revision = 0, lastPrune = 0, rendering = false;
   const lease = createMediaLease();
   const transcriber = createVoiceTranscriber({ directory: path.join(directory, 'recognizer'),
@@ -64,7 +65,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
   function stop() { clearTimeout(hideTimer); program = null; lease.clear?.(); publish(null); }
   function save() {
     const temporary = path.join(root, 'index.tmp');
-    fs.writeFileSync(temporary, JSON.stringify({ version: 1, preferences, clips }));
+    fs.writeFileSync(temporary, JSON.stringify({ version: 2, preferences }));
     fs.renameSync(temporary, path.join(root, 'index.json'));
     revision++;
   }
@@ -73,43 +74,49 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (next === owner && root) return;
     transcriber.close();
     stop(); owner = next;
+    temporaryAudio.clear();
     root = path.join(directory, crypto.createHash('sha256').update(String(next || 'signed-out')).digest('hex').slice(0, 32));
     fs.mkdirSync(root, { recursive: true });
-    clips = []; preferences = { recognition: null, label: 'DURING HALFTIME' };
+    store = createRecordingStore(root);
+    clips = []; preferences = { recognition: null, label: 'DURING HALFTIME', retentionMinutes: DEFAULT_RETENTION };
     recognition = emptyRecognition();
     try {
       const saved = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8'));
-      if (saved.version === 1) {
+      if ([1, 2].includes(saved.version)) {
         preferences = { ...preferences, ...saved.preferences };
-        clips = saved.clips.filter(item => validId(item.id) && item.end > Date.now() - RETENTION && fs.existsSync(path.join(root, item.id + '.wav'))).slice(-3000);
+        if (!Number.isInteger(preferences.retentionMinutes) || preferences.retentionMinutes < 0 || preferences.retentionMinutes > 5256000) preferences.retentionMinutes = DEFAULT_RETENTION;
+        if (saved.version === 1) {
+          for (const clip of saved.clips || []) if (validId(clip.id) && Number.isFinite(clip.start) && clip.end > clip.start && fs.existsSync(path.join(root, clip.id + '.wav'))) store.write(clip);
+          save();
+        }
       }
     } catch {}
+    store.prune(preferences.retentionMinutes ? now() - preferences.retentionMinutes * 60000 : -Infinity);
+    clips = store.recent();
     revision++; lastPrune = 0;
     if (preferences.recognition) {
       transcriber.configure(true);
-      for (const clip of clips.filter(clip => !clip.text)) transcriber.enqueue({ id: clip.id, directory: root, owner });
+      for (const clip of clips.filter(clip => !clip.text)) transcriber.enqueue({ id: clip.id, start: clip.start, directory: root, owner });
     }
   }
   function prune() {
-    if (Date.now() - lastPrune < 30000) return;
-    lastPrune = Date.now();
-    let bytes = clips.reduce((sum, clip) => sum + Math.ceil((clip.end - clip.start) * 96), 0);
-    const cutoff = Date.now() - RETENTION;
-    const removed = [];
-    while (clips.length && (clips[0].end < cutoff || clips.length > 3000 || bytes > 1024 ** 3)) {
-      const clip = clips.shift(); removed.push(clip); bytes -= Math.ceil((clip.end - clip.start) * 96);
-    }
-    for (const clip of removed) fs.rmSync(path.join(root, clip.id + '.wav'), { force: true });
-    for (const entry of fs.readdirSync(root)) {
-      if (!/^[a-f0-9-]{36}\.wav$/.test(entry)) continue;
-      if (clips.some(clip => entry === clip.id + '.wav') || entry === program?.file) continue;
+    if (now() - lastPrune < 30000) return;
+    lastPrune = now();
+    const cutoff = preferences.retentionMinutes ? now() - preferences.retentionMinutes * 60000 : -Infinity;
+    store.prune(cutoff);
+    clips = clips.filter(clip => clip.end >= cutoff).slice(-3000);
+    for (const entry of temporaryAudio) {
+      if (entry === program?.file) continue;
       const filename = path.join(root, entry);
-      if (fs.statSync(filename).mtimeMs < Date.now() - 10 * 60000) fs.rmSync(filename, { force: true });
+      // Old retained clips may be outside the current page; only disposable
+      // preview renders use this cleanup list.
+      if (!fs.existsSync(filename) || fs.statSync(filename).mtimeMs < now() - 10 * 60000) { fs.rmSync(filename, { force: true }); temporaryAudio.delete(entry); }
     }
-    if (removed.length) save();
   }
-  function state() {
+  const temporaryAudio = new Set();
+  function state({ day, before, beforeId } = {}) {
     sync(); prune();
+    if (before !== undefined && !Number.isFinite(before)) throw fail('录音分页位置无效');
     const current = settings(), resolved = resolveTeams(current, match());
     const teams = voiceTeams(current).map(team => {
       const side = team.slot ? resolved[team.slot].side : null;
@@ -117,8 +124,10 @@ export function createListenIn({ directory, identity = () => 'development', sett
         (side === 'CT' ? current.broadcast.ctColor : current.broadcast.tColor);
       return { id: team.id, name: team.name, logo: team.logo, side, brandColor, color: side === 'CT' ? current.broadcast.ctColor : current.broadcast.tColor };
     });
-    return { revision, preferences, recognition, clips, teams, program: publicProgram(), engineAvailable: true,
-      retentionMinutes: 120 };
+    const page = day || before !== undefined ? store.recent(3000, day, before, beforeId) : clips;
+    return { revision, preferences, recognition, clips: page, teams, program: publicProgram(), engineAvailable: true,
+      retentionMinutes: preferences.retentionMinutes, recordingDays: store.days(), historyDay: day || '', historyBefore: before,
+      nextBefore: page.length >= 3000 ? page[0].start : null, nextBeforeId: page.length >= 3000 ? page[0].id : null };
   }
   function add(recording, expectedOwner = identity()) {
     sync();
@@ -127,22 +136,23 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (clips.some(clip => clip.id === recording.id)) return;
     const { id, start, end, bot, uid, steamId, teamId, name, isCoach } = recording;
     const peaks = Array.isArray(recording.peaks) ? recording.peaks.slice(0, 200).map(value => Math.min(1, Math.max(0, Number(value) || 0))) : [];
-    clips.push({ id, start, end, bot, uid, steamId, teamId, name, isCoach: !!isCoach, peaks, text: '',
-      recognition: preferences.recognition ? 'queued' : 'off' });
-    clips.sort((a, b) => a.start - b.start); prune(); save();
-    if (preferences.recognition) transcriber.enqueue({ id, directory: root, owner });
+    const clip = { id, start, end, bot, uid, steamId, teamId, name, isCoach: !!isCoach, peaks, text: '',
+      recognition: preferences.recognition ? 'queued' : 'off' };
+    store.write(clip); clips.push(clip);
+    clips.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)); clips = clips.slice(-3000); prune(); revision++;
+    if (preferences.recognition) transcriber.enqueue({ id, start, directory: root, owner });
   }
   function recognized(event, expectedOwner = identity()) {
     sync(); if (expectedOwner !== owner) return;
     if (event.id) {
-      const clip = clips.find(clip => clip.id === event.id); if (!clip) return;
+      const clip = clips.find(clip => clip.id === event.id) || store.find(event.id, event.start); if (!clip) return;
       clip.text = typeof event.text === 'string' ? event.text.slice(0, 1000) : '';
       clip.recognition = event.error ? 'error' : 'done'; clip.error = event.error ? String(event.error).slice(0, 200) : '';
       if (Array.isArray(event.segments)) clip.segments = event.segments.slice(0, 100).map(segment => ({
         text: String(segment.text || '').slice(0, 500), start: clip.start + Math.min(clip.end - clip.start, Math.max(0, Number(segment.start) || 0)),
         end: clip.start + Math.min(clip.end - clip.start, Math.max(0, Number(segment.end) || 0)),
       })).filter(segment => segment.end > segment.start);
-      save();
+      store.write(clip); revision++;
     } else recognition = { phase: String(event.phase || 'off'), progress: Math.min(1, Math.max(0, Number(event.progress) || 0)),
       error: String(event.error || '').slice(0, 300), component: String(event.component || '').slice(0, 60),
       downloadedBytes: Math.max(0, Number(event.downloadedBytes) || 0), totalBytes: Math.max(0, Number(event.totalBytes) || 0) };
@@ -157,7 +167,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
     const start = Number(input.start), end = Number(input.end);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end - start < 100 || end - start > MAX_DURATION * 1000) throw fail('请选择 0.1 至 180 秒的回放范围');
     if (!input.teamId || input.players && (!Array.isArray(input.players) || input.players.length > 64)) throw fail('请选择队伍和选手');
-    const selected = clips.filter(clip => clip.teamId === input.teamId && clip.start < end && clip.end > start &&
+    const selected = store.between(start, end).filter(clip => clip.teamId === input.teamId &&
       (!input.players?.length || input.players.includes(clip.steamId || clip.uid)));
     if (!selected.length) throw fail('所选范围内没有这些选手的录音');
     if (rendering) throw fail('正在合成音轨，请稍候');
@@ -169,18 +179,24 @@ export function createListenIn({ directory, identity = () => 'development', sett
       sync(); if (epoch !== owner) throw fail('账号已切换');
       const file = crypto.randomUUID() + '.wav';
       await fs.promises.writeFile(path.join(target, file), result.audio);
+      temporaryAudio.add(file);
       return { url: '/api/listenin/audio/' + file, file, duration: result.duration, peaks: result.peaks };
     } finally { rendering = false; }
   }
   async function command(input) {
     sync(); if (!owner) throw fail('请先登录 Fluent Studio');
+    if (input.action === 'history') return state({ day: input.day, before: input.before, beforeId: input.beforeId });
     if (input.action === 'preferences') {
+      if (input.retentionMinutes !== undefined) {
+        if (!Number.isInteger(input.retentionMinutes) || input.retentionMinutes < 0 || input.retentionMinutes > 5256000) throw fail('录音保留时间应为 1–5256000 分钟，0 表示永久保存');
+        preferences.retentionMinutes = input.retentionMinutes; save(); lastPrune = 0; prune();
+      }
       if (input.recognition !== undefined) {
         if (typeof input.recognition !== 'boolean') throw fail('识别选项无效');
         preferences.recognition = input.recognition; save();
         transcriber.configure(input.recognition);
         if (input.recognition) for (const clip of clips.filter(clip => !clip.text)) {
-          clip.recognition = 'queued'; transcriber.enqueue({ id: clip.id, directory: root, owner });
+          clip.recognition = 'queued'; transcriber.enqueue({ id: clip.id, start: clip.start, directory: root, owner });
         }
       }
       if (input.label !== undefined) { preferences.label = String(input.label).slice(0, 70); save(); }

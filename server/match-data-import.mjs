@@ -65,7 +65,7 @@ export function validateMatchData(input) {
 
 // Only fields actually present in the feed are changed; SteamID profiles and team IDs are upserts.
 export function buildMatchImport(settings, input) {
-  const next = merge(settings, input.settings || {});
+  const next = merge(structuredClone(settings), input.settings || {});
   next.library = structuredClone(settings.library);
   next.players = structuredClone(settings.players);
   const summary = { addedPlayers: 0, updatedPlayers: 0, teams: 0, coaches: 0, images: 0 };

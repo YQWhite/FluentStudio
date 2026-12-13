@@ -5,22 +5,22 @@ const { createReadStream, createWriteStream } = require('node:fs');
 const { pipeline } = require('node:stream/promises');
 const openZipDirectory = require('unzipper/lib/Open/directory');
 
-const asset = Object.freeze({ version: 2, filename: 'fluent-voice-runtime-v2-win32-x64.zip',
-  size: 412484582, sha256: '6eaddf85f301b3dd556b501f81de9d27fa11f728a065839e7dc18cb49e5ddee3' });
-const route = 'https://fluentapi.shamirocloud.cn/v1/client/broadcast-assets/voice-runtime-v2';
+const asset = Object.freeze({ version: 3, filename: 'fluent-voice-runtime-v3-win32-x64.zip',
+  size: 412489658, sha256: '12eeeb3fa2863c90c8b816ad858283aa404d48ee3e5ef8a3a3cb163ad48efcc1' });
+const route = 'https://fluentapi.shamirocloud.cn/v1/client/broadcast-assets/voice-runtime-v3';
 const digest = async file => {
   const hash = crypto.createHash('sha256');
   for await (const bytes of createReadStream(file)) hash.update(bytes);
   return hash.digest('hex');
 };
 function createVoiceRuntime({ directory, fetchImpl = fetch, onChange = () => {} }) {
-  const installed = path.join(directory, 'runtime-v2');
+  const installed = path.join(directory, 'runtime-v3');
   let installing, controller, status = { phase: 'missing', progress: 0, error: '' };
   function update(next) { status = { ...status, ...next }; onChange(); }
   async function check() {
     try {
       const manifest = JSON.parse(await fs.readFile(path.join(installed, 'runtime-manifest.json'), 'utf8'));
-      if (manifest.version !== 2 || !Array.isArray(manifest.files) || manifest.files.length > 2000) return false;
+      if (manifest.version !== 3 || !Array.isArray(manifest.files) || manifest.files.length > 2000) return false;
       for (const file of manifest.files) {
         if (typeof file.path !== 'string' || !/^[\w ./+-]+$/.test(file.path) || file.path.split('/').includes('..')) return false;
         const local = path.join(installed, ...file.path.split('/'));
@@ -43,7 +43,7 @@ function createVoiceRuntime({ directory, fetchImpl = fetch, onChange = () => {} 
         const redirect = await fetchImpl(route, { redirect: 'manual', signal });
         await redirect.body?.cancel();
         const url = new URL(redirect.headers.get('location') || route);
-        const expected = `/fluentstudio/dependencies/broadcast-assets/voice-runtime-v2/${asset.sha256}/${asset.filename}`;
+        const expected = `/fluentstudio/dependencies/broadcast-assets/voice-runtime-v3/${asset.sha256}/${asset.filename}`;
         if (redirect.status !== 302 || url.origin !== 'https://cn-nb2.rains3.com' || url.pathname !== expected || url.username || url.password || url.hash)
           throw new Error('无法取得语音组件，请稍后重试。');
         const response = await fetchImpl(url, { redirect: 'error', signal });

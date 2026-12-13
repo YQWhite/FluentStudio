@@ -13,7 +13,7 @@
 
 验证码错误、过期或安全验证要求直接显示在官方登录窗口。软件区分「官方登录未完成」和「验证码已验证但语音组件读取账号资料失败」；等待期间可关闭窗口或点击「取消本次登录」。已有加密会话可继续使用，无需每次重新收验证码。
 
-本次仅接入成员绑定和实时发言状态。语音回录、回放、识别字幕与聊天展示尚未开放。
+已接入成员绑定、实时发言状态及「局内互动」中的语音回录、回放、识别文字与聊天展示。频道成员名单由频道接口的 UID 确认，不依赖每位成员都拥有可用的 RTC 资料；缺失的资料会单独重试，实际说话与音轨仍须关联频道内已确认的身份。
 
 开发使用固定的 `oopz-sdk 0.17.1+fluent.1`，源码与许可证位于 `vendor/oopz-sdk`。可运行 `node --test tests/voice.test.mjs` 和 `node scripts/voice-ui-smoke.mjs` 验证状态流和界面。Windows 语音组件的构建入口为 `node scripts/build-voice-runtime.mjs`，依赖版本见 `native/VoiceWorker/requirements-build.txt`。原生组件可显式运行 `Fluent.VoiceWorker.exe --check <临时目录> --rtc` 完成无需 OOPZ 登录的双路 WebRTC 自检。
 

@@ -14,6 +14,7 @@ const directory = path.resolve(show ? '.local/listenin-preview' : '.local/listen
 fs.mkdirSync(shots, { recursive: true });
 let service, vite, browser, lan;
 const errors = [];
+const chinese = JSON.parse(fs.readFileSync('public/locales/zh-CN.json', 'utf8')).messages;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 try {
   const demoIndex = path.join(directory, 'listen-in', crypto.createHash('sha256').update('development').digest('hex').slice(0, 32), 'index.json');
@@ -22,6 +23,7 @@ try {
     fs.writeFileSync(demoIndex, JSON.stringify({ ...saved, clips: [], preferences: { ...saved.preferences, recognition: false } }));
   }
   service = await startServer({ port: show ? 3199 : 0, dataDir: directory, distDir: path.resolve('public') });
+  await service.listenIn.command({ action: 'preferences', retentionMinutes: 120 });
   const root = `http://127.0.0.1:${service.port}`;
   const names = ['SPINX', 'TORZSI', 'XERTION', 'XELEx', 'BROLLAN', 'SYCRONE', 'ANALYST'];
   const phrases = ['先等一下，我们一起进攻。', '我这边有两个人，可以过来帮忙。', '收到，我准备好闪光弹了。', '下个回合我们先控制中路。'];
@@ -81,16 +83,25 @@ try {
       try { return fs.readFileSync(path.join(path.resolve('dist/lan-console'), file)); } catch { return null; }
     } });
   browser = await chromium.launch({ headless: !show, args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 1500, height: 1100 } });
+  const context = await browser.newContext({ locale: 'zh-CN', viewport: { width: 1500, height: 1100 } });
   const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
   await page.goto(url);
+  await page.locator('[data-language-confirm]').click();
   const onboarding = page.getByRole('dialog', { name: '启用轻量语音识别' });
   if (service.listenIn.state().preferences.recognition === null) {
     await onboarding.waitFor(); await page.screenshot({ path: path.join(shots, '01-recognition-guide.png') });
     await page.getByRole('button', { name: '使用手动剪选' }).click();
   }
-  await page.getByRole('button', { name: '局内语音与文字' }).click();
+  await page.getByRole('button', { name: chinese['局内语音与文字'] }).click();
   await page.locator('.li-phrase').first().waitFor();
+  await page.getByLabel('录音保留方式', { exact: true }).selectOption('0');
+  await page.locator('.li-retention-settings').getByRole('button', { name: '保存', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.li-record-note')?.textContent.includes('永久保存'));
+  assert.equal(service.listenIn.state().retentionMinutes, 0);
+  const historyDay = service.listenIn.state().recordingDays.at(-1);
+  await page.getByLabel('录音日期', { exact: true }).selectOption(historyDay);
+  await page.locator('.li-phrase').first().waitFor();
+  await page.getByLabel('录音日期', { exact: true }).selectOption('');
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(shots, '02-desktop.png'), fullPage: true });
   const overlay = await context.newPage(); overlay.on('pageerror', error => errors.push(error.message));
@@ -170,12 +181,18 @@ try {
   const address = lan.status().addresses[0]?.address;
   if (address) {
     const connection = await lan.start(address);
-    const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const phone = await browser.newPage({ locale: 'zh-CN', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     phone.on('pageerror', error => errors.push(error.message));
     await phone.goto(connection.url);
+    await phone.locator('[data-language-confirm]').click();
     const pairing = phone.locator('input'); await pairing.fill(connection.code); await phone.getByRole('button', { name: /连接|配对/ }).click();
     await phone.getByRole('button', { name: '语音文字', exact: true }).click();
     await phone.locator('.li-phrase').first().waitFor();
+    await phone.getByLabel('录音保留方式', { exact: true }).selectOption('custom');
+    await phone.getByLabel('自定义录音保留分钟').fill('720');
+    await phone.locator('.li-retention-settings').getByRole('button', { name: '保存', exact: true }).click();
+    await phone.waitForFunction(() => document.querySelector('.li-record-note')?.textContent.includes('720'));
+    assert.equal(service.listenIn.state().retentionMinutes, 720);
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await phone.screenshot({ path: path.join(shots, '04-mobile.png'), fullPage: true });
     await phone.getByRole('button', { name: '本机试听', exact: true }).click();

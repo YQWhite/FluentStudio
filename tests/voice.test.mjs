@@ -143,6 +143,16 @@ test('voice controller keeps two encrypted logins isolated, validates binding, r
     track('conflicting-rtc-track', { rtc: '99002', identityConflict: true })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
   assert.deepEqual(controller.state().bots[0].members.map(member => member.uid), ['oopz-a', 'oopz-coach'],
     'The member list includes only unique OOPZ identities confirmed in this voice channel.');
+  const five = Array.from({ length: 5 }, (_, i) => ({ uid: 'member-' + i, name: 'Member ' + i, inChannel: true }));
+  for (let missing = 0; missing < 5; missing++) {
+    emit({ A: { state: 'connected', members: five, tracks: five.flatMap((person, i) => i === missing ? [] : [track(person.uid)]) } });
+    assert.equal(controller.state().bots[0].members.length, 5, 'The independently confirmed channel roster survives any missing RTC profile.');
+    assert.ok(controller.state().bots[0].members.some(person => person.uid === five[missing].uid));
+  }
+  emit({ A: { state: 'connected', members: five, tracks: [track('member-0', { published: false, connected: false }),
+    track('member-0', { rtc: '999', identitySource: 'profile+stream' })] } });
+  assert.equal(controller.state().bots[0].members[0].speaking, true, 'An obsolete profile-only track cannot hide the independently confirmed live stream.');
+  emit({ A: { state: 'connected', tracks: [track('oopz-a'), track('oopz-coach', { rtc: '1006' })] }, B: { state: 'connected', tracks: [track('oopz-b')] } });
   await controller.invoke('binding', { id: 'A', uid: 'oopz-a', steamId: playerA, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'A', uid: 'oopz-coach', steamId: coachId, teamId: 'team-a' });
   await controller.invoke('binding', { id: 'B', uid: 'oopz-b', steamId: playerB, teamId: 'team-b' });

@@ -5,9 +5,9 @@ export type VoiceClip = { id: string; bot: string; uid: string; steamId: string;
 export type ListenProgram = { id: string; url: string; startAt: number; endAt: number; duration: number; team: ListenTeam;
   sourceStart: number; sourceEnd: number;
   label: string; peaks: number[]; outputError: string };
-export type ListenState = { revision: number; preferences: { recognition: boolean | null; label: string };
+export type ListenState = { revision: number; preferences: { recognition: boolean | null; label: string; retentionMinutes?: number };
   recognition: { phase: string; progress: number; error: string; component?: string; downloadedBytes?: number; totalBytes?: number }; clips: VoiceClip[]; teams: ListenTeam[];
-  program: ListenProgram | null; engineAvailable: boolean; retentionMinutes: number };
+  program: ListenProgram | null; engineAvailable: boolean; retentionMinutes: number; recordingDays?: string[]; historyDay?: string; historyBefore?: number; nextBefore?: number | null; nextBeforeId?: string | null };
 export type ListenRequest = <T>(body?: object) => Promise<T>;
 export const listenRequest: ListenRequest = async <T,>(body?: object): Promise<T> => {
   const response = await fetch('/api/listenin', { cache: 'no-store', ...(body ? {

@@ -132,6 +132,7 @@ export async function startServer({
   let demoSeries = null;
   let demoFinishedFrame = null;
   let rawGsi = {};
+  let liveMatchStarted = false;
   let voiceBots = [], voiceState = {}, voiceGsiPlayers = [];
   function updateVoice(bots = voiceBots) {
     voiceBots = bots;
@@ -509,6 +510,7 @@ export async function startServer({
   fs.mkdirSync(uploadDir, { recursive: true });
   const dataSource = replayOnly ? null : createDataSource({ directory: path.join(dataDir, 'data-sources'), uploadDir,
     getSettings: () => settings, applySettings: persist,
+    matchActive: () => mode === 'live' && liveMatchStarted,
     identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
     canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
   });
@@ -719,6 +721,7 @@ export async function startServer({
     if (mode === 'demo' && scenario === 'results') autoResults.observe(frame);
     if (mode === "live") lastGsi = 0;
     rawGsi = mode === "demo" ? gsiFromMatch(frame) : {};
+    liveMatchStarted = false;
     publishOutput("gsi", rawGsi);
     publishOutput("match", frame);
     io.to('control').to('output').emit("status", status());
@@ -759,6 +762,8 @@ export async function startServer({
     if (!req.body.provider || typeof req.body.provider !== "object")
       return res.status(400).json({ error: "无效的 GSI 数据" });
     if (mode === "demo") return res.json({ ok: true, ignored: "demo mode" });
+    if (req.body.map?.phase === 'live') liveMatchStarted = true;
+    else if (['warmup', 'gameover', 'intermission'].includes(req.body.map?.phase)) liveMatchStarted = false;
     const diagnosticStart = diagnosticsActive ? performance.now() : null;
     if (diagnosticStart !== null) {
       diagnosticGsiGap = diagnosticGsiAt === null ? null : diagnosticStart - diagnosticGsiAt;

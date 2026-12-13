@@ -81,3 +81,43 @@ test('output sockets receive only manual publication; HTTP supports audio ranges
   socket.close(); await service.close(); service = await startServer({ port: 0, dataDir: directory });
   assert.equal(service.listenIn.state().clips[0].id, id); assert.equal(service.listenIn.state().program, null);
 });
+
+test('custom retention expires only old recordings and permanent history survives restarts with playable audio', async t => {
+  const directory = folder(); let clock = Date.now();
+  const make = () => createListenIn({ directory, settings: () => structuredClone(defaults), match: () => ({ players: [], score: { CT: 0, T: 0 } }), now: () => clock });
+  let engine = make(); t.after(() => { engine.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  await engine.command({ action: 'preferences', retentionMinutes: 0, recognition: false });
+  const start = clock - 40 * 86400000, id = crypto.randomUUID();
+  fs.writeFileSync(path.join(engine.directory(), id + '.wav'), wav(signal(3210)));
+  engine.add({ id, start, end: start + 1000, bot: 'A', uid: 'old', steamId: 'player', teamId: 'A', name: 'Archive', peaks: [.3] });
+  clock += 365 * 86400000; assert.equal(engine.state().clips.length, 1);
+  engine.close(); engine = make();
+  assert.equal(engine.state().retentionMinutes, 0); assert.equal(engine.state().clips[0].id, id);
+  const day = new Date(start).toISOString().slice(0, 10);
+  assert.deepEqual(engine.state().recordingDays, [day]);
+  assert.equal((await engine.command({ action: 'history', day })).clips[0].id, id);
+  const preview = await engine.command({ action: 'preview', teamId: 'A', players: ['player'], start, end: start + 1000 });
+  assert.ok(fs.readFileSync(engine.audio(preview.url.split('/').at(-1))).readInt16LE(44) > 3200);
+  await engine.command({ action: 'preferences', retentionMinutes: 60 });
+  assert.equal(engine.state().clips.length, 0); assert.equal(fs.existsSync(path.join(engine.directory(), id + '.wav')), false);
+  await assert.rejects(engine.command({ action: 'preferences', retentionMinutes: -1 }));
+});
+
+test('recording pages keep all permanent clips beyond 3000 and load earlier clips without deleting WAVs', async t => {
+  const { createRecordingStore } = await import('../server/voice-recordings.mjs');
+  const directory = folder(); t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const store = createRecordingStore(directory), base = Date.now() - 600000;
+  const ids = [];
+  for (let i = 0; i < 3005; i++) {
+    const id = crypto.randomUUID(); ids.push(id);
+    fs.writeFileSync(path.join(directory, id + '.wav'), Buffer.from([1, 2]));
+    store.write({ id, start: base + Math.floor(i / 14) * 100, end: base + Math.floor(i / 14) * 100 + 50, steamId: 'player', teamId: 'A' });
+  }
+  store.prune(-Infinity);
+  const recent = store.recent(); assert.equal(recent.length, 3000);
+  const earlier = store.recent(3000, undefined, recent[0].start, recent[0].id);
+  assert.equal(earlier.length, 5);
+  assert.equal(new Set([...recent, ...earlier].map(clip => clip.id)).size, 3005, 'Simultaneous players at a page boundary remain accessible.');
+  assert.ok(fs.existsSync(path.join(directory, ids[0] + '.wav')));
+  assert.equal(store.between(base, base + 200).length, 28);
+});

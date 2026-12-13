@@ -1,5 +1,5 @@
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-export const dataSourceDefaults = { enabled: false, url: '', intervalSeconds: 60, timeZone: 'local', matchId: '', avatarJsonUrl: '', avatarJsonPath: 'avatar' };
+export const dataSourceDefaults = { enabled: false, pauseOnMatchStart: false, url: '', intervalSeconds: 60, timeZone: 'local', matchId: '', avatarJsonUrl: '', avatarJsonPath: 'avatar' };
 export const dataSourcePlaceholders = [
   ['date', '日期 · 2026-12-13'], ['dateCompact', '紧凑日期 · 20261213'],
   ['time', '时间 · 15:04:05'], ['timeCompact', '紧凑时间 · 150405'],
@@ -44,7 +44,7 @@ export function validateAvatarSource(url, field = 'avatar') {
 export function validateDataSource(input) {
   if (!object(input) || Object.keys(input).some(key => !Object.hasOwn(dataSourceDefaults, key))) throw new Error('数据拉取设置格式无效');
   const next = { ...dataSourceDefaults, ...input };
-  if (typeof next.url !== 'string' || typeof next.enabled !== 'boolean' || !Number.isInteger(next.intervalSeconds) || next.intervalSeconds < 5 || next.intervalSeconds > 3600 ||
+  if (typeof next.url !== 'string' || typeof next.enabled !== 'boolean' || typeof next.pauseOnMatchStart !== 'boolean' || !Number.isInteger(next.intervalSeconds) || next.intervalSeconds < 5 || next.intervalSeconds > 3600 ||
       typeof next.matchId !== 'string' || next.matchId.length > 160 || /[\u0000-\u001f]/.test(next.matchId) || typeof next.timeZone !== 'string') throw new Error('请设置有效的比赛 ID 和 5–3600 秒的拉取间隔');
   try { placeholderValues({ timeZone: next.timeZone }); } catch { throw new Error('时区无效，请选择本机时区、UTC 或 IANA 时区名称'); }
   if (next.url) expandSourceUrl(next.url, { ...next, requireValues: false });

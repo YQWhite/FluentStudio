@@ -123,3 +123,39 @@ test('the saved automatic interval fetches changed provider data while keeping l
   pending = new Promise(resolve => { wrote = resolve; }); await pending;
   assert.equal(current.event, '自动更新的赛事'); assert.equal(current.veto[0].score, '11 : 10');
 });
+
+test('remote content fingerprints preserve local avatars, overrides and team logos across forced pulls and restarts', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-source-images-'));
+  let current = structuredClone(defaults), image = png;
+  const feed = { format: 'fluent-match-data', version: 1, players: [{ steamId: id(1), name: 'Player', avatar: 'https://example.org/a.png' }],
+    teams: { A: { id: 'team-one', name: 'Team', logo: 'https://example.org/a.png' } } };
+  const make = () => createDataSource({ directory, uploadDir: path.join(directory, 'uploads'), getSettings: () => current, applySettings: value => { current = value; },
+    fetchImpl: async url => new Response(url.includes('/feed') ? JSON.stringify(feed) : image) });
+  let source = make(); t.after(() => { source.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  source.configure({ ...dataSourceDefaults, url: 'https://example.org/feed' });
+  assert.equal((await source.pull()).phase, 'success');
+  current.library.players[0].avatar = '/assets/local-edit.png'; current.players[id(1)] = { avatar: '/assets/override-edit.png' };
+  current.teams.A.logo = '/assets/local-team.png'; current.library.teams[0].logo = '/assets/local-team.png';
+  source.close(); source = make();
+  assert.equal((await source.pull()).phase, 'success');
+  assert.equal(current.library.players[0].avatar, '/assets/local-edit.png'); assert.equal(current.players[id(1)].avatar, '/assets/override-edit.png');
+  assert.equal(current.teams.A.logo, '/assets/local-team.png');
+  image = Buffer.concat([png, Buffer.from('new remote image bytes')]);
+  assert.equal((await source.pull({ force: false })).phase, 'success');
+  assert.match(current.library.players[0].avatar, /^\/uploads\//); assert.notEqual(current.teams.A.logo, '/assets/local-team.png');
+  assert.equal(current.players[id(1)]?.avatar, undefined);
+});
+
+test('match-start pause blocks new pulls and prevents an in-flight result from replacing live settings', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-source-paused-'));
+  let active = false, writes = 0, release, entered, requests = 0;
+  const waiting = new Promise(resolve => { entered = resolve; }), gate = new Promise(resolve => { release = resolve; });
+  const source = createDataSource({ directory, uploadDir: directory, getSettings: () => structuredClone(defaults), applySettings: () => writes++, matchActive: () => active,
+    fetchImpl: async () => { requests++; entered(); await gate; return new Response(JSON.stringify(document())); } });
+  t.after(() => { source.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  source.configure({ ...dataSourceDefaults, url: 'https://example.org/feed', pauseOnMatchStart: true });
+  const pending = source.pull(); await waiting; active = true; release(); await pending;
+  assert.equal(writes, 0); assert.equal(source.snapshot().paused, true);
+  await source.pull(); assert.equal(requests, 1);
+  active = false; await source.pull(); assert.equal(writes, 1);
+});

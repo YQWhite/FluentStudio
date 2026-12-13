@@ -129,11 +129,19 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
       }) : [];
       const uidCounts = new Map();
       for (const entry of candidates) uidCounts.set(entry.uid, (uidCounts.get(entry.uid) || 0) + 1);
-      bot.members = candidates.filter(entry => uidCounts.get(entry.uid) === 1).slice(0, 500)
-        .map(entry => ({ uid: entry.uid, rtc: text(entry.rtc, 16), name: text(entry.name),
+      const roster = Array.isArray(source.members) ? [...new Map(source.members.filter(entry => identifier(entry?.uid) && entry.inChannel === true)
+        .map(entry => [entry.uid, entry])).values()] : candidates.filter(entry => uidCounts.get(entry.uid) === 1);
+      bot.members = roster.slice(0, 500).map(person => {
+        const tracks = candidates.filter(track => track.uid === person.uid);
+        const confirmed = tracks.filter(track => track.identitySource === 'profile+stream');
+        const live = tracks.filter(track => track.connected === true && track.published === true);
+        const matches = confirmed.length ? confirmed : live.length ? live : tracks;
+        const entry = matches.length === 1 ? matches[0] : {};
+        return { uid: person.uid, rtc: text(entry.rtc, 16), name: text(person.name || entry.name),
           identityConflict: false, inChannel: true, connected: entry.connected === true, published: entry.published === true,
           micMuted: typeof entry.micMuted === 'boolean' ? entry.micMuted : null,
-          speaking: bot.phase === 'connected' && entry.speaking === true, volume: Math.round(Math.min(1, Math.max(0, Number(entry.volume) || 0)) * 100) / 100 }));
+          speaking: bot.phase === 'connected' && entry.speaking === true, volume: Math.round(Math.min(1, Math.max(0, Number(entry.volume) || 0)) * 100) / 100 };
+      });
     }
     publish();
   }
