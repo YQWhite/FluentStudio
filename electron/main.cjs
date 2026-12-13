@@ -615,6 +615,9 @@ if (locked)
             loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
             identity: () => accountBridge.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
             settings: service.getSettings, onActivity: service.setVoiceBots, notify,
+            runtimeRecordings: () => service.listenIn.directory(),
+            onRecording: recording => service.listenIn.add(recording),
+            onCaptureError: error => service.listenIn.recognized({ phase: 'error', error }),
             ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},
               binary: () => path.join(developmentRuntime, 'Fluent.VoiceWorker.exe'), assets: () => developmentRuntime } }),
           });

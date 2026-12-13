@@ -6,6 +6,14 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/voice-runtime-v2`,
+    directory: 'voice-runtime-v2',
+    filename: 'fluent-voice-runtime-v2-win32-x64.zip',
+    contentType: 'application/zip',
+    size: 412484582,
+    sha256: '6eaddf85f301b3dd556b501f81de9d27fa11f728a065839e7dc18cb49e5ddee3',
+  },
+  {
     route: `${prefix}/voice-runtime-v1`,
     directory: 'voice-runtime-v1',
     filename: 'fluent-voice-runtime-v1-win32-x64.zip',

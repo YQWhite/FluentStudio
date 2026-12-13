@@ -43,6 +43,8 @@ import { observerHlaeToken } from './observer/hlae-bridge.mjs';
 import { validateObserverConfiguration } from './observer/configuration.mjs';
 import { normalizeLaunchOptions } from '../electron/hlae-launch.cjs';
 import { voiceActivity } from '../shared/voice.mjs';
+import { createListenIn } from './listen-in.mjs';
+import { createChatDisplay } from './chat-display.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -182,6 +184,19 @@ export async function startServer({
   function publishOutput(event, value) {
     if (!accountBridge || accountBridge.isAllowed()) io.to('control').to('output').emit(event, value);
   }
+  const listenIn = replayOnly ? null : createListenIn({
+    directory: path.join(dataDir, 'listen-in'),
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    settings: () => settings, match: () => frame,
+    publish: value => publishOutput('listenin', value),
+    canOutput: () => !accountBridge || accountBridge.isAllowed(),
+  });
+  const chatDisplay = replayOnly ? null : createChatDisplay({
+    settings: () => settings, match: () => frame,
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    canOutput: () => !accountBridge || accountBridge.isAllowed(),
+    publish: value => publishOutput('chat-display', value),
+  });
   let diagnosticsActive = false, diagnosticGsiAt = null, diagnosticGsiGap = null, diagnosticGsiWork = null;
   const diagnosticSources = new Map();
   function setDiagnosticsActive(active) {
@@ -212,6 +227,7 @@ export async function startServer({
   }
   const closeBroadcastEvents = receiveBroadcastEvents(server, token, (event) => {
     if (!replayOnly && mode === 'live' && (!accountBridge || accountBridge.isAllowed())) {
+      if (event.type === 'player_chat') { chatDisplay?.add(event); return; }
       // Optional assist data should not discard an otherwise valid kill.
       if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
       addKill(event);
@@ -380,6 +396,24 @@ export async function startServer({
     res.json({ settings, match: frame, status: status(), gsi: !accountBridge || accountBridge.isAllowed() ? rawGsi : {} }),
   );
   app.get("/api/settings", (_req, res) => res.json(settings));
+  if (listenIn) {
+    app.get('/api/listenin', (_req, res) => res.set('Cache-Control', 'no-store').json(listenIn.state()));
+    app.post('/api/listenin', async (req, res, next) => {
+      try { res.json(await listenIn.command(req.body || {})); } catch (error) { next(error); }
+    });
+    app.post('/api/listenin/lease', (req, res, next) => {
+      try { res.json(listenIn.claim(req.body)); } catch (error) { next(error); }
+    });
+    app.get('/api/listenin/audio/:file', (req, res, next) => {
+      try { res.set('Cache-Control', 'no-store').type('.wav').sendFile(listenIn.audio(req.params.file), { dotfiles: 'allow' }); } catch (error) { next(error); }
+    });
+  }
+  if (chatDisplay) {
+    app.get('/api/chat-display', (_req, res) => res.set('Cache-Control', 'no-store').json(chatDisplay.state()));
+    app.post('/api/chat-display', (req, res, next) => {
+      try { res.json(chatDisplay.command(req.body)); } catch (error) { next(error); }
+    });
+  }
   const readDirectorRadar = () => configurationExtras.directorRadar || null;
   function saveDirectorRadar(input) {
     if (accountBridge && !accountBridge.isEditorAllowed()) throw Object.assign(new Error('请先登录并完成授权'), { status: 403 });
@@ -646,6 +680,7 @@ export async function startServer({
       return res.status(400).json({ error: "无效的数据源" });
     mode = req.body.mode;
     events = [];
+    chatDisplay?.reset();
     lanGame?.reset();
     publishOutput("events", events);
     tick = 0;
@@ -775,7 +810,11 @@ export async function startServer({
     if (!accountBridge || accountBridge.isAllowed()) socket.emit("gsi", rawGsi);
     socket.emit("status", status());
     if (!accountBridge || accountBridge.isAllowed()) socket.emit("events", events);
-    if (!accountBridge || accountBridge.isAllowed()) socket.emit('voice', voiceState);
+    if (!accountBridge || accountBridge.isAllowed()) {
+      socket.emit('voice', voiceState);
+      socket.emit('listenin', listenIn?.program?.() || null);
+      socket.emit('chat-display', chatDisplay?.program?.() || null);
+    }
   });
   let editorTick = 0;
   // 编辑器用独立的演示帧预览布局，直播和播出授权的变化不会切换其数据源。
@@ -850,6 +889,10 @@ export async function startServer({
       readDirectorRadar, saveDirectorRadar,
       readLanObserver, applyLanObserverSwitch,
       readLanMap: async reference => {
+        if (/^\/uploads\/[a-f0-9]{24,64}\.(png|jpe?g|webp|svg)$/i.test(reference)) {
+          try { return await fs.promises.readFile(path.join(uploadDir, path.basename(reference))); }
+          catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+        }
         if (accountBridge) return accountBridge.readLocalAsset(reference);
         try { return await fs.promises.readFile(path.join(distDir, reference)); }
         catch (error) { if (error.code === 'ENOENT') return null; throw error; }
@@ -871,6 +914,8 @@ export async function startServer({
     setReplayAuthorized: active => accountBridge?.setReplayPair?.(active),
     getSettings: () => settings,
     setVoiceBots: updateVoice,
+    listenIn,
+    chatDisplay,
     getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
     applyCompleteConfiguration,
@@ -889,6 +934,8 @@ export async function startServer({
       clearInterval(demoTimer);
       clearInterval(healthTimer);
       await accountBridge?.close();
+      listenIn?.close();
+      chatDisplay?.close();
       await new Promise((resolve) => io.close(resolve));
     },
   };

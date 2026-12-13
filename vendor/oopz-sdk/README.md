@@ -5,7 +5,8 @@ Wheel SHA-256: `3bd25070a04675649ae754521b07c0658b285dc0f0d5e7a1d1971cab6723558a
 
 The MIT license is included. The worker uses `VoiceBridge`, SDK authentication,
 area/channel discovery, and PCM voice activity detection. It does not enable
-recording, speaker output, or microphone capture.
+speaker output or microphone capture. Voice runtime v2 adds independent, aligned
+speech recordings for each bound player/coach, consumed by Studio Listen-in.
 
 Build the Windows voice runtime with `node scripts/build-voice-runtime.mjs`.
 Set `FLUENT_VOICE_BUILD_PYTHON` to a Python environment with this wheel,

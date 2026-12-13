@@ -14,6 +14,7 @@ import {
   Minus,
   Monitor,
   AudioLines,
+  Radio,
   Settings2,
   Square,
   Users,
@@ -57,11 +58,14 @@ const ObserverOnboarding = lazy(() => import("../observer/ObserverOnboarding"));
 const Customization = lazy(() => import("../studio/panels/Customization"));
 const ReplayControl = lazy(() => import("../studio/panels/ReplayControl"));
 const VoiceCapture = lazy(() => import('../studio/panels/VoiceCapture'));
+const ListenInPanel = lazy(() => import('../listen-in/CommunicationsPanel'));
+const ListenInOnboarding = lazy(() => import('../listen-in/ListenInPanel').then(module => ({ default: module.ListenInOnboarding })));
 const ReplayStation = lazy(() => import("../studio/panels/ReplayControl").then(module => ({ default: module.ReplayStation })));
 const nav = [
   { id: "overview", label: "导播总览", en: "OVERVIEW", icon: LayoutDashboard },
   { id: "replay", label: "副机击杀回放", en: "INSTANT REPLAY", icon: Film },
   { id: 'voice', label: '语音捕获', en: 'VOICE CAPTURE', icon: AudioLines },
+  { id: 'listenin', label: '局内语音与文字', en: 'LISTEN-IN', icon: Radio },
   { id: "observer", label: "AI 导播", en: "FLUENT OBSERVER", icon: Clapperboard },
   { id: "match", label: "比赛准备", en: "MATCH PREPARATION", icon: UsersRound },
   { id: "canvas", label: "画布编辑", en: "CANVAS EDITOR", icon: Frame },
@@ -396,6 +400,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
                 : tab === "observer"
                   ? "配置自动观战、第三人称运镜与游戏内路径录制。"
                 : tab === 'voice' ? '连接队伍语音，让每一次发言与选手身份对应。'
+                : tab === 'listenin' ? '独立录音、语句剪选与多轨语音回放。'
                 : tab === "overview"
                 ? "画面、数据与每一个关键时刻，尽在掌控。"
                 : tab === "radar"
@@ -411,7 +416,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
                       : "连接比赛与输出画面，随时进入转播。"}
             </p>
           </div>
-          {tab !== "workspace" && tab !== "observer" && tab !== 'voice' && <div className={`heading-actions${showOverviewActions ? " heading-actions-overview" : ""}`}>
+          {tab !== "workspace" && tab !== "observer" && tab !== 'voice' && tab !== 'listenin' && <div className={`heading-actions${showOverviewActions ? " heading-actions-overview" : ""}`}>
             {showOverviewActions && <LanConsoleEntry />}
             <button
               className="button secondary"
@@ -446,6 +451,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
 
         {tab === "replay" && <Suspense fallback={<div className="panel-loading">正在加载回放控制…</div>}>{replay ? <ReplayStation desktop={desktop} /> : <ReplayControl />}</Suspense>}
         {tab === 'voice' && <Suspense fallback={<div className="panel-loading">正在加载语音捕获…</div>}><VoiceCapture context={context} state={desktop.voice} /></Suspense>}
+        {tab === 'listenin' && <Suspense fallback={<div className="panel-loading">正在加载 Listen-in…</div>}><ListenInPanel /></Suspense>}
         {tab === "observer" && observerAllowed && <Suspense fallback={<div className="panel-loading">正在加载 AI 导播…</div>}>
           <ObserverWorkspace key={account?.user?.id} observerHud={desktop.observerHud === true}
             onToggleHud={toggleObserverHud} onDownloadGsi={download} notify={setToast} />
@@ -510,6 +516,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
       </main>
       <GsiInstallPrompt replay={replay} observerAccount={observerAllowed ? account?.user?.id : undefined} />
       <HlaeStartupPrompt />
+      {!replay && (account?.development || account?.user) && <Suspense fallback={null}><ListenInOnboarding key={account?.user?.id || 'development'} /></Suspense>}
       {observerAllowed && <Suspense fallback={null}>
         <ObserverOnboarding key={account?.user?.id} onOpen={() => navigate("observer")} />
       </Suspense>}

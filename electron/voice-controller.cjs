@@ -11,7 +11,7 @@ const fresh = id => ({ id, account: null, teamId: '', area: null, channel: null,
   phase: 'offline', error: '', loginMessage: '', members: [], loggedIn: false, busy: false, updatedAt: 0, saved: false });
 
 function createVoiceController({ directory, safeStorage, identity = () => 'development', settings, onActivity,
-  notify = () => {}, runtime: injectedRuntime, workerFactory = createVoiceWorker, loginWithCode }) {
+  notify = () => {}, runtime: injectedRuntime, workerFactory = createVoiceWorker, loginWithCode, runtimeRecordings, onRecording, onCaptureError }) {
   fs.mkdirSync(directory, { recursive: true });
   let owner, generation = 0, worker, starting, closing = false, signature = '', lastSnapshot = 0;
   let bots = [fresh('A'), fresh('B')];
@@ -86,13 +86,21 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     starting = (async () => {
       await runtime.install();
       if (closing || generation !== epoch) throw new Error('账号已切换，请重新连接。');
-      const instance = workerFactory({ binary: runtime.binary(), env: { FLUENT_VOICE_ASSETS: runtime.assets() },
+      const instance = workerFactory({ binary: runtime.binary(), env: { FLUENT_VOICE_ASSETS: runtime.assets(), ...(runtimeRecordings && { FLUENT_VOICE_RECORDINGS: runtimeRecordings() }) },
         onSnapshot: teams => receive(teams, epoch), onExit: () => {
           if (worker !== instance) return;
           worker = undefined; lastSnapshot = 0;
           for (const bot of bots) { bot.loggedIn = false; bot.members = []; bot.phase = 'offline'; }
           publish();
-        } });
+        }, onRecording: recording => {
+          if (epoch !== generation || closing) return;
+          const bot = bots.find(bot => bot.id === recording.bot);
+          const binding = bot?.bindings.find(entry => entry.uid === recording.uid && entry.channel === recording.channel);
+          if (!binding) return;
+          const profile = settings().library.players.find(player => player.steamId === binding.steamId);
+          onRecording?.({ ...recording, steamId: binding.steamId, teamId: binding.teamId,
+            name: profile?.name || recording.name, isCoach: profile?.isCoach === true }, owner);
+        }, onCaptureError });
       worker = instance;
       await instance.call('ping');
       return instance;

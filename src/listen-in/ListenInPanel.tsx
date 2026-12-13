@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AudioLines, Check, ChevronRight, Ear, LoaderCircle, Pause, Play, Radio, RefreshCw, Settings2, Sparkles, Square, Volume2, X } from 'lucide-react';
+import { ListenInCard } from './ListenInCard';
+import VoiceTimeline from './VoiceTimeline';
+import { listenRequest, voiceTime, type ListenRequest, type ListenState } from './types';
+import './listen-in-panel.css';
+import { useModalSlot } from '../state/modal-queue';
+import { useAudioSpectrum } from './audio-spectrum';
+
+export default function ListenInPanel({ request = listenRequest, mobile = false, active = true }: { request?: ListenRequest; mobile?: boolean; active?: boolean }) {
+  const [state, setState] = useState<ListenState>(), [error, setError] = useState(''), [busy, setBusy] = useState('');
+  const [teamId, setTeamId] = useState(''), [players, setPlayers] = useState<string[]>([]), [phrases, setPhrases] = useState<string[]>([]);
+  const [range, setRange] = useState<[number, number]>([Date.now() - 30000, Date.now()]), [label, setLabel] = useState<string>();
+  const [preview, setPreview] = useState<{ url: string; duration: number; peaks: number[] }>(), [playing, setPlaying] = useState(false), [position, setPosition] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false), [now, setNow] = useState(Date.now());
+  const audio = useRef<HTMLAudioElement>(null), revision = useRef(0), didSelect = useRef(false), previousRequest = useRef(request);
+  const spectrum = useAudioSpectrum();
+  const selection = useRef('');
+  selection.current = JSON.stringify([teamId, players, range]);
+  previousRequest.current = request;
+  useEffect(() => {
+    let active = true, timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      const version = revision.current;
+      try { const result = await previousRequest.current<ListenState>(); if (active && version === revision.current) setState(result); }
+      catch (error) { if (active) setError((error as Error).message); }
+      if (active) timer = setTimeout(poll, 1200);
+    };
+    void poll();
+    return () => { active = false; clearTimeout(timer); };
+  }, []);
+  useEffect(() => {
+    if (!state) return;
+    if (!teamId || !state.teams.some(team => team.id === teamId)) setTeamId(state.teams[0]?.id || '');
+  }, [state?.teams, teamId]);
+  const clips = useMemo(() => (state?.clips || []).filter(clip => clip.teamId === teamId), [state?.clips, teamId]);
+  const visible = useMemo(() => clips.filter(clip => !players.length || players.includes(clip.steamId || clip.uid)), [clips, players]);
+  const people = useMemo(() => [...new Map(clips.map(clip => [clip.steamId || clip.uid, clip])).values()], [clips]);
+  const sentences = useMemo(() => visible.flatMap(clip => clip.segments?.length ? clip.segments.map((segment, i) => ({ ...segment, id: clip.id + ':' + i, name: clip.name, isCoach: clip.isCoach, recognition: clip.recognition })) :
+    [{ id: clip.id, start: clip.start, end: clip.end, text: clip.text, name: clip.name, isCoach: clip.isCoach, recognition: clip.recognition }]).sort((a, b) => b.start - a.start), [visible]);
+  const selectedTeam = state?.teams.find(team => team.id === teamId), currentLabel = label ?? state?.preferences.label ?? 'DURING HALFTIME';
+  const selectedDuration = Math.max(0, (range[1] - range[0]) / 1000);
+  const available = visible.some(clip => clip.start < range[1] && clip.end > range[0]);
+  useEffect(() => {
+    if (didSelect.current || !visible.length) return;
+    const latest = Math.max(...visible.map(clip => clip.end));
+    setRange([Math.max(Math.min(...visible.map(clip => clip.start)), latest - 30000), latest]);
+    didSelect.current = true;
+  }, [visible]);
+  useEffect(() => {
+    audio.current?.pause(); setPlaying(false); setPreview(undefined); setPosition(0);
+  }, [range, teamId, players]);
+  useEffect(() => { if (!active) { audio.current?.pause(); setPlaying(false); } }, [active]);
+  useEffect(() => { if (!state?.program) return; const timer = setInterval(() => setNow(Date.now()), 100); return () => clearInterval(timer); }, [state?.program?.id]);
+  async function command(body: object, phase: string) {
+    setBusy(phase); setError(''); revision.current++;
+    try { const result = await request<ListenState>(body); setState(result); return result; }
+    catch (error) { setError((error as Error).message); }
+    finally { setBusy(''); revision.current++; }
+  }
+  function changeTeam(value: string) { setTeamId(value); setPlayers([]); setPhrases([]); didSelect.current = false; }
+  function togglePhrase(id: string) {
+    const next = phrases.includes(id) ? phrases.filter(value => value !== id) : [...phrases, id];
+    const selected = sentences.filter(sentence => next.includes(sentence.id));
+    if (selected.length) {
+      const start = Math.min(...selected.map(sentence => sentence.start)), end = Math.max(...selected.map(sentence => sentence.end));
+      if (end - start > 180000) { setError('所选语句跨度超过三分钟，请缩小选择范围。'); return; }
+      setRange([start, end]);
+    }
+    setPhrases(next);
+  }
+  async function audition() {
+    if (playing) { audio.current?.pause(); setPlaying(false); return; }
+    setBusy('preview'); setError('');
+    const selected = selection.current;
+    try {
+      await spectrum.resume(audio.current!);
+      let result = preview;
+      if (!result) {
+        result = await request({ action: 'preview', teamId, players, start: range[0], end: range[1] });
+        if (selection.current !== selected) return;
+        setPreview(result);
+      }
+      const player = audio.current!;
+      if (result) {
+        const url = mobile ? result.url.replace('/api/listenin/', '/api/lan/listenin/') : result.url;
+        if (player.getAttribute('src') !== url) { player.src = url; player.load(); }
+        if (player.ended) player.currentTime = 0;
+        await player.play(); setPlaying(true);
+      }
+    } catch (error) { setError((error as Error).message || '试听未能播放'); }
+    finally { setBusy(''); }
+  }
+  const recognitionText = !state?.preferences.recognition ? '手动剪选'
+    : state.recognition.phase === 'downloading' ? `下载模型 ${Math.round(state.recognition.progress * 100)}%`
+    : state.recognition.phase === 'recognizing' ? '后台逐人识别中'
+    : state.recognition.phase === 'error' ? '识别暂不可用' : '轻量识别已开启';
+  const program = state?.program;
+  const programPosition = program ? Math.max(0, Math.min(program.duration, (now - program.startAt) / 1000)) : 0;
+  const programActive = !!program && now >= program.startAt && now < program.endAt;
+  return <div className={`listen-in-panel${mobile ? ' mobile' : ''}`}>
+    <header className="li-page-intro"><div><span className="li-eyebrow">TEAM COMMUNICATIONS</span><h2>让赛场里的声音，被听见。</h2><p>独立记录每一位选手，选取对话，多轨合成后送往直播。</p></div>
+      <button className="li-button" onClick={() => setSettingsOpen(true)}><Settings2 size={16} />{recognitionText}</button></header>
+    {(error || state?.recognition.error || program?.outputError) && <div className="li-error" role="alert">{error || program?.outputError || state?.recognition.error}<button aria-label="关闭提示" onClick={() => setError('')}><X size={15} /></button></div>}
+    <div className="li-top-grid">
+      <section className="li-card li-source"><div className="li-section-heading"><span><AudioLines size={18} />语音来源</span><span className="li-count">{clips.length} 段独立录音</span></div>
+        <div className="li-team-tabs">{state?.teams.map(team => <button key={team.id} aria-pressed={team.id === teamId} onClick={() => changeTeam(team.id)}>
+          {team.logo && <img src={mobile && team.logo.startsWith('/') ? `/api/lan/voice-logo?team=${encodeURIComponent(team.id)}` : team.logo} alt="" />}<span>{team.name}</span><i style={{ background: team.color }} /></button>)}</div>
+        <div className="li-source-label"><span>参与合成的音轨</span><button onClick={() => { setPlayers([]); setPhrases([]); }}>选择整队</button></div>
+        <div className="li-people">{people.length ? people.map(person => {
+          const id = person.steamId || person.uid, selected = !players.length || players.includes(id);
+          return <button key={id} aria-pressed={selected} onClick={() => { didSelect.current = false; setPlayers(players.length ? players.includes(id) ? players.length === 1 ? [] : players.filter(value => value !== id) : [...players, id] : [id]); setPhrases([]); }}>
+            <i>{selected && <Check size={12} />}</i>{person.name}{person.isCoach && <small>COACH</small>}</button>;
+        }) : <p>在「语音捕获」中连接并绑定 OOPZ 成员，发言后自动生成独立音轨。</p>}</div>
+        <div className="li-record-note"><i />每位选手独立录音 · 同步时间 · 记录保留 {state?.retentionMinutes || 120} 分钟</div>
+      </section>
+      <section className="li-card li-preview-card"><div className="li-section-heading"><span><Radio size={17} />播出效果</span><span className={program ? 'li-live' : 'li-count'}>{program ? 'ON AIR' : 'PREVIEW'}</span></div>
+        <div className="li-hud-preview"><ListenInCard team={selectedTeam && { ...selectedTeam, logo: mobile && selectedTeam.logo ? `/api/lan/voice-logo?team=${encodeURIComponent(selectedTeam.id)}` : selectedTeam.logo }} label={currentLabel}
+          analyser={spectrum.analyser} /></div>
+        <label className="li-caption-field">窗口下方文字<input aria-label="Listen-in 下方文字" maxLength={70} value={currentLabel} onChange={event => setLabel(event.target.value)} placeholder="DURING HALFTIME" /></label>
+      </section>
+    </div>
+    <VoiceTimeline clips={visible} range={range} onRange={next => { didSelect.current = true; setRange(next); setPhrases([]); }} progress={preview ? position : undefined}
+      broadcastTime={programActive && program?.team.id === teamId ? program.sourceStart + programPosition * 1000 : undefined} />
+    <section className="li-transport li-card"><div className="li-range-inputs">
+      <label>起始位置<span>{voiceTime(range[0])}<input aria-label="微调录音起点" type="number" step="0.1" value={((range[0] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
+        onChange={event => { const value = (clips[0]?.start || range[0]) + Number(event.target.value) * 1000; if (value < range[1] && range[1] - value <= 180000) setRange([value, range[1]]); }} /><small>秒</small></span></label>
+      <ChevronRight size={16} /><label>结束位置<span>{voiceTime(range[1])}<input aria-label="微调录音终点" type="number" step="0.1" value={((range[1] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
+        onChange={event => { const value = (clips[0]?.start || range[0]) + Number(event.target.value) * 1000; if (value > range[0] && value - range[0] <= 180000) setRange([range[0], value]); }} /><small>秒</small></span></label>
+      <b>{selectedDuration.toFixed(1)}<small>秒</small></b></div>
+      <div className="li-transport-actions"><button className="li-button" disabled={!available || !!busy} onClick={() => void audition()}>
+        {busy === 'preview' ? <LoaderCircle className="li-spin" size={16} /> : playing ? <Pause size={16} /> : <Ear size={16} />}{playing ? '暂停试听' : '本机试听'}</button>
+        {program ? <button className="li-button li-danger" disabled={!!busy} onClick={() => void command({ action: 'stop' }, 'stop')}><Square size={15} />停止播出 · {Math.max(0, (program.endAt - now) / 1000).toFixed(0)}s</button>
+          : <button className="li-button li-primary" disabled={!available || !!busy || selectedDuration > 180} onClick={() => { audio.current?.pause(); setPlaying(false); void command({ action: 'play', teamId, players, start: range[0], end: range[1], label: currentLabel }, 'play'); }}>
+            {busy === 'play' ? <LoaderCircle className="li-spin" size={16} /> : <Play size={16} />}播放至浏览器源</button>}</div>
+      <div className={`li-audition-progress${programActive ? ' li-program-progress' : ''}`}><Volume2 size={14} />{programActive && <b>正在播出</b>}<div><i style={{ width: `${programActive ? programPosition / program!.duration * 100 : preview ? position / preview.duration * 100 : 0}%` }} /></div><span>{(programActive ? programPosition : position).toFixed(1)} / {(programActive ? program!.duration : preview?.duration || selectedDuration).toFixed(1)}s</span>
+        <span className="li-level-meter" aria-label={programActive ? '当前播出音量' : '当前试听音量'}>{Array.from({ length: 12 }, (_, i) => <i key={i} data-lit={programActive ? (program!.peaks[Math.floor(programPosition * 10)] || 0) > i / 12 : playing && (preview?.peaks[Math.floor(position * 10)] || 0) > i / 12} />)}</span>
+        <small>试听仅在当前设备播放，点击播出后才送往浏览器源</small></div>
+      <audio ref={audio} onTimeUpdate={event => setPosition(event.currentTarget.currentTime)} onEnded={() => { setPlaying(false); }} onPause={() => setPlaying(false)} />
+    </section>
+    <section className="li-card li-transcripts"><div className="li-section-heading"><span><Sparkles size={17} />语句剪选</span><span className="li-count">{phrases.length ? `已选 ${phrases.length} 句` : '选择语句，自动定位回放范围'}</span></div>
+      <div className="li-transcript-help"><span>识别文字和时间仅供粗略定位，可在时间轴继续微调。多人发言会按原始时间叠加回放。</span>
+        <button onClick={() => { setPhrases([]); }} disabled={!phrases.length}>清空选择</button></div>
+      {sentences.length ? <div className="li-phrase-list">{sentences.map(sentence => <button className="li-phrase" key={sentence.id} aria-pressed={phrases.includes(sentence.id)} onClick={() => togglePhrase(sentence.id)}>
+        <span className="li-phrase-check">{phrases.includes(sentence.id) && <Check size={14} />}</span><time>{voiceTime(sentence.start)}</time><strong>{sentence.name}{sentence.isCoach && <small>教练</small>}</strong>
+        <span className={sentence.text ? '' : 'li-unrecognized'}>{sentence.text || (sentence.recognition === 'queued' && state?.preferences.recognition ? '等待后台识别…' : sentence.recognition === 'error' ? '此段识别未完成 · 可以试听定位' : '未启用文字识别 · 点击选取这段录音')}</span><small>{((sentence.end - sentence.start) / 1000).toFixed(1)}s</small>
+      </button>)}</div> : <div className="li-empty"><AudioLines size={28} /><strong>对话从这里开始</strong><p>成员发言后，录音与识别结果会自动出现。</p></div>}
+    </section>
+    {settingsOpen && state && <RecognitionDialog state={state} onClose={() => setSettingsOpen(false)} onDecide={value => { void command({ action: 'preferences', recognition: value }, 'preferences').then(result => { if (result) setSettingsOpen(false); }); }} busy={!!busy} />}
+  </div>;
+}
+
+export function RecognitionDialog({ state, onDecide, onClose, busy }: { state: ListenState; onDecide: (value: boolean) => void; onClose?: () => void; busy: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const element = dialog.current!; element.showModal(); return () => element.close(); }, []);
+  return <dialog ref={dialog} className="li-modal" aria-modal="true" aria-label="启用轻量语音识别" onCancel={event => { event.preventDefault(); if (!busy) onClose ? onClose() : onDecide(false); }}>
+    {onClose && <button className="li-modal-close" aria-label="关闭语音识别设置" onClick={onClose}><X size={18} /></button>}
+    <div className="li-modal-icon"><Sparkles size={26} /></div><span className="li-eyebrow">INTRODUCING LISTEN-IN</span><h2>把对话，变成可选取的片段。</h2>
+    <p>是否启用轻量语音识别？每位选手和教练的录音会分别在本机后台转成文字，附上大致时间，便于导播挑选。</p>
+    <div className="li-model-facts"><span><Check size={15} />首次下载约 36 MB，之后本机离线识别</span><span><Check size={15} />两条 CPU 线程，后台逐段处理</span><span><Check size={15} />关闭后仍可独立录音、试听和手动剪选</span></div>
+    <div className="li-modal-actions"><button className="li-button" disabled={busy} onClick={() => onDecide(false)}>使用手动剪选</button>
+      <button className="li-button li-primary" disabled={busy} onClick={() => onDecide(true)}>{busy ? <LoaderCircle className="li-spin" size={16} /> : <Sparkles size={16} />}{state.preferences.recognition ? '保持开启 / 重试下载' : '启用轻量识别'}</button></div>
+  </dialog>;
+}
+
+export function ListenInOnboarding() {
+  const [state, setState] = useState<ListenState>(), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const visible = useModalSlot('listenin-onboarding', !!state && state.preferences.recognition === null, 37);
+  useEffect(() => { let active = true; void listenRequest<ListenState>().then(result => { if (active) setState(result); }).catch(() => {}); return () => { active = false; }; }, []);
+  if (!state || !visible) return null;
+  return <><RecognitionDialog state={state} busy={busy} onDecide={value => {
+    setBusy(true); void listenRequest<ListenState>({ action: 'preferences', recognition: value }).then(setState).catch(error => setError(error.message)).finally(() => setBusy(false));
+  }} />{error && <p className="li-onboarding-error" role="alert">{error}</p>}</>;
+}

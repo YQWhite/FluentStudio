@@ -1208,14 +1208,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.coach-label svg {
-  background: var(--team);
-  color: #112c39;
-  width: 50px;
-  height: 50px;
-  padding: 10px;
-  flex: none;
-}
 .coach-label img {
   width: 36px;
   height: 48px;
@@ -1349,19 +1341,29 @@
   animation-delay: 160ms;
 }
 .voice-state {
-  transition: color 100ms ease, opacity 100ms ease, filter 100ms ease;
+  transition: color 100ms ease, background-color 100ms ease;
   width: 36px;
   flex: none;
   display: grid;
   place-items: center;
   border-right: 3px solid var(--team);
   color: var(--team);
-  opacity: 0.7;
+  background: #15191b;
 }
-.voice-state[data-speaking="true"] { color: var(--team, #dfff00); opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
-.voice-state[data-speaking="false"] { color: #7d8b99; opacity: .48; filter: none; }
-.coach-label .voice-state { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.coach-label .voice-state svg { color: inherit; background: transparent; opacity: 1; margin: 0; }
+.voice-state > svg {
+  display: block;
+  flex: none;
+}
+.voice-state[data-speaking="true"] {
+  color: #15191b;
+  background: var(--team);
+}
+.coach-label .voice-state {
+  width: 50px;
+  height: 50px;
+  border: 0;
+  flex: 0 0 auto;
+}
 .equipment-identity {
   position: relative;
   isolation: isolate;

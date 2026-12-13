@@ -1,7 +1,7 @@
 const { spawn } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 
-function createVoiceWorker({ binary, args = [], env = {}, onSnapshot, onExit }) {
+function createVoiceWorker({ binary, args = [], env = {}, onSnapshot, onRecording, onCaptureError, onExit }) {
   const child = spawn(binary, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, PYTHONUTF8: '1', ...env } });
   const pending = new Map();
   let buffer = '', stopped = false;
@@ -22,6 +22,8 @@ function createVoiceWorker({ binary, args = [], env = {}, onSnapshot, onExit }) 
       try {
         const value = JSON.parse(line);
         if (value.event === 'voice') onSnapshot?.(value.teams);
+        else if (value.event === 'recording') onRecording?.(value.recording);
+        else if (value.event === 'capture-error') onCaptureError?.(value.error);
         else {
           const entry = pending.get(value.id);
           if (entry) { pending.delete(value.id); value.ok ? entry.resolve(value.data) : entry.reject(new Error(value.error || 'OOPZ 操作失败')); }

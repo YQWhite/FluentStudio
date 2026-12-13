@@ -32,7 +32,7 @@ function fail(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readReplay, invokeReplay, readGame, readGameMap, readGameAsset, readObserver, writeObserver, writeRadar, owner = () => "local" }) {
+function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readReplay, invokeReplay, readListenIn, writeListenIn, readListenAudio, readChatDisplay, writeChatDisplay, readGame, readGameMap, readGameAsset, readObserver, writeObserver, writeRadar, owner = () => "local" }) {
   let current;
   const asset = readUi || (filename => {
     try { return fs.readFileSync(path.join(uiDir, filename)); }
@@ -91,7 +91,7 @@ function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readRepl
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
       });
       if (!listener.origin || current !== listener || req.headers.host !== listener.host ||
           (ipv4Number(req.socket.remoteAddress) & mask) !== subnet ||
@@ -148,6 +148,35 @@ function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readRepl
     });
     app.get("/api/lan/replay", (_req, res) => res.json(readReplay()));
     app.post("/api/lan/replay", json, async (req, res) => res.json(await invokeReplay(req.body)));
+    app.get("/api/lan/listenin", async (_req, res) => res.json(await readListenIn()));
+    app.post("/api/lan/listenin", json, async (req, res) => {
+      const result = await writeListenIn(req.body);
+      res.json(result);
+    });
+    app.get('/api/lan/chat-display', async (_req, res) => res.json(await readChatDisplay()));
+    app.post('/api/lan/chat-display', json, async (req, res) => res.json(await writeChatDisplay(req.body)));
+    app.get("/api/lan/listenin/audio/:file", async (req, res, next) => {
+      try {
+        const file = await readListenAudio(req.params.file);
+        if (!file) return next();
+        if (Buffer.isBuffer(file)) res.type('.wav').send(file);
+        else res.type('.wav').sendFile(file, { dotfiles: 'allow' });
+      } catch (error) { next(error); }
+    });
+    app.get('/api/lan/voice-logo', async (req, res) => {
+      const state = await readListenIn();
+      const team = state.teams.find(team => team.id === req.query.team);
+      const reference = team?.logo;
+      if (typeof reference !== 'string' || !/^\/(assets|uploads)\/[\w./-]+\.(svg|png|webp|jpg|jpeg)$/i.test(reference) || reference.includes('..')) throw fail(404, '队徽暂不可用');
+      const image = await readGameAsset(reference);
+      if (!Buffer.isBuffer(image)) throw fail(404, '队徽暂不可用');
+      res.type(path.extname(reference)).send(image);
+    });
+    app.get('/api/lan/voice-font', async (req, res) => {
+      const font = await readGameAsset(req.query.weight === 'bold' ? '/assets/fonts/Oswald-Bold.ttf' : '/assets/fonts/Oswald-Medium.ttf');
+      if (!Buffer.isBuffer(font)) throw fail(404, '字体暂不可用');
+      res.type('font/ttf').send(font);
+    });
     app.get("/api/lan/game", async (_req, res) => res.json(await readGame()));
     app.post("/api/lan/radar", json, async (req, res) => res.json({ options: await writeRadar(req.body) }));
     app.get("/api/lan/observer", async (_req, res) => res.json(await readObserver()));

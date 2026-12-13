@@ -13,7 +13,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--assets", required=True)
 opts = parser.parse_args()
 assets = Path(opts.assets).resolve()
-work = root / ".local" / "voice-runtime-build"
+work = root / ".local" / "voice-runtime-build-v2"
 work.mkdir(parents=True, exist_ok=True)
 wheel = root / "vendor/oopz-sdk/oopz_sdk-0.17.1+fluent.1-py3-none-any.whl"
 assert hashlib.sha256(wheel.read_bytes()).hexdigest() == "3bd25070a04675649ae754521b07c0658b285dc0f0d5e7a1d1971cab6723558a"
@@ -37,13 +37,13 @@ for file in sorted(runtime.rglob("*")):
     if file.is_file() and file.name != "runtime-manifest.json":
         files.append({"path": file.relative_to(runtime).as_posix(), "size": file.stat().st_size,
                       "sha256": hashlib.sha256(file.read_bytes()).hexdigest()})
-(runtime / "runtime-manifest.json").write_text(json.dumps({"version": 1, "files": files}), encoding="utf-8")
-dest = work / "fluent-voice-runtime-v1-win32-x64.zip"
+(runtime / "runtime-manifest.json").write_text(json.dumps({"version": 2, "files": files}), encoding="utf-8")
+dest = work / "fluent-voice-runtime-v2-win32-x64.zip"
 with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
     for file in sorted(runtime.rglob("*")):
         if file.is_file():
             archive.write(file, file.relative_to(runtime).as_posix())
-metadata = {"version": 1, "filename": dest.name, "size": dest.stat().st_size,
+metadata = {"version": 2, "filename": dest.name, "size": dest.stat().st_size,
             "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(),
             "entry": "Fluent.VoiceWorker.exe", "files": len(files)}
 (work / "artifact.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")

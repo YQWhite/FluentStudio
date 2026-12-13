@@ -40,6 +40,8 @@ import { ProgramTransition, useProgramTransition } from './ProgramTransition';
 import { matchRuleDefaults } from '../../shared/match-rules.mjs';
 import { observeProgramPerformance } from '../hud/diagnostic-observer';
 import { useAccount } from '../state/account';
+import { ListenInOutput } from '../listen-in/ListenInOutput';
+import { ChatOutput } from '../listen-in/ChatOutput';
 
 const noSubscription = () => () => {};
 
@@ -178,6 +180,8 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
         }
       >
         <CustomCanvasElements canvas={s.canvas} scene={onAir} standalone={standalone} />
+        {!editor && !standalone && ['all', 'hud'].includes(layer) && <ListenInOutput preview={preview} />}
+        {!editor && !standalone && ['all', 'hud'].includes(layer) && <ChatOutput />}
         {visible('radar') && (
           <ErrorBoundary name="Radar">
             <Radar />

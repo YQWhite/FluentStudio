@@ -29,6 +29,7 @@ async function shot(name) {
 }
 try {
   service = await startServer({ port: 0, dataDir: path.join(directory, 'service') });
+  await service.listenIn.command({ action: 'preferences', recognition: false });
   const target = `http://127.0.0.1:${service.port}`;
   const players = Array.from({ length: 12 }, (_, i) => ({ steamId: id(i + 1), name: i === 5 || i === 11 ? `教练 ${i < 6 ? 'A' : 'B'}` : `选手 ${i + 1}`,
     isCoach: i === 5 || i === 11, avatar: '', country: '', realName: '' }));

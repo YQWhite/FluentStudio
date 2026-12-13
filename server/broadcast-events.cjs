@@ -5,8 +5,8 @@ function broadcastToken(gsiToken) {
   return createHash('sha256').update('fluent-hlae-v1:' + gsiToken).digest('hex');
 }
 
-// 通过 HTTP upgrade 接收本机 HLAE 的精确击杀事件。销毁时同时解除监听和断开已有连接。
-function receiveBroadcastEvents(server, gsiToken, onKill) {
+// 通过 HTTP upgrade 接收本机 HLAE 的击杀与聊天事件。
+function receiveBroadcastEvents(server, gsiToken, onEvent) {
   const token = Buffer.from(broadcastToken(gsiToken));
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
   function upgrade(request, socket, head) {
@@ -33,8 +33,8 @@ function receiveBroadcastEvents(server, gsiToken, onKill) {
         if (binary || ++hits > 32) return;
         try {
           const event = JSON.parse(bytes);
-          if (event?.type !== 'player_death' || typeof event.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(event.id)) return;
-          onKill(event);
+          if (!['player_death', 'player_chat'].includes(event?.type) || typeof event.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(event.id)) return;
+          onEvent(event);
         } catch { /* An invalid or stale event is ignored. */ }
       });
     });

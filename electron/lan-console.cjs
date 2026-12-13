@@ -196,6 +196,39 @@ function createDesktopLanConsole({ uiDir, readUi, getService, localBackend, getA
       });
     },
     readReplay,
+    async readListenIn() {
+      const service = getService();
+      if (service?.listenIn) return service.listenIn.state();
+      if (!localBackend) throw new Error("桌面服务暂不可用");
+      return localRequest("/api/listenin");
+    },
+    async writeListenIn(command) {
+      const service = getService();
+      if (service?.listenIn) return service.listenIn.command(command);
+      if (!localBackend) throw new Error("桌面服务暂不可用");
+      return localRequest("/api/listenin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command) });
+    },
+    async readChatDisplay() {
+      const service = getService();
+      if (service?.chatDisplay) return service.chatDisplay.state();
+      if (!localBackend) throw new Error('桌面服务暂不可用');
+      return localRequest('/api/chat-display');
+    },
+    async writeChatDisplay(command) {
+      const service = getService();
+      if (service?.chatDisplay) return service.chatDisplay.command(command);
+      if (!localBackend) throw new Error('桌面服务暂不可用');
+      return localRequest('/api/chat-display', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(command) });
+    },
+    async readListenAudio(file) {
+      const service = getService();
+      if (service?.listenIn) return service.listenIn.audio(file);
+      if (localBackend && /^[a-f0-9-]{36}\.wav$/.test(file)) {
+        const response = await fetch(localBackend + '/api/listenin/audio/' + file, { signal: AbortSignal.timeout(5000) });
+        if (response.ok) return Buffer.from(await response.arrayBuffer());
+      }
+      return null;
+    },
     invokeReplay,
     async readGame() {
       const service = getService();

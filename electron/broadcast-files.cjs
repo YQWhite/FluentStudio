@@ -1,6 +1,6 @@
 const { broadcastToken } = require('../server/broadcast-events.cjs');
 
-// 按当前 GSI 实例生成击杀事件脚本。连接信息随安装配置生成，脚本只上报事件。
+// 按当前 GSI 实例生成击杀与聊天事件脚本。连接信息随安装配置生成，脚本只上报事件。
 function buildBroadcastEventScript({ port, token }) {
   if (!Number.isInteger(port) || port < 1 || port > 65535 || !/^[A-Za-z0-9_-]{16,256}$/.test(token))
     throw new Error('击杀脚本缺少当前客户端的 GSI 连接信息');
@@ -64,9 +64,19 @@ function steamId(index) {
 }
 
 function gameEvent(event) {
-  if (event.name !== 'player_death') return;
+  if (event.name !== 'player_death' && event.name !== 'player_chat') return;
   try {
     const data = JSON.parse(event.data);
+    if (event.name === 'player_chat') {
+      const id = steamId(data.userid);
+      const text = typeof data.text === 'string' ? data.text.slice(0, 512) : '';
+      if (!id || !text.trim()) return;
+      const payload = JSON.stringify({ type: 'player_chat', id: 'hlae-' + session + '-' + ++sequence,
+        steamId: id, text, teamOnly: data.teamonly === true || data.teamonly === 1 });
+      if (queue.length >= 32) queue.shift();
+      queue.push({ at: Date.now(), payload });
+      return;
+    }
     const attackerSteamId = steamId(data.attacker);
     const victimSteamId = steamId(data.userid);
     const assistSteamId = steamId(data.assister);

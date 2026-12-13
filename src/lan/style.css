@@ -108,3 +108,6 @@ textarea { resize: vertical; }
   .layer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
   .layer-list .switch-row:nth-child(2) { border-top: 0; }
 }
+@font-face { font-family: FluentListenMobile; src: url('/api/lan/voice-font') format('truetype'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: FluentListenMobile; src: url('/api/lan/voice-font?weight=bold') format('truetype'); font-weight: 600 900; font-display: swap; }
+.listen-in-panel.mobile { --listen-font: FluentListenMobile; }

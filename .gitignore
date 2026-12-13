@@ -9,6 +9,7 @@ build-online/
 build-replay/
 /native/**/bin/
 /native/**/obj/
+/native/**/__pycache__/
 
 .env
 .env.*

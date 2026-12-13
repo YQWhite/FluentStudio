@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sys
 import warnings
+import threading
 
 WIRE = sys.stdout
 sys.stdout = sys.stderr
@@ -18,11 +19,37 @@ logging.disable(logging.CRITICAL)
 from oopz_sdk import OopzConfig, OopzRESTClient
 from oopz_sdk.voice_bridge import VoiceBridge
 from oopz_sdk.voice_bridge.session import areas, channels
+from capture import SpeechCapture
+
+WIRE_LOCK = threading.Lock()
 
 
 def send(value):
-    WIRE.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
-    WIRE.flush()
+    with WIRE_LOCK:
+        WIRE.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
+        WIRE.flush()
+
+
+class CaptureBridge(VoiceBridge):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        folder = os.environ.get("FLUENT_VOICE_RECORDINGS")
+        self.capture = SpeechCapture(folder, send) if folder else None
+
+    def tick(self):
+        # The pinned SDK clock remains the single source for every participant.
+        # Capture its per-person PCM before any output routing; no monitor is opened.
+        audio = {(side, source): pcm for side, team in self.teams.items() for source, pcm in team.tick().items()}
+        if self.capture:
+            people = {(side, rtc): {**track.status(), "channel": self._room(side).get("channel", "")}
+                      for side, team in self.teams.items() for rtc, track in team.tracks.items()}
+            self.capture.push(audio, people)
+        self.frames += 1
+
+    async def close(self):
+        await super().close()
+        if self.capture:
+            await self.capture.close()
 
 
 def configure(config):
@@ -132,7 +159,7 @@ class Host:
 
 
 async def run():
-    async with VoiceBridge(buffer_ms=80) as voice:
+    async with CaptureBridge(buffer_ms=80) as voice:
         host = Host(voice)
         pushing = asyncio.create_task(host.snapshots())
         pending = set()

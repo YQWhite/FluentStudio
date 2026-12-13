@@ -1,4 +1,4 @@
-import { Shield, Volume2, Infinity as InfinityIcon } from "lucide-react";
+import { Shield, Infinity as InfinityIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { identity, lossBonus, sideColor } from "../hud/identity";
 import { useMatch, useSettings, useTeams, useVoice } from "../state/store";
@@ -99,7 +99,7 @@ export function TimeoutBoard({
         >
           <span>COACH</span>
           <div>
-            <VoiceState steamId={coach?.steamId || ''} teamKey={key} size={28} />
+            <VoiceState steamId={coach?.steamId || ''} teamKey={key} size={34} />
             {coach?.avatar && (
               <img src={coach.avatar} alt="" />
             )}
@@ -220,7 +220,7 @@ function EquipmentRow({ player: p }: { player: Player }) {
       data-steamid={p.id}
       style={{ "--team": sideColor(s, p.team) } as React.CSSProperties}
     >
-      <VoiceState steamId={p.id} side={p.team} size={20} />
+      <VoiceState steamId={p.id} side={p.team} size={26} />
       <div className="equipment-identity">
         <img src={who.avatar} alt="" />
         <strong>{who.name}</strong>
@@ -263,6 +263,27 @@ function VoiceState({ steamId, teamKey, side, size }: { steamId: string; teamKey
   const voices = useVoice(), teams = useTeams();
   const voice = voices[steamId];
   const speaking = voice?.speaking === true && (teamKey ? voice.team === teamKey : teams[voice.team]?.side === side);
-  return <span className="voice-state" data-speaking={speaking} title={speaking ? '正在说话' : '未检测到发言'}
-    aria-label={speaking ? '正在说话' : '未检测到发言'}><Volume2 size={size} /></span>;
+  return (
+    <span
+      className="voice-state"
+      data-speaking={speaking}
+      title={speaking ? '正在说话' : '未检测到发言'}
+      aria-label={speaking ? '正在说话' : '未检测到发言'}
+    >
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path
+          d="M14.5 4.6a1.7 1.7 0 0 1 2.8 1.3v20.2a1.7 1.7 0 0 1-2.8 1.3L7.8 22H4.5A2.5 2.5 0 0 1 2 19.5v-7A2.5 2.5 0 0 1 4.5 10h3.3z"
+          fill="currentColor"
+        />
+        {speaking ? (
+          <g stroke="currentColor" strokeWidth="2.7" strokeLinecap="round">
+            <path d="M21.4 10.1a9 9 0 0 1 0 11.8" />
+            <path d="M25.4 6.3a14.5 14.5 0 0 1 0 19.4" />
+          </g>
+        ) : (
+          <path d="m22.2 12.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        )}
+      </svg>
+    </span>
+  );
 }

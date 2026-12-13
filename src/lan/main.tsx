@@ -8,7 +8,12 @@ import { ReplayTransport } from "../studio/ReplayTransport";
 import { replayIsPreparing } from "../types";
 import { LanError, message, request, useChannel, useReplayChannel } from "./api";
 import { Game } from "./Game";
+import ListenInPanel from '../listen-in/CommunicationsPanel';
+import type { ListenRequest } from '../listen-in/types';
 import "./style.css";
+
+const listenMobileRequest: ListenRequest = <T,>(body?: object) => request<T>('listenin', body);
+const chatMobileRequest: ListenRequest = <T,>(body?: object) => request<T>('chat-display', body);
 
 const layers = [
   ["scoreboard", "顶部分数板", Trophy],
@@ -262,7 +267,7 @@ function Pairing({ onPaired }: { onPaired: () => void }) {
 }
 
 function Desk({ onUnpaired }: { onUnpaired: () => void }) {
-  const [tab, setTab] = useState<"director" | "replay" | "game" | "observer">("director");
+  const [tab, setTab] = useState<"director" | "replay" | "game" | "observer" | "listenin">("director");
   const [disconnecting, setDisconnecting] = useState(false);
   const [error, setError] = useState("");
   const channel = useChannel<DirectorStatus>("director", true, 1000, onUnpaired);
@@ -292,6 +297,7 @@ function Desk({ onUnpaired }: { onUnpaired: () => void }) {
         <button type="button" aria-current={tab === "replay" ? "page" : undefined} onClick={() => navigate("replay")}><Film size={17} />回放</button>
         <button type="button" aria-current={tab === "game" ? "page" : undefined} onClick={() => navigate("game")}><Crosshair size={17} />比赛</button>
         <button type="button" aria-current={tab === "observer" ? "page" : undefined} onClick={() => navigate("observer")}><Bot size={17} />AI 导播</button>
+        <button type="button" aria-current={tab === 'listenin' ? 'page' : undefined} onClick={() => navigate('listenin')}><Radio size={17} />语音文字</button>
       </nav>
     </div>
     <main className="console-main">
@@ -308,6 +314,7 @@ function Desk({ onUnpaired }: { onUnpaired: () => void }) {
       {tab === "replay" && <Replay onUnpaired={onUnpaired} />}
       {tab === "game" && <Game onUnpaired={onUnpaired} />}
       {tab === "observer" && <Observer onUnpaired={onUnpaired} />}
+      {tab === 'listenin' && <ListenInPanel mobile request={listenMobileRequest} chatRequest={chatMobileRequest} />}
       <footer className="console-footer">
         {error && <p className="feedback error" role="alert">{error}</p>}
         <button type="button" className="text-button" disabled={disconnecting} onClick={() => void disconnect()}>断开此设备</button>

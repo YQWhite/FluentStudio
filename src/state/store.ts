@@ -3,6 +3,8 @@ import { io } from "socket.io-client";
 import { defaults, emptyMatch, merge } from "../../shared/model.mjs";
 import type { KillEvent, Match, Settings, Status } from "../types";
 import { resolveTeams } from "../hud/identity";
+import type { ListenProgram } from '../listen-in/types';
+import type { ChatProgram } from '../listen-in/chat-types';
 
 function atom<T>(initial: T) {
   let value = initial;
@@ -28,6 +30,10 @@ export const useGsi = () => useSyncExternalStore(gsiStore.subscribe, gsiStore.ge
 export type VoiceActivity = Record<string, { speaking: boolean; team: 'A' | 'B'; level: number }>;
 export const voiceStore = atom<VoiceActivity>({});
 export const useVoice = () => useSyncExternalStore(voiceStore.subscribe, voiceStore.get);
+export const listenInStore = atom<ListenProgram | null>(null);
+export const useListenIn = () => useSyncExternalStore(listenInStore.subscribe, listenInStore.get);
+export const chatDisplayStore = atom<ChatProgram | null>(null);
+export const useChatDisplay = () => useSyncExternalStore(chatDisplayStore.subscribe, chatDisplayStore.get);
 const hudStore = atom<Match>(emptyMatch() as Match);
 let hudSignature = "";
 function receiveMatch(match: Match) {
@@ -107,17 +113,21 @@ export function connect({ control = false, editor = false }: { control?: boolean
   socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
   socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
   socket.on('voice', (activity: VoiceActivity) => voiceStore.set(activity));
+  socket.on('listenin', (program: ListenProgram | null) => listenInStore.set(program));
+  socket.on('chat-display', (program: ChatProgram | null) => chatDisplayStore.set(program));
   // 编辑器开始提供模拟帧后，比赛和状态快照都由预览维护，避免实时推送覆盖场景演示。
   socket.on("match", (match: Match) => { if (!editorMatch) receiveMatch(match); });
   socket.on("status", (status: Status) => { if (!editorMatch) statusStore.set(status); });
   socket.on("events", eventsStore.set);
   if (!control && !editor) socket.on("diagnostics:active", (active: boolean) => diagnosticsActive.set(active === true));
   socket.on("authorization", ({ allowed }: { allowed: boolean }) => {
-    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); voiceStore.set({}); }
+    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); voiceStore.set({}); listenInStore.set(null); chatDisplayStore.set(null); }
   });
   socket.on("connect", () => connectionStore.set(true));
   socket.on("disconnect", () => {
     voiceStore.set({});
+    listenInStore.set(null);
+    chatDisplayStore.set(null);
     diagnosticsActive.set(false);
     connectionStore.set(false);
     statusStore.set({ ...statusStore.get(), connected: false });
@@ -125,6 +135,8 @@ export function connect({ control = false, editor = false }: { control?: boolean
 }
 export function disconnect() {
   voiceStore.set({});
+  listenInStore.set(null);
+  chatDisplayStore.set(null);
   socket?.disconnect(); socket = undefined;
   connectionStore.set(false);
   diagnosticsActive.set(false);
