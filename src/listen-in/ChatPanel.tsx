@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Check, Eye, LoaderCircle, MessageSquare, Search, Square, X } from 'lucide-react';
 import { chatRequest, type ChatState } from './chat-types';
 import { ChatCard } from './ChatCard';
@@ -46,7 +46,7 @@ export default function ChatPanel({ request = chatRequest, mobile = false }: { r
         <div className="chat-selection-note"><span>按原始发送顺序展示，名字颜色跟随该条消息的阵营。</span><button disabled={!selected.length} onClick={() => setSelected([])}>取消选择</button></div>
         <div className="chat-message-list">{visible.length ? visible.map(message => <button className="chat-message-choice" key={message.id} aria-pressed={selected.includes(message.id)} onClick={() => toggle(message.id)}>
           <i className="li-phrase-check">{selected.includes(message.id) && <Check size={13} />}</i>
-          <div><div className="chat-message-meta"><strong style={{ color: colors[message.side] }}>{message.name}</strong><span>{message.teamOnly ? '队内' : '全体'}</span><time>{voiceTime(message.at)}</time></div><p>{message.text}</p><small>{message.steamId}</small></div>
+          <div><div className="chat-message-meta"><strong style={{ '--chat-player-color': colors[message.side], color: 'var(--chat-player-color)' } as CSSProperties}>{message.name}</strong><span>{message.teamOnly ? '队内' : '全体'}</span><time>{voiceTime(message.at)}</time></div><p>{message.text}</p><small>{message.steamId}</small></div>
         </button>) : <div className="li-empty"><MessageSquare size={28} /><strong>{messages.length ? '没有符合筛选条件的聊天' : '等待局内聊天'}</strong><p>{messages.length ? '试试其他选手、关键词或阵营。' : '通过 HLAE 启动游戏后，选手发送的聊天会自动出现在这里。'}</p></div>}</div>
         <div className="li-record-note">保留最近两小时、最多 500 条聊天。选择内容后才会播出。</div>
       </section>

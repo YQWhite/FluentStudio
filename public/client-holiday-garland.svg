@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="34" viewBox="0 0 320 34" fill="none">
+  <defs>
+    <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#568052"/><stop offset="1" stop-color="#294F35"/></linearGradient>
+    <linearGradient id="berry" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F28C83"/><stop offset="1" stop-color="#A93443"/></linearGradient>
+  </defs>
+  <path d="M0 2C43 2 53 23 80 23S117 2 160 2s53 21 80 21 37-21 80-21" stroke="#142D1D" stroke-width="16" stroke-linecap="round"/>
+  <path d="M0 2C43 2 53 23 80 23S117 2 160 2s53 21 80 21 37-21 80-21" stroke="url(#pine)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M0 2C43 2 53 23 80 23S117 2 160 2s53 21 80 21 37-21 80-21" stroke="#83A36A" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" opacity=".9"/>
+  <g stroke="#84A96B" stroke-width="2.6" stroke-linecap="round" opacity=".98">
+    <path d="M8 2 1-2m14 2L9-5m15 5L17-4m16 6L25-3m17 5L34-3m16 7L41-1m17 9L49 2m17 10L58 4m18 14L67 7m15 15L74 10m14 12-2-11m-4 12 3-10m7 10 5-10m4 8 8-8m1 4 10-7m2 2 10-5"/>
+    <path d="M89 22 83 12m13 8-5-11m13 10-3-11m11 9-1-11m10 8 2-10m9 7 4-9m9 5 6-8m9 4 8-7"/>
+    <path d="M168 2 161-2m14 2-6-5m15 5-7-4m16 6-8-5m17 5-9-4m16 8-9-5m16 11-9-7m17 12-9-8m17 12-8-9m16 9-6-10m-6 11 4-10m6 10 6-9m6 7 9-8m2 4 10-7m2 2 10-5"/>
+    <path d="M249 22 243 12m13 8-5-11m13 10-3-11m11 9-1-11m10 8 2-10m9 7 4-9m9 5 6-8m9 4 8-7"/>
+  </g>
+  <g stroke="#E5C57B" stroke-width="1.4">
+    <path d="M40 10v3m80 6v3m80-17v3m80 11v3"/>
+  </g>
+  <g>
+    <circle cx="40" cy="14" r="5.5" fill="#FFD987" opacity=".24"/><circle cx="40" cy="14" r="2.3" fill="#FFEAB4"/>
+    <circle cx="120" cy="22" r="5.5" fill="#F17475" opacity=".24"/><circle cx="120" cy="22" r="2.4" fill="#FF9A88"/>
+    <circle cx="200" cy="6" r="5.5" fill="#FFD987" opacity=".24"/><circle cx="200" cy="6" r="2.3" fill="#FFEAB4"/>
+    <circle cx="280" cy="18" r="5.5" fill="#F17475" opacity=".24"/><circle cx="280" cy="18" r="2.4" fill="#FF9A88"/>
+  </g>
+  <g>
+    <path d="M80 23v4m160-4v4" stroke="#D9B66F" stroke-width="1.4"/>
+    <circle cx="80" cy="30" r="3.2" fill="url(#berry)" stroke="#F2D28F" stroke-width="1"/>
+    <circle cx="240" cy="30" r="3.2" fill="#C49B4D" stroke="#F2D28F" stroke-width="1"/>
+  </g>
+</svg>

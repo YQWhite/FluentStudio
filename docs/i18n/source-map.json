@@ -44,7 +44,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 175
+      "line": 209
     },
     {
       "file": "src/studio/ConfigPackageCard.tsx",
@@ -158,7 +158,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 530
+      "line": 566
     },
     {
       "file": "src/listen-in/ChatPanel.tsx",
@@ -1072,7 +1072,7 @@
     },
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 203
+      "line": 219
     },
     {
       "file": "src/studio/ConfigPackageCard.tsx",
@@ -1436,7 +1436,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 503
+      "line": 538
     }
   ],
   "兑换使用时长或版本权益，成功后将发送邮件回执。": [
@@ -1818,7 +1818,7 @@
     },
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 81
+      "line": 83
     }
   ],
   "软件公告": [
@@ -1975,6 +1975,222 @@
     {
       "file": "src/components/ClientNotifications.tsx",
       "line": 122
+    }
+  ],
+  "无法保存选择，请重试": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 91
+    },
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 100
+    }
+  ],
+  "FLUENT STUDIO": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 112
+    },
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/ProgramTransition.tsx",
+      "line": 235
+    },
+    {
+      "file": "src/components/Studio.tsx",
+      "line": 405
+    },
+    {
+      "file": "src/i18n/LanguageGate.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/lan/main.tsx",
+      "line": 341
+    }
+  ],
+  "工作台，焕然一新。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 114
+    }
+  ],
+  "客户端主题已焕新。先选一种你喜欢的明暗风格。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 115
+    }
+  ],
+  "选择界面明暗": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 116
+    }
+  ],
+  "深色模式": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 65
+    }
+  ],
+  "浅色模式": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 66
+    }
+  ],
+  "沉静、专注的工作空间": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 119
+    }
+  ],
+  "明亮、清爽的工作空间": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 119
+    }
+  ],
+  "以后也可以在软件设置中调整。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 122
+    }
+  ],
+  "继续": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 122
+    }
+  ],
+  "FOR YOU, FROM FLUENT STUDIO": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 124
+    }
+  ],
+  "圣诞快乐": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 124
+    }
+  ],
+  "愿每一次相聚，都有值得珍藏的瞬间。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 124
+    }
+  ],
+  "FLUENT STUDIO · 2026": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 124
+    }
+  ],
+  "一份节日心意，已送达。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 125
+    }
+  ],
+  "已为你换上圣诞主题，保留刚才选择的明暗风格。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 125
+    }
+  ],
+  "收下祝福": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 125
+    }
+  ],
+  "开启贺卡音乐": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "静音贺卡音乐": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "音乐暂时无法播放，祝福已经送达。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "正在载入节日音乐…": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "节日音乐已播放完毕": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "PADORU / PADORU · 仅播放一次": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 126
+    }
+  ],
+  "有一份礼物，想送给你。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 130
+    }
+  ],
+  "给忙碌的工作台，留一点惊喜。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 131
+    }
+  ],
+  "拆开时会播放一段音乐，请留意音量。": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 132
+    }
+  ],
+  "正在拆开…": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 133
+    }
+  ],
+  "拆开礼物": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 133
+    }
+  ],
+  "暂时跳过": [
+    {
+      "file": "src/components/ClientWelcome.tsx",
+      "line": 134
     }
   ],
   "配置包导入未完成。": [
@@ -2348,7 +2564,7 @@
     },
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 212
+      "line": 228
     }
   ],
   "HLAE 已发出 CS2 启动请求。请在游戏中进入观战或打开录像。": [
@@ -2590,7 +2806,7 @@
     },
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 178
+      "line": 194
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -3220,7 +3436,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 69
+      "line": 74
     }
   ],
   "赛后数据台 / COUNTER-STRIKE 2": [
@@ -3307,24 +3523,6 @@
     {
       "file": "src/components/PresentationScene.tsx",
       "line": 68
-    }
-  ],
-  "FLUENT STUDIO": [
-    {
-      "file": "src/components/ProgramTransition.tsx",
-      "line": 235
-    },
-    {
-      "file": "src/components/Studio.tsx",
-      "line": 370
-    },
-    {
-      "file": "src/i18n/LanguageGate.tsx",
-      "line": 19
-    },
-    {
-      "file": "src/lan/main.tsx",
-      "line": 341
     }
   ],
   "PROGRAM / LIVE": [
@@ -3618,7 +3816,7 @@
   "导播总览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 65
+      "line": 70
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -3628,13 +3826,13 @@
   "OVERVIEW": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 65
+      "line": 70
     }
   ],
   "副机击杀回放": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 66
+      "line": 71
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -3644,31 +3842,31 @@
   "INSTANT REPLAY": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 66
+      "line": 71
     }
   ],
   "语音捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 67
+      "line": 72
     }
   ],
   "VOICE CAPTURE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 67
+      "line": 72
     }
   ],
   "局内语音与文字": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 68
+      "line": 73
     }
   ],
   "LISTEN-IN": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 68
+      "line": 73
     },
     {
       "file": "src/listen-in/ListenInCard.tsx",
@@ -3678,7 +3876,7 @@
   "AI 导播": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 69
+      "line": 74
     },
     {
       "file": "src/lan/main.tsx",
@@ -3692,7 +3890,7 @@
   "比赛准备": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 70
+      "line": 75
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -3702,25 +3900,25 @@
   "MATCH PREPARATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 70
+      "line": 75
     }
   ],
   "画布编辑": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 71
+      "line": 76
     }
   ],
   "CANVAS EDITOR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 71
+      "line": 76
     }
   ],
   "自定义": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 72
+      "line": 77
     },
     {
       "file": "src/studio/MediaSettings.tsx",
@@ -3738,17 +3936,17 @@
   "CUSTOMIZATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 72
+      "line": 77
     }
   ],
   "原生小地图": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 73
+      "line": 78
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 81
+      "line": 86
     },
     {
       "file": "src/lan/main.tsx",
@@ -3778,13 +3976,13 @@
   "NATIVE RADAR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 73
+      "line": 78
     }
   ],
   "输出与捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 74
+      "line": 79
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -3794,13 +3992,13 @@
   "OUTPUT": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 74
+      "line": 79
     }
   ],
   "连接与设置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 80
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -3810,25 +4008,25 @@
   "CONNECTION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 80
     }
   ],
   "团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 81
     }
   ],
   "TEAM WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 81
     }
   ],
   "顶部分数板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 79
+      "line": 84
     },
     {
       "file": "src/lan/main.tsx",
@@ -3862,7 +4060,7 @@
   "双侧选手栏": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 80
+      "line": 85
     },
     {
       "file": "src/lan/main.tsx",
@@ -3888,7 +4086,7 @@
   "当前观战选手": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 82
+      "line": 87
     },
     {
       "file": "src/lan/main.tsx",
@@ -3918,7 +4116,7 @@
   "地图 BP 序列": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 83
+      "line": 88
     },
     {
       "file": "src/lan/main.tsx",
@@ -3952,7 +4150,7 @@
   "赛事播报层": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 84
+      "line": 89
     },
     {
       "file": "src/lan/main.tsx",
@@ -3982,37 +4180,37 @@
   " 画布仍有基于之前配置的未保存草稿，请确认后再保存。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 166
+      "line": 200
     }
   ],
   "已载入团队空间「{p0}」的配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 167
+      "line": 201
     }
   ],
   "已退出团队空间，已恢复个人配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 167
+      "line": 201
     }
   ],
   "工作空间需要桌面客户端。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 181
+      "line": 215
     }
   ],
   "工作空间操作失败。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 188
+      "line": 222
     }
   ],
   "已复制到剪贴板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 194
+      "line": 228
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
@@ -4022,125 +4220,125 @@
   "UI 输出已停用。配置完成后，点击顶部「启用 UI」开启预览与输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 198
+      "line": 232
     }
   ],
   "请先在顶部启用 UI，再开启屏幕遮罩。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 207
+      "line": 241
     }
   ],
   "屏幕遮罩需要从 Fluent Observer.exe 启动": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 209
+      "line": 243
     }
   ],
   "观察 HUD 仅在旗舰版主机客户端可用。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 213
+      "line": 247
     }
   ],
   "GSI 配置已导出": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 218
+      "line": 252
     }
   ],
   "比赛与 HUD 配置由主机同步": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 223
+      "line": 257
     }
   ],
   "旗舰版主机客户端可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 224
+      "line": 258
     }
   ],
   "专业版、开发者版和旗舰版可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 225
+      "line": 259
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 226
+      "line": 260
     }
   ],
   "AI 导播仅在旗舰版主机客户端开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 230
+      "line": 264
     }
   ],
   "团队空间面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 231
+      "line": 265
     }
   ],
   "画布编辑面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 232
+      "line": 266
     }
   ],
   "自定义素材有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 234
+      "line": 268
     }
   ],
   "画布有未保存修改，请先保存或撤销修改。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 237
+      "line": 271
     }
   ],
   "阵容有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 244
+      "line": 278
     }
   ],
   "选手池有未保存修改，请先保存或取消编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 248
+      "line": 282
     }
   ],
   "当前页面有未保存修改，请先保存或取消后打开自定义。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 257
+      "line": 291
     }
   ],
   "FLUENT ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 305
+      "line": 339
     }
   ],
   "OBSERVER": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 305
+      "line": 339
     }
   ],
   "已就绪": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 311
+      "line": 345
     }
   ],
   "正在连接": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 311
+      "line": 345
     },
     {
       "file": "src/lan/main.tsx",
@@ -4150,197 +4348,197 @@
   "副机 · 主机同步配置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 312
+      "line": 346
     }
   ],
   "最小化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 318
+      "line": 352
     }
   ],
   "最大化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 324
+      "line": 358
     }
   ],
   "收起到托盘": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 330
+      "line": 364
     }
   ],
   "LOCAL BROADCAST STUDIO": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 337
+      "line": 371
     }
   ],
   "WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 343
+      "line": 378
     }
   ],
   "击杀回放副机": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 371
+      "line": 406
     }
   ],
   "赛事转播控制台": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 371
+      "line": 406
     }
   ],
   "使用与连接指南": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 377
+      "line": 412
     }
   ],
   "FLUENT OBSERVER ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 381
+      "line": 416
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 510
+      "line": 545
     }
   ],
   "工作空间 ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 388
+      "line": 423
     }
   ],
   "BROADCAST CONTROL / ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 393
+      "line": 428
     }
   ],
   "连接主机并用 GOTV 2 流抓取击杀回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 399
+      "line": 434
     }
   ],
   "配置本机 OBS、GSI 和副机应用更新。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 399
+      "line": 434
     }
   ],
   "配置自动观战、第三人称运镜与游戏内路径录制。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 401
+      "line": 436
     }
   ],
   "连接队伍语音，让每一次发言与选手身份对应。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 402
+      "line": 437
     }
   ],
   "独立录音、语句剪选与多轨语音回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 403
+      "line": 438
     }
   ],
   "画面、数据与每一个关键时刻，尽在掌控。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 405
+      "line": 440
     }
   ],
   "调整小地图布局、显示效果与画面流畅度。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 407
+      "line": 442
     }
   ],
   "从本地屏幕到 OBS，让每一帧清晰输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 409
+      "line": 444
     }
   ],
   "队伍阵容、赛制、地图 BP 与赛事素材，在这里一次准备好。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 411
+      "line": 446
     }
   ],
   "按 SteamID 管理选手图片，让画布元素自动跟随当前选手。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 413
+      "line": 448
     }
   ],
   "管理成员、共享转播配置与工作空间权限。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 415
+      "line": 450
     }
   ],
   "连接比赛与输出画面，随时进入转播。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 416
+      "line": 451
     }
   ],
   "独立预览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 429
+      "line": 464
     }
   ],
   "关闭屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 437
+      "line": 472
     }
   ],
   "开启屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 437
+      "line": 472
     }
   ],
   "当前配置处于只读模式，原文件已保留。请使用匹配版本或恢复有效配置后再编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 443
+      "line": 478
     }
   ],
   "登录后管理团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 502
+      "line": 537
     }
   ],
   "创建或加入空间，与团队共享比赛配置、画布布局和素材。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 502
+      "line": 537
     }
   ],
   "login": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 502
+      "line": 537
     }
   ],
   "登录账号": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 502
+      "line": 537
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -4350,31 +4548,31 @@
   "团队空间暂不可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 503
+      "line": 538
     }
   ],
   "专业版、开发者版和旗舰版账号可以创建或加入团队空间。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 503
+      "line": 538
     }
   ],
   "redeem": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 503
+      "line": 538
     }
   ],
   "CRAFTED FOR EVERY CLUTCH.": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 513
+      "line": 548
     }
   ],
   "已导入 {p0} 套 UI，尚未切换正式输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 524
+      "line": 560
     }
   ],
   "COACH": [
@@ -4970,7 +5168,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 345
+      "line": 353
     }
   ],
   "正在读取回放状态…": [
@@ -6312,43 +6510,43 @@
   "录音时间轴": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 62
+      "line": 67
     }
   ],
   "独立语音轨": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 63
+      "line": 68
     }
   ],
-  "拖动时间轴平移 · Alt + 滚轮缩放": [
+  "滚轮或拖动左右平移 · Alt + 滚轮缩放": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 63
+      "line": 68
     }
   ],
   "缩小时间轴": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 64
+      "line": 69
     }
   ],
   "放大时间轴": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 65
+      "line": 70
     }
   ],
   "重置时间轴": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 66
+      "line": 71
     }
   ],
   " · 教练": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 87
+      "line": 92
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
@@ -6358,7 +6556,7 @@
   "{p0} · {p1}": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 88
+      "line": 93
     },
     {
       "file": "src/studio/panels/MatchSetup.tsx",
@@ -6368,25 +6566,25 @@
   "拖动录音起点": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 96
+      "line": 101
     }
   ],
   "拖动录音终点": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 97
+      "line": 102
     }
   ],
   "浏览器源正在播放": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 100
+      "line": 105
     }
   ],
   "等待 OOPZ 选手发言，录音会按选手独立出现在这里": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 101
+      "line": 106
     }
   ],
   "无法连接 AI 导播服务": [
@@ -8886,7 +9084,7 @@
     },
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 22
+      "line": 23
     }
   ],
   "等待连接": [
@@ -12960,97 +13158,97 @@
   "{p0} CSS 编辑器": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 47
+      "line": 60
     }
   ],
   "CSS 语法有误": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 62
+      "line": 75
     }
   ],
   "ELEMENT STYLE": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 128
+      "line": 144
     }
   ],
   "编辑 ": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 129
+      "line": 145
     }
   ],
   " 的 CSS": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 129
+      "line": 145
     }
   ],
   "取消 CSS 编辑": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 133
+      "line": 149
     }
   ],
   "自定义样式": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 145
+      "line": 161
     }
   ],
   " / 20480 字节": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 146
+      "line": 162
     }
   ],
   "实时预览": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 151
+      "line": 167
     }
   ],
   "有效的修改会立即预览；语法未完成时保留上一次有效效果。": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 152
+      "line": 168
     }
   ],
   "color: #ffffff;\nfont-size: 24px;\n\n&:hover {\n  opacity: 0.9;\n}\n\n& .name {\n  letter-spacing: 1px;\n}": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 155
+      "line": 171
     }
   ],
   "支持当前元素、内部元素及 @media / @supports。图片可使用已上传的本地素材地址。": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 159
+      "line": 175
     }
   ],
   "查看原始样式": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 164
+      "line": 180
     }
   ],
   "复制原始样式": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 178
+      "line": 194
     }
   ],
   "样式有效，预览已更新。": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 188
+      "line": 204
     }
   ],
   "恢复默认": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 193
+      "line": 209
     },
     {
       "file": "src/studio/panels/CanvasEditor.tsx",
@@ -13060,7 +13258,7 @@
   "Ctrl + Enter 完成 · Esc 取消": [
     {
       "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 195
+      "line": 211
     }
   ],
   "尚未选择内容": [
@@ -15577,6 +15775,350 @@
       "line": 6
     }
   ],
+  "无法读取这张图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 18
+    }
+  ],
+  "图片处理失败": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 21
+    },
+    {
+      "file": "src/studio/CropDialog.tsx",
+      "line": 299
+    }
+  ],
+  "图片压缩后仍然太大，请选择更小的图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 23
+    }
+  ],
+  "无法保存这张图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 26
+    }
+  ],
+  "无法打开这张图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 31
+    }
+  ],
+  "请选择一张图片文件": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 48
+    }
+  ],
+  "原图不能大于 20 MB": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 49
+    }
+  ],
+  "背景图片无法保存": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 51
+    }
+  ],
+  "客户端外观": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 55
+    }
+  ],
+  "CLIENT APPEARANCE": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 55
+    }
+  ],
+  "只改变 Fluent Studio 的操作界面": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 56
+    }
+  ],
+  "这些偏好保存在本机，不会修改比赛配置，也不会改变浏览器输出画面。": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 56
+    }
+  ],
+  "客户端主题": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 58
+    }
+  ],
+  "主题风格": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 59
+    }
+  ],
+  "为工作台选择一套外观": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 59
+    }
+  ],
+  "默认主题": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 60
+    }
+  ],
+  "圣诞主题": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 61
+    }
+  ],
+  "界面明暗": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 64
+    }
+  ],
+  "默认主题的深色模式": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 64
+    }
+  ],
+  "圣诞主题支持深色和浅色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 64
+    }
+  ],
+  "界面明暗模式": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 64
+    }
+  ],
+  "主题强调色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 70
+    }
+  ],
+  "强调色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 71
+    }
+  ],
+  "圣诞主题默认莓果红": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 71
+    }
+  ],
+  "浅色模式默认青绿色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 71
+    }
+  ],
+  "默认深色主题保留荧光绿": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 71
+    }
+  ],
+  "自定义客户端强调色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 72
+    }
+  ],
+  "恢复当前模式默认色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 72
+    }
+  ],
+  "客户端背景图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 75
+    }
+  ],
+  "自定义背景": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 76
+    }
+  ],
+  "只用于客户端工作区，图片会压缩并保存在本机": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 76
+    }
+  ],
+  "背景预览": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "当前使用主题背景": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "正在处理图片…": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "更换背景图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "选择背景图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "移除图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "选择客户端背景图片": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "PNG、JPEG、WebP 等常见图片，原图最大 20 MB": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 77
+    }
+  ],
+  "背景亮度 ": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 79
+    }
+  ],
+  "模糊方式": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 80
+    }
+  ],
+  "清晰": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 80
+    }
+  ],
+  "柔和模糊": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 80
+    }
+  ],
+  "磨砂玻璃": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 80
+    }
+  ],
+  "模糊程度 ": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 81
+    }
+  ],
+  "px": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 81
+    },
+    {
+      "file": "src/studio/panels/OutputSettings.tsx",
+      "line": 57
+    }
+  ],
+  "背景遮罩 ": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 82
+    }
+  ],
+  "圣诞装饰花边": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 86
+    }
+  ],
+  "在标题栏下方添加常青枝、彩灯与小挂饰": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 86
+    }
+  ],
+  "显示圣诞装饰花边": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 86
+    }
+  ],
+  "圣诞主题 · {p0}": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
+  "深色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
+  "浅色": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
+  "默认主题 · 深色模式": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
+  "默认主题 · 浅色模式": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
+  "恢复全部默认": [
+    {
+      "file": "src/studio/ClientAppearanceSettings.tsx",
+      "line": 88
+    }
+  ],
   "导出配置失败": [
     {
       "file": "src/studio/ConfigPackageCard.tsx",
@@ -15584,7 +16126,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 443
+      "line": 451
     }
   ],
   "导入配置失败": [
@@ -15594,11 +16136,11 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 453
+      "line": 461
     },
     {
       "file": "electron/main.cjs",
-      "line": 727
+      "line": 735
     }
   ],
   "配置包已开始下载。": [
@@ -15879,12 +16421,6 @@
     {
       "file": "src/studio/CropDialog.tsx",
       "line": 295
-    }
-  ],
-  "图片处理失败": [
-    {
-      "file": "src/studio/CropDialog.tsx",
-      "line": 299
     }
   ],
   "IMAGE CROP": [
@@ -17988,181 +18524,181 @@
   "本地服务": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 22
+      "line": 23
     }
   ],
   "未连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 22
+      "line": 23
     }
   ],
   "数据源": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "实时 GSI": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "模拟数据": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "游戏数据包": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "运行时间": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 25
+      "line": 26
     }
   ],
   "{p0} 分 {p1} 秒": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 25
+      "line": 26
     }
   ],
   "桌面快捷键": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "已注册": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "注册失败 / 已被占用": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "请使用桌面程序": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "最后 GSI 输入": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "尚未收到": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "CS2 数据连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 33
+      "line": 34
     }
   ],
   "GAME STATE INTEGRATION": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 33
+      "line": 34
     }
   ],
   "正在使用模拟数据": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "CS2 GSI 已连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "等待游戏连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "HTTP · 127.0.0.1:": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "选择已识别的 CS2 目录并安装 GSI 配置。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 46
+      "line": 47
     }
   ],
   "安装成功后，重启 CS2 以加载连接配置。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 47
+      "line": 48
     }
   ],
   "进入 OB / GOTV 观战以接收完整数据。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 48
+      "line": 49
     }
   ],
   "在本控制台切换到「实时数据」。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 49
+      "line": 50
     }
   ],
   "手动导出 GSI 配置": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 54
+      "line": 55
     }
   ],
   "游戏未启动时，可先使用模拟对局检查画面。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 56
+      "line": 57
     }
   ],
   "运行状态": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 60
+      "line": 61
     }
   ],
   "STATUS": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 60
+      "line": 61
     }
   ],
   "请在同一台电脑运行 CS2 与 OBS。重新导出配置后，请同步替换游戏目录中的配置文件。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 71
+      "line": 72
     }
   ],
   "LONG TERM SUPPORT": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 81
+      "line": 83
     }
   ],
   "请输入有效的 17 位 SteamID64（以 7656119 开头）。": [
@@ -19533,12 +20069,6 @@
     {
       "file": "src/studio/panels/OutputSettings.tsx",
       "line": 60
-    }
-  ],
-  "px": [
-    {
-      "file": "src/studio/panels/OutputSettings.tsx",
-      "line": 57
     }
   ],
   "除独立雷达外，OBS 浏览器源宽高请与所选预设一致。": [
@@ -22370,49 +22900,49 @@
   "未能打开独立窗口，面板已回到主界面。": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 111
+      "line": 123
     }
   ],
   "拖动标题栏调整位置": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 123
+      "line": 135
     }
   ],
   "{p0}面板位置": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 123
+      "line": 135
     }
   ],
   "内嵌面板": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 124
+      "line": 136
     }
   ],
   "界面悬浮": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 124
+      "line": 136
     }
   ],
   "独立窗口": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 124
+      "line": 136
     }
   ],
   "回到主界面": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 125
+      "line": 137
     }
   ],
   "{p0}回到主界面": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 125
+      "line": 137
     }
   ],
   "阵容已绑定并保存到战队池。": [
@@ -28008,7 +28538,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 349
+      "line": 357
     }
   ],
   "请在桌面登录并完成启动授权": [
@@ -28142,253 +28672,253 @@
   "{p0} · {p1} × {p2} ({p3}%)": [
     {
       "file": "electron/main.cjs",
-      "line": 107
+      "line": 109
     }
   ],
   "显示器 {p0}": [
     {
       "file": "electron/main.cjs",
-      "line": 107
+      "line": 109
     }
   ],
   "Fluent Observer · Broadcast Studio": [
     {
       "file": "electron/main.cjs",
-      "line": 139
+      "line": 141
     }
   ],
   "Fluent · {p0}": [
     {
       "file": "electron/main.cjs",
-      "line": 203
+      "line": 205
     }
   ],
   "打开导播控制台": [
     {
       "file": "electron/main.cjs",
-      "line": 276
+      "line": 278
     }
   ],
   "隐藏屏幕遮罩": [
     {
       "file": "electron/main.cjs",
-      "line": 278
+      "line": 280
     }
   ],
   "显示屏幕遮罩": [
     {
       "file": "electron/main.cjs",
-      "line": 278
+      "line": 280
     }
   ],
   "刷新遮罩图层": [
     {
       "file": "electron/main.cjs",
-      "line": 282
+      "line": 284
     }
   ],
   "退出 Fluent Observer": [
     {
       "file": "electron/main.cjs",
-      "line": 290
+      "line": 292
     }
   ],
   "非法 IPC 来源": [
     {
       "file": "electron/main.cjs",
-      "line": 312
+      "line": 314
     }
   ],
   "请在软件主窗口选择语言": [
     {
       "file": "electron/main.cjs",
-      "line": 317
+      "line": 319
     }
   ],
   "请在主机语音捕获页面操作。": [
     {
       "file": "electron/main.cjs",
-      "line": 323
+      "line": 331
     }
   ],
   "软件正在安装更新，请在重启后操作。": [
     {
       "file": "electron/main.cjs",
-      "line": 325
+      "line": 333
     }
   ],
   "运镜打点覆盖层需要在主机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 331
+      "line": 339
     }
   ],
   "随身控制台需要在主机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 336
+      "line": 344
     }
   ],
   "未知随身控制台操作": [
     {
       "file": "electron/main.cjs",
-      "line": 342
+      "line": 350
     }
   ],
   "请在击杀回放页面配置网络": [
     {
       "file": "electron/main.cjs",
-      "line": 347
+      "line": 355
     }
   ],
   "请在主应用下载副机": [
     {
       "file": "electron/main.cjs",
-      "line": 352
+      "line": 360
     }
   ],
   "性能诊断暂不可用": [
     {
       "file": "electron/main.cjs",
-      "line": 359
+      "line": 367
     }
   ],
   "统一认证服务尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 364
+      "line": 372
     },
     {
       "file": "electron/main.cjs",
-      "line": 376
+      "line": 384
     }
   ],
   "请从正式客户端检查更新": [
     {
       "file": "electron/main.cjs",
-      "line": 393
+      "line": 401
     }
   ],
   "更新服务尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 396
+      "line": 404
     }
   ],
   "云同步尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 410
+      "line": 418
     }
   ],
   "工作空间尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 430
+      "line": 438
     }
   ],
   "导出 Fluent Studio 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 439
+      "line": 447
     }
   ],
   "Fluent Studio 配置包": [
     {
       "file": "electron/main.cjs",
-      "line": 439
+      "line": 447
     },
     {
       "file": "electron/main.cjs",
-      "line": 447
+      "line": 455
     }
   ],
   "导入 Fluent Studio 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 447
+      "line": 455
     }
   ],
   "配置包无效或超过 256 MiB": [
     {
       "file": "electron/main.cjs",
-      "line": 450
+      "line": 458
     }
   ],
   "GSI 检测服务尚未准备好": [
     {
       "file": "electron/main.cjs",
-      "line": 476
+      "line": 484
     }
   ],
   "GSI 安装服务尚未准备好": [
     {
       "file": "electron/main.cjs",
-      "line": 479
+      "line": 487
     },
     {
       "file": "electron/main.cjs",
-      "line": 482
+      "line": 490
     }
   ],
   "选择 CS2 游戏目录或 Steam 库": [
     {
       "file": "electron/main.cjs",
-      "line": 483
+      "line": 491
     }
   ],
   "HLAE 需要在本机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 489
+      "line": 497
     }
   ],
   "仅允许打开本地捕获页面": [
     {
       "file": "electron/main.cjs",
-      "line": 497
+      "line": 505
     }
   ],
   "导出 CS2 GSI 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 503
+      "line": 511
     }
   ],
   "无法导出配置": [
     {
       "file": "electron/main.cjs",
-      "line": 510
+      "line": 518
     }
   ],
   "未知桌面操作": [
     {
       "file": "electron/main.cjs",
-      "line": 517
+      "line": 525
     }
   ],
   "缺少服务器连接配置，请重新执行保护构建": [
     {
       "file": "electron/main.cjs",
-      "line": 544
+      "line": 552
     }
   ],
   "无法读取本地 GSI 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 602
+      "line": 610
     }
   ],
   "Fluent Observer 启动失败": [
     {
       "file": "electron/main.cjs",
-      "line": 822
+      "line": 830
     }
   ],
   "{p0}\n请确认端口 {p1} 未被其他实例占用。": [
     {
       "file": "electron/main.cjs",
-      "line": 823
+      "line": 831
     }
   ],
   "打点覆盖层需要使用本机服务": [

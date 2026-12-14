@@ -71,6 +71,7 @@ const origin = (!app.isPackaged && process.env.FLUENT_DEV_URL) || backendOrigin;
 const dataDir =
   (!app.isPackaged && process.env.FLUENT_DATA_DIR) || path.join(app.getPath("userData"), "data");
 const nativeLanguage = require('../shared/native-i18n.cjs');
+const clientWelcome = require('./client-welcome.cjs').createClientWelcome({ directory: app.getPath('userData') });
 const languagePreferences = require('./language-preferences.cjs').createLanguagePreferences({
   directory: app.getPath('userData'), version: app.getVersion(), languages: nativeLanguage.languages,
   preferred: () => app.getPreferredSystemLanguages?.() || [app.getLocale()],
@@ -96,6 +97,7 @@ function state() {
     announcement: clientNotices?.getState(),
     performanceDiagnostics: performanceDiagnostics?.state(),
     whatsNew: versionNotice?.getState(),
+    clientWelcome: clientWelcome.snapshot(),
     cloudSync: cloudSync?.getState(),
     workspace: workspaceContext?.getState(),
     workspaceSync: workspaceContext?.workspaceSync?.getState(),
@@ -316,6 +318,12 @@ ipcMain.handle("desktop", async (event, action, payload) => {
     case 'language-set':
       if (event.senderFrame !== control.webContents.mainFrame) throw new Error('请在软件主窗口选择语言');
       return languagePreferences.select(payload?.selection);
+    case 'client-welcome-decide': {
+      if (replayOnly || event.senderFrame !== control.webContents.mainFrame) throw new Error('Please use the main Studio window');
+      const result = clientWelcome.decide(payload);
+      notify();
+      return result;
+    }
     case "state":
       return state();
     case 'voice':

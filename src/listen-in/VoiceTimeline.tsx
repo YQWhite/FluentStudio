@@ -32,8 +32,13 @@ export default function VoiceTimeline({ clips, range, onRange, progress, broadca
     const element = ref.current!;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth)); observer.observe(element);
     const wheel = (event: WheelEvent) => {
-      if (!event.altKey) return;
+      if (event.ctrlKey) return;
       event.preventDefault();
+      if (!event.altKey) {
+        const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? element.clientWidth : 1;
+        element.scrollLeft += (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * unit;
+        return;
+      }
       const x = event.clientX - element.getBoundingClientRect().left;
       setZoom(value => {
         const next = Math.min(240, Math.max(1, value * (event.deltaY < 0 ? 1.25 : .8)));
@@ -60,7 +65,7 @@ export default function VoiceTimeline({ clips, range, onRange, progress, broadca
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', finish, { once: true }); window.addEventListener('pointercancel', finish, { once: true });
   }
   return <section className="voice-timeline" aria-label="录音时间轴">
-    <header><div><strong>独立语音轨</strong><span>拖动时间轴平移 · Alt + 滚轮缩放</span></div>
+    <header><div><strong>独立语音轨</strong><span>滚轮或拖动左右平移 · Alt + 滚轮缩放</span></div>
       <div className="li-zoom"><button title="缩小时间轴" onClick={() => setZoom(value => Math.max(1, value / 1.5))}><Minus size={15} /></button>
         <span>{zoom.toFixed(1)}×</span><button title="放大时间轴" onClick={() => setZoom(value => Math.min(240, value * 1.5))}><Plus size={15} /></button>
         <button title="重置时间轴" onClick={() => setZoom(1)}><RotateCcw size={14} /></button></div></header>

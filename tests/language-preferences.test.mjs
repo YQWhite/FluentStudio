@@ -18,13 +18,14 @@ test('system languages resolve Chinese scripts, regional variants and ordered fa
   assert.equal(resolveSystemLanguage([], ['zh-CN']), 'zh-CN');
 });
 
-test('language prompt appears on first launch and each new version while preserving manual choice', () => {
+test('language prompt appears only before the first saved choice and never returns on update', () => {
   const base = { languages, version: '2.12.0', preferred: ['ja-JP'] };
   const first = languageState(base);
   assert.equal(first.selection, 'system'); assert.equal(first.locale, 'ja-JP'); assert.equal(first.needsPrompt, true);
   const manual = languageState({ ...base, selection: 'en-US', confirmedVersion: '2.12.0' });
   assert.equal(manual.locale, 'en-US'); assert.equal(manual.recommendation, 'ja-JP'); assert.equal(manual.needsPrompt, false);
-  assert.equal(languageState({ ...base, selection: 'en-US', confirmedVersion: '2.11.1' }).needsPrompt, true);
+  assert.equal(languageState({ ...base, selection: 'en-US', confirmedVersion: '2.11.1' }).needsPrompt, false);
+  assert.equal(languageState({ ...base, selection: 'en-US' }).needsPrompt, true, 'A saved locale without a confirmation marker still needs its one-time confirmation.');
   assert.equal(languageState({ ...base, selection: 'missing' }).selection, 'system');
   assert.equal(languageState({ ...base, selection: 'missing', confirmedVersion: base.version }).needsPrompt, true);
 });
@@ -40,7 +41,7 @@ test('native language preference survives restart and updates, follows OS change
   assert.throws(() => first.select('../unknown'));
   assert.equal(fs.readFileSync(path.join(directory, 'language-preferences.json'), 'utf8'), saved);
   const restarted = create('2.12.0'); assert.equal(restarted.snapshot().locale, 'en-US'); assert.equal(restarted.snapshot().needsPrompt, false);
-  const updated = create('2.13.0'); assert.equal(updated.snapshot().locale, 'en-US'); assert.equal(updated.snapshot().needsPrompt, true);
+  const updated = create('2.13.0'); assert.equal(updated.snapshot().locale, 'en-US'); assert.equal(updated.snapshot().needsPrompt, false);
   updated.select('system'); preferred = ['zh-Hant-TW']; assert.equal(updated.snapshot().locale, 'zh-TW');
   assert.equal(updated.snapshot().needsPrompt, false); assert.equal(changes.at(-1), 'zh-TW');
 });

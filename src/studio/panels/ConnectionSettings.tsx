@@ -9,6 +9,7 @@ import ConfigPackageCard from '../ConfigPackageCard';
 import { PerformanceDiagnostics } from '../PerformanceDiagnostics';
 import DataSourceSettings from '../DataSourceSettings';
 import LanguageSettings from '../LanguageSettings';
+import ClientAppearanceSettings from '../ClientAppearanceSettings';
 import '../../styles/setup-page.css';
 
 export default function ConnectionSettings({
@@ -76,6 +77,7 @@ export default function ConnectionSettings({
       </div>
       <DataSourceSettings readOnly={!!status.settingsReadOnly} />
       <LanguageSettings />
+      <ClientAppearanceSettings />
       <HlaeSetupPanel />
       <PerformanceDiagnostics desktop={desktop}/>
       <Card title="软件更新" kicker="LONG TERM SUPPORT" className="setup-update-card"><UpdateSettings desktop={desktop}/></Card>

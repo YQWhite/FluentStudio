@@ -22,7 +22,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   api,
   patchSettings,
@@ -40,10 +40,15 @@ import type { DesktopState } from "../types";
 import { PerformanceRecordingBanner } from "../studio/PerformanceDiagnostics";
 import { AccountUsage, AccountWorkspace, WorkspaceSettings } from "./Account";
 import "../styles/studio-polish.css";
+import "../styles/client-theme.css";
+import "../styles/client-light.css";
+import "../styles/client-controls.css";
+import { clientAccent, clientAccentInk, useClientAppearance } from '../client-appearance';
 import { accountAllowed, accountCanvasAllowed, useAccount } from "../state/account";
 import { GsiInstallPrompt } from "./GsiInstallPrompt";
 import { HlaeQuickLaunch, HlaeStartupPrompt } from "./HlaeSetup";
 import { ClientNotifications } from "./ClientNotifications";
+import ClientWelcome from './ClientWelcome';
 import { LanConsoleEntry } from "./LanConsoleEntry";
 const Overview = lazy(() => import("../studio/panels/Overview"));
 const MatchPreparation = lazy(() => import("../studio/panels/MatchPreparation"));
@@ -85,6 +90,35 @@ const layerLabels = {
 };
 const replayTabs = new Set<Tab>(["replay", "setup"]);
 export function Studio({ replay = false }: { replay?: boolean }) {
+  const appearance = useClientAppearance();
+  const accent = clientAccent(appearance);
+  const appearanceStyle = {
+    '--client-accent': accent,
+    '--client-accent-ink': clientAccentInk(accent),
+    '--client-wallpaper': appearance.backgroundImage ? `url("${appearance.backgroundImage}")` : 'none',
+    '--client-wallpaper-brightness': `${appearance.backgroundBrightness}%`,
+    '--client-wallpaper-blur': `${appearance.backgroundBlurMode === 'clear' ? 0 : appearance.backgroundBlur}px`,
+    '--client-wallpaper-shade': appearance.backgroundImage ? `${appearance.backgroundShade}%` : '0%',
+    '--client-frost-blur': appearance.backgroundBlurMode === 'frosted' ? `${Math.max(8, appearance.backgroundBlur)}px` : '0px',
+  } as CSSProperties;
+  // Portaled dialogs and detached tools inherit the same appearance as the studio.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previousMode = root.getAttribute('data-client-mode');
+    const previousTheme = root.getAttribute('data-client-theme');
+    const previousAccent = root.style.getPropertyValue('--client-accent');
+    const previousInk = root.style.getPropertyValue('--client-accent-ink');
+    root.dataset.clientMode = appearance.mode;
+    root.dataset.clientTheme = appearance.theme;
+    root.style.setProperty('--client-accent', accent);
+    root.style.setProperty('--client-accent-ink', clientAccentInk(accent));
+    return () => {
+      if (previousMode) root.setAttribute('data-client-mode', previousMode); else root.removeAttribute('data-client-mode');
+      if (previousTheme) root.setAttribute('data-client-theme', previousTheme); else root.removeAttribute('data-client-theme');
+      if (previousAccent) root.style.setProperty('--client-accent', previousAccent); else root.style.removeProperty('--client-accent');
+      if (previousInk) root.style.setProperty('--client-accent-ink', previousInk); else root.style.removeProperty('--client-accent-ink');
+    };
+  }, [appearance.mode, appearance.theme, accent]);
   const account = useAccount();
   const observerAllowed = !replay && !!window.desktop && account?.deviceRole !== "replay" && account?.user?.tier === "flagship";
   const usageAllowed = accountAllowed(account);
@@ -297,7 +331,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
     open,
   };
   return (
-    <div className="studio-shell">
+    <div className="studio-shell" data-client-mode={appearance.mode} data-client-theme={appearance.theme} data-client-wallpaper={appearance.backgroundImage ? "true" : "false"} style={appearanceStyle}>
       <header className="titlebar">
         <div className="titlebar-brand">
           <img src="/icon.svg" alt="" />
@@ -338,6 +372,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
           )}
         </div>
       </header>
+      {appearance.theme === 'christmas' && appearance.holidayDecor && <div className="client-holiday-trim" aria-hidden="true" />}
       <aside className="sidebar">
       <AccountWorkspace desktop={desktop} replay={replay}/>
         <div className="nav-section">WORKSPACE</div>
@@ -521,6 +556,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
         <ObserverOnboarding key={account?.user?.id} onOpen={() => navigate("observer")} />
       </Suspense>}
       <ClientNotifications desktop={desktop} replay={replay}/>
+      {!replay && <ClientWelcome desktop={desktop}/>}
       {!replay && <LayoutImportNotifications desktop={desktop} canImport={canvasAllowed} blocked={()=>canvasDirty.current||libraryDirty||customizationDirty||rosterDirty.A||rosterDirty.B} onImported={collection=>{setToast(`已导入 ${collection.importedIds?.length||1} 套 UI，尚未切换正式输出。`);if(tab==='canvas')window.dispatchEvent(new CustomEvent('fluent-open-ui-scheme',{detail:collection}));else{importedScheme.current=collection;setTab('canvas');}}}/>}
       {!replay && <ConfigImportNotifications desktop={desktop}/>}
       {toast && (

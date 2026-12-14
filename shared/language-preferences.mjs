@@ -22,5 +22,5 @@ export function languageState({ selection = SYSTEM_LANGUAGE, confirmedVersion = 
   const invalidSelection = selection !== SYSTEM_LANGUAGE && !available.includes(selection);
   if (invalidSelection) selection = SYSTEM_LANGUAGE;
   return { selection, locale: selection === SYSTEM_LANGUAGE ? recommendation : selection,
-    recommendation, needsPrompt: invalidSelection || confirmedVersion !== version, version, languages };
+    recommendation, needsPrompt: invalidSelection || !confirmedVersion, version, languages };
 }

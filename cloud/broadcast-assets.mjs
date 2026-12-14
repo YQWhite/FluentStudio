@@ -6,6 +6,15 @@ const sourceUrl = 'https://github.com/advancedfx/advancedfx/archive/d732556bb62d
 
 export const broadcastAssets = [
   {
+    route: `${prefix}/christmas-gift-2026`,
+    directory: 'christmas-gift-2026',
+    filename: 'padoru-gift.mp3',
+    contentType: 'audio/mpeg',
+    disposition: 'inline',
+    size: 1414217,
+    sha256: '9d4814659e42d2ac56740df1599d0c0f7eb47bcdb7b06a6f2dfcf073b5c210bc',
+  },
+  {
     route: `${prefix}/voice-runtime-v3`,
     directory: 'voice-runtime-v3',
     filename: 'fluent-voice-runtime-v3-win32-x64.zip',
@@ -84,7 +93,7 @@ export const broadcastAssets = [
 
 // HEAD 使用清单中的文件元数据，GET 将客户端重定向至对象存储，HLAE 下载同时提供源码和许可链接。
 export function broadcastAssetRoutes(app, storage) {
-  for (const { route, key, filename, contentType, size } of broadcastAssets) {
+  for (const { route, key, filename, contentType, disposition, size } of broadcastAssets) {
     app.get(route, async (req, res) => {
       if (!storage.configured || !storage.presignedGet) return res.status(503).end();
       if (route === hlaePath) res.links({ license: licensePath, source: sourcePath });
@@ -95,7 +104,7 @@ export function broadcastAssetRoutes(app, storage) {
           'Content-Length': String(size),
         }).status(200).end();
       }
-      const url = await storage.presignedGet(key, { filename, contentType, expiresIn: 300 });
+      const url = await storage.presignedGet(key, { filename, contentType, expiresIn: 300, ...(disposition && { disposition }) });
       res.redirect(302, url);
     });
   }

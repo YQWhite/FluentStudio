@@ -3,6 +3,7 @@ const actions = new Set([
   "state",
   "language-state",
   "language-set",
+  "client-welcome-decide",
   "replay",
   "voice",
   "lan-console",

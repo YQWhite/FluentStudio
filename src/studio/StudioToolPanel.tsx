@@ -39,6 +39,16 @@ function prepareDocument(child: Window, title: string, editor: boolean) {
   const target = child.document;
   target.title = title; target.documentElement.lang = document.documentElement.lang || 'zh-CN';
   target.documentElement.className = document.documentElement.className;
+  const copyAppearance = () => {
+    for (const name of ['data-client-mode', 'data-client-theme']) {
+      const value = document.documentElement.getAttribute(name);
+      if (value) target.documentElement.setAttribute(name, value); else target.documentElement.removeAttribute(name);
+    }
+    for (const name of ['--client-accent', '--client-accent-ink']) {
+      target.documentElement.style.setProperty(name, document.documentElement.style.getPropertyValue(name));
+    }
+  };
+  copyAppearance();
   target.body.className = `${document.body.className} studio-tool-popup${editor ? ' canvas-editor' : ''}`;
   const base = target.createElement('base'); base.href = document.baseURI; target.head.append(base);
   const viewport = target.createElement('meta'); viewport.name = 'viewport'; viewport.content = 'width=device-width,initial-scale=1'; target.head.append(viewport);
@@ -51,7 +61,9 @@ function prepareDocument(child: Window, title: string, editor: boolean) {
   copyStyles();
   const observer = new MutationObserver(copyStyles);
   observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'media'] });
-  return () => observer.disconnect();
+  const appearanceObserver = new MutationObserver(copyAppearance);
+  appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-client-mode', 'data-client-theme', 'style'] });
+  return () => { observer.disconnect(); appearanceObserver.disconnect(); };
 }
 export default function StudioToolPanel({ id, side, mode, title, children, onModeChange, className = '', width }: StudioToolPanelProps) {
   const host = useRef<HTMLDivElement>(null);

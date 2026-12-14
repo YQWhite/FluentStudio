@@ -3,9 +3,20 @@ import { createPortal } from "react-dom";
 import { EditorView, basicSetup } from "codemirror";
 import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
+import { Compartment } from "@codemirror/state";
 import { Check, Copy, RotateCcw, X } from "lucide-react";
 import { validateNodeCss } from "../../shared/canvas-node-css.mjs";
 import "../styles/canvas-css-editor.css";
+import { useClientAppearance } from "../client-appearance";
+
+const lightEditorTheme = EditorView.theme({
+  "&": { color: "var(--client-text)", backgroundColor: "var(--client-input-bg)" },
+  ".cm-content": { caretColor: "var(--client-accent)" },
+  ".cm-gutters": { color: "var(--client-text-soft)", backgroundColor: "var(--client-control-bg)", borderColor: "var(--client-line)" },
+  ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "#71896512" },
+  "&.cm-focused .cm-selectionBackground,.cm-selectionBackground": { backgroundColor: "#7d9c6230" },
+  ".cm-panels,.cm-tooltip": { color: "var(--client-text)", backgroundColor: "var(--client-panel)", borderColor: "var(--client-line)" },
+}, { dark: false });
 
 export function CanvasCssEditor({
   name,
@@ -20,6 +31,8 @@ export function CanvasCssEditor({
   onChange: (source: string) => void;
   onClose: () => void;
 }) {
+  const appearance = useClientAppearance();
+  const theme = useRef(new Compartment());
   const host = useRef<HTMLDivElement>(null),
     modal = useRef<HTMLElement>(null),
     editor = useRef<EditorView | null>(null);
@@ -41,7 +54,7 @@ export function CanvasCssEditor({
       extensions: [
         basicSetup,
         css(),
-        oneDark,
+        theme.current.of(appearance.mode === "light" ? lightEditorTheme : oneDark),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({
           "aria-label": `${name} CSS 编辑器`,
@@ -105,6 +118,9 @@ export function CanvasCssEditor({
       if (previous?.isConnected) previous.focus();
     };
   }, []);
+  useEffect(() => {
+    editor.current?.dispatch({ effects: theme.current.reconfigure(appearance.mode === "light" ? lightEditorTheme : oneDark) });
+  }, [appearance.mode]);
   const replace = (text: string) => {
     const view = editor.current;
     if (view) {

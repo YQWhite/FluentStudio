@@ -1,0 +1,297 @@
+/* Client controls use a shared light palette. Broadcast previews keep their own colors. */
+html[data-client-mode="light"] {
+  --client-control-bg:#f4f8f5;
+  --client-control-hover:#e8f0eb;
+  --client-input-bg:#fff;
+  --client-text:#304239;
+  --client-text-soft:#65786c;
+  --client-line:#d4e0d8;
+  --client-error-bg:#fff0ed;
+  --client-error-fg:#a33e38;
+  --client-success-bg:#edf6e9;
+  --client-success-fg:#3e6939;
+  --client-warn-bg:#fff6df;
+  --client-warn-fg:#8a602a;
+  --client-shadow:0 12px 30px -23px #39504445;
+  color-scheme:light;
+}
+html[data-client-mode="light"][data-client-theme="christmas"] {
+  --client-control-bg:#f3efdf;
+  --client-control-hover:#e9eddb;
+  --client-input-bg:#fffcf5;
+  --client-text:#354a39;
+  --client-text-soft:#6e795f;
+  --client-line:#d5c6a3;
+  --client-error-bg:#fbeae4;
+  --client-error-fg:#a13942;
+  --client-success-bg:#e8f0dd;
+  --client-success-fg:#49693f;
+  --client-warn-bg:#faf0d5;
+  --client-warn-fg:#87602c;
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) {
+  color:var(--client-text);
+  --li-muted:var(--client-text-soft);
+  --li-accent:var(--client-accent);
+  --li-line:var(--client-line);
+  --voice-line:var(--client-line);
+}
+
+/* Surfaces that previously had their own fixed dark fill. */
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .onair-session,.preparation-jumps,.setup-config-foot,.media-master-controls,
+  .audio-asset-field,.media-runtime-state,.asset-uploader-preview,.pool-thumb,.pool-large-thumb,
+  .library-tabs,.library-intro,.library-note,.roster-picker>strong,.lineup-selected>li,
+  .lineup-candidates>label>i,.customization-picker,.customization-search,.customization-links,
+  .customization-thumb,.customization-large-thumb,.voice-intro,.voice-login-art,
+  .voice-bot-tab,.voice-bot-number,.voice-room-columns>div,.voice-modal>footer,
+  .voice-member,.voice-gsi-picker,.voice-gsi-menu,.replay-tag,.replay-hero,
+  .communications-tabs,.li-hud-preview,.chat-preview,.chat-preview-stage,
+  .li-lane-name,.li-transport,.li-model-download,.li-phrase-list,
+  .side-tag,.setup-steps b,.connection-orb,.gsi-install-symbol,.map-tags>span,.source-row code,
+  .engine-icon,.metric-heading>small,.output-address code,.map-list>span,
+  .studio-editor-options,.studio-editor-proxy,.studio-value-preview,
+  .studio-page-location,.studio-page-control,.studio-relationship,
+  .logic-default-rule,.logic-expression,.logic-sentence,.logic-condition-card,
+  .canvas-node-metadata,.canvas-node-metadata>div,.canvas-status,
+  .canvas-toolbar,.studio-tool-header,.canvas-loading,.canvas-context-menu,
+  .canvas-layout-item,.canvas-layer-folder,.canvas-folder-row,.canvas-folder-priority,
+  .hlae-fixed-options,.gsi-options,.team-space-avatar,.team-member,.team-card-footer,
+  .sponsor-settings-item,.team-space-hero,.team-space-monogram,.team-code,
+  .canvas-workflow-drawer>header,.canvas-schemes-drawer>header,
+  .canvas-page-preview-backdrop>section,.account-menu,.account-space-member,
+  .account-cloud-sync,.account-workspace-share-url,.account-workspace-confirm
+) {
+  color:var(--client-text);
+  background-color:var(--client-control-bg);
+  background-image:none;
+  border-color:var(--client-line);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .customization-intro,.replay-hero,.voice-intro,.voice-login-art
+) {
+  background-image:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--client-accent) 9%,transparent),transparent 65%);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .onair-session,.setup-config-foot,.library-note,.customization-links,.li-transport
+) {
+  box-shadow:none;
+}
+
+/* Text in nested panels must change alongside the surface. */
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  span,em,code,time,output,.live-pill,.monitor-caption,.monitor-footer,
+  .source-switch button,.li-button,.voice-text-button,.canvas-editor,
+  .studio-tool-host,.listen-in-panel,.voice-empty,.pool-empty,
+  .account-usage,.account-menu button,.account-detail b,.account-details dd,
+  .studio-field-toggle,.media-option-row,.desk-toggle
+):not(:where(
+  .listen-in-card *,.chat-display-card *,.li-team-tabs button>i,
+  .button.primary *,.li-primary *,.canvas-save *,.client-background-preview.has-image *
+)) {
+  color:var(--client-text);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  small,p,.hint,.quiet-note,.card-heading>div>span,.quick-section-label,
+  .voice-status,.voice-footer,.voice-eyebrow,.li-count,.li-source-label,
+  .li-retention-settings label,.li-history-selector label,.li-range-inputs>label,
+  .li-caption-field,.li-transcript-help,.li-record-note,.li-empty,
+  .customization-empty,.customization-select-hint,.asset-uploader-label,
+  .audio-asset-heading,.audio-preview>label,.media-control,.studio-editor-field,
+  .studio-page-location-heading,.studio-page-original,.canvas-css-hint,
+  .account-identity-text small,.account-usage .reset,.account-security-note
+):not(:where(.listen-in-card *,.chat-display-card *,.client-background-preview.has-image *)) {
+  color:var(--client-text-soft);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .eyebrow,.heading-slash,.status-dot,.card-heading>svg,.source-switch button.selected,
+  .voice-status[data-live="true"],.voice-live-label,.li-source-label button,
+  .li-transcript-help button,.library-items>button>svg,.connection-orb,
+  .voice-intro-icon,.voice-channel-icon,.voice-orbit,.gsi-install-symbol,
+  .account-settings:hover,.account-space-owner
+) { color:var(--client-accent); }
+
+/* Buttons, including controls without the shared .button class. */
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .button.source-copy,.account-master,.onair-scenes button,.preparation-jumps button,
+  .scenario-buttons button,.scenario-grid button,.scene-options button,
+  .series-row-actions button,.map-row-actions button,.map-series-actions button,.map-veto-actions button,
+  .audio-asset-actions button,.audio-asset-actions .button,.media-add-rule,
+  .media-scene-condition>button,.media-runtime-state button,.library-tabs button,
+  .lineup-selected button,.customization-filters button,.customization-player,
+  .voice-team-picker>button,.voice-room-columns button,.voice-icon-button,
+  .li-button,.li-team-tabs button,.li-people button,.li-phrase,
+  .communications-tabs button,.chat-message,.chat-filters button,
+  .canvas-editor button,.canvas-logic-editor button,.logic-expression button,
+  .studio-tool-header button,.studio-editor-add button,.studio-location-actions button,
+  .canvas-css-dialog button,.account-workspace-confirm button
+):not(:where(.button.primary,.li-primary,.canvas-save,.toggle,.li-range-handle)) {
+  background:var(--client-control-bg);
+  border-color:var(--client-line);
+  color:var(--client-text);
+  box-shadow:none;
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .button.secondary,.button.source-copy,.account-master,.onair-scenes button,
+  .preparation-jumps button,.audio-asset-actions button,.library-items>button,
+  .library-tabs button,.customization-player,.customization-filters button,
+  .voice-bot-tab,.voice-room-columns button,.voice-team-picker>button,
+  .li-button,.li-team-tabs button,.li-people button,.li-phrase,
+  .canvas-editor button,.canvas-logic-editor button,.communications-tabs button
+):hover:not(:disabled):not(:where(.button.primary,.li-primary,.canvas-save)) {
+  background:var(--client-control-hover);
+  color:var(--client-text);
+  border-color:color-mix(in srgb,var(--client-accent) 38%,var(--client-line));
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(
+  .source-switch button.selected,.onair-scenes button.selected,.library-tabs button.selected,
+  .library-items>button.selected,.customization-player.selected,.customization-filters button.selected,
+  .voice-bot-tab.selected,.voice-team-picker>button.selected,.voice-room-columns button.selected,
+  .canvas-layer-row.selected,.scenario-buttons button.selected,.scenario-grid button.selected,
+  .canvas-panel-tabs button[aria-selected="true"],.communications-tabs button[aria-selected="true"],
+  .li-team-tabs button[aria-pressed="true"],.li-people button[aria-pressed="true"],
+  .li-phrase[aria-pressed="true"],.canvas-tool-palette button[aria-pressed="true"],
+  .account-master.enabled,.replay-tag.on
+) {
+  background:color-mix(in srgb,var(--client-accent) 10%,var(--client-input-bg));
+  border-color:color-mix(in srgb,var(--client-accent) 38%,var(--client-line));
+  color:var(--client-accent);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(.button.primary,.li-button.li-primary,.canvas-editor .canvas-save) {
+  background:var(--client-accent);
+  border-color:var(--client-accent);
+  color:var(--client-accent-ink);
+  box-shadow:0 8px 20px -16px var(--client-accent);
+}
+html[data-client-mode="light"] .studio-shell .button.danger {
+  color:var(--client-error-fg); background:var(--client-error-bg); border-color:#e2b9ae;
+}
+
+/* Inputs, native media controls, and custom toggle tracks. */
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(input,select,textarea):not(:where([type="range"],[type="color"],[type="checkbox"],[type="radio"])) {
+  color:var(--client-text);
+  background:var(--client-input-bg);
+  border-color:var(--client-line);
+  color-scheme:light;
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(input,textarea)::placeholder { color:#8b9c8e; }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(input,select,textarea):focus {
+  border-color:var(--client-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--client-accent) 10%,transparent);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) input[type="range"] {
+  accent-color:var(--client-accent); color:var(--client-accent); background:transparent; border-color:var(--client-line);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(audio,video,input[type="checkbox"],input[type="radio"]) { color-scheme:light; accent-color:var(--client-accent); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .toggle { background:#c9d5c9; }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .toggle>i { background:#fff; box-shadow:0 1px 3px #263b3026; }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .toggle.on { background:var(--client-accent); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .toggle.on>i { background:#fff; }
+html[data-client-mode="light"] .studio-shell :is(.quick-divider,.quick-layers,.account-usage,.setup-gsi-card>.connection-summary) { border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .quick-divider { background:var(--client-line); }
+html[data-client-mode="light"] .studio-shell :is(.output-urls,.browser-sources,.source-address,.capture-url) code { color:var(--client-text); background:var(--client-control-bg); }
+
+/* Canvas chrome adapts while its broadcast iframe remains independent. */
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .canvas-editor { background:var(--client-bg); color:var(--client-text); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .canvas-workspace {
+  background-color:var(--client-control-bg);
+  background-image:linear-gradient(45deg,#6578610a 25%,transparent 25%),linear-gradient(-45deg,#6578610a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#6578610a 75%),linear-gradient(-45deg,transparent 75%,#6578610a 75%);
+}
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .canvas-viewport { background:#e2e9e1; box-shadow:0 0 0 1px var(--client-line),var(--client-shadow); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(.canvas-tool-palette button b,.canvas-tool-palette button span,.canvas-toolbar b,.canvas-panel-handle b,.canvas-inspector>strong,.studio-tool-header strong,.canvas-layer-name) { color:var(--client-text); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) :is(.canvas-toolbar,.canvas-status,.studio-tool-header,.canvas-layers-panel,.canvas-layer-tree,.canvas-panel-tabs) { border-color:var(--client-line); }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .studio-add-display { background:var(--client-control-hover)!important; border-color:var(--client-line)!important; color:var(--client-text)!important; }
+html[data-client-mode="light"] :is(.studio-shell,.studio-tool-popup) .canvas-link-control { background:var(--client-control-hover)!important; color:var(--client-text)!important; }
+html[data-client-mode="light"] .studio-tool-popup { background:var(--client-bg)!important; }
+
+/* Dialogs are portaled to body, so they use the root theme variables. */
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) {
+  color:var(--client-text); background:var(--client-panel); border-color:var(--client-line); box-shadow:0 24px 90px #33463830; color-scheme:light;
+}
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(h2,h3,strong,b,label,legend,dt,dd,span,code) { color:var(--client-text); }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(p,small,.hint) { color:var(--client-text-soft); }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(input,select,textarea) {
+  color:var(--client-text); background:var(--client-input-bg); border-color:var(--client-line); color-scheme:light;
+}
+html[data-client-mode="light"] :is(.account-dialog-backdrop,.client-modal-backdrop,.crop-backdrop,.canvas-css-backdrop,.voice-modal-backdrop) { background:#364a3f55; }
+html[data-client-mode="light"] :is(.li-modal,.lan-entry-dialog)::backdrop { background:#364a3f55; }
+html[data-client-mode="light"] :is(.client-modal-body,.canvas-css-original,.lan-entry-pair,.account-feedback.success,.li-model-facts,.crop-toolbar) { color:var(--client-text); background:var(--client-control-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) .button.secondary { background:var(--client-control-bg); color:var(--client-text); border-color:var(--client-line); }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) .button.primary { background:var(--client-accent); border-color:var(--client-accent); color:var(--client-accent-ink); }
+html[data-client-mode="light"] :is(.account-dialog-close,.client-modal-close,.lan-entry-close,.canvas-css-close) { color:var(--client-text-soft); background:transparent; }
+html[data-client-mode="light"] :is(.account-action-error,.voice-error,.li-error,.replay-error,.customization-error,.account-feedback.error) { color:var(--client-error-fg); background:var(--client-error-bg); border-color:#dfb9ae; }
+html[data-client-mode="light"] :is(.account-action-error.success,.setup-config-notice.success) { color:var(--client-success-fg); background:var(--client-success-bg); border-color:#bfd3b3; }
+html[data-client-mode="light"] :is(.canvas-css-code,.canvas-css-body pre,.canvas-css-diagnostic,.canvas-css-dialog button) { color:var(--client-text); background:var(--client-control-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] .canvas-css-dialog .canvas-css-done { background:var(--client-accent); border-color:var(--client-accent); color:var(--client-accent-ink); }
+html[data-client-mode="light"] .canvas-css-diagnostic.invalid { background:var(--client-error-bg); color:var(--client-error-fg); border-color:#dfb9ae; }
+html[data-client-mode="light"] .canvas-css-body aside { color:var(--client-text-soft); border-color:var(--client-line); }
+html[data-client-mode="light"] :is(.layout-import-notice,.config-import-notice,.team-inline-alert) { color:var(--client-text); background:var(--client-panel); border-color:var(--client-line); box-shadow:var(--client-shadow); }
+html[data-client-mode="light"] :is(.layout-import-notice,.config-import-notice) p { color:var(--client-text-soft); }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog,.studio-tool-popup) { scrollbar-width:none; }
+html[data-client-mode="light"] :is(.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog,.studio-tool-popup)::-webkit-scrollbar { display:none; width:0; height:0; }
+html[data-client-mode="light"] .li-playhead:not(.li-program-playhead) { background:var(--client-accent); }
+html[data-client-mode="light"] .li-playhead:not(.li-program-playhead)::before { border-top-color:var(--client-accent); }
+html[data-client-mode="light"] :is(.li-range-handle,.li-phrase-check,.li-people button[aria-pressed="true"] i) { background:var(--client-accent); color:var(--client-accent-ink); border-color:var(--client-accent); }
+html[data-client-mode="light"] .li-hud-preview { background-image:radial-gradient(ellipse at center,#6e82661a,transparent 70%); }
+
+/* The timeline is its own surface and doesn't inherit the shared card styles. */
+html[data-client-mode="light"] .studio-shell .voice-timeline {
+  --li-line:var(--client-line);
+  background:var(--client-panel);
+  border-color:var(--client-line);
+  color:var(--client-text);
+  box-shadow:var(--client-shadow);
+}
+html[data-client-mode="light"] .studio-shell .voice-timeline>header {
+  background:var(--client-control-bg); border-color:var(--client-line);
+}
+html[data-client-mode="light"] .studio-shell .li-zoom button {
+  color:var(--client-text); border-color:var(--client-line); background:var(--client-input-bg);
+}
+html[data-client-mode="light"] .studio-shell .li-zoom button:hover { background:var(--client-control-hover); border-color:var(--client-accent); }
+html[data-client-mode="light"] .studio-shell .li-timeline-content {
+  background-color:var(--client-input-bg);
+  background-image:repeating-linear-gradient(90deg,transparent 0,transparent 99px,#64765d12 100px);
+}
+html[data-client-mode="light"] .studio-shell .li-ruler { background:var(--client-control-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .li-ruler span { color:var(--client-text-soft); }
+html[data-client-mode="light"] .studio-shell .li-audio-lane { background:#6d875d05; border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .li-audio-lane:nth-of-type(2n) { background:#6d875d0b; }
+html[data-client-mode="light"] .studio-shell .li-lane-name { color:var(--client-text); background:var(--client-control-bg); }
+html[data-client-mode="light"] .studio-shell .li-wave-clip { background:#6d984b17; border-color:#73995659; }
+html[data-client-mode="light"] .studio-shell .li-wave-clip svg { stroke:#50783b; }
+html[data-client-mode="light"] .studio-shell .li-selected-range {
+  background:color-mix(in srgb,var(--client-accent) 6%,transparent);
+  border-color:var(--client-accent);
+}
+html[data-client-mode="light"] .studio-shell .li-range-handle { background:var(--client-accent); }
+html[data-client-mode="light"] .studio-shell .li-range-handle i { border-color:var(--client-accent-ink); }
+html[data-client-mode="light"] .studio-shell .li-transport { background:var(--client-panel); border-color:var(--client-line); box-shadow:var(--client-shadow); }
+html[data-client-mode="light"] .studio-shell .li-audition-progress>div { background:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .li-audition-progress>div>i { background:var(--client-accent); }
+html[data-client-mode="light"] .studio-shell .li-audition-progress.li-program-progress>div>i { background:#d34450; }
+html[data-client-mode="light"] .studio-shell .li-level-meter>i { background:#71955a30; }
+html[data-client-mode="light"] .studio-shell .li-level-meter>i[data-lit="true"] { background:#5c873e; }
+html[data-client-mode="light"] .studio-shell .li-program-progress .li-level-meter>i[data-lit="true"] { background:#d34450; }
+html[data-client-mode="light"] .studio-shell .li-program-progress { color:#b13240; }
+html[data-client-mode="light"] .studio-shell .li-program-progress>b { color:#b13240; }
+html[data-client-mode="light"] .studio-shell .li-phrase { border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .li-phrase-check { background:var(--client-input-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .chat-message-choice>.li-phrase-check { background:var(--client-input-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .li-phrase[aria-pressed="true"] .li-phrase-check { background:var(--client-accent); border-color:var(--client-accent); color:var(--client-accent-ink); }
+html[data-client-mode="light"] .studio-shell .li-people button:not([aria-pressed="true"]) i { background:var(--client-input-bg); border-color:var(--client-line); }
+html[data-client-mode="light"] .studio-shell .listen-in-panel {
+  --li-muted:var(--client-text-soft);
+  --li-accent:var(--client-accent);
+  --li-line:var(--client-line);
+}
+html[data-client-mode="light"] .studio-shell .li-timeline-scroll {
+  --timeline-scroll-track:#e5ece3;
+  --timeline-scroll-thumb:#9bab91;
+  --timeline-scroll-hover:#758f65;
+}
+html[data-client-mode="light"][data-client-theme="christmas"] .studio-shell .li-timeline-scroll {
+  --timeline-scroll-track:#eee6d5;
+  --timeline-scroll-thumb:#b6a37a;
+  --timeline-scroll-hover:#907d56;
+}
