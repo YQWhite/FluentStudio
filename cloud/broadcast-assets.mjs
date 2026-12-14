@@ -96,6 +96,9 @@ export function broadcastAssetRoutes(app, storage) {
   for (const { route, key, filename, contentType, disposition, size } of broadcastAssets) {
     app.get(route, async (req, res) => {
       if (!storage.configured || !storage.presignedGet) return res.status(503).end();
+      // Audio elements use no-cors media requests. Helmet's default same-origin CORP
+      // otherwise blocks the redirect before Chromium can follow it to the signed S3 URL.
+      if (disposition === 'inline') res.set('Cross-Origin-Resource-Policy', 'cross-origin');
       if (route === hlaePath) res.links({ license: licensePath, source: sourcePath });
       if (req.method === 'HEAD') {
         return res.set({

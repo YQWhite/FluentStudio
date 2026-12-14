@@ -1,17 +1,22 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const campaign = 'client-theme-2026';
+const campaign = 'client-holiday-2026-reopen';
+const previousCampaign = 'client-theme-2026';
 function createClientWelcome({ directory }) {
   const filename = path.join(directory, 'client-welcome.json');
   let saved = {};
   try { saved = JSON.parse(fs.readFileSync(filename, 'utf8')); } catch {}
   function snapshot() {
     const valid = saved?.campaign === campaign;
+    // Reopen just the gift for users who finished 2.11.6's appearance campaign.
+    // Keep their saved mode and do not make them choose the workspace theme again.
+    const replayGift = saved?.campaign === previousCampaign && ['gift', 'complete'].includes(saved.stage) &&
+      ['dark', 'light'].includes(saved.mode);
     return {
       campaign,
-      stage: valid && ['gift', 'complete'].includes(saved.stage) ? saved.stage : 'appearance',
-      mode: valid && saved.mode === 'light' ? 'light' : 'dark',
+      stage: valid && ['gift', 'complete'].includes(saved.stage) ? saved.stage : replayGift ? 'gift' : 'appearance',
+      mode: valid || replayGift ? saved.mode : 'dark',
       choice: valid && ['opened', 'skipped'].includes(saved.choice) ? saved.choice : null,
     };
   }

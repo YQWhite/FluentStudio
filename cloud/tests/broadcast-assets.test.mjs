@@ -17,9 +17,11 @@ test('holiday gift music is served as an inline, immutable broadcast asset', asy
   assert.equal(music.contentType, 'audio/mpeg');
   assert.ok(music.key.includes('/broadcast-assets/christmas-gift-2026/'));
   const redirect = { redirect(status, value) { this.statusCode = status; this.location = value; } };
-  await registered.get(music.route)({ method: 'GET' }, redirect);
-  assert.equal(redirect.statusCode, 302);
-  assert.equal(redirect.location, 'https://objects.example/signed');
+  const response = { ...redirect, headers: {}, set(name, value) { this.headers[name] = value; return this; } };
+  await registered.get(music.route)({ method: 'GET' }, response);
+  assert.equal(response.statusCode, 302);
+  assert.equal(response.location, 'https://objects.example/signed');
+  assert.equal(response.headers['Cross-Origin-Resource-Policy'], 'cross-origin');
   assert.deepEqual(signing[0], { key: music.key, options: {
     filename: 'padoru-gift.mp3', contentType: 'audio/mpeg', expiresIn: 300, disposition: 'inline',
   } });
