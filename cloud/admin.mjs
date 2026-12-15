@@ -9,6 +9,7 @@ import { adminAuthRoutes, authenticatedAdminRoutes, requireAdmin } from './admin
 import { TIERS, TIER_LABELS, policy, changePolicy, generateCdks, normalizeCdkCode, CDK_KINDS, settleUser, settleLease, publicUser, deliveryEmail, revokeUserSessions, mailDuration, mailDate, accountMailSummary } from './entitlements.mjs';
 import { nicknameValue } from './auth.mjs';
 import { initClientContent, adminClientContentRoutes } from './client-content.mjs';
+import { initClientGifts, adminClientGiftRoutes } from './client-gifts.mjs';
 import { releaseStorage } from './release-storage.mjs';
 import { keyedHash } from './crypto.mjs';
 import { syncStorage } from './sync-storage.mjs';
@@ -87,7 +88,7 @@ function listCdkBatches(db, req, res) {
 export function createAdmin(options = {}) {
   const cfg = config(options.config || {}), db = options.db || openDb(cfg.dataDir);
   const mailer = createMailer(db, options.mail || {});
-  initClientContent(db);
+  initClientContent(db); initClientGifts(db);
   initDiagnostics(db);
   const storage = options.releaseStorage || releaseStorage();
   const diagnosticsStorage = options.diagnosticsStorage || syncStorage();
@@ -104,7 +105,8 @@ export function createAdmin(options = {}) {
   adminAuthRoutes(app, { db, cfg, mailer });
   app.use('/api', requireAdmin(db, cfg));
   authenticatedAdminRoutes(app, { db, cfg, mailer });
-  adminClientContentRoutes(app, { db, storage });
+  adminClientContentRoutes(app, { db, cfg, storage });
+  adminClientGiftRoutes(app, { db });
   diagnosticsAdminRoutes(app, { db, storage: diagnosticsStorage });
   app.get('/api/summary', (_req, res) => {
     const now = Date.now();

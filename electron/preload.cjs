@@ -4,6 +4,8 @@ const actions = new Set([
   "language-state",
   "language-set",
   "client-welcome-decide",
+  "client-gift-check",
+  "client-gift-ack",
   "replay",
   "voice",
   "lan-console",

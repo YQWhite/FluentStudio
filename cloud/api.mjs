@@ -18,12 +18,13 @@ import { initWorkspaces, workspaceRoutes, publicWorkspaceRoutes } from './worksp
 import { initDiagnostics, diagnosticsUploadRoutes } from './diagnostics.mjs';
 import { initDesktopUsage } from './desktop-usage.mjs';
 import { replayNetworkRoutes } from './replay-network.mjs';
+import { initClientGifts, clientGiftRoutes } from './client-gifts.mjs';
 
 // 先挂载公开接口，再为其余 v1 路由挂载用户认证。仅启用 SSO 时，旧认证入口返回客户端升级提示。
 export function createApi(options = {}) {
   const cfg = config(options.config || {}), db = options.db || openDb(cfg.dataDir);
   const mailer = createMailer(db, options.mail || {});
-  initClientContent(db); initCheckin(db); initSync(db); initWorkspaces(db); initDiagnostics(db); initDesktopUsage(db);
+  initClientContent(db); initCheckin(db); initSync(db); initWorkspaces(db); initDiagnostics(db); initDesktopUsage(db); initClientGifts(db);
   const storage = options.releaseStorage || releaseStorage();
   const userStorage = options.syncStorage || syncStorage();
   const app = httpApp({ ...cfg, syncBodyLimit: '1mb', diagnosticsBodyLimit: '700kb' });
@@ -49,6 +50,7 @@ export function createApi(options = {}) {
   });
   publicWorkspaceRoutes(app, { db });
   app.use('/v1', requireUser(db));
+  clientGiftRoutes(app, { db });
   replayNetworkRoutes(app, cfg);
   const closeDiagnostics = diagnosticsUploadRoutes(app, { db, key: cfg.key, storage: userStorage });
   syncRoutes(app, { db, storage: userStorage, archiveEnabled: !!cfg.logtoUser });

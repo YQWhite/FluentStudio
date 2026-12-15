@@ -51,7 +51,7 @@ npm ci --omit=dev --no-audit --no-fund
 for server_program in api admin website; do
   server_dir="/opt/fluentstudio/$server_program"
   mkdir -p "$server_dir"
-  for source_file in config.mjs crypto.mjs db.mjs entitlements.mjs signin.mjs sync.mjs sync-storage.mjs auth.mjs http.mjs mail.mjs email-template.mjs ui-bundle.mjs client-content.mjs release-storage.mjs promo-media.mjs cli.mjs README.md; do cp "/opt/fluentstudio/cloud/$source_file" "$server_dir/$source_file"; done
+  for source_file in config.mjs crypto.mjs db.mjs entitlements.mjs signin.mjs sync.mjs sync-storage.mjs auth.mjs http.mjs mail.mjs email-template.mjs ui-bundle.mjs client-content.mjs client-gifts.mjs release-storage.mjs promo-media.mjs cli.mjs README.md; do cp "/opt/fluentstudio/cloud/$source_file" "$server_dir/$source_file"; done
   if [[ "$server_program" == website ]]; then cp /opt/fluentstudio/cloud/site.mjs "$server_dir/site.mjs"; else cp "/opt/fluentstudio/cloud/$server_program.mjs" "$server_dir/$server_program.mjs"; fi
   if [[ "$server_program" == api ]]; then cp /opt/fluentstudio/cloud/replay-network.mjs "$server_dir/replay-network.mjs"; fi
   if [[ "$server_program" == admin ]]; then cp /opt/fluentstudio/cloud/admin-auth.mjs "$server_dir/admin-auth.mjs"; cp -a /opt/fluentstudio/cloud/admin-ui "$server_dir/"; fi

@@ -2,9 +2,9 @@ const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const labels = { personal: '个人版', professional: '专业版', developer: '开发者版', flagship: '旗舰版' };
 let useSso = false, onlySso = false;
-const views = { overview: '运行概览', users: '账号与权益', cdks: '兑换码中心', policy: '用量与计时策略', usage: '使用记录', mail: '邮件投递', releases: '主机 LTS 版本发布', 'replay-releases': '副机 Replay 版本发布', announcement: '客户端公告', diagnostics: '性能诊断', audit: '操作审计', security: '账户安全' };
+const views = { overview: '运行概览', users: '账号与权益', cdks: '兑换码中心', policy: '用量与计时策略', usage: '使用记录', mail: '邮件投递', releases: '主机 LTS 版本发布', 'replay-releases': '副机 Replay 版本发布', announcement: '客户端公告', gifts: '节日礼物', diagnostics: '性能诊断', audit: '操作审计', security: '账户安全' };
 const releaseViews = { releases: { channel: 'lts', label: '主机 LTS' }, 'replay-releases': { channel: 'replay', label: '副机 Replay' } };
-let csrf = '', currentView = 'overview', offset = 0, total = 0, search = '', userRows = [], pendingSetup = null;
+let csrf = '', currentView = 'overview', offset = 0, total = 0, search = '', userRows = [], pendingSetup = null, releaseRows = [], giftSearch = '', giftUsers = [], selectedGiftUsers = new Set();
 let viewController;
 const cdkStates = { unused: '可兑换', redeemed: '已兑换', expired: '已过期', revoked: '已撤销' };
 const cdkStatusColors = { unused: '', redeemed: 'dim', expired: 'warn', revoked: 'red' };
@@ -29,11 +29,12 @@ function table(headers, rows) { return `<div class="table-wrap"><table><thead><t
 function panel(title, content, actions = '') { return `<section class="panel"><div class="panel-heading"><h2>${esc(title)}</h2>${actions}</div>${content}</section>`; }
 function releasePage(view, data) {
   const { channel, label } = releaseViews[view];
+  releaseRows = data.releases.filter((release) => release.channel === channel);
   const command = `node cli.mjs publish-release 安装程序.exe --version 2.5.1 --notes-file 更新说明.txt${channel === 'replay' ? ' --channel replay' : ''}`;
   const storageNote = data.storageConfigured
     ? `发布包存储已配置。通过服务器发布命令上传 Windows x64 安装程序（EXE），然后在这里管理${label}版本。`
     : '尚未配置发布包存储。请在服务器受保护环境文件中填写 S3 连接信息，再重启服务。';
-  const rows = data.releases.filter((release) => release.channel === channel).map((release) => {
+  const rows = releaseRows.map((release) => {
     const { id, version, platform, arch, enabled, active, publishedAt, size, sha256, packageFormat, notes } = release;
     const status = enabled ? active ? `当前${label}` : '已就绪' : '已停用';
     const statusClass = enabled ? active ? '' : 'dim' : 'red';
@@ -45,6 +46,7 @@ function releasePage(view, data) {
       <td class="release-notes">${esc(notes || '未填写更新说明')}</td>
       <td><div class="release-actions">
         ${enabled && !active ? `<button class="button secondary small" data-action="activate-release" data-id="${esc(id)}">设为当前${label}</button>` : ''}
+        <button class="button secondary small" data-action="edit-release-notes" data-id="${esc(id)}">编辑说明</button>
         <button class="button ${enabled ? 'danger' : 'secondary'} small" data-action="toggle-release" data-id="${esc(id)}" data-enabled="${!enabled}">${enabled ? '停用' : '启用'}</button>
       </div></td>
     </tr>`;
@@ -52,7 +54,19 @@ function releasePage(view, data) {
   return heading(views[view], '安装包经过私有对象存储上传与 SHA-256 校验，客户端校验签名后下载。')
     + `<p class="note${data.storageConfigured ? '' : ' warning'}">${storageNote}</p>`
     + panel(`Windows x64 · ${label} 发布记录`, table(['版本', '状态', '发布时间', '安装包', '更新说明', '操作'], rows))
-    + `<p class="muted">发布命令：<code>${esc(command)}</code>。同一版本的签名和安装包保持固定；发布新内容需要新的版本号。选择旧记录可恢复当前通道指向，已安装更高版本的客户端会保留其版本。</p>`;
+    + `<p class="muted">发布命令：<code>${esc(command)}</code>。安装包保持固定；更新说明修改后会重新签名清单。选择旧记录可恢复当前通道指向，已安装更高版本的客户端会保留其版本。</p>`;
+}
+function giftsPage(data) {
+  const results = giftUsers.map(user => `<label class="gift-user"><input type="checkbox" data-gift-user="${esc(user.id)}"${selectedGiftUsers.has(user.id) ? ' checked' : ''}><span><strong>${esc(user.nickname)}</strong><small>${esc(user.loginId)} · ${esc(user.email)}</small></span></label>`).join('');
+  const grants = data.grants.map(item => `<tr><td><strong>${esc(item.nickname)}</strong><small>${esc(item.loginId)} · ${esc(item.email)}</small></td><td>${date(item.createdAt)}</td><td><span class="badge ${item.acknowledgedAt ? '' : 'dim'}">${item.acknowledgedAt ? item.choice === 'opened' ? '已拆开' : '已跳过' : '待展示'}</span>${item.acknowledgedAt ? `<small><br>${date(item.acknowledgedAt)}</small>` : ''}</td></tr>`);
+  const searchPanel = `<form id="gift-user-search" class="gift-search"><label>搜索账号<input name="search" maxlength="100" value="${esc(giftSearch)}" placeholder="登录 ID、邮箱或昵称"></label><button class="button secondary">搜索</button></form><div class="gift-user-results">${giftSearch ? results || '<p class="empty">没有匹配账号。</p>' : '<p class="empty">搜索后选择账号。</p>'}</div><div class="form-actions"><span id="gift-selected-count" class="muted">已选择 ${selectedGiftUsers.size} 个账号</span><button type="button" class="button" data-action="send-personal-gifts"${selectedGiftUsers.size ? '' : ' disabled'}>发放给所选账号</button></div>`;
+  return heading('节日礼物', '管理全体发放开关，或搜索账号单独发放。账号完成拆开或跳过后，本次发放即记为已处理。')
+    + `<div class="grid-2">${panel('全体发放', `<div class="panel-body"><form id="gift-broadcast-form"><label class="announcement-enable"><input type="checkbox" name="enabled"${data.broadcastEnabled ? ' checked' : ''}> 向所有已登录账号发放</label><p class="muted">当前默认关闭。每次从关闭切换到开启都会创建一轮新的全体发放。</p><div class="form-actions"><button class="button">保存开关</button></div></form></div>`)}${panel('单独发放', `<div class="panel-body">${searchPanel}</div>`)}</div>`
+    + panel('最近单独发放', table(['账号', '发放时间', '处理状态'], grants));
+}
+function editReleaseNotes(id) {
+  const release = releaseRows.find(row => row.id === id); if (!release) return;
+  modal(`编辑 ${release.version} 更新说明`, `<form id="release-notes-form" data-id="${esc(id)}" data-expected="${esc(release.notes || '')}"><label>客户端更新说明<textarea name="notes" maxlength="12000" rows="12">${esc(release.notes || '')}</textarea></label><p class="muted">保存后服务端会重新签名更新清单，最多 12000 字。</p><div class="form-actions"><button type="button" class="button secondary" data-action="close-modal">取消</button><button class="button">保存更新说明</button></div></form>`);
 }
 function modal(title, content) { $('#modal-content').innerHTML = `<div class="modal-heading"><h2>${esc(title)}</h2><button class="text-button" data-action="close-modal" aria-label="关闭">×</button></div>${content}`; $('#modal').showModal(); }
 function download(name, value) { const url = URL.createObjectURL(new Blob([value], { type: 'text/plain;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -166,6 +180,13 @@ async function renderView(view = currentView, keepPage = false) {
     } else if (view === 'users') {
       const data = await api(`/api/users?limit=25&offset=${offset}&search=${encodeURIComponent(search)}`); userRows = data.users; total = data.total;
       $('#content').innerHTML = heading('账号与权益', '登录 ID、邮箱与显示昵称彼此独立。余额与身份调整会发送邮件通知。', `<form id="search-form" class="toolbar"><input name="search" placeholder="搜索 ID / 邮箱 / 昵称" value="${esc(search)}"><button class="button secondary">搜索</button></form>`) + panel('全部账号', table(['账户', '邮箱', '身份', '预付余额', '状态', '创建时间', '操作'], userRows.map((u) => `<tr><td><strong>${esc(u.nickname)}</strong><small>${esc(u.loginId)}</small></td><td>${esc(u.email)}</td><td><span class="badge">${labels[u.tier]}</span>${u.tierExpiresAt ? `<small><br>${date(u.tierExpiresAt)} 到期</small>` : ''}</td><td>${duration(u.creditSeconds)}${u.tier === 'developer' ? `<small><br>周期已用 ${duration(u.cycleUsedSeconds)}</small>` : ''}</td><td><span class="badge ${u.disabled ? 'red' : u.active ? '' : 'dim'}">${u.disabled ? '已停用' : u.active ? '正在使用' : '离线'}</span></td><td>${date(u.createdAt)}</td><td><button class="button secondary small" data-action="edit-user" data-id="${esc(u.id)}">管理</button></td></tr>`)) + pagination());
+    } else if (view === 'gifts') {
+      const data = await api('/api/gifts');
+      if (giftSearch) {
+        const users = await api(`/api/users?limit=20&offset=0&search=${encodeURIComponent(giftSearch)}`);
+        giftUsers = users.users;
+      } else giftUsers = [];
+      $('#content').innerHTML = giftsPage(data);
     } else if (view === 'diagnostics') {
       const { renderDiagnostics } = await import('/diagnostics.mjs?v=2');
       controller.signal.throwIfAborted();
@@ -258,6 +279,13 @@ document.addEventListener('click', async (event) => {
     if (action === 'prev' && offset > 0) { offset -= 25; await renderView(currentView, true); }
     if (action === 'next' && offset + 25 < total) { offset += 25; await renderView(currentView, true); }
     if (action === 'edit-user') editUser(target.dataset.id);
+    if (action === 'edit-release-notes') editReleaseNotes(target.dataset.id);
+    if (action === 'send-personal-gifts') {
+      if (!selectedGiftUsers.size) return;
+      target.disabled = true;
+      const result = await api('/api/gifts/grants', { method: 'POST', body: { userIds: [...selectedGiftUsers] } });
+      selectedGiftUsers.clear(); toast(`已向 ${result.grants.length} 个账号发放`); await renderView('gifts');
+    }
     if (action === 'new-cdks') newCdks();
     if (action === 'refresh-view') await renderView(currentView, true);
     if (action === 'cdk-batches' && cdkFilters.mode !== 'batches') {
@@ -331,6 +359,15 @@ document.addEventListener('submit', async (event) => {
       const body = { title: data.title, body: data.body, enabled: data.enabled === 'on', startsAt: data.startsAt ? new Date(data.startsAt).getTime() : null, endsAt: data.endsAt ? new Date(data.endsAt).getTime() : null, expectedRevision: Number(form.dataset.revision) };
       await api('/api/announcement', { method: 'PATCH', body }); toast(body.enabled ? '公告已保存并启用' : '公告已保存，客户端保持隐藏'); await renderView('announcement');
     }
+    if (form.id === 'release-notes-form') {
+      await api(`/api/releases/${encodeURIComponent(form.dataset.id)}/notes`, { method: 'PATCH', body: { notes: data.notes, expectedNotes: form.dataset.expected } });
+      $('#modal').close(); toast('更新说明已保存并重新签名'); await renderView(currentView);
+    }
+    if (form.id === 'gift-user-search') { giftSearch = data.search.trim(); await renderView('gifts'); }
+    if (form.id === 'gift-broadcast-form') {
+      await api('/api/gifts/broadcast', { method: 'PATCH', body: { enabled: data.enabled === 'on' } });
+      toast(data.enabled === 'on' ? '全体发放已开启，新一轮发放已创建' : '全体发放已关闭'); await renderView('gifts');
+    }
     if (form.id === 'policy-form') { for (const key in data) data[key] = Number(data[key]); await api('/api/policy', { method: 'PATCH', body: data }); toast('服务器策略已保存，客户端将在下次授权同步读取'); await renderView('policy'); }
     if (form.id === 'user-form') {
       const body = { nickname: data.nickname, tier: data.tier, creditSeconds: Number(data.creditSeconds), disabled: data.disabled === 'true', tierExpiresAt: data.tierExpiresAt ? new Date(data.tierExpiresAt).getTime() : null };
@@ -362,6 +399,13 @@ document.addEventListener('input', (event) => {
   $('#announcement-preview-body').textContent = form.elements.body.value || '填写公告内容后可在此预览。';
 });
 document.addEventListener('change', (event) => {
+  if (event.target.matches('[data-gift-user]')) {
+    const id = event.target.dataset.giftUser;
+    if (event.target.checked) selectedGiftUsers.add(id); else selectedGiftUsers.delete(id);
+    const count = $('#gift-selected-count'); if (count) count.textContent = `已选择 ${selectedGiftUsers.size} 个账号`;
+    const button = document.querySelector('[data-action=send-personal-gifts]'); if (button) button.disabled = !selectedGiftUsers.size;
+    return;
+  }
   if (!event.target.matches('#cdk-form [name=kind]')) return;
   document.querySelectorAll('[data-cdk-kind]').forEach((fieldset) => {
     fieldset.hidden = fieldset.disabled = event.target.value !== 'combo' && fieldset.dataset.cdkKind !== event.target.value;

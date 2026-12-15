@@ -324,6 +324,13 @@ ipcMain.handle("desktop", async (event, action, payload) => {
       notify();
       return result;
     }
+    case 'client-gift-check':
+      if (replayOnly || event.senderFrame !== control.webContents.mainFrame) throw new Error('Please use the main Studio window');
+      if (!accountBridge?.snapshot().user) return { gift: null };
+      return accountBridge.cloudRequest('/v1/client/gifts/pending');
+    case 'client-gift-ack':
+      if (replayOnly || event.senderFrame !== control.webContents.mainFrame || !accountBridge?.snapshot().user) throw new Error('请先登录桌面 Studio');
+      return accountBridge.cloudRequest('/v1/client/gifts/ack', payload, 'POST');
     case "state":
       return state();
     case 'voice':

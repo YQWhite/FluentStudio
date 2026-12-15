@@ -8,7 +8,7 @@ const delivery = path.resolve(root, '..');
 const cloud = path.join(root, 'cloud');
 const pkg = JSON.parse(fs.readFileSync(path.join(cloud, 'package.json'), 'utf8'));
 const lock = JSON.parse(fs.readFileSync(path.join(cloud, 'package-lock.json'), 'utf8'));
-const shared = ['config.mjs', 'crypto.mjs', 'db.mjs', 'entitlements.mjs', 'auth.mjs', 'http.mjs', 'mail.mjs', 'ui-bundle.mjs', 'client-content.mjs', 'release-storage.mjs', 'promo-media.mjs', 'sync.mjs', 'sync-storage.mjs', 'site.mjs', 'signin.mjs', 'email-template.mjs', 'cli.mjs', '.env.example'];
+const shared = ['config.mjs', 'crypto.mjs', 'db.mjs', 'entitlements.mjs', 'auth.mjs', 'http.mjs', 'mail.mjs', 'ui-bundle.mjs', 'client-content.mjs', 'client-gifts.mjs', 'release-storage.mjs', 'promo-media.mjs', 'sync.mjs', 'sync-storage.mjs', 'site.mjs', 'signin.mjs', 'email-template.mjs', 'cli.mjs', '.env.example'];
 for (const item of [
   { folder: '后端API', name: 'fluentstudio-api', entry: 'api.mjs', files: ['api.mjs', 'workspaces.mjs', 'replay-network.mjs'], service: 'fluentstudio-api.service', proxy: 'nginx-api.conf' },
   { folder: '管理员后台', name: 'fluentstudio-admin', entry: 'admin.mjs', files: ['admin.mjs', 'admin-auth.mjs'], service: 'fluentstudio-admin.service', proxy: 'nginx-admin.conf' },

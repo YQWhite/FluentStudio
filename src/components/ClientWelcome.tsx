@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Gift, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react';
 import type { DesktopState } from '../types';
+import type { AccountState } from '../state/account';
 import { updateClientAppearance, useClientAppearance } from '../client-appearance';
 import { activeModal, useModalSlot } from '../state/modal-queue';
 import '../styles/client-welcome.css';
@@ -9,19 +10,42 @@ import '../styles/client-welcome.css';
 const musicUrl = 'https://fluentapi.shamirocloud.cn/v1/client/broadcast-assets/christmas-gift-2026';
 type Stage = 'appearance' | 'gift' | 'opening' | 'card' | 'complete';
 
-export default function ClientWelcome({ desktop }: { desktop: DesktopState }) {
+export default function ClientWelcome({ desktop, account }: { desktop: DesktopState; account: AccountState | null }) {
   const appearance = useClientAppearance();
   const [localStage, setLocalStage] = useState<Stage | null>(null);
+  const [serverGift, setServerGift] = useState<{ giftId: string; type: 'personal' | 'broadcast' } | null>(null);
   const [mode, setMode] = useState(appearance.mode);
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'playing' | 'ended' | 'error'>('idle');
   const [muted, setMuted] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
-  const opened = useRef(false), alive = useRef(true);
-  const stage = localStage || desktop.clientWelcome?.stage || 'complete';
+  const opened = useRef(false), alive = useRef(true), handledGifts = useRef(new Set<string>());
+  const baseStage = desktop.clientWelcome?.stage || 'complete';
+  const stage = localStage && localStage !== 'complete' ? localStage
+    : !localStage && baseStage === 'appearance' ? 'appearance'
+      : serverGift && !handledGifts.current.has(serverGift.giftId) ? 'gift'
+        : localStage || 'complete';
   const active = !!window.desktop && !!desktop.clientWelcome && stage !== 'complete';
   const visible = useModalSlot('client-welcome', active, -10);
   const shell = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const userId = account?.user?.id;
+    if (!userId || !window.desktop) { setServerGift(null); return; }
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const result = await window.desktop!.invoke('client-gift-check') as { gift?: { giftId: string; type: 'personal' | 'broadcast' } | null };
+        if (!cancelled) setServerGift(current => {
+          const next = result?.gift || null;
+          return current?.giftId === next?.giftId && current?.type === next?.type ? current : next;
+        });
+      } catch {}
+    };
+    void check();
+    const timer = window.setInterval(() => { if (!serverGift) void check(); }, 60000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [account?.user?.id, serverGift]);
 
   useEffect(() => {
     if (desktop.clientWelcome?.stage === 'gift' && !localStage) {
@@ -66,13 +90,19 @@ export default function ClientWelcome({ desktop }: { desktop: DesktopState }) {
     try {
       await window.desktop!.invoke('client-welcome-decide', { action: 'choose-mode', mode });
       updateClientAppearance({ theme: 'default', mode });
-      setLocalStage('gift');
+      setLocalStage(serverGift ? 'gift' : 'complete');
     } catch { setError('无法保存选择，请重试'); }
     finally { setBusy(false); }
   }
   function playGift() {
     if (busy || opened.current) return;
     opened.current = true; setBusy(true); setError(''); setAudioStatus('loading');
+    if (serverGift) {
+      handledGifts.current.add(serverGift.giftId);
+      void window.desktop!.invoke('client-gift-ack', { giftId: serverGift.giftId, choice: 'opened' }).then(() => {
+        setServerGift(current => current?.giftId === serverGift.giftId ? null : current);
+      }).catch(() => {});
+    }
     const player = new Audio(musicUrl);
     audio.current = player;
     player.volume = 0.32; player.loop = false;
@@ -95,6 +125,11 @@ export default function ClientWelcome({ desktop }: { desktop: DesktopState }) {
     if (busy) return;
     setBusy(true); setError('');
     try {
+      if (serverGift) {
+        await window.desktop!.invoke('client-gift-ack', { giftId: serverGift.giftId, choice: 'skipped' });
+        handledGifts.current.add(serverGift.giftId);
+        setServerGift(current => current?.giftId === serverGift.giftId ? null : current);
+      }
       await window.desktop!.invoke('client-welcome-decide', { action: 'skip-gift', mode });
       setLocalStage('complete');
     } catch { setError('无法保存选择，请重试'); }

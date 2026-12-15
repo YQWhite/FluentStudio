@@ -90,6 +90,22 @@ export function setReleaseEnabled(db, id, enabled, actor, now = Date.now()) {
     return { ok: true };
   });
 }
+export function updateReleaseNotes(db, cfg, id, input, actor, now = Date.now()) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['notes', 'expectedNotes'].includes(key)) ||
+      typeof input.expectedNotes !== 'string') throw bad('更新说明字段无效');
+  const notes = string(input.notes, 12000, '更新说明');
+  return tx(db, () => {
+    const row = db.prepare('SELECT * FROM app_releases WHERE id=?').get(String(id || ''));
+    if (!row) throw bad('发布记录不存在', 404);
+    const previous = JSON.parse(row.payload);
+    if (input.expectedNotes !== previous.notes) throw bad('更新说明已被其他管理会话修改，请刷新后重试', 409);
+    const payload = { ...previous, notes };
+    const signature = signClientPayload(cfg, payload).signature;
+    db.prepare('UPDATE app_releases SET payload=?,signature=? WHERE id=?').run(JSON.stringify(payload), signature, row.id);
+    audit(db, actor, 'release.notes.update', row.id, { version: row.version, notesLength: notes.length }, null, now);
+    return { id: row.id, version: row.version, notes, signature };
+  });
+}
 // 兼容独立 ZIP 和内嵌 ZIP 的安装程序。流式计算整包摘要时同时校验安装程序中的 ZIP。
 async function inspectReleasePackage(filename) {
   const info = fs.statSync(filename);
@@ -306,10 +322,11 @@ export function publicClientContentRoutes(app, { db, cfg, storage }) {
     } finally { res.removeListener('close', abort); }
   });
 }
-export function adminClientContentRoutes(app, { db, storage }) {
+export function adminClientContentRoutes(app, { db, cfg, storage }) {
   app.get('/api/releases', (req, res) => res.json({ storageConfigured: !!storage?.configured, releases: releaseList(db, req.query.channel) }));
   app.post('/api/releases/:id/activate', (req, res) => res.json(setActiveRelease(db, req.params.id, req.admin.id)));
   app.patch('/api/releases/:id', (req, res) => res.json(setReleaseEnabled(db, req.params.id, req.body.enabled, req.admin.id)));
+  app.patch('/api/releases/:id/notes', (req, res) => res.json(updateReleaseNotes(db, cfg, req.params.id, req.body, req.admin.id)));
   app.get('/api/announcement', (_req, res) => res.json(announcementStatus(db)));
   app.patch('/api/announcement', (req, res) => res.json(updateAnnouncement(db, req.body, req.admin.id)));
 }

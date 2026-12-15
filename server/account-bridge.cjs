@@ -549,7 +549,7 @@ function createAccountBridge({ config, dataDir, bootstrapDir, safeStorage, local
     readLanUiAsset(filename) { return lanUi.get(filename); },
     cloudRequest(route, body, method = body === undefined ? 'GET' : 'POST', signal) {
       if (!token || !account.user) throw new CloudError('请先登录', 401);
-      if (!/^\/v1\/(?:sync\/|workspace(?:\/|$))/.test(route)) throw new CloudError('未知同步接口', 400);
+      if (!/^\/v1\/(?:sync\/|workspace(?:\/|$)|client\/gifts(?:\/|$))/.test(route)) throw new CloudError('未知同步接口', 400);
       return request(route, body, method, {}, signal, 120000);
     },
     uploadDiagnostics(data, signal) {

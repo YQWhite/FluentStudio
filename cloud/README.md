@@ -98,6 +98,10 @@ node cli.mjs publish-release /opt/fluentstudio/incoming/FluentStudio-2.5.1-LTS-w
 
 「客户端公告」默认隐藏，不会自动启用。管理员填写纯文字标题（最多 120 字）和正文（最多 12000 字），可设置显示时间段，保存启用后通过 `GET /v1/client/announcement` 返回签名公告。无启用公告、未到开始时间或已到结束时间时返回 204。撤下公告后客户端收起公告区域。每次保存增加修订号，并通过 `expectedRevision` 防止多个管理会话互相覆盖；后台修改均需要现有管理员登录、来源和 CSRF 校验，并写入审计。
 
+版本发布列表允许修改现有版本的更新说明。后台用旧说明作并发检查，保存后重新签署发布清单；版本号、安装包对象与 SHA-256 保持原值，已安装客户端在下一次更新检查时读取新说明。
+
+后台「节日礼物」页的全体发放开关首次创建时为关闭。管理员也可搜索账号并单独发放；每次单独发放生成独立记录，即使账号处理过之前的礼物也会再次出现。客户端已登录后读取 `/v1/client/gifts/pending`，拆开或跳过时向 `/v1/client/gifts/ack` 确认本次记录。仅管理员 API 可以修改开关或发放账号，相关写入会进入审计日志。
+
 `node cli.mjs s3-check` 仅在 `_fluentstudio_checks/` 随机对象上执行上传、读取校验及删除，不修改任何已有发布对象。升级服务器可使用 `deploy/upgrade-cloud.sh 源码.tar.gz`；脚本先保护备份 SQLite、一致性数据、环境与密钥，再更新依赖并重启两个独立服务，不重置管理员或账号。
 
 S3 实现参考：[AWS SDK v3 S3 示例](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/javascript_s3_code_examples.html)、[分片上传库](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/Package/-aws-sdk-lib-storage/)。

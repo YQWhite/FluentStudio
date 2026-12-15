@@ -14,7 +14,7 @@ import { createApi } from '../api.mjs';
 import { createAdmin } from '../admin.mjs';
 import { sha256, keyedHash } from '../crypto.mjs';
 import { publishUi } from '../ui-bundle.mjs';
-import { initClientContent, publishRelease, latestRelease, setActiveRelease, setReleaseEnabled, releaseList, announcementStatus, updateAnnouncement, activeAnnouncement } from '../client-content.mjs';
+import { initClientContent, publishRelease, latestRelease, setActiveRelease, setReleaseEnabled, releaseList, updateReleaseNotes, announcementStatus, updateAnnouncement, activeAnnouncement } from '../client-content.mjs';
 
 function fixture(t) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-client-content-'));
@@ -103,6 +103,21 @@ test('release is visible only after upload/readback verification and immutable p
   await assert.rejects(() => publishRelease({ db, cfg, filename, version: '2.5.0', notes: 'cannot mutate', storage }), /不可覆盖/);
   assert.equal(storage.calls.length, 2);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM audit WHERE action=?').get('release.publish').n, 1);
+});
+
+test('release update notes can be revised with a fresh client signature while preserving the package', async (t) => {
+  const { cfg, db, dataDir } = fixture(t), storage = fakeStorage();
+  const version = '2.5.0', filename = path.join(dataDir, 'notes-setup.exe');
+  makeInstaller(filename); publishFixtureUi(cfg, version);
+  const published = await publishRelease({ db, cfg, filename, version, notes: '初版说明', storage });
+  const original = db.prepare('SELECT sha256,object_key FROM app_releases WHERE id=?').get(published.id);
+  const updated = updateReleaseNotes(db, cfg, published.id, { notes: '修订后的说明', expectedNotes: '初版说明' }, 'admin', 1777777777778);
+  assert.equal(updated.notes, '修订后的说明');
+  assert.equal(latestRelease(db).payload.notes, '修订后的说明');
+  assert.equal(validSignature(cfg, latestRelease(db)), true);
+  assert.deepEqual(db.prepare('SELECT sha256,object_key FROM app_releases WHERE id=?').get(published.id), original);
+  assert.throws(() => updateReleaseNotes(db, cfg, published.id, { notes: '过期内容', expectedNotes: '初版说明' }, 'admin'), { status: 409 });
+  assert.throws(() => updateReleaseNotes(db, cfg, published.id, { notes: 'x'.repeat(12001), expectedNotes: '修订后的说明' }, 'admin'));
 });
 test('signed release selects a matching delta only for explicitly pinned clients; the website always gets Setup.exe', async t => {
   const { cfg, db, dataDir } = fixture(t), storage = fakeStorage();
@@ -388,6 +403,7 @@ test('announcement and release management require administrator session, same or
   const { cfg, db, dataDir } = fixture(t), storage = fakeStorage();
   const service = createAdmin({ db, config: cfg, releaseStorage: storage }); t.after(() => service.close()); const call = await serve(service.app, t);
   assert.equal((await call('/api/announcement')).response.status, 401); assert.equal((await call('/api/releases')).response.status, 401);
+  assert.equal((await call('/api/gifts')).response.status, 401);
   assert.equal((await call('/api/releases?channel=replay')).response.status, 401);
   const token = crypto.randomBytes(32).toString('base64url'), csrf = keyedHash(cfg.key, `admin-csrf:${token}`), adminId = 'test-admin';
   db.prepare('INSERT INTO admins(id,email,password_hash,totp_secret,created_at) VALUES (?,?,?,?,?)').run(adminId, 'admin@example.test', 'not-used', 'encrypted-test-secret', Date.now());
@@ -396,6 +412,16 @@ test('announcement and release management require administrator session, same or
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, 'X-CSRF-Token': 'bad' }, 'PATCH')).response.status, 403);
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, Origin: 'https://evil.test' }, 'PATCH')).response.status, 403);
   const saved = await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, headers, 'PATCH'); assert.equal(saved.response.status, 200); assert.equal(saved.data.enabled, false);
+  const giftState = await call('/api/gifts', undefined, headers);
+  assert.equal(giftState.data.broadcastEnabled, false);
+  assert.equal((await call('/api/gifts/broadcast', { enabled: true }, { ...headers, 'X-CSRF-Token': 'bad' }, 'PATCH')).response.status, 403);
+  assert.equal((await call('/api/gifts/broadcast', { enabled: true }, headers, 'PATCH')).data.broadcastEnabled, true);
+  db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES (?,?,?,?,?,?,?,?)')
+    .run('gift-user', 'gift-player', 'gift@example.test', '礼物测试账号', 'hash', 1000, 1000, 1000);
+  const grant = await call('/api/gifts/grants', { userIds: ['gift-user'] }, headers);
+  assert.equal(grant.response.status, 200);
+  assert.equal(grant.data.grants.length, 1);
+  assert.equal((await call('/api/gifts', undefined, headers)).data.grants[0].userId, 'gift-user');
   const version = '2.5.1', filename = path.join(dataDir, 'setup.exe');
   makeInstaller(filename); publishFixtureUi(cfg, version);
   const lts = await publishRelease({ db, cfg, filename, version, storage });
@@ -403,6 +429,10 @@ test('announcement and release management require administrator session, same or
   const releases = await call('/api/releases', undefined, headers);
   assert.equal(releases.response.status, 200);
   assert.deepEqual(releases.data, { storageConfigured: true, releases: [{ id: lts.id, ...lts.payload, enabled: true, active: true }] });
+  const editedNotes = await call(`/api/releases/${lts.id}/notes`, { notes: '后台修订后的说明', expectedNotes: lts.payload.notes }, headers, 'PATCH');
+  assert.equal(editedNotes.response.status, 200);
+  assert.equal(latestRelease(db).payload.notes, '后台修订后的说明');
+  assert.equal(validSignature(cfg, latestRelease(db)), true);
   const replayList = await call('/api/releases?channel=replay', undefined, headers);
   assert.deepEqual(replayList.data, { storageConfigured: true, releases: [{ id: replay.id, ...replay.payload, enabled: true, active: false }] });
   assert.equal(replayList.data.releases[0].updatePolicy, 'silent');
@@ -411,6 +441,7 @@ test('announcement and release management require administrator session, same or
   assert.equal(latestRelease(db, { channel: 'replay' }).signature, replay.signature);
   assert.equal((await call(`/api/releases/${replay.id}`, { enabled: false }, headers, 'PATCH')).response.status, 200);
   assert.equal(latestRelease(db, { channel: 'replay' }), null);
-  assert.equal(latestRelease(db).signature, lts.signature);
+  assert.equal(latestRelease(db).payload.notes, '后台修订后的说明');
+  assert.equal(validSignature(cfg, latestRelease(db)), true);
   assert.equal((await call('/api/releases/unknown/activate', {}, headers)).response.status, 404);
 });
