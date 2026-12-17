@@ -1,0 +1,7 @@
+--check OK | <isolated-source>
+Applied. Select YuziCup × FluentStudio · Dual 112/192 in the source build.
+--verify OK | <isolated-source>
+OK | duplicate refused, stock -> dual -> stock, real predictor on the included snapshot
+Restored original source. No account preferences were changed.
+--check OK | <isolated-source>
+OK | byte-identical restoration

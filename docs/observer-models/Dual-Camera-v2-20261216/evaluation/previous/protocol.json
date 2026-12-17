@@ -1,0 +1,71 @@
+{
+  "architecture": "Independent frozen ExtraTrees and fine-tuned Fluent Transformer. Shallow supervised stackers calibrate each horizon. Preserve original selection modes.",
+  "revision": "331935ab45f57b4a7918df215b202f2c19d64763",
+  "models": {
+    "forestGz": "2b40c889fe7b5bbb58568772c9acd0f92ab3841d5614a6791576679752cbe04e",
+    "tuned": "05ffc9ba6a3e795e69b1509222f889d7dd7847ab3debe1a613aabd95259c7d7f",
+    "original": "936d9650a13a3ee4ebed335a28c418b144f4c0adc3ef50181025cdbf97710ecc"
+  },
+  "predictor": "bdfdc6282a466914fe245b885442b45d603e673d70ccffa3700ac46cb8dd4d0a",
+  "cache": {
+    "demo02": "d069b15e0c19cef7b648d156c340946a90b038c8b6c409ec2657c8d83c1eb59b",
+    "demo04": "fec90bf7549ba2b5fe170a25f4a00f5a9c297dcb067816671a5950409ad0e23b",
+    "demo05": "b7b0781e9640c20eaa0e1c375aa23cfc60c9d435f4697856fdc4500cc9667bcb",
+    "demo07": "ae90d73eac800009d52d6c4ac7a3be8b8bd04a4ac37f1647939dec39fd840965",
+    "demo08": "c8e9b865a0785fcc3221f829a79d05cbef76dbb14c577637dd9a4d774a9291d5",
+    "demo09": "1aefe55830c89c129b07da3dd10672426bf1b24191b25805803ea91dec9398c6",
+    "demo10": "6527e977d24a9846c2f5e484522c26e662d57a208443a9cbba040313214d405d",
+    "demo11": "8b1e294849ef3b0b830d7aff6882a4813c86ec5730ce9c53b2191aa24a55f5e5",
+    "demo12": "7cd5ca77ef45536bc22befca606cf5378ab5a8fc09763231ea60b65630d2d15f",
+    "demo13": "90bcb0a6968a47f3c0d95bcdc44fe853ae216bc4c14670522000b46cfecbcca7",
+    "demo14": "2d6481a5822e31fc8d4fb9f1da91642ad0357e1d76196b5277275651ca79dbd2",
+    "demo15": "7e8497642e6d38cd102532047ac7d725642fdeed55f54fb269d1c445b166fd2b",
+    "demo16": "5c5e0e5dfebc50344ce72d75520e02408878e2cfb0d6edd05b0239e2ad08aa6f",
+    "demo18": "172950c7321e110c9874b31ec49c5ff3cb54876cd9c8f37c8dfa213f3bb83695",
+    "demo06": "caee5b31929bee9be99da87c212408057390d68a7fa53dc0f36fd1630b2c870c",
+    "demo01": "2e138b0936a9fd51a6ca0373fa942e50c33ba9ab303d5bfb8b302bbf47058033",
+    "demo03": "c2beed6a063753adfdf7f9c1d6a3cf44c0569a92f59f55776ffdc7df4dbdcce0",
+    "demo17": "cfadfc1d5085ff1e50282a54ec14592ad26b66169bf71c4e201cf7306a2642f4",
+    "demo19": "7254a6e01bcc41252478f932d0eb39ea1b7b24e8cf7d1e69a97594dd175a3890",
+    "demo20": "11332de0c59697f92bf6097f75735dc53e2d7800a9cb3d8231724f3f778f7676",
+    "demo21": "b14a97aed0c63ad9c287f1ef7859628ad997ce30b0ccd61d19c4c8576af1d086",
+    "demo22": "84ce2d54b6b04427ef5d078918d502c9488c11c5239cb9926f9dd429f30516bd"
+  },
+  "split": {
+    "train": [
+      "demo02",
+      "demo04",
+      "demo05",
+      "demo07",
+      "demo08",
+      "demo09",
+      "demo10",
+      "demo11",
+      "demo12",
+      "demo13",
+      "demo14",
+      "demo15",
+      "demo16",
+      "demo18"
+    ],
+    "validation": [
+      "demo06"
+    ],
+    "test": [
+      "demo01",
+      "demo03",
+      "demo17",
+      "demo19",
+      "demo20",
+      "demo21",
+      "demo22"
+    ]
+  },
+  "players": 92,
+  "playerOverlap": 0,
+  "fit": "14 train only. 1 validation recording for selecting complexity by equal weights of relative cross entropy per horizon on uniformly sampled frames, tie favors smaller. No use of evaluation labels to train or tune.",
+  "periodic": "Every 64 ticks in valid live rounds with complete 192-tick lookahead. 128-tick subset for old event test. Input uses t, t-8 and recent events in [max(round start,t-102),t].",
+  "primary": "Top-1 on all original test frames containing a valid opponent kill. Ties by slot order. Secondary: Top-2, AP and ROC AUC. Compare identical candidates on previously defined 112 and 192 tick tests, plus all living slots sampled every 64 ticks. Score probabilities on uniform frames only.",
+  "baselines": "Original, tuned, archived forest (eligible only). Report original and tuned raw as well as per-task Platt scaling on uniform train, tested with identical masks.",
+  "notes": "Pre-existing test recordings reused for comparability. 7 demos are held out of new fitting. No claim of unseen match identities for the archived forest."
+}

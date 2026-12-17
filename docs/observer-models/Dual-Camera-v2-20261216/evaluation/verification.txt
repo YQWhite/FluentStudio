@@ -1,0 +1,21 @@
+Locked files match. Three prior camera paths match on all 111218 frames. Live slot comparisons: 856096
+original 456 killer, 331 one second earlier, 324 uninterrupted second, 38 short shots, median completed shot ms 5875.0
+tuned 446 killer, 344 one second earlier, 341 uninterrupted second, 29 short shots, median completed shot ms 5875.0
+dual 454 killer, 342 one second earlier, 338 uninterrupted second, 22 short shots, median completed shot ms 6500.0
+adaptive 587 killer, 407 one second earlier, 382 uninterrupted second, 0 short shots, median completed shot ms 6125.0
+original  killer     +10.82 pp [+8.51, +14.25], better on 7/7 recordings
+original  either     +13.54 pp [+11.23, +16.81], better on 7/7 recordings
+original  early       +6.28 pp [+3.18, +11.21], better on 7/7 recordings
+original  stay        +4.79 pp [+1.83, +9.30], better on 7/7 recordings
+original  stay1500    +0.99 pp [-0.53, +3.39], better on 4/7 recordings
+tuned     killer     +11.64 pp [+10.20, +13.56], better on 7/7 recordings
+tuned     either     +14.20 pp [+12.01, +16.77], better on 7/7 recordings
+tuned     early       +5.20 pp [+2.35, +9.26], better on 6/7 recordings
+tuned     stay        +3.39 pp [+0.81, +7.11], better on 6/7 recordings
+tuned     stay1500    -0.41 pp [-3.28, +2.93], better on 3/7 recordings
+dual      killer     +10.98 pp [+9.91, +12.53], better on 7/7 recordings
+dual      either     +13.79 pp [+11.16, +16.83], better on 7/7 recordings
+dual      early       +5.37 pp [+2.74, +9.53], better on 7/7 recordings
+dual      stay        +3.63 pp [+1.39, +7.04], better on 6/7 recordings
+dual      stay1500    -0.33 pp [-2.39, +2.72], better on 3/7 recordings
+OK

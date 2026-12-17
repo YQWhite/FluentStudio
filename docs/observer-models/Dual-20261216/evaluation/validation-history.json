@@ -1,0 +1,582 @@
+[
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 10,
+    "validationLogLoss": 0.21077683707774994
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 20,
+    "validationLogLoss": 0.1982174314166388
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 30,
+    "validationLogLoss": 0.1927691408698589
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 40,
+    "validationLogLoss": 0.18981227121839858
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 50,
+    "validationLogLoss": 0.1879122184522086
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 60,
+    "validationLogLoss": 0.18663217394096895
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 70,
+    "validationLogLoss": 0.18564438524628213
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 80,
+    "validationLogLoss": 0.18502390345590958
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 90,
+    "validationLogLoss": 0.1843675112259882
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 100,
+    "validationLogLoss": 0.1839784143136882
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 110,
+    "validationLogLoss": 0.18359021558714494
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 120,
+    "validationLogLoss": 0.1833409208623595
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 130,
+    "validationLogLoss": 0.1831040298904585
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 140,
+    "validationLogLoss": 0.18291665579512786
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 150,
+    "validationLogLoss": 0.18280125538062325
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 160,
+    "validationLogLoss": 0.18264137988257045
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 170,
+    "validationLogLoss": 0.1825439833682993
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 180,
+    "validationLogLoss": 0.1824397257650119
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 190,
+    "validationLogLoss": 0.1822651899106841
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 200,
+    "validationLogLoss": 0.18222158723566545
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 210,
+    "validationLogLoss": 0.18206993863244406
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 220,
+    "validationLogLoss": 0.18205861558050956
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 230,
+    "validationLogLoss": 0.18197569966116794
+  },
+  {
+    "target": "engagement",
+    "leaves": 9,
+    "iteration": 240,
+    "validationLogLoss": 0.18181717137107312,
+    "fluentSplits": 94,
+    "forestSplits": 75
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 10,
+    "validationLogLoss": 0.2080619815777257
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 20,
+    "validationLogLoss": 0.19575913683981555
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 30,
+    "validationLogLoss": 0.19032150761598327
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 40,
+    "validationLogLoss": 0.18771543744039268
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 50,
+    "validationLogLoss": 0.18610086530184966
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 60,
+    "validationLogLoss": 0.1850294855653119
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 70,
+    "validationLogLoss": 0.18428530579266916
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 80,
+    "validationLogLoss": 0.18374415869343463
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 90,
+    "validationLogLoss": 0.18328278105164889
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 100,
+    "validationLogLoss": 0.18286567709260274
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 110,
+    "validationLogLoss": 0.18268302175763804
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 120,
+    "validationLogLoss": 0.18257869827009962
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 130,
+    "validationLogLoss": 0.1824172891992187
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 140,
+    "validationLogLoss": 0.18228312146230866
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 150,
+    "validationLogLoss": 0.18218093650134495
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 160,
+    "validationLogLoss": 0.18208900219677712
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 170,
+    "validationLogLoss": 0.1820402901133202
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 180,
+    "validationLogLoss": 0.18195832623145083
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 190,
+    "validationLogLoss": 0.18210034003576872
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 200,
+    "validationLogLoss": 0.18202723007468916
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 210,
+    "validationLogLoss": 0.18202960773769025
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 220,
+    "validationLogLoss": 0.18202393023986296
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 230,
+    "validationLogLoss": 0.1819948202621467
+  },
+  {
+    "target": "engagement",
+    "leaves": 17,
+    "iteration": 240,
+    "validationLogLoss": 0.18187499991754796
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 10,
+    "validationLogLoss": 0.07148943049627804
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 20,
+    "validationLogLoss": 0.06682037992101744
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 30,
+    "validationLogLoss": 0.06497917411469642
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 40,
+    "validationLogLoss": 0.06404484160231223
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 50,
+    "validationLogLoss": 0.0636355949767655
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 60,
+    "validationLogLoss": 0.06342231863338459
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 70,
+    "validationLogLoss": 0.06325781100891817
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 80,
+    "validationLogLoss": 0.06310182430843261
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 90,
+    "validationLogLoss": 0.06300796053514122
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 100,
+    "validationLogLoss": 0.06291652303298115
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 110,
+    "validationLogLoss": 0.06278343926046982
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 120,
+    "validationLogLoss": 0.06265399697480271
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 130,
+    "validationLogLoss": 0.06260484956205267
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 140,
+    "validationLogLoss": 0.06254782659874747
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 150,
+    "validationLogLoss": 0.062483551164837656
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 160,
+    "validationLogLoss": 0.06244590987288418
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 170,
+    "validationLogLoss": 0.0624582326761402
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 180,
+    "validationLogLoss": 0.06243323722876979
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 190,
+    "validationLogLoss": 0.062376689902968595
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 200,
+    "validationLogLoss": 0.062338528666222554
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 210,
+    "validationLogLoss": 0.06234148201209109
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 220,
+    "validationLogLoss": 0.062274685178990194
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 230,
+    "validationLogLoss": 0.062250103196531126
+  },
+  {
+    "target": "kill",
+    "leaves": 9,
+    "iteration": 240,
+    "validationLogLoss": 0.06223683762810019
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 10,
+    "validationLogLoss": 0.0708635337975823
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 20,
+    "validationLogLoss": 0.06597446833991266
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 30,
+    "validationLogLoss": 0.06416726803457126
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 40,
+    "validationLogLoss": 0.0632465371404026
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 50,
+    "validationLogLoss": 0.06292395887052857
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 60,
+    "validationLogLoss": 0.06264794296425501
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 70,
+    "validationLogLoss": 0.062457867077140475
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 80,
+    "validationLogLoss": 0.06227469451613706
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 90,
+    "validationLogLoss": 0.06221756335277584
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 100,
+    "validationLogLoss": 0.06220210626047509
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 110,
+    "validationLogLoss": 0.06207531324814411
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 120,
+    "validationLogLoss": 0.06207017469969051
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 130,
+    "validationLogLoss": 0.06211175590776846
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 140,
+    "validationLogLoss": 0.06210491141342179
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 150,
+    "validationLogLoss": 0.06212739133961109
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 160,
+    "validationLogLoss": 0.06205036626991212
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 170,
+    "validationLogLoss": 0.0619849376129628
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 180,
+    "validationLogLoss": 0.06198058414810486
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 190,
+    "validationLogLoss": 0.061893873858354445,
+    "fluentSplits": 210,
+    "forestSplits": 102
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 200,
+    "validationLogLoss": 0.06196606934316777
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 210,
+    "validationLogLoss": 0.06197287790462467
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 220,
+    "validationLogLoss": 0.062119502891089376
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 230,
+    "validationLogLoss": 0.06210106049843354
+  },
+  {
+    "target": "kill",
+    "leaves": 17,
+    "iteration": 240,
+    "validationLogLoss": 0.062101799158622406
+  }
+]

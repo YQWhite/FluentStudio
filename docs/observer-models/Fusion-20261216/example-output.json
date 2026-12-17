@@ -1,0 +1,72 @@
+[
+  {
+    "slot": 1,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.71843740396498,
+    "pKill": 0.43888213591292374
+  },
+  {
+    "slot": 2,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.2687001876566735,
+    "pKill": 0.09551823870170335
+  },
+  {
+    "slot": 3,
+    "alive": true,
+    "legacyAvailable": false,
+    "pEngage": 0.004087873731136834,
+    "pKill": 0.00007059772619783047
+  },
+  {
+    "slot": 4,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.15909900852100997,
+    "pKill": 0.020326527424578678
+  },
+  {
+    "slot": 5,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.08676712874108083,
+    "pKill": 0.009901357782884757
+  },
+  {
+    "slot": 6,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.23482917022553362,
+    "pKill": 0.04480499960674398
+  },
+  {
+    "slot": 7,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.5852421949198038,
+    "pKill": 0.2289210998459175
+  },
+  {
+    "slot": 8,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.0919548464469994,
+    "pKill": 0.011929362704069255
+  },
+  {
+    "slot": 9,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.25032905889594087,
+    "pKill": 0.040410315407233645
+  },
+  {
+    "slot": 10,
+    "alive": true,
+    "legacyAvailable": true,
+    "pEngage": 0.31113079348778067,
+    "pKill": 0.05641421593908502
+  }
+]

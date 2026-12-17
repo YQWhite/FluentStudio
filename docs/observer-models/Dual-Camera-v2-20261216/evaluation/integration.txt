@@ -1,0 +1,15 @@
+--check OK | original, use --apply
+Applied. Select YuziCup × FluentStudio · Dual 112/192 in the source build.
+--verify OK | V2
+OK | original -> V2 -> V1 -> tuned -> original
+Restored original source.
+--check OK | original, use --apply
+Applied. Select YuziCup × FluentStudio · Dual 112/192 in the source build.
+--check OK | V1, use --upgrade
+Applied. Select YuziCup × FluentStudio · Dual 112/192 in the source build.
+--verify OK | V2
+OK | original -> V2 -> V1 -> tuned -> original
+Restored V1.
+--verify OK | <isolated-source>
+Restored original source. No account preferences were changed.
+OK | original restored byte-for-byte

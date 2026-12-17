@@ -1,0 +1,16 @@
+✔ Frozen checkpoint, runtime, source predictor and fit procedure (29.8529ms)
+✔ Native configuration accepts checkpoint after removing local metadata (206.9014ms)
+✔ Both frozen experts reproduce the independent sample per slot (102.0791ms)
+✔ Camera decisions expose details only for the matching slot (214.6505ms)
+✔ Disabled dual branch matches upstream tuned decisions over 24 evaluations (231.1013ms)
+✔ Pause, end, invalid identity and incomplete telemetry revert to the tuned branch (112.0631ms)
+✔ Future events have no effect and crossing a round clears prior events (277.5975ms)
+✔ Reject altered trees before scoring with fallback for a valid transformer (155.9824ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1451.7954

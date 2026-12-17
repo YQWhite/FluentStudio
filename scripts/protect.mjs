@@ -31,6 +31,7 @@ const observerFiles = [
   "data/datasets/default_pro_dataset.json",
   "models/checkpoints/fluent_kill_transformer.json",
   "models/checkpoints/fluent_kill_transformer.pt",
+  "models/checkpoints/yuzi_dual_112_192.json",
 ];
 // 主客户端从独立资源目录加载观战数据和原生解析器。打包前确认清单中的必需文件可读。
 function observerResources() {

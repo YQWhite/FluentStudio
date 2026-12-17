@@ -1,0 +1,6 @@
+Fluent Studio 2.11.9 更新
+
+- 合入 CamPacks 80 自动第三人称运镜预设与导播测试。
+- 新增 YuziCup 双模型 112/192 推理模型，并支持在导播模型列表切换。
+- 启用 Dual Camera V2 自适应自动切镜策略。
+- 保留独立 Fusion、Dual V1 与 Dual Camera V2 评测和复现资料。

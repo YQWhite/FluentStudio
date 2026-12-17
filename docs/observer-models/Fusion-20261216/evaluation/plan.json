@@ -1,0 +1,46 @@
+{
+  "splits": {
+    "train": [
+      "demo02",
+      "demo04",
+      "demo05",
+      "demo07",
+      "demo08",
+      "demo09",
+      "demo10",
+      "demo11",
+      "demo12",
+      "demo13",
+      "demo14",
+      "demo15",
+      "demo16",
+      "demo18"
+    ],
+    "validation": [
+      "demo06"
+    ],
+    "test": [
+      "demo01",
+      "demo03",
+      "demo17",
+      "demo19",
+      "demo20",
+      "demo21",
+      "demo22"
+    ]
+  },
+  "uniquePlayers": 92,
+  "playerOverlap": 0,
+  "modelHashes": {
+    "forestGz": "2b40c889fe7b5bbb58568772c9acd0f92ab3841d5614a6791576679752cbe04e",
+    "tuned": "05ffc9ba6a3e795e69b1509222f889d7dd7847ab3debe1a613aabd95259c7d7f",
+    "original": "936d9650a13a3ee4ebed335a28c418b144f4c0adc3ef50181025cdbf97710ecc"
+  },
+  "fluentCommit": "331935ab45f57b4a7918df215b202f2c19d64763",
+  "sampling": "Uniform 64 tick (complete 192 tick label window), every other step at 128 ticks for the original event benchmark, plus original native 112-tick kill benchmark frames. Never use future events for input.",
+  "fit": "Freeze both experts. Joint two-head MLP on periodic rows, optional listwise loss on native kill groups. Validation-only selection by sum of per-head normalized log loss on periodic rows. Compare to direct scores and separately calibrated baselines. No tuning on test.",
+  "targets": [
+    "engagement in (t,t+192]",
+    "opposing team kill in (t,t+112]"
+  ]
+}

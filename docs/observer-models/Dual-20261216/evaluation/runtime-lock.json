@@ -1,0 +1,23 @@
+{
+  "hashes": {
+    "server/observer/fluent-base.mjs": "bdfdc6282a466914fe245b885442b45d603e673d70ccffa3700ac46cb8dd4d0a",
+    "server/observer/kill-predictor.mjs": "2278829b67b16c18eec33d218f27d8ed33fb76016f0fef9cb00c6b4d4b9b9108",
+    "server/observer/models/features.mjs": "764695cd8d2a7c8b05cad117f3b446291c4d81ed89e88630b3a9c3a62cc8682b",
+    "server/observer/models/yuzi-dual.mjs": "3ef2463f3ec9ca7979d6ca40fbc3eda6222caba6adc2b14eaf15d51a42d0a5e6",
+    "server/observer/models/yuzi-engagement.mjs": "f900b9e75d42724c5629e79602ab6114bd9c1a03d85214e5e86253e2de69d23b",
+    "server/observer/models/yuzi-items.mjs": "47f81090a9edf5b8827453e9277f401104648b77bd7fdb05de3aaaa6ba06dc6e",
+    "repro/telemetry.py": "80bfe4defa82c718377729de8bb65c6557efd0af3a231edf5a46a15d968e9bfc",
+    "repro/replay.mjs": "f68628ed37883fdd64f8929b45165f8d7da904b7d580f2c094ec7368fb920b7d",
+    "evaluation/locked.json": "f3ca51af79871696d2ebd325ec29425b6725190dd33b0b08c10f02a33e2f9ce0"
+  },
+  "tests": [
+    "demo01",
+    "demo03",
+    "demo17",
+    "demo19",
+    "demo20",
+    "demo21",
+    "demo22"
+  ],
+  "settings": "8Hz sequential live rounds, held-out recordings, autoSwitchEnabled true with other defaults. Reset per round and on gaps. No model updates. Before a valid opposing kill, use the last strictly earlier frame at <=8 ticks, and a frame 1 second earlier on uninterrupted timelines. Count observed killer, either involved player, switches per valid minute. No manual control, game commands or real stream."
+}

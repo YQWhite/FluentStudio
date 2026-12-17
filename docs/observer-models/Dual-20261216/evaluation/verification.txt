@@ -1,0 +1,19 @@
+Verified model, policy, runtime and evaluation locks.
+native112 Top-1 / 4790 {'original': 2531, 'tuned': 2618, 'dual': 2703, 'priority': 2701}
+common112 Top-1 / 4665 {'original': 2475, 'tuned': 2552, 'dual': 2643, 'forest': 2399, 'priority': 2641}
+common192 Top-1 / 1636 {'original': 939, 'tuned': 954, 'dual': 1029, 'forest': 955}
+uniform112 Top-1 / 1608 {'original': 778, 'tuned': 812, 'dual': 927, 'priority': 928}
+uniform192 Top-1 / 3942 {'original': 1947, 'tuned': 1988, 'dual': 2248}
+uniformCommon192 Top-1 / 3293 {'original': 1869, 'tuned': 1909, 'dual': 2066, 'forest': 1886}
+All row counts, positives, Top-1/2, ROC AUC, AP, calibrated losses and Brier scores matched.
+original frames 111218 switches 1850 {'kills': 1211, 'onKiller': 456, 'either': 833, 'earlyN': 1211, 'earlyKiller': 331}
+tuned frames 111218 switches 1709 {'kills': 1211, 'onKiller': 446, 'either': 825, 'earlyN': 1211, 'earlyKiller': 344}
+dual frames 111218 switches 1762 {'kills': 1211, 'onKiller': 454, 'either': 830, 'earlyN': 1211, 'earlyKiller': 342}
+Descriptive paired resampling, 7 demos, 823543 ordered draws, percentile 2.5 / 97.5, pp
+native112    dual vs original +3.591 [+1.974, +5.977], leave-one-out [+2.698, +3.973]
+native112    dual vs tuned    +1.775 [+0.386, +4.141], leave-one-out [+0.883, +2.297]
+common192    dual vs original +5.501 [+3.743, +6.707], leave-one-out [+4.562, +5.944]
+common192    dual vs tuned    +4.584 [+1.996, +6.378], leave-one-out [+3.352, +5.175]
+onKiller     dual vs original -0.165 [-1.966, +2.790], leave-one-out [-1.133, +0.859]
+onKiller     dual vs tuned    +0.661 [-0.957, +2.875], leave-one-out [+0.000, +1.350]
+OK

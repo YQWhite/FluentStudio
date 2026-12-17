@@ -60,8 +60,8 @@ test('the shared Studio server authorizes Observer and preserves turns, settings
     manual: initial.switches.manualSuppressEnabled,
   }, { autoSwitch: false, cinematic: false, manual: false });
   assert.equal(initial.onboardingPending, true);
-  assert.equal(initial.cinematics.cinematics.length, 18);
-  assert.equal(initial.cinematics.cinematics.reduce((count, point) => count + point.cameras.length, 0), 27);
+  assert.equal(initial.cinematics.cinematics.length, 80);
+  assert.equal(initial.cinematics.cinematics.reduce((count, point) => count + point.cameras.length, 0), 89);
   await assert.rejects(once(new WebSocket(endpoint('foreign-user')), 'open'));
   await assert.rejects(once(new WebSocket(endpoint(user.id), { origin: 'https://somewhere.invalid' }), 'open'));
   const primarySocket = io(http, { auth: { scope: 'control' }, forceNew: true });

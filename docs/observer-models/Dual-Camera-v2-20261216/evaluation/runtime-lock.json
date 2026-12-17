@@ -1,0 +1,85 @@
+{
+  "revision": "331935ab45f57b4a7918df215b202f2c19d64763",
+  "test": {
+    "demo01": {
+      "frames": "035031286013d18a66f4a25f368ccde164957ec30ea1f19616ac62edb23ca1e7",
+      "labels": "bc30ca5ff4a363563f29153481e8010f124275153a3d3fa0b895d2c55beceea1"
+    },
+    "demo03": {
+      "frames": "7cd0bc60d5fe9f3436fe36898ca240cbedc7835e5872a6a1b08aac5bb201c62e",
+      "labels": "2c49eea600cc083c4e0049d602b79d951b96deba81391de1c77f6ebec2ba53aa"
+    },
+    "demo17": {
+      "frames": "20c960886774b68675cb604a65b66e4a67048c87991e9012b1b570002bbbe5d7",
+      "labels": "a9666e171d4eb32b726d4fe51616933fb3a4ca62e67a79539680c2e2843007bc"
+    },
+    "demo19": {
+      "frames": "f34acf8c462d62197682b518824fb82fc10d7bd9fda432b982bb948f64b3fb80",
+      "labels": "1ae839b4c428028b8e9abb94225d7a6b084b228eb11f387935c90dc2acb4edcb"
+    },
+    "demo20": {
+      "frames": "b5f715dc97ecd3f61b78ef4ef171638aeda96761873b411c98a44ff6cc59b97c",
+      "labels": "9e7ae8800a5f373b199d73ad6897239f84a3964367426100c9631f27e405c1f8"
+    },
+    "demo21": {
+      "frames": "6f0ca73514c72684e5fcb90d14819cca52230f0dc063a521b9430c45192ea1d6",
+      "labels": "b51754ab8b3c7b500a2e86b9654fa0cfc59f947b93015a930c91357c95c8ed72"
+    },
+    "demo22": {
+      "frames": "370c69fd6136f20842d9de3cf56345819352a1adb1273314f1ba2b8a86634ade",
+      "labels": "c8bdc17896ba231089e1d74f08f400c8c17f7224748f0c8197dac74bf5325f2d"
+    }
+  },
+  "hashes": {
+    "evaluation/development.json": "d258bc11ea4fb8608eee0e06c0de7c18b228e13fe253aa11339e522e33c67b73",
+    "evaluation/previous/kills.csv": "5e60d144f292427a255700b268810ebe49f0b1501c10c319da70d465c6f2295b",
+    "evaluation/previous/locked.json": "f3ca51af79871696d2ebd325ec29425b6725190dd33b0b08c10f02a33e2f9ce0",
+    "evaluation/previous/protocol.json": "98839e494d6df129518ee63d412cb15543ad273108f390ae5b7850a31c405706",
+    "evaluation/previous/replay.csv": "28f1b0b218d79b775fbff2a130a9c80a6793e6901b8f8618bc0de1d0d04b0999",
+    "evaluation/previous/replay.json": "61f1ea8d1e1cf429bc82ea51ef6c80ecfa82725ce95be7de03438776e5f478d7",
+    "evaluation/previous/runtime-lock.json": "6ebebc832e1cb60c4c7836bb4ff151de6587d6a58e8d35e2bf2b164d06072db8",
+    "evaluation/previous/timeline.csv.gz": "bcc4dfba40240e8e03e89c06da3dc7564d77751f0d69405926c42391056f3121",
+    "evaluation/selection.json": "ed3234b545576b9937ee517c0a539bc07bcd33001def9e7809109f0eb79643c5",
+    "observer-assets/models/checkpoints/yuzi_dual_112_192.json": "3b854fd8c5bddc1240a42322532c0eb76bcc8b55f82d2d5b773cd74495ab0357",
+    "repro/build.py": "a1e4e2134085489c03ea3f36fa11ea581eced00b84aac21fd55396055f2d91ca",
+    "repro/frames.mjs": "b71bee2b63087b1a69f52747f47313c06f975c10185d2a621aec42a1f15b9b84",
+    "repro/replay.mjs": "f0cd0fe5ea6ac14bd85b8252a3683f76a9c43841deb27d01d9ec4f11ec685856",
+    "repro/search.mjs": "a73cfac8d79fb272422b5375d32bcef82e1215c02140b587fbeec142c368c876",
+    "repro/trace.mjs": "d48a44e5e126ff51bd027b9c12699a28aaa7392ea3042c20db625565a94d3787",
+    "server/observer/dual-v1.mjs": "2278829b67b16c18eec33d218f27d8ed33fb76016f0fef9cb00c6b4d4b9b9108",
+    "server/observer/fluent-base.mjs": "bdfdc6282a466914fe245b885442b45d603e673d70ccffa3700ac46cb8dd4d0a",
+    "server/observer/fluent-camera.mjs": "22594aa379c43ae2bc38cd42135ddcd1d51163063dc5e3fc26cd8746b3801012",
+    "server/observer/kill-predictor.mjs": "5b3ad19f370400fb8ff60b5c803b8bd780f6a9e9ae3986ec3e0c3134a7d73731",
+    "server/observer/models/features.mjs": "764695cd8d2a7c8b05cad117f3b446291c4d81ed89e88630b3a9c3a62cc8682b",
+    "server/observer/models/yuzi-camera.mjs": "675ede3b0cbce50dc9a2f8a2cb130b24889553978acf45ee707596f65a5f3cf3",
+    "server/observer/models/yuzi-dual.mjs": "3ef2463f3ec9ca7979d6ca40fbc3eda6222caba6adc2b14eaf15d51a42d0a5e6",
+    "server/observer/models/yuzi-engagement.mjs": "f900b9e75d42724c5629e79602ab6114bd9c1a03d85214e5e86253e2de69d23b",
+    "server/observer/models/yuzi-items.mjs": "47f81090a9edf5b8827453e9277f401104648b77bd7fdb05de3aaaa6ba06dc6e"
+  },
+  "baselines": {
+    "fluent_kill_transformer.json": "936d9650a13a3ee4ebed335a28c418b144f4c0adc3ef50181025cdbf97710ecc",
+    "FluentStudio-20261216-112t.json": "05ffc9ba6a3e795e69b1509222f889d7dd7847ab3debe1a613aabd95259c7d7f"
+  },
+  "selection": 4,
+  "validation": {
+    "n": 162,
+    "h": 74,
+    "both": 140,
+    "half": 58,
+    "early": 47,
+    "stayHalf": 57,
+    "stayEarly": 40,
+    "cuts": 252,
+    "intervals": 13413,
+    "short": 0,
+    "bounce": 1,
+    "dead": 3
+  },
+  "protocol": "8 Hz source timeline, one state per controller, reset each round or after gaps. No future inputs. Strictly previous frame 1..8 ticks before each opponent kill. Count killer, either, 0.5/1 second earlier and uninterrupted holds, switches, shot lengths, short shots, return cuts and dead POV. Compare previous three trajectories on every tick. No refitting after test.",
+  "groups": [
+    "original",
+    "tuned",
+    "dual",
+    "adaptive"
+  ]
+}

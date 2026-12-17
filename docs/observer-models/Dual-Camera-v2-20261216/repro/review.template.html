@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>鱼籽杯 × FluentStudio · 自动导播切镜复盘</title>
+<style>
+:root{color-scheme:light dark;--background:#f0f3f5;--card:#fff;--ink:#1d2835;--sub:#546274;--line:#dbe1e7;--rail:#eaeef2;--soft:#f6f8fa;--mint:#057665;--tint:#e3f5ef;--red:#b34037;--blue:#3758bd;--violet:#8552ac;--grey:#617082;--gold:#95540a;--goldbg:#ffedca;--shadow:0 4px 24px #23364e08;--shadow2:0 2px 5px #192f4909}
+@media(prefers-color-scheme:dark){
+:root{--background:#10161e;--card:#171f29;--ink:#e7edf4;--sub:#afbdcc;--line:#303e50;--rail:#344357;--soft:#202a37;--mint:#65e0bc;--tint:#183c36;--red:#ff958b;--blue:#93b1ff;--violet:#d0a3f9;--grey:#aabaCC;--gold:#ffd898;--goldbg:#4e361b;--shadow:0 6px 22px #0001;--shadow2:0 1px 5px #0001}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft Yahei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1232px,100%);margin:auto;padding:24px clamp(12px,3vw,40px) 40px}
+header,.flex,.sectionTop,.eventTop,.nav,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding:0 0 20px;gap:16px}
+.logo{height:38px;width:38px;color:var(--mint);flex:none}
+.brand{font-weight:650;letter-spacing:.02em}
+.edition{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.14em}
+.version{color:var(--mint);background:var(--tint);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:650}
+h1,h2,h3,p{margin:0}h1{font-weight:700;font-size:clamp(25px,3vw,35px);letter-spacing:-.04em;line-height:1.4}
+h2{font-size:18px;line-height:1.45;font-weight:650}h3{font-size:15px;font-weight:600}
+.sub,small,.notes,.axisText{color:var(--sub);font-size:12.5px}.sub{margin-top:4px}
+.head{display:flex;align-items:end;flex-wrap:wrap;gap:16px;justify-content:space-between;padding:8px 0 18px}
+.head p{font-size:14px}
+.sheet,.proof{background:var(--card);box-shadow:var(--shadow),var(--shadow2);border:1px solid var(--line);border-radius:17px}
+.sheet{margin-bottom:18px;overflow:hidden}
+.inset{padding:clamp(16px,2.5vw,26px)}
+.sectionTop{justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.index{display:inline-block;margin-right:8px;color:var(--mint);font-size:12px;font-weight:700;letter-spacing:.07em;vertical-align:2px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--mint);font-variant-numeric:tabular-nums}
+select,button{border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:38px;max-width:100%;padding:7px 12px}
+button{cursor:pointer;transition:background .15s}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--sub);font-size:13px}
+select{color:var(--ink);min-width:0}
+.tabset{display:flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;flex-wrap:wrap}
+.tabset button{color:var(--sub);background:transparent;font-size:13px;min-height:32px;line-height:1.45;padding:6px 10px;border:0}
+.tabset button[aria-pressed=true]{background:var(--card);color:var(--mint);box-shadow:var(--shadow2);font-weight:650}
+.hero{display:grid;grid-template-columns:1.8fr 1fr;gap:clamp(18px,2.8vw,40px);align-items:center}
+.viz{min-width:0}
+#graph{width:100%;height:258px;position:relative;touch-action:pan-y}
+#graph svg{width:100%;height:100%;display:block}
+.gridline{stroke:var(--line);stroke-width:1}.axisText{fill:var(--sub);font-size:12px}
+.line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cross{stroke:var(--sub);stroke-width:1.3;stroke-dasharray:4 4}
+.scrub{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;align-items:center;gap:14px;margin-top:6px;color:var(--sub);font-size:13px}
+.scrub b{color:var(--ink);font-size:14px}
+input[type=range]{width:100%;margin:0;min-height:32px;cursor:ew-resize}
+.scores{background:var(--soft);padding:18px 20px;border-radius:12px}
+.delta{display:flex;align-items:baseline;gap:5px;margin:4px 0}
+.delta strong{font-size:30px;line-height:1.4;font-weight:650;letter-spacing:-1.5px}
+.good{color:var(--mint)}.bad{color:var(--red)}
+.metric{display:grid;grid-template-columns:1fr 80px 69px;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}
+.metric b,.metric small{text-align:right}.metric b{font-size:16px}
+.metric:last-of-type{padding-bottom:2px}
+.metric.focal b{color:var(--mint)}
+.model{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:550}
+.swatch{display:inline-block;height:9px;width:9px;background:var(--series);border-radius:50%;flex:none}
+.swatch.s1{border-radius:2px}.swatch.s2{transform:rotate(45deg);border-radius:1px}.swatch.s3{height:12px;width:12px}
+.scoreHead{margin-bottom:12px}
+.tableWrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}
+table th{color:var(--sub);font-size:12.5px;font-weight:500}
+th,td{padding:12px 14px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:clamp(16px,2.5vw,26px)}
+td:last-child,th:last-child{padding-right:clamp(16px,2.5vw,26px)}
+tr:last-child td{background:var(--tint);font-weight:650}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.lower{padding-top:0}
+.notes{border-top:1px solid var(--line);background:var(--soft);padding:13px clamp(16px,2.5vw,26px)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.eventTop{justify-content:space-between;margin:18px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+.eventTitle{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slot{padding:2px 9px;border-radius:5px;font-weight:650;font-size:14px;white-space:nowrap;display:inline-block}
+.k{color:var(--mint);background:var(--tint)}
+.v{color:var(--gold);background:var(--goldbg)}
+.nav{gap:6px;font-size:13px}.nav button{padding:4px 12px;min-height:36px}
+.nav input{background:var(--soft);width:70px;text-align:right;padding:5px;border-radius:6px;border:1px solid var(--line)}
+.nav output{min-width:40px;color:var(--sub)}
+.key{gap:14px;font-size:12px;color:var(--sub)}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px}
+.key .killer{background:var(--mint)}.key .victim{background:var(--gold)}.key .other{background:var(--rail)}
+.dead{background:repeating-linear-gradient(135deg,var(--rail) 0px,var(--rail) 4px,var(--line) 4px,var(--line) 8px);color:var(--sub)}
+.scale,.track{display:grid;grid-template-columns:122px minmax(0,1fr) 195px;gap:18px;align-items:center}
+.scale{color:var(--sub);font-size:12px;margin-top:18px;margin-bottom:4px}
+.tickLabels{display:flex;justify-content:space-between}
+.track{margin-bottom:12px;min-height:40px}
+.lane{position:relative;min-width:0;display:flex;align-items:stretch;height:38px;border-radius:7px;overflow:hidden;background:var(--soft);cursor:crosshair}
+.piece{min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.piece+.piece{box-shadow:inset 2px 0 var(--card)}
+.piece.other{background:var(--rail);color:var(--sub)}
+.piece.killer{background:var(--mint);color:var(--card)}
+.piece.victim{background:var(--goldbg);color:var(--gold)}
+.marker{position:absolute;z-index:2;pointer-events:none;top:0;bottom:0;width:2px;transform:translateX(-1px);background:var(--ink);box-shadow:0 0 0 1px var(--card)}
+.laneInfo{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.laneInfo .slot{font-size:12px;padding:2px 6px}.laneInfo small{font-size:12px;display:block;color:var(--sub)}
+.side{color:var(--sub);font-size:12px}
+.eventFoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px}
+.eventFoot label{flex:1;min-width:min(100%,260px);display:grid;grid-template-columns:minmax(60px,1fr) auto}
+.eventFoot output{min-width:80px;text-align:right;color:var(--ink)}
+.proof{padding:16px 22px;box-shadow:none;font-size:13px;color:var(--sub)}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+.proof p{margin-top:9px;max-width:100ch}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:22px;color:var(--sub);font-size:12px}
+.linkText{font-weight:650;color:var(--mint)}
+@media(max-width:920px){
+ .hero{grid-template-columns:1fr}.scores{display:grid;grid-template-columns:1fr 1fr;gap:3px 24px}
+ .scoreHead{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+ .delta strong{font-size:23px}.metric{grid-template-columns:1fr auto auto}
+ .scale,.track{grid-template-columns:100px minmax(0,1fr) 162px;gap:10px}
+ .laneInfo{font-size:12px}.laneInfo small{font-size:11px}
+}
+@media(max-width:680px){
+ main{padding-top:16px}.hero{gap:12px}
+ .scores{display:block;padding:14px}.metric{grid-template-columns:1fr auto 65px;padding:7px 0}
+ .head{align-items:start;flex-direction:column;gap:12px}.head label,.controls,.controls label{width:100%}
+ .head select,.controls select{flex:1}.version{font-size:11px}
+ .scale{display:block;margin-top:12px}.scale .side{display:none}
+ .track{grid-template-columns:auto 1fr;gap:5px;align-items:center;margin-bottom:14px}
+ .track .model{font-size:12px}.laneInfo{justify-content:end;gap:8px}.laneInfo small{display:none}
+ .track .lane{grid-column:1/-1;grid-row:2;height:32px}.eventFoot{gap:6px}.eventFoot label{flex-basis:100%}
+ .tabset{width:100%;justify-content:space-between}.tabset button{flex:1;padding:5px 4px;font-size:12px}
+ .key{gap:7px 12px}#graph{height:220px}
+ .nav{width:100%;justify-content:space-between}
+ .edition{font-size:10px}.brand{font-size:13px}
+ .scrub{gap:8px;font-size:12px}.scrub b{font-size:12px}
+}
+@media (pointer:coarse){button,select,.nav button,input[type=range]{min-height:44px}select,.nav input{font-size:16px}.tabset button{min-height:42px}}
+@media print{body{background:white;color:black}main{padding:0}.sheet{box-shadow:none;break-inside:avoid}button,.eventFoot,.nav,.tabset{display:none}.hero{display:block}*{print-color-adjust:exact}.tableWrap{overflow:visible}table{font-size:10px}th,td{padding:5px}}
+</style>
+</head>
+<body>
+<main id="camera-review">
+<header>
+ <div class="flex">
+ <svg class="logo" viewBox="0 0 40 40" aria-hidden="true" fill="none">
+ <rect width="40" height="40" rx="12" fill="currentColor" opacity=".12"></rect>
+ <path d="M8 16V9h7M25 9h7v7M32 24v7h-7M15 31H8v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+ <circle cx="20" cy="20" r="6.8" stroke="currentColor" stroke-width="2"></circle><circle cx="20" cy="20" r="2.6" fill="currentColor"></circle>
+ </svg>
+ <div><div class="brand">鱼籽杯 × FluentStudio</div><div class="edition">OBSERVER / DUAL 112–192</div></div>
+ </div>
+ <div class="flex"><span class="version">CAMERA V2</span><span class="side">2026.12.16　离线回放</span></div>
+</header>
+<div class="head">
+ <div><h1>自动导播切镜复盘</h1><p class="sub" id="scopeInfo">7 份测试录像 · 4 张地图 · 111,218 帧 · 1,211 次可核对击杀</p></div>
+ <label>录像范围<select id="scope" aria-label="选择统计和复盘的录像范围"><option value="-1">全部 7 份录像</option></select></label>
+</div>
+<section class="sheet" aria-labelledby="trendTitle">
+ <div class="inset">
+  <div class="sectionTop">
+   <div><h2 id="trendTitle"><span class="index">01</span>提前多久能选对视角</h2><p class="sub" id="trendCaption"></p></div>
+   <div class="tabset" role="group" aria-label="对比指标">
+    <button id="killer" type="button" aria-pressed="true">击杀者</button>
+    <button id="either" type="button" aria-pressed="false">交战任一方</button>
+    <button id="stay" type="button" aria-pressed="false">连续跟拍</button>
+   </div>
+  </div>
+  <div class="hero">
+   <div class="viz">
+    <div id="graph" role="img" aria-label="四组导播从提前 3 秒到击杀前最后一帧的覆盖率"></div>
+    <label class="scrub">提前量<input id="lag" aria-label="提前量" type="range" min="0" max="24" step="1" value="16"><b id="lagLabel">1.000 秒</b></label>
+   </div>
+   <div class="scores" aria-live="polite">
+    <div class="scoreHead">
+     <div class="side">新版相对上版双模型</div>
+     <div id="gain" class="delta"></div>
+     <div id="countGain" class="side"></div>
+    </div>
+    <div class="metric" id="metric0"></div><div class="metric" id="metric1"></div>
+    <div class="metric" id="metric2"></div><div class="metric focal" id="metric3"></div>
+   </div>
+  </div>
+ </div>
+ <div class="tableWrap">
+  <table aria-label="同一批事件的命中和稳定性指标">
+   <thead><tr><th>方案</th><th>击杀前命中</th><th>交战任一方</th><th>跟满 1 秒</th><th>跟满 1.5 秒</th><th>切镜 / 分钟</th><th>短镜头</th><th>快速回切</th></tr></thead>
+   <tbody id="comparison"></tbody>
+  </table>
+ </div>
+ <div class="notes">表格采用固定时间窗。短镜头指开始后不足 1.5 秒就再次切换的视角，快速回切指从 A 切到 B 后 3 秒内切回 A。两项都排除片段重置。</div>
+</section>
+<section class="sheet" aria-labelledby="traceTitle">
+ <div class="inset">
+  <div class="sectionTop">
+   <div><h2 id="traceTitle"><span class="index">02</span>逐次击杀对照</h2><p class="sub">四条轨迹对齐同一时刻，每格间隔 125 毫秒。</p></div>
+   <div class="controls">
+    <label>对照<select id="base"><option value="0">原模型</option><option value="1">微调版</option><option value="2" selected>双模型 V1</option></select></label>
+    <label>范围<select id="filter"><option value="all">全部事件</option><option value="win">仅新版选中击杀者</option><option value="loss">仅对照组选中击杀者</option><option value="both">两组均选中击杀者</option><option value="miss">两组均未选中击杀者</option></select></label>
+   </div>
+  </div>
+  <div class="sub" id="ledger"></div>
+  <div class="eventTop">
+   <div><div class="eventTitle" id="eventLabel" aria-live="polite"></div><div class="sub" id="eventMeta"></div></div>
+   <div class="nav"><button type="button" id="prev">上一条</button><input type="number" min="1" value="1" id="which" aria-label="当前筛选中的事件序号"><output id="total" for="which"></output><button type="button" id="next">下一条</button></div>
+  </div>
+  <div class="key"><span><i class="killer"></i>击杀者</span><span><i class="victim"></i>被击杀者</span><span><i class="other"></i>其他视角</span><span><i class="dead"></i>死亡过渡</span></div>
+  <div class="scale"><span class="side">观察对象</span><div class="tickLabels"><span>提前 3 秒</span><span>2 秒</span><span>1 秒</span><span>末帧</span></div><span class="side">所选帧的镜头状态</span></div>
+  <div id="tracks"></div>
+  <div class="eventFoot">
+   <button id="play" type="button">播放 3 秒轨迹</button>
+   <label><input type="range" id="moment" aria-label="查看轨迹的时刻" min="0" max="24" step="1" value="24"><output id="position" for="moment">末帧</output></label>
+   <button id="end" type="button">回到末帧</button>
+  </div>
+ </div>
+ <div class="notes" id="caseNote" aria-live="polite"></div>
+</section>
+<details class="proof">
+ <summary>评测口径与数据边界</summary>
+ <p>末帧为严格早于击杀且相差 1 至 8 tick 的最后一次观察，时间轴以末帧为零点。每秒 64 tick，每 8 tick 观察一次。只在同一连续片段内向前取值。一次击杀只计一次，序号以当前筛选为准。</p>
+ <p>“击杀者”和“交战任一方”仅看所选时刻。“连续跟拍”要求从所选时刻到末帧始终选中同一名击杀者。P1 至 P10 代表该片段的匿名选手位，不用于跨回合识别选手。轨迹展示导播的视角选择，没有画面、声音或真实选手账号。</p>
+ <p>复盘针对同一批 7 份测试录像。1,223 次有效对敌击杀中，12 次缺少可靠前帧，统一剔除。双模型 V1 与 V2 共享全部预测权重，切镜策略不同。计时未模拟推流、切换指令传输和游戏端执行。</p>
+</details>
+<footer><span>鱼籽杯 · 导播评测　/　Dual Camera V2</span><span>8 Hz　·　125 ms　·　离线记录</span></footer>
+<noscript>启用 JavaScript 后可逐次核对镜头。完整统计表见同目录 REPORT.md。</noscript>
+</main>
+<script type="application/json" id="records">@@PAYLOAD@@</script>
+<script>
+(()=>{
+'use strict';
+const by=id=>document.getElementById(id);
+const db=JSON.parse(by('records').textContent);
+const labels=['原模型','微调版','双模型 V1','双模型 V2'];
+const colors=['var(--grey)','var(--blue)','var(--violet)','var(--mint)'];
+const dashes=['4 4','2 4','8 4','none'];
+const maps={ancient:'Ancient',mirage:'Mirage',dust2:'Dust2',nuke:'Nuke'};
+const modes=['killer','either','stay'];
+const desc={
+ killer:'所选时刻正在观察击杀者的比例',
+ either:'所选时刻正在观察击杀者或被击杀者的比例',
+ stay:'从所选时刻连续跟拍击杀者直至末帧的比例'
+};
+const num=n=>Number(n).toLocaleString('zh-CN');
+const pct=n=>n.toFixed(2)+'%';
+const time=i=>i===24?'末帧':((24-i)/8).toFixed(3)+' 秒';
+const role=(n,r)=>n===r[4]?'killer':n===r[5]?'victim':'other';
+const get=(r,j,i)=>(r[6][j].charCodeAt(i)-65)%10+1;
+const dead=(r,j,i)=>r[6][j].charCodeAt(i)>74;
+const model=j=>'<span class="model"><i class="swatch s'+j+'" style="--series:'+colors[j]+'"></i>'+labels[j]+'</span>';
+const plus=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2);
+const title=d=>maps[db.maps[d]]+' · '+db.demos[d];
+db.demos.forEach((_,i)=>by('scope').add(new Option(title(i),String(i))));
+let selected=db.events,filtered=selected,mode='killer',frame=16,cursor=24,cur=0,series=[],timer=0;
+function makeSeries(){
+ series=db.names.map((m,j)=>Array.from({length:25},(_,i)=>{
+  let count=0;
+  for(const r of selected){
+   const p=get(r,j,i);
+   if(mode==='killer'?p===r[4]:mode==='either'?p===r[4]||p===r[5]:get(r,j,24)===r[4]&&r[8][j]>=24-i)count++;
+  }
+  return {count,value:100*count/selected.length};
+ }));
+}
+function scores(){
+ const v=series.map(s=>s[frame]);
+ const delta=v[3].value-v[2].value,gain=v[3].count-v[2].count;
+ by('lagLabel').textContent=time(frame);
+ by('lag').setAttribute('aria-valuetext',time(frame));
+ by('gain').innerHTML='<strong class="'+(delta>=0?'good':'bad')+'">'+plus(delta)+'</strong> 个百分点';
+ by('countGain').textContent=desc[mode].slice(0,-3)+' · '+(gain>0?'多 '+gain+' 次':gain<0?'少 '+(-gain)+' 次':'次数相同');
+ v.forEach((s,j)=>{by('metric'+j).innerHTML=model(j)+'<small>'+num(s.count)+' 次</small><b>'+pct(s.value)+'</b>';});
+}
+function draw(){
+ const g=by('graph'),w=Math.max(190,g.clientWidth),h=g.clientHeight;
+ const L=39,R=12,T=14,B=28;
+ const W=w-L-R,H=h-T-B;
+ const max=Math.min(100,Math.ceil((Math.max(...series.flat().map(p=>p.value))+3)/10)*10);
+ const pitch=max>=70?20:10;
+ const x=i=>L+i*W/24,y=p=>T+H-H*p/max;
+ let a='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" aria-hidden="true">';
+ for(let k=0;k<=max;k+=pitch){
+  const Y=y(k);
+  a+='<line class="gridline" x1="'+L+'" x2="'+(w-R)+'" y1="'+Y+'" y2="'+Y+'"/><text class="axisText" y="'+(Y+4)+'" x="'+(L-7)+'" text-anchor="end">'+k+'%</text>';
+ }
+ for(const i of (w<430?[0,8,16,24]:[0,4,8,12,16,20,24])){
+  const anchor=i===0?'start':i===24?'end':'middle';
+  a+='<text class="axisText" x="'+x(i)+'" y="'+(h-6)+'" text-anchor="'+anchor+'">'+(i===24?'末帧':(24-i)/8+' s')+'</text>';
+ }
+ a+='<line class="cross" x1="'+x(frame)+'" x2="'+x(frame)+'" y1="'+T+'" y2="'+(T+H)+'"/>';
+ series.forEach((s,j)=>{
+  let pts=s.map((p,i)=>x(i)+','+y(p.value)).join(' ');
+  a+='<polyline class="line" points="'+pts+'" stroke="'+colors[j]+'" stroke-width="'+(j===3?3.3:1.9)+'" stroke-dasharray="'+dashes[j]+'"/>';
+ });
+ series.forEach((s,j)=>{
+  const px=x(frame),py=y(s[frame].value),c=colors[j];
+  a+=j===1||j===2?'<rect x="'+(px-3.3)+'" y="'+(py-3.3)+'" width="6.6" height="6.6" fill="'+c+'" transform="rotate('+(j===2?45:0)+' '+px+' '+py+')"/>':'<circle cx="'+px+'" cy="'+py+'" r="'+(j===3?5:3.5)+'" fill="'+c+'"/>';
+ });
+ g.innerHTML=a+'</svg>';
+ g.setAttribute('aria-label',desc[mode]+'，'+time(frame)+'，'+series.map((s,j)=>labels[j]+' '+pct(s[frame].value)).join('，'));
+}
+function changeLag(i){
+ frame=Math.min(24,Math.max(0,Math.round(i)));by('lag').value=frame;scores();draw();
+}
+function changeMode(m){
+ mode=m;
+ for(const k of modes)by(k).setAttribute('aria-pressed',String(k===m));
+ by('trendCaption').textContent=desc[mode]+' · 同一批 '+num(selected.length)+' 次击杀';
+ makeSeries();changeLag(frame);
+}
+function switchScope(){
+ const n=Number(by('scope').value);
+ selected=n===-1?db.events:db.events.filter(r=>r[0]===n);
+ const rows=db.stats[n===-1?'All':db.demos[n]];
+ by('scopeInfo').textContent=(n===-1?'7 份测试录像 · 4 张地图':title(n))+' · '+num(rows.adaptive.frames)+' 帧 · '+num(selected.length)+' 次可核对击杀';
+ by('comparison').innerHTML=db.names.map((key,j)=>{
+  const r=rows[key];
+  return '<tr><td>'+model(j)+'</td>'+['killer','either','stay','stay1500'].map(k=>'<td>'+pct(100*r[k]/r.kills)+'</td>').join('')+
+   '<td>'+r.cutsPerMin.toFixed(2)+'</td><td>'+r.short+' 次</td><td>'+r.returns+' 次</td></tr>';
+ }).join('');
+ changeMode(mode);applyCaseFilter();
+}
+function stop(){if(timer)clearInterval(timer);timer=0;by('play').textContent='播放 3 秒轨迹';}
+function go(i){
+ stop();cur=Math.max(0,Math.min(filtered.length-1,Math.trunc(i)||0));
+ const r=filtered[cur];
+ by('which').max=filtered.length;by('which').value=r?cur+1:0;
+ by('total').textContent='/ '+num(filtered.length);
+ by('prev').disabled=!r||cur===0;by('next').disabled=!r||cur===filtered.length-1;
+ for(const id of ['which','moment','play','end'])by(id).disabled=!r;
+ if(!r){
+  by('tracks').replaceChildren();by('eventLabel').textContent='没有符合条件的事件';
+  by('eventMeta').textContent='';by('caseNote').textContent='更换录像或对照范围可查看其他事件。';return;
+ }
+ by('eventLabel').innerHTML='<h3>'+title(r[0])+'　回合 '+r[1]+'</h3><span class="slot k">P'+r[4]+'</span> → <span class="slot v">P'+r[5]+'</span>';
+ by('eventMeta').textContent='末帧 tick '+r[2]+'　·　击杀 tick '+r[3]+'　·　相隔 '+((r[3]-r[2])*1000/64).toFixed(1)+' ms';
+ const html=[];
+ db.names.forEach((name,j)=>{
+  let blocks='',from=0;
+  for(let end=1;end<=25;end++){
+   if(end<25&&r[6][j][end]===r[6][j][from])continue;
+   const id=get(r,j,from),kind=dead(r,j,from)?'dead':role(id,r);
+   const percent=(end-from)*4;
+   blocks+='<div class="piece '+kind+'" style="width:'+percent+'%">'+(end-from>=3?'P'+id:'')+'</div>';
+   from=end;
+  }
+  html.push('<div class="track">'+model(j)+'<div class="lane" data-index="'+j+'" aria-hidden="true">'+blocks+'<i class="marker" id="bar'+j+'"></i></div><div class="laneInfo" id="peek'+j+'"></div></div>');
+ });
+ by('tracks').innerHTML=html.join('');
+ for(const lane of by('tracks').querySelectorAll('.lane'))lane.addEventListener('click',e=>{
+  const rect=lane.getBoundingClientRect();stop();seek(Math.floor(25*(e.clientX-rect.left)/rect.width));
+ });
+ const held=r[8][3]/8;
+ const slot=get(r,3,24);
+ const state=dead(r,3,24)?'处于死亡过渡':slot===r[4]?'选中击杀者':slot===r[5]?'选中被击杀者':'选中其他选手';
+ by('caseNote').textContent='双模型 V2 末帧'+state+'，已停留 '+held.toFixed(3)+' 秒。P1 至 P10 为片段内编号。';
+ seek(24);
+}
+function seek(i){
+ const r=filtered[cur];if(!r)return;
+ cursor=Math.max(0,Math.min(24,i));by('moment').value=cursor;
+ by('position').textContent=(cursor===24?'':'提前 ')+time(cursor);
+ by('moment').setAttribute('aria-valuetext',by('position').textContent);
+ for(let j=0;j<4;j++){
+  const p=get(r,j,cursor),why=db.states[r[7][j].charCodeAt(cursor)-65],kind=dead(r,j,cursor)?'dead':p===r[4]?'k':p===r[5]?'v':'';
+  by('bar'+j).style.left=(cursor*4+2)+'%';
+  by('peek'+j).innerHTML='<span class="slot '+kind+'">P'+p+'</span><span>'+why+'</span>';
+ }
+}
+function applyCaseFilter(){
+ const ref=Number(by('base').value),filter=by('filter').value;
+ const category=r=>{
+  const a=get(r,3,24)===r[4],b=get(r,ref,24)===r[4];
+  return a?(b?'both':'win'):(b?'loss':'miss');
+ };
+ const groups={win:0,loss:0,both:0,miss:0};
+ selected.forEach(r=>groups[category(r)]++);
+ filtered=filter==='all'?selected:selected.filter(r=>category(r)===filter);
+ by('ledger').innerHTML='末帧选中击杀者　<span class="good">仅新版 '+groups.win+'</span>　<span class="bad">仅'+labels[ref]+' '+groups.loss+'</span>　两组都选中 '+groups.both+'　两组都未选中 '+groups.miss;
+ go(0);
+}
+by('scope').addEventListener('change',switchScope);
+by('lag').addEventListener('input',e=>changeLag(Number(e.target.value)));
+by('graph').addEventListener('click',e=>{
+ const r=by('graph').getBoundingClientRect();changeLag((e.clientX-r.left-39)*24/Math.max(1,r.width-51));
+});
+for(const m of modes)by(m).addEventListener('click',()=>changeMode(m));
+for(const id of ['base','filter'])by(id).addEventListener('change',applyCaseFilter);
+by('prev').addEventListener('click',()=>go(cur-1));
+by('next').addEventListener('click',()=>go(cur+1));
+by('which').addEventListener('change',e=>go(Number(e.target.value)-1));
+by('moment').addEventListener('input',e=>{stop();seek(Number(e.target.value));});
+by('end').addEventListener('click',()=>{stop();seek(24);});
+by('play').addEventListener('click',()=>{
+ if(timer){stop();return;}
+ if(cursor===24)seek(0);
+ by('play').textContent='暂停';
+ timer=setInterval(()=>{seek(cursor+1);if(cursor===24)stop();},125);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+switchScope();
+if(typeof ResizeObserver==='function')new ResizeObserver(draw).observe(by('graph'));
+else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

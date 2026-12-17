@@ -1,0 +1,35 @@
+{
+  "checkpointSha256": "3b854fd8c5bddc1240a42322532c0eb76bcc8b55f82d2d5b773cd74495ab0357",
+  "selection": [
+    {
+      "target": "engagement",
+      "leaves": 9,
+      "iteration": 240,
+      "validationLogLoss": 0.18181717137107312,
+      "fluentSplits": 94,
+      "forestSplits": 75
+    },
+    {
+      "target": "kill",
+      "leaves": 17,
+      "iteration": 190,
+      "validationLogLoss": 0.061893873858354445,
+      "fluentSplits": 210,
+      "forestSplits": 102
+    }
+  ],
+  "trainFrames": 23992,
+  "trainAlive": 192536,
+  "trainPositive": [
+    10572,
+    2838
+  ],
+  "validationAlive": 12187,
+  "validationPositive": [
+    866,
+    247
+  ],
+  "protocolSha256": "98839e494d6df129518ee63d412cb15543ad273108f390ae5b7850a31c405706",
+  "calibrationSha256": "066fe166c1269e87ba7e4a51e369fbb9f8c9105f750c90da4f7718a884fd9f40",
+  "trainingCode": "92513d995d7a45d031f1661f50f34ab752e366131a00d75753ff62338a60c965"
+}

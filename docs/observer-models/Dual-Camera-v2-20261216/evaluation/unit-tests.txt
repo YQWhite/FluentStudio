@@ -1,0 +1,26 @@
+✔ Camera parameters are identical to the locked selection (1.2612ms)
+✔ Strong evidence can cut on the floor, never earlier. Confirmation uses time at 8/16/40 Hz (1.3575ms)
+✔ An isolated weak spike is discarded. Sustained early candidate requires confirmation (0.2489ms)
+✔ Confirmed contact on the current pair overrides an immediate reversal (0.2385ms)
+✔ Normal and urgent death exits respect minimum shot and can release after 250 ms (0.3079ms)
+✔ Return suppression prevents A-B-A, including forced handoff with comparable alternatives (0.1836ms)
+✔ Elapsed gap, rewind, explicit reset and source changes break stale camera state (152.7944ms)
+✔ Auto off emits no observed target. Pause falls back. Resuming starts a fresh shot (130.5603ms)
+✔ V1 switch reproduces the previous predictor and original raw scores exactly (419.7871ms)
+✔ Idle rotation is optional and does not interrupt a protected fight (1.0358ms)
+✔ Frozen checkpoint, runtime, predictor, camera controller and replay protocol (35.2303ms)
+✔ Native configuration accepts checkpoint after removing local metadata (249.1455ms)
+✔ Both frozen experts reproduce the independent sample per slot (113.3269ms)
+✔ Camera decisions expose details only for the matching slot (261.0779ms)
+✔ Disabled dual branch matches upstream tuned decisions over 24 evaluations (261.0554ms)
+✔ Pause, end, invalid identity and incomplete telemetry revert to the tuned branch (129.287ms)
+✔ Future events have no effect and crossing a round clears prior events (326.6287ms)
+✔ Reject altered trees before scoring with fallback for a valid transformer (182.0244ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1705.7418

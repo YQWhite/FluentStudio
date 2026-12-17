@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {scoreVector} from './deliver/runtime/fusion.mjs';
+const model=JSON.parse(fs.readFileSync('deliver/fusion.json'));
+const vectors=fs.readFileSync('cache/validation-vectors.f32');
+const x=new Float32Array(vectors.buffer,vectors.byteOffset,vectors.length/4);
+if(x.length%102!==0)throw Error('Shape');
+let n=x.length/102;
+const q=new Float64Array(n*2);
+for(let i=0;i<n;i++)q.set(scoreVector(model.joint,x.subarray(102*i,102*i+102)),2*i);
+fs.writeFileSync('cache/output.f64',Buffer.from(q.buffer));
