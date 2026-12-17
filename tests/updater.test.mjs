@@ -20,6 +20,7 @@ const {
   probeWritable,
   zipEntryPath,
   DELTA_BLOCK_SIZE,
+  readJsonWithRetry,
 } = require("../electron/updater.cjs");
 const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
 const apiUrl = "https://fluentapi.shamirocloud.cn";
@@ -43,6 +44,41 @@ const release = (extra = {}) => ({
   packageFormat: "zip",
   ...extra,
 });
+test("update helper readiness retries transient Windows file locks", async () => {
+  let attempts = 0;
+  const ready = await readJsonWithRetry("helper-ready.json", {
+    deadline: Date.now() + 1000,
+    readFile: async () => {
+      attempts++;
+      if (attempts < 3) {
+        const error = new Error("The marker is briefly locked by Windows.");
+        error.code = "EBUSY";
+        throw error;
+      }
+      return '\ufeff{"token":"ready"}';
+    },
+  });
+  assert.deepEqual(ready, { token: "ready" });
+  assert.equal(attempts, 3);
+});
+
+test("update helper readiness does not retry permanent file errors", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    readJsonWithRetry("helper-ready.json", {
+      deadline: Date.now() + 1000,
+      readFile: async () => {
+        attempts++;
+        throw Object.assign(new Error("Permission denied."), {
+          code: "EINVAL",
+        });
+      },
+    }),
+    { code: "EINVAL" },
+  );
+  assert.equal(attempts, 1);
+});
+
 function crc32(bytes) {
   let result = -1;
   for (const byte of bytes) {

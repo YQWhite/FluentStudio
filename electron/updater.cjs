@@ -20,6 +20,27 @@ function updaterError(message, cause) {
   if (cause) error.cause = cause;
   return error;
 }
+async function readJsonWithRetry(
+  filename,
+  { deadline, signal, readFile = fsp.readFile } = {},
+) {
+  let lastError;
+  while (Date.now() <= deadline) {
+    signal?.throwIfAborted();
+    try {
+      const contents = await readFile(filename, "utf8");
+      return JSON.parse(contents.replace(/^\ufeff/, ""));
+    } catch (error) {
+      if (!["EBUSY", "EACCES", "EPERM", "ENOENT"].includes(error?.code))
+        throw error;
+      lastError = error;
+    }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    await delay(Math.min(80, remaining));
+  }
+  throw updaterError("更新安装器验证失败", lastError);
+}
 function versionParts(value) {
   if (
     typeof value !== "string" ||
@@ -795,13 +816,9 @@ function createUpdater({
           }
           await delay(80);
         }
-        const ready = JSON.parse(
-          (
-            await fsp.readFile(
-              path.join(transaction, "helper-ready.json"),
-              "utf8",
-            )
-          ).replace(/^\ufeff/, ""),
+        const ready = await readJsonWithRetry(
+          path.join(transaction, "helper-ready.json"),
+          { deadline: waitUntil, signal },
         );
         if (ready.token !== token) throw updaterError("更新安装器验证失败");
         signal.throwIfAborted();
@@ -968,4 +985,5 @@ module.exports = {
   DELTA_INDEX,
   DELTA_BLOCK_SIZE,
   MAX_DELTA_PATCH,
+  readJsonWithRetry,
 };
