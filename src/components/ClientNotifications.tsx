@@ -7,7 +7,7 @@ import { useAccount } from '../state/account';
 import { activeModal, useModalSlot } from '../state/modal-queue';
 
 const size = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-export function ClientNotifications({ desktop, replay = false }: { desktop: DesktopState; replay?: boolean }) {
+export function ClientNotifications({ desktop, replay = false, suppressAnnouncements = false }: { desktop: DesktopState; replay?: boolean; suppressAnnouncements?: boolean }) {
   const update = desktop.update, notice = desktop.announcement, whatsNew = desktop.whatsNew, sync = desktop.cloudSync;
   const account = useAccount();
   const [dismissed, setDismissed] = useState(''), [forced, setForced] = useState(false), [error, setError] = useState('');
@@ -20,7 +20,7 @@ export function ClientNotifications({ desktop, replay = false }: { desktop: Desk
   const showWhatsNew = !showRecovery && !busy && !required && !!whatsNew?.visible;
   const showUpdate = !showRecovery && !showWhatsNew && !!update?.release && !update.deferred &&
     (required || forced || (!silent && (busy || (['available', 'error'].includes(update.phase) && dismissed !== update.release.version))));
-  const announcement = !showUpdate && !showRecovery && !showWhatsNew && notice?.unread ? notice.active : null;
+  const announcement = !suppressAnnouncements && !showUpdate && !showRecovery && !showWhatsNew && notice?.unread ? notice.active : null;
   const startupChecked = whatsNew !== undefined && notice?.checked !== false && !!update && !['idle', 'checking'].includes(update.phase);
   const showSyncConsent = !showRecovery && !showWhatsNew && !showUpdate && !announcement && startupChecked && !!account?.user && !!sync?.prompt;
   // 云同步提示在启动检查期间先占用弹窗队列，等更新和公告状态就绪后再决定是否展示。

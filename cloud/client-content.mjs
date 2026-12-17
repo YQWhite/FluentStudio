@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { tx, audit } from './db.mjs';
+import { TIERS, TIER_LABELS, settleUser, stateInTransaction } from './entitlements.mjs';
 import { releaseObjectKey, releaseStorage } from './release-storage.mjs';
 
 export const CLIENT_TARGET = Object.freeze({ channel: 'lts', platform: 'win32', arch: 'x64' });
@@ -48,9 +49,25 @@ export function initClientContent(db) {
     );
     CREATE TABLE IF NOT EXISTS client_announcements (
       id TEXT PRIMARY KEY,revision INTEGER NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,
-      enabled INTEGER NOT NULL DEFAULT 0,starts_at INTEGER,ends_at INTEGER,published_at INTEGER NOT NULL
+      enabled INTEGER NOT NULL DEFAULT 0,starts_at INTEGER,ends_at INTEGER,published_at INTEGER NOT NULL,
+      css TEXT NOT NULL DEFAULT '',audience TEXT NOT NULL DEFAULT 'all',target_user_id TEXT,
+      target_tiers TEXT NOT NULL DEFAULT '[]',reward_tier TEXT,reward_days INTEGER,
+      claim_label TEXT NOT NULL DEFAULT '领取身份'
     );
+    CREATE TABLE IF NOT EXISTS client_announcement_receipts (
+      announcement_id TEXT NOT NULL,user_id TEXT NOT NULL REFERENCES users(id),
+      read_at INTEGER,claimed_at INTEGER,claim_tier TEXT,claim_expires_at INTEGER,
+      PRIMARY KEY(announcement_id,user_id)
+    );
+    CREATE INDEX IF NOT EXISTS client_announcement_receipts_user ON client_announcement_receipts(user_id,read_at,claimed_at);
   `);
+  const columns = new Set(db.prepare('PRAGMA table_info(client_announcements)').all().map(row => row.name));
+  const migrations = [
+    ['css', "TEXT NOT NULL DEFAULT ''"], ['audience', "TEXT NOT NULL DEFAULT 'all'"], ['target_user_id', 'TEXT'],
+    ['target_tiers', "TEXT NOT NULL DEFAULT '[]'"], ['reward_tier', 'TEXT'], ['reward_days', 'INTEGER'],
+    ['claim_label', "TEXT NOT NULL DEFAULT '领取身份'"],
+  ];
+  for (const [name, definition] of migrations) if (!columns.has(name)) db.exec(`ALTER TABLE client_announcements ADD COLUMN ${name} ${definition}`);
 }
 export function signClientPayload(cfg, payload) {
   return { payload, signature: crypto.sign(null, Buffer.from(JSON.stringify(payload)), fs.readFileSync(cfg.privatePath)).toString('base64') };
@@ -203,35 +220,201 @@ export async function publishRelease({ db, cfg, filename, version, channel, note
   });
   return { id, ...envelope, active: activate };
 }
+const ANNOUNCEMENT_TAGS = new Set(['a','b','strong','i','em','u','s','p','br','hr','ul','ol','li','h2','h3','h4','blockquote','code','pre','span']);
+const DROP_CONTENT_TAGS = new Set(['script','style','iframe','object','embed','svg','math','template','noscript']);
+const VOID_TAGS = new Set(['br','hr']);
+const CSS_PROPERTIES = new Set(['color','background','background-color','font','font-size','font-family','font-weight','font-style','line-height','letter-spacing','text-align','text-decoration','text-transform','white-space','word-break','overflow-wrap','display','flex','flex-direction','flex-wrap','align-items','justify-content','gap','row-gap','column-gap','width','max-width','min-width','height','max-height','margin','margin-top','margin-right','margin-bottom','margin-left','padding','padding-top','padding-right','padding-bottom','padding-left','border','border-color','border-style','border-width','border-radius','box-shadow','opacity','list-style','list-style-type']);
+const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// 公告只允许少量结构标签和无执行能力的属性；未知标签被移除，危险标签连内容一起丢弃。
+export function sanitizeAnnouncementHtml(input) {
+  const source = String(input || '');
+  if (source.length > 20000) throw bad('公告正文最多 20000 字');
+  const tokens = source.match(/<!--[\s\S]*?-->|<[^>]*>|[^<]+|</g) || [];
+  const output = []; const skipped = [];
+  for (const token of tokens) {
+    if (token.startsWith('<!--') || /^<!|^<\?/.test(token)) continue;
+    const match = /^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b([^>]*)>$/i.exec(token);
+    if (!match) { if (!skipped.length) output.push(token === '<' ? '&lt;' : token); continue; }
+    const closing = !!match[1], tag = match[2].toLowerCase();
+    if (DROP_CONTENT_TAGS.has(tag)) {
+      if (closing) { const index = skipped.lastIndexOf(tag); if (index >= 0) skipped.splice(index); }
+      else if (!VOID_TAGS.has(tag)) skipped.push(tag);
+      continue;
+    }
+    if (skipped.length || !ANNOUNCEMENT_TAGS.has(tag)) continue;
+    if (closing) { if (!VOID_TAGS.has(tag)) output.push(`</${tag}>`); continue; }
+    const attrs = [];
+    const rawAttrs = match[3];
+    const attrPattern = /\s+([a-z][a-z0-9-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/gi;
+    for (const attr of rawAttrs.matchAll(attrPattern)) {
+      const name = attr[1].toLowerCase(), value = String(attr[2] ?? attr[3] ?? attr[4] ?? '').trim();
+      if (name === 'class' && /^[A-Za-z0-9 _-]{1,200}$/.test(value)) attrs.push(`class="${escapeAttribute(value)}"`);
+      if (name === 'title' && value.length <= 240 && !/[\u0000-\u001f]/.test(value)) attrs.push(`title="${escapeAttribute(value)}"`);
+      if (tag === 'a' && name === 'href' && value.length <= 1000 && /^(?:https:\/\/|mailto:|#)/i.test(value) && !/[\u0000-\u0020"'<>]/.test(value)) attrs.push(`href="${escapeAttribute(value)}"`);
+    }
+    output.push(`<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}${VOID_TAGS.has(tag) ? ' /' : ''}>`);
+  }
+  return output.join('').slice(0, 20000);
+}
+
+// CSS 只接受普通声明块，并自动加公告容器前缀；无法定位到桌面窗口或外部站点。
+export function sanitizeAnnouncementCss(input) {
+  const source = String(input || '').replace(/#client-announcement-content\s+/g, '');
+  if (source.length > 10000) throw bad('公告 CSS 最多 10000 字');
+  if (/@|\\|url\s*\(|expression\s*\(|javascript\s*:|behavior\s*:|-moz-binding/i.test(source)) throw bad('公告 CSS 包含不支持的内容');
+  const rules = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  if (source.replace(/([^{}]+)\{([^{}]*)\}/g, '').trim()) throw bad('公告 CSS 规则格式无效');
+  if (rules.length > 100) throw bad('公告 CSS 规则过多');
+  const safeRules = [];
+  for (const rule of rules) {
+    const selectors = rule[1].split(',').map(item => item.trim());
+    const validSelector = /^(?:[A-Za-z][A-Za-z0-9-]*|\.[A-Za-z0-9_-]+|\*)?(?:\s*(?:>|\+|~)\s*(?:[A-Za-z][A-Za-z0-9-]*|\.[A-Za-z0-9_-]+|\*)|\s+(?:[A-Za-z][A-Za-z0-9-]*|\.[A-Za-z0-9_-]+|\*))*$/;
+    if (!selectors.length || selectors.some(item => !item || !validSelector.test(item))) continue;
+    const declarations = [];
+    for (const declaration of rule[2].split(';')) {
+      const split = declaration.indexOf(':'); if (split < 1) continue;
+      const name = declaration.slice(0, split).trim().toLowerCase(), value = declaration.slice(split + 1).trim();
+      if (!CSS_PROPERTIES.has(name) || !value || value.length > 240 || !/^[A-Za-z0-9_#.,()%+\-/\s'\"]+$/.test(value)) continue;
+      declarations.push(`${name}:${value}`);
+    }
+    if (declarations.length) safeRules.push(selectors.map(selector => `#client-announcement-content ${selector}`).join(',') + `{${declarations.join(';')}}`);
+  }
+  return safeRules.join('\n');
+}
+
+function announcementFromRow(db, row) {
+  const target = row.target_user_id ? db.prepare('SELECT login_id AS loginId,email,nickname FROM users WHERE id=?').get(row.target_user_id) : null;
+  let targetTiers = []; try { targetTiers = JSON.parse(row.target_tiers || '[]'); } catch {}
+  return { id: row.id, revision: row.revision, title: row.title, body: sanitizeAnnouncementHtml(row.body), css: sanitizeAnnouncementCss(row.css), enabled: !!row.enabled,
+    startsAt: row.starts_at, endsAt: row.ends_at, publishedAt: row.published_at, audience: row.audience || 'all', targetUserId: row.target_user_id,
+    targetUser: target ? { ...target } : null, targetTiers, rewardTier: row.reward_tier, rewardDays: row.reward_days, claimLabel: row.claim_label || '领取身份' };
+}
 export function announcementStatus(db) {
   const row = db.prepare("SELECT * FROM client_announcements WHERE id='main'").get();
-  return row ? { id: row.id, revision: row.revision, title: row.title, body: row.body, enabled: !!row.enabled, startsAt: row.starts_at, endsAt: row.ends_at, publishedAt: row.published_at } : { id: 'main', revision: 0, title: '', body: '', enabled: false, startsAt: null, endsAt: null, publishedAt: null };
+  return row ? announcementFromRow(db, row) : { id: 'main', revision: 0, title: '', body: '', css: '', enabled: false, startsAt: null, endsAt: null, publishedAt: null, audience: 'all', targetUserId: null, targetUser: null, targetTiers: [], rewardTier: null, rewardDays: null, claimLabel: '领取身份' };
 }
-// 用修订号识别已过期的编辑表单。省略时间字段会沿用原值，显式传 null 可清除显示时间边界。
-export function updateAnnouncement(db, input, actor, now = Date.now()) {
-  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some((key) => !['title', 'body', 'enabled', 'startsAt', 'endsAt', 'expectedRevision'].includes(key))) throw bad('公告字段无效');
+export function announcementList(db) {
+  return db.prepare('SELECT * FROM client_announcements ORDER BY published_at DESC,id').all().map(row => {
+    const value = announcementFromRow(db, row);
+    const counts = db.prepare('SELECT COUNT(*) AS total,SUM(read_at IS NOT NULL) AS reads,SUM(claimed_at IS NOT NULL) AS claims FROM client_announcement_receipts WHERE announcement_id=?').get(row.id);
+    return { ...value, receipts: { total: counts.total, read: counts.reads || 0, claimed: counts.claims || 0 } };
+  });
+}
+const ANNOUNCEMENT_FIELDS = ['id','title','body','css','enabled','startsAt','endsAt','audience','targetUser','targetTiers','rewardTier','rewardDays','claimLabel','expectedRevision'];
+function saveAnnouncement(db, input, actor, id, now = Date.now(), creating = false) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !ANNOUNCEMENT_FIELDS.includes(key))) throw bad('公告字段无效');
   return tx(db, () => {
-    const previous = announcementStatus(db);
+    const previousRow = creating ? null : db.prepare('SELECT * FROM client_announcements WHERE id=?').get(id);
+    if (!creating && !previousRow) throw bad('公告不存在', 404);
+    const previous = previousRow ? announcementFromRow(db, previousRow) : { id, revision: 0, title: '', body: '', css: '', enabled: false, startsAt: null, endsAt: null, audience: 'all', targetTiers: [], rewardTier: null, rewardDays: null, claimLabel: '领取身份' };
     if (input.expectedRevision !== undefined && input.expectedRevision !== previous.revision) throw bad('公告已被其他管理会话修改，请刷新后重试', 409);
     const title = string(input.title ?? previous.title, 120, '公告标题').trim();
-    const body = string(input.body ?? previous.body, 12000, '公告正文').trim();
+    const body = sanitizeAnnouncementHtml(string(input.body ?? previous.body, 20000, '公告正文').trim());
+    const css = sanitizeAnnouncementCss(input.css === undefined ? previous.css : input.css);
     const enabled = input.enabled ?? previous.enabled;
-    if (typeof enabled !== 'boolean' || (enabled && (!title || !body))) throw bad('启用公告前请填写标题与正文');
+    if (typeof enabled !== 'boolean' || (enabled && (!title || !body.replace(/<[^>]*>/g, '').trim()))) throw bad('启用公告前请填写标题与正文');
     const startsAt = input.startsAt === undefined ? previous.startsAt : input.startsAt;
     const endsAt = input.endsAt === undefined ? previous.endsAt : input.endsAt;
     for (const timestamp of [startsAt, endsAt]) if (timestamp !== null && (!Number.isSafeInteger(timestamp) || timestamp < 0)) throw bad('公告显示时间无效');
     if (endsAt !== null && startsAt !== null && endsAt <= startsAt) throw bad('公告结束时间需要晚于开始时间');
+    const audience = input.audience ?? previous.audience ?? 'all';
+    if (!['all','user','tiers'].includes(audience)) throw bad('公告受众类型无效');
+    let targetUserId = null;
+    if (audience === 'user') {
+      const targetUser = string(input.targetUser ?? previous.targetUser?.loginId ?? '', 254, '目标账号').trim();
+      if (!targetUser) throw bad('请填写目标账号的登录 ID 或邮箱');
+      const target = db.prepare('SELECT id FROM users WHERE id=? OR login_id=? COLLATE NOCASE OR email=? COLLATE NOCASE').get(targetUser, targetUser, targetUser);
+      if (!target) throw bad('找不到目标账号，请检查登录 ID 或邮箱', 404);
+      targetUserId = target.id;
+    }
+    let targetTiers = [];
+    if (audience === 'tiers') {
+      targetTiers = input.targetTiers ?? previous.targetTiers ?? [];
+      if (!Array.isArray(targetTiers) || !targetTiers.length || targetTiers.some(tier => !TIERS.includes(tier))) throw bad('请选择至少一个有效身份组');
+      targetTiers = [...new Set(targetTiers)];
+    }
+    const rewardTier = input.rewardTier === undefined ? previous.rewardTier : input.rewardTier;
+    if (rewardTier !== null && rewardTier !== '' && !TIERS.includes(rewardTier)) throw bad('发放身份组无效');
+    const normalizedRewardTier = rewardTier || null;
+    const rewardDays = input.rewardDays === undefined ? previous.rewardDays : input.rewardDays;
+    if (rewardDays !== null && (!Number.isSafeInteger(rewardDays) || rewardDays < 1 || rewardDays > 3650)) throw bad('身份有效期需要 1 至 3650 天，留空为长期');
+    if (!normalizedRewardTier && rewardDays !== null) throw bad('设置身份有效期前请先选择身份组');
+    const claimLabel = string(input.claimLabel ?? previous.claimLabel ?? '领取身份', 32, '领取按钮').trim() || '领取身份';
     const revision = previous.revision + 1;
-    db.prepare("INSERT INTO client_announcements(id,revision,title,body,enabled,starts_at,ends_at,published_at) VALUES ('main',?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,title=excluded.title,body=excluded.body,enabled=excluded.enabled,starts_at=excluded.starts_at,ends_at=excluded.ends_at,published_at=excluded.published_at").run(revision, title, body, enabled ? 1 : 0, startsAt, endsAt, now);
-    audit(db, actor, 'announcement.update', 'main', { revision, enabled, startsAt, endsAt }, null, now);
-    return announcementStatus(db);
+    db.prepare(`INSERT INTO client_announcements(id,revision,title,body,enabled,starts_at,ends_at,published_at,css,audience,target_user_id,target_tiers,reward_tier,reward_days,claim_label)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,title=excluded.title,body=excluded.body,enabled=excluded.enabled,
+      starts_at=excluded.starts_at,ends_at=excluded.ends_at,published_at=excluded.published_at,css=excluded.css,audience=excluded.audience,
+      target_user_id=excluded.target_user_id,target_tiers=excluded.target_tiers,reward_tier=excluded.reward_tier,reward_days=excluded.reward_days,claim_label=excluded.claim_label`)
+      .run(id, revision, title, body, enabled ? 1 : 0, startsAt, endsAt, now, css, audience, targetUserId, JSON.stringify(targetTiers), normalizedRewardTier, rewardDays, claimLabel);
+    audit(db, actor, creating ? 'announcement.create' : 'announcement.update', id, { revision, enabled, startsAt, endsAt, audience, targetTiers, rewardTier: normalizedRewardTier, rewardDays }, null, now);
+    return announcementFromRow(db, db.prepare('SELECT * FROM client_announcements WHERE id=?').get(id));
   });
 }
-// 公开公告的显示窗口包含开始时刻，结束时刻一到即停止下发。
+export function createAnnouncement(db, input, actor, now = Date.now()) { return saveAnnouncement(db, input, actor, crypto.randomUUID(), now, true); }
+export function updateAnnouncement(db, input, actor, now = Date.now()) {
+  const id = input?.id || 'main';
+  const legacyMainBootstrap = id === 'main' && !db.prepare('SELECT 1 FROM client_announcements WHERE id=?').get(id);
+  return saveAnnouncement(db, input, actor, id, now, legacyMainBootstrap);
+}
+function eligible(row, userId, userTier) {
+  if (row.audience === 'user') return row.target_user_id === userId;
+  if (row.audience === 'tiers') { try { return JSON.parse(row.target_tiers || '[]').includes(userTier); } catch { return false; } }
+  return row.audience === 'all';
+}
 export function activeAnnouncement(db, cfg, now = Date.now()) {
-  const value = announcementStatus(db);
-  if (!value.enabled || (value.startsAt !== null && now < value.startsAt) || (value.endsAt !== null && now >= value.endsAt)) return null;
-  return signClientPayload(cfg, { id: value.id, revision: value.revision, title: value.title, body: value.body, publishedAt: value.publishedAt });
+  const row = db.prepare("SELECT * FROM client_announcements WHERE id='main'").get();
+  if (!row || (row.audience || 'all') !== 'all' || !row.enabled || (row.starts_at !== null && now < row.starts_at) || (row.ends_at !== null && now >= row.ends_at)) return null;
+  const value = announcementFromRow(db, row);
+  return signClientPayload(cfg, { id: value.id, revision: value.revision, title: value.title, body: value.body, css: value.css, html: true, publishedAt: value.publishedAt });
+}
+export function pendingClientAnnouncements(db, userId, now = Date.now()) {
+  const { user } = settleUser(db, userId, now);
+  const rows = db.prepare(`SELECT a.*,r.read_at,r.claimed_at FROM client_announcements a LEFT JOIN client_announcement_receipts r ON r.announcement_id=a.id AND r.user_id=?
+    WHERE a.enabled=1 AND (a.starts_at IS NULL OR a.starts_at<=?) AND (a.ends_at IS NULL OR a.ends_at>?)
+      AND (r.read_at IS NULL OR (a.reward_tier IS NOT NULL AND r.claimed_at IS NULL)) ORDER BY a.published_at DESC,a.id`).all(userId, now, now);
+  return rows.filter(row => eligible(row, userId, user.tier)).map(row => ({ id: row.id, revision: row.revision, title: row.title, body: sanitizeAnnouncementHtml(row.body), css: sanitizeAnnouncementCss(row.css), html: true, publishedAt: row.published_at,
+    read: row.read_at !== null, claim: row.reward_tier ? { tier: row.reward_tier, tierLabel: TIER_LABELS[row.reward_tier], days: row.reward_days, label: row.claim_label || '领取身份', claimed: row.claimed_at !== null } : null }));
+}
+export function acknowledgeAnnouncement(db, userId, id, now = Date.now()) {
+  if (typeof id !== 'string' || id.length > 120) throw bad('公告编号无效');
+  return tx(db, () => {
+    const { user } = settleUser(db, userId, now);
+    const row = db.prepare('SELECT * FROM client_announcements WHERE id=?').get(id);
+    if (!row || !row.enabled || (row.starts_at !== null && now < row.starts_at) || (row.ends_at !== null && now >= row.ends_at) || !eligible(row, userId, user.tier)) throw bad('公告不存在或当前账号不可查看', 404);
+    db.prepare(`INSERT INTO client_announcement_receipts(announcement_id,user_id,read_at) VALUES (?,?,?) ON CONFLICT(announcement_id,user_id) DO UPDATE SET read_at=COALESCE(client_announcement_receipts.read_at,excluded.read_at)`).run(id, userId, now);
+    return { ok: true };
+  });
+}
+export function claimAnnouncement(db, userId, sessionHash, id, now = Date.now()) {
+  if (typeof id !== 'string' || id.length > 120) throw bad('公告编号无效');
+  return tx(db, () => {
+    const { user } = settleUser(db, userId, now);
+    if (user.disabled) throw bad('账号已停用', 403);
+    const row = db.prepare('SELECT * FROM client_announcements WHERE id=?').get(id);
+    if (!row || !row.enabled || (row.starts_at !== null && now < row.starts_at) || (row.ends_at !== null && now >= row.ends_at) || !eligible(row, userId, user.tier)) throw bad('公告不存在或当前账号不可领取', 404);
+    if (!row.reward_tier) throw bad('此公告没有附带身份权益');
+    const receipt = db.prepare('SELECT claimed_at FROM client_announcement_receipts WHERE announcement_id=? AND user_id=?').get(id, userId);
+    if (receipt?.claimed_at) throw bad('此公告的身份权益已经领取', 409);
+    const rank = { personal: 0, professional: 1, developer: 2, flagship: 3 };
+    let upgraded = false;
+    let expiresAt = user.tier_expires_at;
+    if (rank[row.reward_tier] > rank[user.tier]) {
+      expiresAt = row.reward_days === null ? null : now + row.reward_days * 86400000;
+      db.prepare('UPDATE users SET tier=?,tier_expires_at=?,cycle_anchor_ms=?,cycle_used_ms=0 WHERE id=?').run(row.reward_tier, expiresAt, now, userId);
+      upgraded = true;
+    } else if (row.reward_tier === user.tier && user.tier_expires_at !== null) {
+      expiresAt = row.reward_days === null ? null : Math.max(user.tier_expires_at, now) + row.reward_days * 86400000;
+      db.prepare('UPDATE users SET tier_expires_at=? WHERE id=?').run(expiresAt, userId);
+      upgraded = true;
+    }
+    const finalTier = upgraded ? row.reward_tier : user.tier;
+    db.prepare(`INSERT INTO client_announcement_receipts(announcement_id,user_id,read_at,claimed_at,claim_tier,claim_expires_at) VALUES (?,?,?,?,?,?)
+      ON CONFLICT(announcement_id,user_id) DO UPDATE SET read_at=COALESCE(client_announcement_receipts.read_at,excluded.read_at),claimed_at=excluded.claimed_at,claim_tier=excluded.claim_tier,claim_expires_at=excluded.claim_expires_at`)
+      .run(id, userId, now, now, finalTier, expiresAt);
+    audit(db, userId, 'announcement.claim', id, { tier: finalTier, expiresAt, upgraded }, null, now);
+    return { ok: true, announcementId: id, tier: finalTier, tierLabel: TIER_LABELS[finalTier], expiresAt, upgraded, state: stateInTransaction(db, userId, sessionHash, now) };
+  });
 }
 export function publicClientContentRoutes(app, { db, cfg, storage }) {
   // Mirror the unchanged upstream installer alongside its corresponding source.
@@ -252,6 +435,11 @@ export function publicClientContentRoutes(app, { db, cfg, storage }) {
     const release = latestRelease(db, req.query);
     if (!release) return res.status(204).end();
     res.json(release);
+  });
+  app.get('/v1/client/announcement', (_req, res) => {
+    const announcement = activeAnnouncement(db, cfg);
+    if (!announcement) return res.status(204).end();
+    res.json(announcement);
   });
   app.get('/v1/client/releases/download-link', async (req, res) => {
     const target = targetValue(req.query);
@@ -276,11 +464,6 @@ export function publicClientContentRoutes(app, { db, cfg, storage }) {
     const url = await storage.presignedGet(key, { filename, contentType: packageType.contentType, expiresIn });
     if (new URL(url).protocol !== 'https:') throw bad('安装程序下载地址无效', 503);
     res.json({ version: row.version, ...(target.channel === 'replay' && { channel: target.channel }), ...(delta && { from }), url, expiresAt, size: delta?.size ?? row.size, sha256: delta?.sha256 ?? row.sha256, filename });
-  });
-  app.get('/v1/client/announcement', (_req, res) => {
-    const announcement = activeAnnouncement(db, cfg);
-    if (!announcement) return res.status(204).end();
-    res.json(announcement);
   });
   // 断点续传绑定发布包摘要。响应提前关闭时取消上游对象读取，停止传输剩余内容。
   app.get('/v1/client/releases/download', async (req, res, next) => {
@@ -329,4 +512,13 @@ export function adminClientContentRoutes(app, { db, cfg, storage }) {
   app.patch('/api/releases/:id/notes', (req, res) => res.json(updateReleaseNotes(db, cfg, req.params.id, req.body, req.admin.id)));
   app.get('/api/announcement', (_req, res) => res.json(announcementStatus(db)));
   app.patch('/api/announcement', (req, res) => res.json(updateAnnouncement(db, req.body, req.admin.id)));
+  app.get('/api/announcements', (_req, res) => res.json({ announcements: announcementList(db) }));
+  app.post('/api/announcements', (req, res) => res.status(201).json(createAnnouncement(db, req.body, req.admin.id)));
+  app.patch('/api/announcements/:id', (req, res) => res.json(updateAnnouncement(db, { ...req.body, id: req.params.id }, req.admin.id)));
+}
+
+export function clientAnnouncementRoutes(app, { db }) {
+  app.get('/v1/client/announcements', (req, res) => res.set('Cache-Control', 'no-store').json({ announcements: pendingClientAnnouncements(db, req.auth.userId) }));
+  app.post('/v1/client/announcements/:id/read', (req, res) => res.set('Cache-Control', 'no-store').json(acknowledgeAnnouncement(db, req.auth.userId, req.params.id)));
+  app.post('/v1/client/announcements/:id/claim', (req, res) => res.set('Cache-Control', 'no-store').json(claimAnnouncement(db, req.auth.userId, req.auth.sessionHash, req.params.id)));
 }

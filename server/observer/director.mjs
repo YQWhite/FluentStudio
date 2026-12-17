@@ -2,11 +2,15 @@ import express from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { KillPredictor } from "./kill-predictor.mjs";
-import { CinematicPredictor } from "./cinematic-predictor.mjs";
+import { CinematicPredictor, normalizeZone } from "./cinematic-predictor.mjs";
 import { HlaeBridge } from "./hlae-bridge.mjs";
 import { DemoTrainer, loadDemoParser } from "./demo-trainer.mjs";
 import { isFirearmWeapon, isRealEnemyHurt, isUtilityDamageWeapon } from "./models/features.mjs";
 import mapsMeta from "../../shared/maps.json" with { type: "json" };
+import campathTools from "../../shared/fluentcampath.cjs";
+
+const { createFluentCampath, parseFluentCampath } = campathTools;
+const CAMPACKS_LIBRARY_VERSION = "campacks-80-20261216";
 
 export const MANUAL_SUPPRESSION_MS = 1000;
 
@@ -1262,6 +1266,62 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
   router.post("/strategy", (req, res) => res.json(updateStrategy(req.body)));
 
   router.get("/cinematics", (_req, res) => res.json(cinematicPredictor.getAll()));
+  router.get("/cinematics/export", (_req, res) => {
+    const pack = createFluentCampath(cinematicPredictor.configuration().cinematics);
+    res.set("Content-Disposition", 'attachment; filename="FluentStudio-CameraPaths.fluentcampath"');
+    res.type("application/json").json(pack);
+  });
+  function importCameraPackage(input) {
+    const pack = parseFluentCampath(input);
+    const imported = pack.cinematics.map(zone => normalizeZone(zone));
+    const existing = cinematicPredictor.cinematics;
+    const positions = new Map(existing.map((zone, index) => [zone.id, index]));
+    const merged = [...existing];
+    let replaced = 0;
+    for (const zone of imported) {
+      const index = positions.get(zone.id);
+      if (index === undefined) { positions.set(zone.id, merged.length); merged.push(zone); }
+      else { merged[index] = zone; replaced++; }
+    }
+    cinematicPredictor.cinematics = merged;
+    cinematicPredictor.save();
+    io.emit("cinematics:updated", cinematicPredictor.getAll());
+    return { imported: imported.length, replaced, added: imported.length - replaced, cinematics: cinematicPredictor.getAll().cinematics };
+  }
+  router.post("/cinematics/import", (req, res) => res.json(importCameraPackage(req.body)));
+  router.post("/cinematics/import-file", express.raw({ type: "application/octet-stream", limit: "32mb" }), (req, res) => {
+    if (!Buffer.isBuffer(req.body)) throw Object.assign(new Error("镜头配置文件内容无效"), { status: 400 });
+    res.json(importCameraPackage(req.body));
+  });
+  function cameraPresetUpdate() {
+    const saved = controls.cinematics;
+    const savedIds = new Set(Array.isArray(saved?.cinematics) ? saved.cinematics.map(item => item.id) : []);
+    const missing = defaults.cinematics.filter(item => !savedIds.has(item.id)).length;
+    const prompted = controls.campacksLibraryDecision === CAMPACKS_LIBRARY_VERSION;
+    const available = Boolean(saved && !prompted && missing > 0);
+    return { available, version: CAMPACKS_LIBRARY_VERSION, missing, bundled: defaults.cinematics.length };
+  }
+  router.get("/cinematics/update", (_req, res) => res.json(cameraPresetUpdate()));
+  router.post("/cinematics/update", (req, res) => {
+    const { choice, version } = req.body || {};
+    if (!['replace', 'keep'].includes(choice) || version !== CAMPACKS_LIBRARY_VERSION) throw Object.assign(new Error("镜头库更新选择无效，请刷新后重试"), { status: 400 });
+    const current = controls.cinematics || cinematicPredictor.configuration();
+    const nextCinematics = choice === 'replace' ? (() => {
+      const presets = Array.isArray(current.cinematics) ? current.cinematics : [];
+      const bundled = new Map(defaults.cinematics.map(preset => [preset.id, preset]));
+      const merged = presets.map(preset => bundled.get(preset.id) || preset);
+      const present = new Set(merged.map(preset => preset.id));
+      for (const preset of defaults.cinematics) if (!present.has(preset.id)) merged.push(preset);
+      return { ...defaults, ...current, settings: current.settings || defaults.settings, cinematics: merged };
+    })() : current;
+    saveControls({ ...(choice === 'replace' ? { cinematics: nextCinematics } : {}), campacksLibraryDecision: CAMPACKS_LIBRARY_VERSION });
+    if (choice === 'replace') {
+      cinematicPredictor.applyConfiguration(nextCinematics, defaults);
+      cinematicPredictor.settings.enabled = controls.cinematicEnabled === true;
+      io.emit("cinematics:updated", cinematicPredictor.getAll());
+    }
+    return res.json({ ok: true, choice, update: cameraPresetUpdate(), cinematics: cinematicPredictor.getAll() });
+  });
   router.post("/cinematics", (req, res) => {
     const list = cinematicPredictor.upsertCinematic(req.body);
     io.emit("cinematics:updated", cinematicPredictor.getAll());

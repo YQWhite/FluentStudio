@@ -1,5 +1,5 @@
-﻿import { useEffect, useState, type ComponentProps } from "react";
-import { Clapperboard, Cpu, Crosshair, LayoutDashboard, Monitor, Settings2, Video } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Clapperboard, Cpu, Crosshair, Download, LayoutDashboard, Monitor, Settings2, Upload, Video } from "lucide-react";
 import { DirectorOverview } from "./components/panels/DirectorOverview";
 import { KillPredictor } from "./components/panels/KillPredictor";
 import { CinematicDirector } from "./components/panels/CinematicDirector";
@@ -9,6 +9,8 @@ import { ConnectionSetup } from "./components/panels/ConnectionSetup";
 import { connectObserver, observerApi, type ObserverStatus } from "./api";
 import type { CinematicPreset, DirectorSnapshot, HlaeStatus, RecorderMenuState, TabId } from "./types";
 import "./styles/observer.css";
+import { createPortal } from "react-dom";
+import { useModalSlot } from "../state/modal-queue";
 
 const panels = [
   { id: "overview", label: "智能导播总览", icon: LayoutDashboard },
@@ -32,6 +34,7 @@ type Status = Omit<ObserverStatus, "strategy" | "cinematics"> & {
   strategy: Strategy;
   cinematics: { settings: CineSettings; cinematics: CinematicPreset[] };
 };
+type PresetLibraryUpdate = { available: boolean; version: string; missing: number; bundled: number };
 type ObserverWorkspaceProps = {
   observerHud: boolean;
   onToggleHud: () => Promise<void>;
@@ -56,6 +59,9 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
   const [trainLogs, setTrainLogs] = useState<string[]>([]);
   const [trainHistory, setTrainHistory] = useState<TrainingProps["trainHistory"]>([]);
   const [downloadProgress, setDownloadProgress] = useState<TrainingProps["downloadProgress"]>(null);
+  const [presetUpdate, setPresetUpdate] = useState<PresetLibraryUpdate | null>(null);
+  const [presetUpdateBusy, setPresetUpdateBusy] = useState(false);
+  const presetFile = useRef<HTMLInputElement>(null);
 
   async function loadModelsAndDemos(refresh = false, signal?: AbortSignal) {
     const [nextModels, nextDemos] = await Promise.all([
@@ -81,8 +87,10 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
       const request = ++statusRequest;
       try {
         const next = await observerApi<Status>("status", "GET", undefined, signal);
+        const libraryUpdate = await observerApi<PresetLibraryUpdate>("cinematics/update", "GET", undefined, signal).catch(() => null);
         if (!signal.aborted && request === statusRequest) {
           setStatus(next);
+          if (libraryUpdate) setPresetUpdate(libraryUpdate);
           if (!receivedSocketSnapshot) setSnapshot(next.snapshot);
           if (!receivedSocketHlae) setHlae(next.hlae);
           setError("");
@@ -174,6 +182,31 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
     }
   }
   const post = <T,>(path: string, body?: unknown) => observerApi<T>(path, "POST", body);
+  async function exportCameraPresets() {
+    const pack = await observerApi<Record<string, unknown>>("cinematics/export");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2) + "\n"], { type: "application/json" }));
+    const link = document.createElement("a"); link.href = url; link.download = "FluentStudio-CameraPaths.fluentcampath"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify("镜头配置包已导出。");
+  }
+  async function importCameraPresets(file: File) {
+    const pack = JSON.parse(await file.text()) as unknown;
+    const result = await post<{ imported: number; replaced: number; added: number; cinematics: Status["cinematics"]["cinematics"] }>("cinematics/import", pack);
+    setStatus(current => current && { ...current, cinematics: { ...current.cinematics, cinematics: result.cinematics } });
+    notify(`镜头配置已导入：新增 ${result.added} 条，替换 ${result.replaced} 条。`);
+  }
+  async function decidePresetUpdate(choice: "replace" | "keep") {
+    if (!presetUpdate || presetUpdateBusy) return;
+    setPresetUpdateBusy(true);
+    try {
+      const result = await post<{ update: PresetLibraryUpdate; cinematics: Status["cinematics"] }>("cinematics/update", { choice, version: presetUpdate.version });
+      setPresetUpdate(result.update);
+      setStatus(current => current && { ...current, cinematics: result.cinematics });
+      notify(choice === "replace" ? "已替换镜头预设，其他导播设置已保留。" : "已保留当前镜头预设。");
+    } catch (failure) { notify(failure instanceof Error ? failure.message : "无法保存镜头库选择"); }
+    finally { setPresetUpdateBusy(false); }
+  }
+  const showPresetUpdate = useModalSlot("campacks-update", presetUpdate?.available === true, 10);
   const copy = (value: string) => void run(() => navigator.clipboard.writeText(value), "已复制到剪贴板");
   async function saveStrategy(patch: Partial<Strategy>) {
     const strategy = await post<Strategy>("strategy", patch);
@@ -227,6 +260,14 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
             setHudBusy(true);
             void run(onToggleHud).finally(() => setHudBusy(false));
           }}><Monitor size={16} />{observerHud ? "关闭观察 HUD" : "开启观察 HUD"}</button>
+        {tab === "cinematic" && <>
+          <button className="button secondary" type="button" disabled={!status} onClick={() => void run(exportCameraPresets)}><Download size={15}/>导出镜头</button>
+          <button className="button secondary" type="button" disabled={!status} onClick={() => presetFile.current?.click()}><Upload size={15}/>导入镜头</button>
+          <input ref={presetFile} type="file" hidden accept=".fluentcampath,application/json" onChange={event => {
+            const file = event.target.files?.[0]; event.target.value = "";
+            if (file) void run(() => importCameraPresets(file));
+          }}/>
+        </>}
       </div>
     </div>
     {error ? <div className="panel-loading" role="alert">{error} <button className="button secondary" type="button" onClick={() => {
@@ -307,5 +348,17 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
       {tab === "setup" && <ConnectionSetup liveConnected={Boolean(snapshot?.liveConnected)} hlae={hlae}
         onCopy={copy} onDownloadGsi={onDownloadGsi} />}
     </>}
+    {showPresetUpdate && presetUpdate?.available && createPortal(<div className="client-modal-backdrop">
+      <section className="client-modal" role="dialog" aria-modal="true" aria-label="更新镜头预设" aria-busy={presetUpdateBusy}>
+        <div className="client-modal-icon"><Clapperboard size={28}/></div><small>FLUENT STUDIO / CAMERA PRESETS</small>
+        <h2>发现新的运镜预设</h2>
+        <p className="client-modal-description">当前镜头库缺少 {presetUpdate.missing} 条新版预设。是否用新版镜头库替换当前镜头预设？</p>
+        <div className="client-modal-body">选择替换只会更新摄像机镜头预设，保留你的导播策略、自动运镜开关和其他设置。选择保留后不会再次提示。</div>
+        <div className="client-modal-actions">
+          <button type="button" className="button secondary" disabled={presetUpdateBusy} onClick={() => void decidePresetUpdate("keep")}>保留当前镜头</button>
+          <button type="button" className="button primary" disabled={presetUpdateBusy} onClick={() => void decidePresetUpdate("replace")}>{presetUpdateBusy ? "正在应用…" : "替换为新版镜头"}</button>
+        </div>
+      </section>
+    </div>, document.body)}
   </section>;
 }

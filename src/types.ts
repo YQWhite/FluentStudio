@@ -316,10 +316,11 @@ export interface DesktopState {
   clientWelcome?: { campaign: string; stage: 'appearance' | 'gift' | 'complete'; mode: 'dark' | 'light'; choice: 'opened' | 'skipped' | null };
   voice?: import('./studio/voice-types').VoiceState;
   layoutImports?: {id:string;name:string;size:number;status:'pending'|'importing'|'imported'|'error';error?:string}[];
+  cameraPresetImports?: {id:string;name:string;size:number;status:'pending'|'importing'|'imported'|'error';error?:string}[];
   overlay: boolean;
   fullscreen?: boolean;
   update?: UpdateState;
-  announcement?: { active: ClientAnnouncement | null; unread: boolean; checked?: boolean };
+  announcement?: { active: ClientAnnouncement | null; announcements?: ClientAnnouncement[]; unread: boolean; checked?: boolean };
   performanceDiagnostics?: {
     phase: 'idle' | 'waiting' | 'recording' | 'uploading' | 'uploaded' | 'failed';
     count: number;
@@ -336,7 +337,7 @@ export interface DesktopState {
   displays: { id: string; label: string }[];
   shortcuts: boolean;
 }
-export interface ClientAnnouncement { id: string; revision: number; title: string; body: string; publishedAt: number }
+export interface ClientAnnouncement { id: string; revision: number; title: string; body: string; css?: string; html?: boolean; read?: boolean; claim?: { tier: string; tierLabel: string; days: number | null; label: string; claimed: boolean } | null; publishedAt: number }
 export interface CloudSyncState {
   phase: 'idle' | 'prompt' | 'disabled' | 'checking' | 'downloading' | 'uploading' | 'synced' | 'conflict' | 'error';
   enabled: boolean;

@@ -50,7 +50,8 @@ let control,
   workspaceContext,
   configFileQueue,
   cloudConfig,
-  controlLoadPromise;
+  controlLoadPromise,
+  campathFileQueue;
 const layoutFileQueue = require('./layout-file-queue.cjs').createLayoutFileQueue({
   isAllowed: () => Boolean(service && (!accountBridge || (accountBridge.isAllowed() && ['professional', 'developer', 'flagship'].includes(accountBridge.snapshot().user?.tier)))),
   importBytes: async (bytes) => {
@@ -63,7 +64,8 @@ const layoutFileQueue = require('./layout-file-queue.cjs').createLayoutFileQueue
 });
 layoutFileQueue.enqueue(process.argv);
 const pendingConfigFiles=[];
-app.on('open-file', (event, filename) => { event.preventDefault(); if(path.extname(filename).toLowerCase()==='.fluentconfig'){if(configFileQueue)configFileQueue.enqueue([filename]);else pendingConfigFiles.push(filename);}else layoutFileQueue.enqueue([filename]); if (control) showControl(); });
+const pendingCampathFiles=[];
+app.on('open-file', (event, filename) => { event.preventDefault(); const extension=path.extname(filename).toLowerCase(); if(extension==='.fluentconfig'){if(configFileQueue)configFileQueue.enqueue([filename]);else pendingConfigFiles.push(filename);}else if(extension==='.fluentcampath'){if(campathFileQueue)campathFileQueue.enqueue([filename]);else pendingCampathFiles.push(filename);}else layoutFileQueue.enqueue([filename]); if (control) showControl(); });
 const layers = new Map();
 const serverPort = Number((!app.isPackaged && process.env.FLUENT_PORT) || (replayOnly ? 3209 : 3199));
 const backendOrigin = `http://127.0.0.1:${serverPort}`;
@@ -104,6 +106,7 @@ function state() {
     voice: voiceController?.state(),
     layoutImports: layoutFileQueue.list(),
     configImports: configFileQueue?.list()||[],
+    cameraPresetImports: campathFileQueue?.list()||[],
     displays: screen.getAllDisplays().map((d, i) => ({
       id: String(d.id),
       label: `${d.label || `显示器 ${i + 1}`} · ${Math.round(d.size.width * d.scaleFactor)} × ${Math.round(d.size.height * d.scaleFactor)} (${Math.round(d.scaleFactor * 100)}%)`,
@@ -402,6 +405,12 @@ ipcMain.handle("desktop", async (event, action, payload) => {
       return layoutFileQueue.perform(payload?.id);
     case 'layout-import-ack':
       return layoutFileQueue.ack(payload?.id);
+    case 'campath-import-pending':
+      return campathFileQueue?.list() || [];
+    case 'campath-import-file':
+      return campathFileQueue?.perform(payload?.id);
+    case 'campath-import-ack':
+      return campathFileQueue?.ack(payload?.id);
     case "updater-state":
       return updater?.getState();
     case "updater-check":
@@ -415,7 +424,9 @@ ipcMain.handle("desktop", async (event, action, payload) => {
     case "announcement-check":
       return clientNotices?.check();
     case "announcement-dismiss":
-      return clientNotices?.dismiss();
+      return clientNotices?.dismiss(payload?.id);
+    case "announcement-claim":
+      return clientNotices?.claim(payload?.id);
     case "whats-new-dismiss": {
       const result = versionNotice?.dismiss();
       notify();
@@ -668,7 +679,7 @@ if (locked)
       if (cloudConfig) {
         if (!replayOnly) {
           const { createClientNotices } = require("./client-notices.cjs");
-          clientNotices = createClientNotices({ ...cloudConfig, dataDir, onState: notify });
+          clientNotices = createClientNotices({ ...cloudConfig, dataDir, onState: notify, cloudRequest: (route, body, method, signal) => accountBridge.cloudRequest(route, body, method, signal), getAccount: () => accountBridge.snapshot() });
         }
         if (app.isPackaged) {
           const { createUpdater } = require("./updater.cjs");
@@ -742,9 +753,13 @@ if (locked)
       configFileQueue=require('./config-file-queue.cjs').createConfigFileQueue({importBytes:async bytes=>{const response=await fetch(`${backendOrigin}/api/config/import`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes,redirect:'error',signal:AbortSignal.timeout(120000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'导入配置失败');return data;},onChange:()=>notify()});
       configFileQueue.enqueue(process.argv);
       if(pendingConfigFiles.length)configFileQueue.enqueue(pendingConfigFiles.splice(0));
+      campathFileQueue=require('./campath-file-queue.cjs').createCampathFileQueue({importBytes:async bytes=>{const response=await fetch(`${backendOrigin}/api/observer/cinematics/import-file`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes,redirect:'error',signal:AbortSignal.timeout(120000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'镜头配置导入失败');return data;},onChange:()=>notify()});
+      campathFileQueue.enqueue(process.argv);
+      if(pendingCampathFiles.length)campathFileQueue.enqueue(pendingCampathFiles.splice(0));
       if(accountBridge){
         await accountBridge.initialize();
       }
+      if(!replayOnly)clientNotices?.start();
       if(accountBridge && !replayOnly){
         const {createCloudSync}=require('./cloud-sync.cjs');
         const configurationAccess = {
@@ -841,7 +856,7 @@ if (locked)
       app.quit();
     }
   });
-app.on("second-instance", (_event, argv, workingDirectory) => { configFileQueue?.enqueue(argv,workingDirectory);layoutFileQueue.enqueue(argv, workingDirectory); showControl(); });
+app.on("second-instance", (_event, argv, workingDirectory) => { configFileQueue?.enqueue(argv,workingDirectory);campathFileQueue?.enqueue(argv,workingDirectory);layoutFileQueue.enqueue(argv, workingDirectory); showControl(); });
 app.on("window-all-closed", () => {});
 let closingService = false, serviceClosed = false;
 // 首次退出先清理回放、诊断和同步服务；完成或超时后再次退出，避免后台任务无限阻塞。

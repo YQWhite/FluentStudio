@@ -364,6 +364,7 @@ async function main() {
   const unpacked = path.join(packageRoot, "win-unpacked");
   fs.copyFileSync(path.join(root, 'public', 'layout-file.ico'), path.join(unpacked, 'layout-file.ico'));
   fs.copyFileSync(path.join(root, 'public', 'config-package.ico'), path.join(unpacked, 'config-package.ico'));
+  fs.copyFileSync(path.join(root, 'public', 'fluentcampath.ico'), path.join(unpacked, 'fluentcampath.ico'));
   await run(process.execPath, [path.join(root, "scripts", "verify-protection.mjs"), "--client", unpacked, ...(replayBuild ? ["--replay"] : [])]);
   if (replayBuild) {
     fs.copyFileSync(path.join(root, "docs", "副机击杀回放.md"), path.join(unpacked, "副机击杀回放.md"));

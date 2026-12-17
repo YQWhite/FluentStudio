@@ -22,7 +22,7 @@ function extract(filename) { return asar.extractFile(archive, path.normalize(fil
 export async function verifyProtection() {
   assert.ok(fs.existsSync(executable), "Packaged EXE is missing");
   assert.ok(fs.existsSync(archive), "app.asar is missing");
-  for (const icon of ['layout-file.ico', 'config-package.ico']) {
+  for (const icon of ['layout-file.ico', 'config-package.ico', 'fluentcampath.ico']) {
     const packaged = path.join(client, icon), source = path.join(root, 'public', icon);
     assert.ok(fs.existsSync(packaged), `${icon} file association icon is missing from the installed client`);
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(packaged)).digest('hex'), crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex'), `${icon} differs from the source file association icon`);

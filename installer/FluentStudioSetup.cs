@@ -39,6 +39,7 @@ namespace FluentStudioInstaller
         internal static string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + RegistryName;
         internal const string LayoutProgId = "FluentStudio.Layout";
         internal const string ConfigProgId = "FluentStudio.Configuration";
+        internal const string CampathProgId = "FluentStudio.CameraPaths";
         internal static string ClassesPath { get { return TestRoot == null ? @"Software\Classes" : RegistryPath + @"\Classes"; } }
         internal static string TestRoot;
         internal static string DesktopShortcut { get { return Path.Combine(TestRoot ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Product + ".lnk"); } }
@@ -154,6 +155,7 @@ namespace FluentStudioInstaller
             {
                 RegisterLayouts(directory);
                 RegisterConfigurations(directory);
+                RegisterCameraPaths(directory);
             }
         }
         internal static void RegisterConfigurations(string directory)
@@ -209,6 +211,33 @@ namespace FluentStudioInstaller
                 // default. Never modify Explorer's protected UserChoice value.
                 if (String.IsNullOrEmpty(current) || current == LayoutProgId) extension.SetValue("", LayoutProgId);
                 using (RegistryKey choices = extension.CreateSubKey("OpenWithProgids")) choices.SetValue(LayoutProgId, new byte[0], RegistryValueKind.None);
+            }
+            if (TestRoot == null) SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+        }
+        internal static void RegisterCameraPaths(string directory)
+        {
+            string command = Quote(Path.Combine(directory, ApplicationFile)) + " " + Quote("%1");
+            using (RegistryKey type = Registry.CurrentUser.CreateSubKey(ClassesPath + "\\" + CampathProgId))
+            {
+                type.SetValue("", "Fluent Studio 摄像机运镜配置");
+                type.SetValue("FluentStudioOwner", Full(directory));
+                using (RegistryKey icon = type.CreateSubKey("DefaultIcon")) icon.SetValue("", Quote(Path.Combine(directory, "fluentcampath.ico")) + ",0");
+                using (RegistryKey open = type.CreateSubKey(@"shell\open\command")) open.SetValue("", command);
+            }
+            using (RegistryKey extension = Registry.CurrentUser.CreateSubKey(ClassesPath + @"\.fluentcampath"))
+            {
+                string current = Convert.ToString(extension.GetValue("", ""));
+                if (TestRoot == null)
+                {
+                    if (String.IsNullOrEmpty(current)) using (RegistryKey merged = Registry.ClassesRoot.OpenSubKey(".fluentcampath")) current = merged == null ? "" : Convert.ToString(merged.GetValue("", ""));
+                    using (RegistryKey choice = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.fluentcampath\UserChoice"))
+                    {
+                        string chosen = choice == null ? "" : Convert.ToString(choice.GetValue("ProgId", ""));
+                        if (!String.IsNullOrEmpty(chosen) && chosen != CampathProgId) current = chosen;
+                    }
+                }
+                if (String.IsNullOrEmpty(current) || current == CampathProgId) extension.SetValue("", CampathProgId);
+                using (RegistryKey choices = extension.CreateSubKey("OpenWithProgids")) choices.SetValue(CampathProgId, new byte[0], RegistryValueKind.None);
             }
             if (TestRoot == null) SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
         }
@@ -714,7 +743,7 @@ namespace FluentStudioInstaller
             Directory.CreateDirectory(transaction);
             string payload = Path.Combine(transaction, "plan.json");
             string helper = Path.Combine(transaction, "uninstall.ps1");
-            File.WriteAllText(payload, Common.Json.Serialize(new { directory = directory, files = files.ToArray(), pid = Process.GetCurrentProcess().Id, registry = String.IsNullOrEmpty(testRoot) || Common.Has(args, "/test-integrations"), registryPath = Common.RegistryPath, associations = Common.RegistersAssociations, classesPath = Common.ClassesPath, layoutProgId = Common.LayoutProgId, configProgId = Common.ConfigProgId, desktop = Common.DesktopShortcut, menu = Common.MenuShortcut, applicationFile = Common.ApplicationFile }), Encoding.UTF8);
+            File.WriteAllText(payload, Common.Json.Serialize(new { directory = directory, files = files.ToArray(), pid = Process.GetCurrentProcess().Id, registry = String.IsNullOrEmpty(testRoot) || Common.Has(args, "/test-integrations"), registryPath = Common.RegistryPath, associations = Common.RegistersAssociations, classesPath = Common.ClassesPath, layoutProgId = Common.LayoutProgId, configProgId = Common.ConfigProgId, campathProgId = Common.CampathProgId, desktop = Common.DesktopShortcut, menu = Common.MenuShortcut, applicationFile = Common.ApplicationFile }), Encoding.UTF8);
             File.WriteAllText(helper, Helper, new UTF8Encoding(true));
             Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File " + Common.Quote(helper) + " -Plan " + Common.Quote(payload)) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = transaction });
             return 0;
@@ -749,7 +778,19 @@ if($p.registry -and $p.associations){
     }
     Remove-Item -LiteralPath $type -Recurse -Force
   }
-  $configType='HKCU:\'+$p.classesPath+'\'+$p.configProgId
+  $campathType='HKCU:\'+$p.classesPath+'\'+$p.campathProgId
+  if((Test-Path -LiteralPath $campathType) -and (Get-ItemProperty -LiteralPath $campathType).FluentStudioOwner -eq $root){
+    $extension='HKCU:\'+$p.classesPath+'\.fluentcampath'
+    if(Test-Path -LiteralPath $extension){
+      $extensionKey=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($p.classesPath+'\.fluentcampath',$true)
+      try{if($extensionKey.GetValue('') -eq $p.campathProgId){$extensionKey.DeleteValue('',$false)}}finally{$extensionKey.Dispose()}
+      $choices=$extension+'\OpenWithProgids'
+      if(Test-Path -LiteralPath $choices){$writeChoices=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($p.classesPath+'\.fluentcampath\OpenWithProgids',$true);try{$writeChoices.DeleteValue([string]$p.campathProgId,$false)}finally{$writeChoices.Dispose()};$choiceKey=Get-Item -LiteralPath $choices;if($choiceKey.ValueCount -eq 0 -and $choiceKey.SubKeyCount -eq 0){Remove-Item -LiteralPath $choices -Force}}
+      $extensionKey=Get-Item -LiteralPath $extension
+      if($extensionKey.ValueCount -eq 0 -and $extensionKey.SubKeyCount -eq 0){Remove-Item -LiteralPath $extension -Force}
+    }
+    Remove-Item -LiteralPath $campathType -Recurse -Force
+  }  $configType='HKCU:\'+$p.classesPath+'\'+$p.configProgId
   if((Test-Path -LiteralPath $configType) -and (Get-ItemProperty -LiteralPath $configType).FluentStudioOwner -eq $root){
     $extension='HKCU:\'+$p.classesPath+'\.fluentconfig'
     if(Test-Path -LiteralPath $extension){

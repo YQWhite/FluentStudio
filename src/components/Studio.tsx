@@ -34,6 +34,7 @@ import {
 import type { PanelContext, Tab } from "../studio/types";
 import LayoutImportNotifications from './LayoutImportNotifications';
 import ConfigImportNotifications from './ConfigImportNotifications';
+import CampathImportNotifications from './CampathImportNotifications';
 import type { LayoutCollection } from '../studio/CanvasLayouts';
 import "../styles/studio.css";
 import type { DesktopState } from "../types";
@@ -48,6 +49,7 @@ import { accountAllowed, accountCanvasAllowed, useAccount } from "../state/accou
 import { GsiInstallPrompt } from "./GsiInstallPrompt";
 import { HlaeQuickLaunch, HlaeStartupPrompt } from "./HlaeSetup";
 import { ClientNotifications } from "./ClientNotifications";
+import ClientAnnouncementButton from "./ClientAnnouncementButton";
 import ClientWelcome from './ClientWelcome';
 import { LanConsoleEntry } from "./LanConsoleEntry";
 const Overview = lazy(() => import("../studio/panels/Overview"));
@@ -417,7 +419,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
           </span>
         </div>
       </aside>
-      <main className="studio-main">
+      <main className={`studio-main${tab === "canvas" ? " studio-main-canvas-editor" : ""}`}>
         <PerformanceRecordingBanner desktop={desktop} onOpen={() => navigate("setup")}/>
         <div className="breadcrumbs">
           工作空间 <ChevronRight size={12} />
@@ -555,10 +557,12 @@ export function Studio({ replay = false }: { replay?: boolean }) {
       {observerAllowed && <Suspense fallback={null}>
         <ObserverOnboarding key={account?.user?.id} onOpen={() => navigate("observer")} />
       </Suspense>}
-      <ClientNotifications desktop={desktop} replay={replay}/>
+      <ClientNotifications desktop={desktop} replay={replay} suppressAnnouncements/>
+      {!replay && <ClientAnnouncementButton desktop={desktop}/>}
       {!replay && <ClientWelcome desktop={desktop} account={account}/>}
       {!replay && <LayoutImportNotifications desktop={desktop} canImport={canvasAllowed} blocked={()=>canvasDirty.current||libraryDirty||customizationDirty||rosterDirty.A||rosterDirty.B} onImported={collection=>{setToast(`已导入 ${collection.importedIds?.length||1} 套 UI，尚未切换正式输出。`);if(tab==='canvas')window.dispatchEvent(new CustomEvent('fluent-open-ui-scheme',{detail:collection}));else{importedScheme.current=collection;setTab('canvas');}}}/>}
       {!replay && <ConfigImportNotifications desktop={desktop}/>}
+      {!replay && <CampathImportNotifications desktop={desktop}/>}
       {toast && (
         <div role="status" className="toast">
           <CheckCircle2 size={17} />

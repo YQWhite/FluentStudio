@@ -9,7 +9,7 @@ import { apiLogtoRoutes } from './logto-routes.mjs';
 import { accountState, policy, startUsage, heartbeat, stopUsage, redeemCdk, tierCapabilities, TIERS, TIER_LABELS } from './entitlements.mjs';
 import { initCheckin, checkinStatus, dailyCheckin } from './signin.mjs';
 import { uiRoutes, publicUiRoutes } from './ui-bundle.mjs';
-import { initClientContent, publicClientContentRoutes } from './client-content.mjs';
+import { initClientContent, publicClientContentRoutes, clientAnnouncementRoutes } from './client-content.mjs';
 import { broadcastAssetRoutes } from './broadcast-assets.mjs';
 import { releaseStorage } from './release-storage.mjs';
 import { syncStorage } from './sync-storage.mjs';
@@ -51,6 +51,7 @@ export function createApi(options = {}) {
   publicWorkspaceRoutes(app, { db });
   app.use('/v1', requireUser(db));
   clientGiftRoutes(app, { db });
+  clientAnnouncementRoutes(app, { db });
   replayNetworkRoutes(app, cfg);
   const closeDiagnostics = diagnosticsUploadRoutes(app, { db, key: cfg.key, storage: userStorage });
   syncRoutes(app, { db, storage: userStorage, archiveEnabled: !!cfg.logtoUser });

@@ -4,7 +4,7 @@ const labels = { personal: '个人版', professional: '专业版', developer: '�
 let useSso = false, onlySso = false;
 const views = { overview: '运行概览', users: '账号与权益', cdks: '兑换码中心', policy: '用量与计时策略', usage: '使用记录', mail: '邮件投递', releases: '主机 LTS 版本发布', 'replay-releases': '副机 Replay 版本发布', announcement: '客户端公告', gifts: '节日礼物', diagnostics: '性能诊断', audit: '操作审计', security: '账户安全' };
 const releaseViews = { releases: { channel: 'lts', label: '主机 LTS' }, 'replay-releases': { channel: 'replay', label: '副机 Replay' } };
-let csrf = '', currentView = 'overview', offset = 0, total = 0, search = '', userRows = [], pendingSetup = null, releaseRows = [], giftSearch = '', giftUsers = [], selectedGiftUsers = new Set();
+let csrf = '', currentView = 'overview', offset = 0, total = 0, search = '', userRows = [], pendingSetup = null, releaseRows = [], giftSearch = '', giftUsers = [], selectedGiftUsers = new Set(), announcementRows = [], announcementSelected = '';
 let viewController;
 const cdkStates = { unused: '可兑换', redeemed: '已兑换', expired: '已过期', revoked: '已撤销' };
 const cdkStatusColors = { unused: '', redeemed: 'dim', expired: 'warn', revoked: 'red' };
@@ -224,10 +224,16 @@ async function renderView(view = currentView, keepPage = false) {
       const data = await api(view === 'replay-releases' ? '/api/releases?channel=replay' : '/api/releases');
       $('#content').innerHTML = releasePage(view, data);
     } else if (view === 'announcement') {
-      const a = await api('/api/announcement');
+      const result = await api('/api/announcements'); announcementRows = result.announcements || [];
+      const a = announcementRows.find(item => item.id === announcementSelected) || announcementRows[0] || { id: '', revision: 0, title: '', body: '', css: '', enabled: false, startsAt: null, endsAt: null, audience: 'all', targetTiers: [], rewardTier: null, rewardDays: null, claimLabel: '领取身份', receipts: { read: 0, claimed: 0 } };
+      announcementSelected = a.id;
       const localDate = (value) => value ? new Date(value - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-      $('#content').innerHTML = heading('客户端公告', '默认不显示。启用后客户端通过签名公告展示内容，关闭后收起公告区域。') + `<div class="grid-2">${panel('编辑公告', `<div class="panel-body"><form id="announcement-form" data-revision="${esc(a.revision)}"><label class="announcement-enable"><input type="checkbox" name="enabled"${a.enabled ? ' checked' : ''}> 向客户端显示此公告</label>${field('公告标题', 'title', a.title, 'text', 'maxlength="120"')}<label>公告正文<textarea name="body" maxlength="12000" rows="10">${esc(a.body)}</textarea></label><div class="form-grid">${field('开始显示时间（留空立即）', 'startsAt', localDate(a.startsAt), 'datetime-local')}${field('结束显示时间（留空不限期）', 'endsAt', localDate(a.endsAt), 'datetime-local')}</div><p class="muted">标题最多 120 字，正文最多 12000 字。内容按普通文字显示，可换行。</p><div class="form-actions"><button type="button" class="button secondary" data-action="withdraw-announcement" data-revision="${esc(a.revision)}"${a.enabled ? '' : ' disabled'}>撤下公告</button><button class="button">保存公告设置</button></div></form></div>`)}${panel('显示预览', `<div class="panel-body"><p class="eyebrow">FLUENT STUDIO / NOTICE</p><h2 id="announcement-preview-title">${esc(a.title || '公告标题')}</h2><div id="announcement-preview-body" class="announcement-preview">${esc(a.body || '填写公告内容后可在此预览。')}</div><p class="muted">当前修订：${a.revision} · ${a.enabled ? '已启用' : '已隐藏'}<br>最近保存：${date(a.publishedAt)}</p></div>`)}</div>`;
-    } else if (view === 'security' && useSso) {
+      const options = Object.entries(labels).map(([value,label]) => `<option value="${value}"${selected(value,a.rewardTier)}>${label}</option>`).join('');
+      const tiers = Object.entries(labels).map(([value,label]) => `<label class="announcement-tier"><input type="checkbox" name="targetTiers" value="${value}"${(a.targetTiers || []).includes(value) ? ' checked' : ''}${a.audience === 'tiers' ? '' : ' disabled'}>${label}</label>`).join('');
+      const list = announcementRows.map(item => `<tr><td><strong>${esc(item.title || '未命名公告')}</strong><small>${esc(item.id)} · 修订 ${item.revision}</small></td><td>${item.audience === 'all' ? '所有账号' : item.audience === 'user' ? `单个账号 · ${esc(item.targetUser?.loginId || item.targetUserId)}` : `身份组 · ${item.targetTiers.map(tier => labels[tier]).join('、')}`}</td><td><span class="badge ${item.enabled ? '' : 'dim'}">${item.enabled ? '已启用' : '已隐藏'}</span><small>阅读 ${item.receipts.read} · 领取 ${item.receipts.claimed}</small></td><td>${date(item.startsAt)}<small>至 ${date(item.endsAt)}</small></td><td><button class="button secondary small" data-action="edit-announcement" data-id="${esc(item.id)}">编辑</button></td></tr>`).join('');
+      const targetFields = field('账号登录 ID 或邮箱', 'targetUser', a.targetUser?.loginId || '', 'text', `maxlength="254"${a.audience === 'user' ? ' required' : ' disabled'}`);
+      const rewards = `<div class="form-grid"><label>领取身份（选填）<select name="rewardTier"><option value="">不发放身份</option>${options}</select></label>${field('身份有效天数（留空为长期）', 'rewardDays', a.rewardDays ?? '', 'number', 'min="1" max="3650"')}</div>${field('领取按钮文字', 'claimLabel', a.claimLabel || '领取身份', 'text', 'maxlength="32"')}`;
+      $('#content').innerHTML = heading('客户端公告', '公告显示为客户端按钮，每个账号对每条公告只记录一次阅读和身份领取。内容支持安全 HTML、局部 CSS 与开始结束时间。', `<button class="button" data-action="new-announcement">新建公告</button>`) + panel('公告列表', table(['公告', '受众', '状态与回执', '显示时间', '操作'], list)) + `<div class="grid-2">${panel(a.id ? '编辑公告' : '新建公告', `<div class="panel-body"><form id="announcement-form" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"><label class="announcement-enable"><input type="checkbox" name="enabled"${a.enabled ? ' checked' : ''}> 向客户端显示此公告</label>${field('公告标题', 'title', a.title, 'text', 'maxlength="120" required')}<label>正文 HTML<textarea name="body" maxlength="20000" rows="9" required>${esc(a.body)}</textarea></label><label>公告 CSS<textarea name="css" maxlength="10000" rows="5">${esc(a.css)}</textarea></label><label>受众<select name="audience"><option value="all"${selected(a.audience,'all')}>所有登录账号</option><option value="user"${selected(a.audience,'user')}>单个账号</option><option value="tiers"${selected(a.audience,'tiers')}>身份组</option></select></label><div data-target-user${a.audience === 'user' ? '' : ' hidden'}>${targetFields}</div><fieldset data-target-tiers${a.audience === 'tiers' ? '' : ' hidden'}><legend>接收身份组</legend><div class="announcement-tier-list">${tiers}</div></fieldset>${rewards}<div class="form-grid">${field('开始显示时间（留空立即）', 'startsAt', localDate(a.startsAt), 'datetime-local')}${field('结束显示时间（留空不限期）', 'endsAt', localDate(a.endsAt), 'datetime-local')}</div><p class="muted">HTML 会过滤脚本、事件属性和外部嵌入。CSS 仅作用于公告内容容器。</p><div class="form-actions">${a.id ? `<button type="button" class="button secondary" data-action="withdraw-announcement" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"${a.enabled ? '' : ' disabled'}>撤下公告</button>` : ''}<button class="button">${a.id ? '保存公告' : '创建公告'}</button></div></form></div>`)}${panel('客户端预览', `<div class="panel-body"><p class="eyebrow">FLUENT STUDIO / NOTICE BUTTON</p><h2 id="announcement-preview-title">${esc(a.title || '公告标题')}</h2><div class="announcement-preview"><pre id="announcement-preview-body">${esc(a.body || '填写公告 HTML 后可在此查看源码。')}</pre><pre id="announcement-preview-css">${esc(a.css || '填写局部 CSS。')}</pre></div><p class="muted">当前修订：${a.revision} · ${a.enabled ? '已启用' : '已隐藏'} · 阅读 ${a.receipts?.read || 0} · 身份领取 ${a.receipts?.claimed || 0}<br>最近保存：${date(a.publishedAt)}</p></div>`)}</div>`;    } else if (view === 'security' && useSso) {
       $('#content').innerHTML = heading('账户安全', '在 ShamiroCloud 账户中心管理密码、动态验证码和恢复方式。') + '<p><a class="button" href="https://profile.shamirocloud.cn/#security">打开账户中心</a></p>';
     } else if (view === 'security') {
       $('#content').innerHTML = heading('账户安全', '更换管理密码与重新生成一次性恢复码均需要再次验证。') + `<div class="grid-2">${panel('修改管理密码', `<div class="panel-body"><form id="password-form">${field('当前密码', 'currentPassword', '', 'password', 'required autocomplete="current-password"')}${field('新密码（至少 12 个字符）', 'password', '', 'password', 'required minlength="12" maxlength="128" autocomplete="new-password"')}${field('当前动态验证码', 'code', '', 'text', 'required autocomplete="one-time-code"')}<button class="button">更新密码并退出全部管理会话</button></form></div>`)}${panel('重新生成恢复码', `<div class="panel-body"><p class="note warning">操作后原有恢复码全部失效。新恢复码只显示一次，请妥善保存。</p><form id="recovery-form">${field('管理员密码', 'password', '', 'password', 'required autocomplete="current-password"')}${field('当前动态验证码', 'code', '', 'text', 'required autocomplete="one-time-code"')}<button class="button secondary">生成新恢复码</button></form></div>`)}</div>`;
@@ -334,7 +340,9 @@ document.addEventListener('click', async (event) => {
       }
       if (csrf && currentView === view) await renderView(view);
     }
-    if (action === 'withdraw-announcement') { await api('/api/announcement', { method: 'PATCH', body: { enabled: false, expectedRevision: Number(target.dataset.revision) } }); toast('客户端公告已撤下'); await renderView('announcement'); }
+    if (action === 'new-announcement') { announcementSelected = ''; await renderView('announcement'); }
+    if (action === 'edit-announcement') { announcementSelected = target.dataset.id; await renderView('announcement'); }
+    if (action === 'withdraw-announcement') { await api(`/api/announcements/${encodeURIComponent(target.dataset.id)}`, { method: 'PATCH', body: { enabled: false, expectedRevision: Number(target.dataset.revision) } }); toast('客户端公告已撤下'); await renderView('announcement'); }
   } catch (error) { toast(error.message, true); target.disabled = false; }
 });
 document.addEventListener('submit', async (event) => {
@@ -356,8 +364,9 @@ document.addEventListener('submit', async (event) => {
       await renderView('cdks');
     }
     if (form.id === 'announcement-form') {
-      const body = { title: data.title, body: data.body, enabled: data.enabled === 'on', startsAt: data.startsAt ? new Date(data.startsAt).getTime() : null, endsAt: data.endsAt ? new Date(data.endsAt).getTime() : null, expectedRevision: Number(form.dataset.revision) };
-      await api('/api/announcement', { method: 'PATCH', body }); toast(body.enabled ? '公告已保存并启用' : '公告已保存，客户端保持隐藏'); await renderView('announcement');
+      const body = { title: data.title, body: data.body, css: data.css, enabled: data.enabled === 'on', audience: data.audience, targetUser: data.targetUser, targetTiers: new FormData(form).getAll('targetTiers'), rewardTier: data.rewardTier || null, rewardDays: data.rewardDays ? Number(data.rewardDays) : null, claimLabel: data.claimLabel, startsAt: data.startsAt ? new Date(data.startsAt).getTime() : null, endsAt: data.endsAt ? new Date(data.endsAt).getTime() : null, expectedRevision: Number(form.dataset.revision) };
+      const route = form.dataset.id ? `/api/announcements/${encodeURIComponent(form.dataset.id)}` : '/api/announcements';
+      await api(route, { method: form.dataset.id ? 'PATCH' : 'POST', body }); toast(body.enabled ? '公告已保存并启用' : '公告已保存'); announcementSelected = form.dataset.id || ''; await renderView('announcement');
     }
     if (form.id === 'release-notes-form') {
       await api(`/api/releases/${encodeURIComponent(form.dataset.id)}/notes`, { method: 'PATCH', body: { notes: data.notes, expectedNotes: form.dataset.expected } });
@@ -399,6 +408,12 @@ document.addEventListener('input', (event) => {
   $('#announcement-preview-body').textContent = form.elements.body.value || '填写公告内容后可在此预览。';
 });
 document.addEventListener('change', (event) => {
+  if (event.target.matches('#announcement-form [name=audience]')) {
+    const form = event.target.form, value = event.target.value;
+    const userFields = form.querySelector('[data-target-user]'), tiersFieldset = form.querySelector('[data-target-tiers]');
+    userFields.hidden = value !== 'user'; userFields.querySelector('input').disabled = value !== 'user'; userFields.querySelector('input').required = value === 'user';
+    tiersFieldset.hidden = value !== 'tiers'; tiersFieldset.querySelectorAll('input').forEach(input => { input.disabled = value !== 'tiers'; }); return;
+  }
   if (event.target.matches('[data-gift-user]')) {
     const id = event.target.dataset.giftUser;
     if (event.target.checked) selectedGiftUsers.add(id); else selectedGiftUsers.delete(id);

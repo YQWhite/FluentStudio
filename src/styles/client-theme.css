@@ -40,6 +40,7 @@ html:has(.studio-shell)::-webkit-scrollbar,body:has(.studio-shell)::-webkit-scro
   backdrop-filter: blur(var(--client-frost-blur,0px));
 }
 .studio-shell > .studio-main { position: relative; z-index: 1; }
+.studio-shell > .studio-main.studio-main-canvas-editor { z-index: 100; }
 .studio-shell > .sidebar { z-index: 2; }
 .studio-shell[data-client-mode="dark"] {
   --client-base-bg: #101214;
