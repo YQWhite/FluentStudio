@@ -198,7 +198,7 @@ try {
   const announcementsResponse = await announcementsResponseWait;
   if (!announcementsResponse.ok()) throw new Error(`Announcement list API failed: ${announcementsResponse.status()}`);
   await page.getByRole('heading', { name: '客户端公告' }).waitFor();
-  await page.getByRole('button', { name: '新建公告', exact: true }).click();
+  await page.locator('[data-action=new-announcement]').click();
   const announcementForm = page.locator('#announcement-form');
   await page.getByLabel('向客户端显示此公告').check();
   await page.getByLabel('公告标题', { exact: true }).fill('定向 HTML 公告');
@@ -234,12 +234,34 @@ try {
   assert.equal(await page.evaluate(() => window.testInjected), undefined);
   assert.equal(await page.locator('#announcement-form').getAttribute('data-id'), notice.id);
   assert.equal(await page.locator('#announcement-form [name=enabled]').isChecked(), true);
+  await page.locator('[data-action=new-announcement]').click();
+  assert.equal(await page.locator('#announcement-form').getAttribute('data-id'), '');
+  assert.equal(await page.getByLabel('公告标题', { exact: true }).inputValue(), '');
+  await page.getByLabel('向客户端显示此公告').check();
+  await page.getByLabel('公告标题', { exact: true }).fill('第二条独立公告');
+  await page.getByLabel('正文 HTML', { exact: true }).fill('<p>第二条正文</p>');
+  const secondAnnouncementSave = page.waitForResponse((response) => response.url().endsWith('/api/announcements') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: '创建公告', exact: true }).click();
+  assert.equal((await secondAnnouncementSave).ok(), true);
+  const secondNotice = db.prepare('SELECT * FROM client_announcements WHERE title=?').get('第二条独立公告');
+  assert.ok(secondNotice);
+  assert.notEqual(secondNotice.id, notice.id);
+  assert.equal(secondNotice.enabled, 1);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements').get().count, 2);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements WHERE enabled=1').get().count, 2);
+  await page.locator('[data-announcement-row]').nth(1).waitFor();
+  assert.equal(await page.locator('[data-announcement-row]').count(), 2);
+  await page.locator(`[data-announcement-row="${notice.id}"] [data-action=edit-announcement]`).click();
+  assert.equal(await page.locator('#announcement-form').getAttribute('data-id'), notice.id);
+  assert.equal(await page.getByLabel('公告标题', { exact: true }).inputValue(), '定向 HTML 公告');
   await page.screenshot({ path: path.join(artifactDir, '04-announcement.png'), fullPage: true });
-  await page.getByRole('button', { name: '撤下公告' }).click();
+  await page.getByRole('button', { name: '撤下公告', exact: true }).click();
   await page.getByText('客户端公告已撤下', { exact: true }).waitFor();
   assert.equal(db.prepare('SELECT enabled FROM client_announcements WHERE id=?').get(notice.id).enabled, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements').get().count, 2);
+  assert.equal(db.prepare('SELECT enabled FROM client_announcements WHERE id=?').get(secondNotice.id).enabled, 1);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, tested: ['email+TOTP setup', 'recovery login', 'global policy update', 'legacy CDK grouping/search/redemption', 'CDK generation/download/revocation', 'responsive CDK page', 'all admin pages', 'release management page', 'targeted HTML/CSS announcement with schedule and one-time identity claim'], artifacts: artifactDir }));
+  console.log(JSON.stringify({ ok: true, tested: ['email+TOTP setup', 'recovery login', 'global policy update', 'legacy CDK grouping/search/redemption', 'CDK generation/download/revocation', 'responsive CDK page', 'all admin pages', 'release management page', 'multiple independent announcements', 'targeted HTML/CSS announcement with schedule and one-time identity claim'], artifacts: artifactDir }));
 } finally {
   await browser.close(); await new Promise((resolve) => server.close(resolve)); service.close(); db.close(); fs.rmSync(dataDir, { recursive: true, force: true });
 }
