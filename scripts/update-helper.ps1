@@ -7,12 +7,32 @@ $resultPath = Join-Path $transaction 'result.json'
 $movedOld = $false
 $movedNew = $false
 $newProcess = $null
+# Publish JSON markers only after the complete UTF-8 file is closed. The client
+# and this helper observe these files concurrently on Windows.
+function Write-AtomicJson([string]$filename, $value) {
+    $temporary = Join-Path (Split-Path -Parent $filename) ('.' + [IO.Path]::GetFileName($filename) + '.' + [Guid]::NewGuid().ToString('N') + '.tmp')
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes((ConvertTo-Json -InputObject $value -Compress))
+    $stream = $null
+    try {
+        $stream = [IO.File]::Open($temporary, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        $stream.Write($bytes, 0, $bytes.Length)
+        $stream.Flush($true)
+        $stream.Dispose()
+        $stream = $null
+        if ([IO.File]::Exists($filename)) { [IO.File]::Replace($temporary, $filename, $null) }
+        else { [IO.File]::Move($temporary, $filename) }
+    } catch {
+        if ($stream) { $stream.Dispose() }
+        if ([IO.File]::Exists($temporary)) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+        throw
+    }
+}
 # 事务目录保留结果供诊断。用户数据目录存在时也写一份，供客户端下次启动读取。
 function Write-Result([string]$status, [string]$message) {
     $report = @{status=$status; message=$message; time=[DateTime]::UtcNow.ToString('o'); version=$plan.version; appDir=$plan.appDir}
-    $report | ConvertTo-Json -Compress | Set-Content -LiteralPath $resultPath -Encoding UTF8
+    Write-AtomicJson $resultPath $report
     if ($plan.userDataDir -and (Test-Path -LiteralPath $plan.userDataDir)) {
-        $report | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $plan.userDataDir 'update-result.json') -Encoding UTF8
+        Write-AtomicJson (Join-Path $plan.userDataDir 'update-result.json') $report
     }
 }
 function Full([string]$value) { return [IO.Path]::GetFullPath($value).TrimEnd('\','/') }
@@ -57,7 +77,7 @@ try {
     Assert-PlainDirectory $appDir
     Assert-PlainDirectory $stage
     if ((Test-Path -LiteralPath $backup) -or -not (Test-Path -LiteralPath (Join-Path $stage $plan.exeName)) -or -not (Test-Path -LiteralPath (Join-Path $stage 'resources\app.asar'))) { throw 'Prepared update is incomplete.' }
-    @{token=$plan.token} | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $transaction 'helper-ready.json') -Encoding UTF8
+    Write-AtomicJson (Join-Path $transaction 'helper-ready.json') @{token=$plan.token}
     $deadline = [DateTime]::UtcNow.AddSeconds(120)
     while (-not (Test-Path -LiteralPath (Join-Path $transaction 'commit.json'))) {
         if (Test-Path -LiteralPath (Join-Path $transaction 'cancel.json')) { Write-Result 'cancelled' 'Cancelled before replacement.'; exit 0 }
@@ -78,7 +98,7 @@ try {
     Move-Retry $stage $appDir
     $movedNew = $true
     $newProcess = Launch-App $true
-    @{pid=$newProcess.Id; token=$plan.token} | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $transaction 'launched.json') -Encoding UTF8
+    Write-AtomicJson (Join-Path $transaction 'launched.json') @{pid=$newProcess.Id; token=$plan.token}
     $healthDeadline = [DateTime]::UtcNow.AddSeconds([Math]::Max(2,[Math]::Min(120,[int]$plan.healthTimeoutSeconds)))
     while ([DateTime]::UtcNow -lt $healthDeadline) {
         $healthFile = Join-Path $transaction 'health.json'
