@@ -57,6 +57,7 @@ try {
   await plainDialog.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: '2 条新公告' }).click();
   const markdownDialog = page.getByRole('dialog', { name: 'Markdown 公告', exact: true }); await markdownDialog.waitFor();
+  assert.equal(await markdownDialog.locator('.client-modal-body').evaluate(node => getComputedStyle(node).whiteSpace), 'normal');
   assert.equal(await markdownDialog.getByRole('heading', { name: 'Markdown 标题' }).count(), 1);
   assert.equal(await markdownDialog.locator('strong').innerText(), '重要内容');
   assert.equal(await markdownDialog.locator('li').count(), 2); assert.equal(await markdownDialog.locator('table').count(), 1);
