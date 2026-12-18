@@ -1,0 +1,15 @@
+.client-announcement-content{white-space:normal}
+.client-announcement-content p{margin:0 0 12px}
+.client-announcement-content :is(h1,h2,h3,h4,h5,h6){line-height:1.5;margin:16px 0 10px}
+.client-announcement-content h1{font-size:24px}
+.client-announcement-content h2{font-size:21px}
+.client-announcement-content h3{font-size:18px}
+.client-announcement-content :is(ul,ol){padding-left:24px;margin:12px 0}
+.client-announcement-content pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#0003;border-radius:7px}
+.client-announcement-content code{font-family:ui-monospace,Consolas,monospace}
+.client-announcement-content blockquote{border-left:3px solid #657a28;margin:12px 0;padding:0 14px;color:inherit;opacity:.85}
+.client-announcement-content table{border-collapse:collapse;width:100%;margin:12px 0}
+.client-announcement-content :is(th,td){border:1px solid #657a2855;padding:7px 10px;text-align:left}
+.client-announcement-content a{color:#dfff00;text-decoration:underline}
+.client-announcement-content>:first-child{margin-top:0}
+.client-announcement-content>:last-child{margin-bottom:0}

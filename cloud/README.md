@@ -96,7 +96,7 @@ node cli.mjs publish-release /opt/fluentstudio/incoming/FluentStudio-2.5.1-LTS-w
 
 公开启动接口不要求账号登录：`GET /v1/client/releases/latest?platform=win32&arch=x64&channel=lts` 无版本时返回 204，有版本时返回 `{payload,signature}`。签名由固定的 UI Ed25519 私钥生成；payload 包含版本、平台、通道、API 代理下载 URL、完整下载文件的 SHA-256、大小、毫秒时间戳、更新说明和 `packageFormat:'installer'`（兼容旧值 `zip`）。`GET /v1/client/releases/download?version=版本` 从私有桶流式代理，支持 HEAD 与单区间 Range；安装程序以 `.exe` 文件名和 `application/vnd.microsoft.portable-executable` 类型返回，客户端不会取得 S3 访问密钥或私有对象 URL。管理员可停用或重新选择既有发布记录。已安装更高版本的客户端不会因为通道回退而自动降级。
 
-「客户端公告」默认隐藏，不会自动启用。管理员填写纯文字标题（最多 120 字）和正文（最多 12000 字），可设置显示时间段，保存启用后通过 `GET /v1/client/announcement` 返回签名公告。无启用公告、未到开始时间或已到结束时间时返回 204。撤下公告后客户端收起公告区域。每次保存增加修订号，并通过 `expectedRevision` 防止多个管理会话互相覆盖；后台修改均需要现有管理员登录、来源和 CSRF 校验，并写入审计。
+「客户端公告」支持同时管理多条，默认隐藏。标题最多 120 字，正文原文最多 20000 字；正文可选择纯文本、Markdown 或 HTML，CSS 可选。纯文本保留换行，Markdown 在服务端转换为经过过滤的 HTML，原文保留供后台再次编辑。后台通过沙箱预览实际排版，不在空正文或未填写 CSS 时显示占位提示。登录后的客户端通过 `GET /v1/client/announcements` 按账号或身份组读取有效公告，可记录每账号每公告一次的阅读及身份领取。兼容启动接口 `GET /v1/client/announcement` 返回最新启用、未超期、面向所有人且不附带身份领取的签名公告，不再只读取固定的 main 记录；没有符合条件的公告时返回 204。每次保存增加修订号，通过 `expectedRevision` 防止管理会话互相覆盖；后台修改与预览均需要管理员登录、来源和 CSRF 校验，修改写入审计。
 
 版本发布列表允许修改现有版本的更新说明。后台用旧说明作并发检查，保存后重新签署发布清单；版本号、安装包对象与 SHA-256 保持原值，已安装客户端在下一次更新检查时读取新说明。
 

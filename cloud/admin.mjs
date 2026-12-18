@@ -1,4 +1,6 @@
 import path from 'node:path';
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { config } from './config.mjs';
@@ -227,6 +229,12 @@ export function createAdmin(options = {}) {
     void mailer.drain(); res.json({ ok: true, message: 'SMTP SSL 连接正常，测试邮件已加入发送队列' });
   });
   app.use('/api', (_req, res) => res.status(404).json({ error: '后台接口不存在' }));
+  app.get('/announcement-preview.html', (_req, res) => {
+    const script = fs.readFileSync(path.join(dir, 'admin-ui', 'announcement-preview.js'), 'utf8');
+    const hash = createHash('sha256').update(script).digest('base64');
+    res.set('Content-Security-Policy', `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'`);
+    res.type('html').send(fs.readFileSync(path.join(dir, 'admin-ui', 'announcement-preview.html'), 'utf8').replace('<!--PREVIEW_SCRIPT-->', `<script>${script}</script>`));
+  });
   app.use(express.static(path.join(dir, 'admin-ui'), { etag: false, maxAge: 0 }));
   app.get('/', (_req, res) => res.sendFile(path.join(dir, 'admin-ui', 'index.html')));
   app.use(errorHandler);

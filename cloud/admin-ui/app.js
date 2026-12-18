@@ -27,6 +27,27 @@ function heading(title, detail, actions = '') { return `<div class="page-heading
 function pagination() { return `<div class="pagination"><span>${total ? offset + 1 : 0}–${Math.min(offset + 25, total)} / ${total}</span><button class="button secondary small" data-action="prev"${offset === 0 ? ' disabled' : ''}>上一页</button><button class="button secondary small" data-action="next"${offset + 25 >= total ? ' disabled' : ''}>下一页</button></div>`; }
 function table(headers, rows) { if (!Array.isArray(rows)) throw new TypeError(`Admin table rows must be an array, received ${typeof rows}: ${JSON.stringify(rows).slice(0, 200)}`); return `<div class="table-wrap"><table><thead><tr>${headers.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${headers.length}" class="empty">暂无记录</td></tr>`}</tbody></table></div>`; }
 function panel(title, content, actions = '') { return `<section class="panel"><div class="panel-heading"><h2>${esc(title)}</h2>${actions}</div>${content}</section>`; }
+let announcementPreviewTimer, announcementPreviewController;
+function scheduleAnnouncementPreview() {
+  clearTimeout(announcementPreviewTimer);
+  announcementPreviewController?.abort();
+  const form = $('#announcement-form'), frame = $('#announcement-preview-frame'), error = $('#announcement-preview-error');
+  if (!form || !frame) return;
+  error.hidden = true;
+  const body = form.elements.body.value;
+  frame.hidden = !body.trim();
+  if (frame.hidden) return;
+  const controller = new AbortController(); announcementPreviewController = controller;
+  announcementPreviewTimer = setTimeout(async () => {
+    try {
+      const rendered = await api('/api/announcements/preview', { method: 'POST', body: { body, format: form.elements.format.value, css: form.elements.css.value }, signal: controller.signal });
+      if (!controller.signal.aborted && form.isConnected) frame.contentWindow.postMessage({ type: 'announcement-preview', ...rendered }, '*');
+    } catch (issue) {
+      if (controller.signal.aborted || !form.isConnected) return;
+      error.textContent = issue.message; error.hidden = false;
+    }
+  }, 250);
+}
 function releasePage(view, data) {
   const { channel, label } = releaseViews[view];
   releaseRows = data.releases.filter((release) => release.channel === channel);
@@ -227,7 +248,7 @@ async function renderView(view = currentView, keepPage = false) {
       const result = await api('/api/announcements'); announcementRows = result.announcements || [];
       const selectedAnnouncement = announcementRows.find(item => item.id === announcementSelected);
       const isCreating = announcementCreating || announcementRows.length === 0;
-      const a = isCreating ? { id: '', revision: 0, title: '', body: '', css: '', enabled: false, startsAt: null, endsAt: null, audience: 'all', targetTiers: [], rewardTier: null, rewardDays: null, claimLabel: '领取身份', receipts: { read: 0, claimed: 0 } } : selectedAnnouncement || announcementRows[0];
+      const a = isCreating ? { id: '', revision: 0, title: '', body: '', format: 'text', css: '', enabled: false, startsAt: null, endsAt: null, audience: 'all', targetTiers: [], rewardTier: null, rewardDays: null, claimLabel: '领取身份', receipts: { read: 0, claimed: 0 } } : selectedAnnouncement || announcementRows[0];
       announcementSelected = isCreating ? '' : a.id;
       const localDate = (value) => value ? new Date(value - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
       const options = Object.entries(labels).map(([value,label]) => `<option value="${value}"${selected(value,a.rewardTier)}>${label}</option>`).join('');
@@ -239,7 +260,10 @@ async function renderView(view = currentView, keepPage = false) {
       const rewards = `<div class="form-grid"><label>领取身份（选填）<select name="rewardTier"><option value="">不发放身份</option>${options}</select></label>${field('身份有效天数（留空为长期）', 'rewardDays', a.rewardDays ?? '', 'number', 'min="1" max="3650"')}</div>${field('领取按钮文字', 'claimLabel', a.claimLabel || '领取身份', 'text', 'maxlength="32"')}`;
       const selectedCount = isCreating ? '新公告' : `正在编辑：${a.title || '未命名公告'}`;
       const summary = `<div class="announcement-stats"><div><span>公告总数</span><strong>${announcementRows.length}</strong></div><div><span>当前启用</span><strong>${enabledAnnouncements}</strong></div><div><span>身份领取</span><strong>${totalClaims}</strong></div><p>${esc(selectedCount)}<small>${isCreating ? '保存后会单独创建一条公告' : `修订 ${a.revision} · 阅读 ${a.receipts?.read || 0}`}</small></p></div>`;
-      $('#content').innerHTML = heading('客户端公告', '分别创建和管理每条公告，可按账号或身份组定向，支持 HTML、局部 CSS、显示期限和一次性身份领取。', `<button class="button" data-action="new-announcement">＋ 新建公告</button>`) + summary + panel('公告列表', table(['公告', '受众', '状态与回执', '显示时间', '操作'], list)) + `<div class="announcement-workspace">${panel(isCreating ? '新建公告' : '编辑公告', `<div class="panel-body"><form id="announcement-form" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"><label class="announcement-enable"><input type="checkbox" name="enabled"${a.enabled ? ' checked' : ''}> 向客户端显示此公告</label>${field('公告标题', 'title', a.title, 'text', 'maxlength="120" required')}<label>正文 HTML<textarea name="body" maxlength="20000" rows="9" required>${esc(a.body)}</textarea></label><label>公告 CSS<textarea name="css" maxlength="10000" rows="5">${esc(a.css)}</textarea></label><label>受众<select name="audience"><option value="all"${selected('all',a.audience)}>所有登录账号</option><option value="user"${selected('user',a.audience)}>单个账号</option><option value="tiers"${selected('tiers',a.audience)}>身份组</option></select></label><div data-target-user${a.audience === 'user' ? '' : ' hidden'}>${targetFields}</div><fieldset data-target-tiers${a.audience === 'tiers' ? '' : ' hidden'}><legend>接收身份组</legend><div class="announcement-tier-list">${tiers}</div></fieldset>${rewards}<div class="form-grid">${field('开始显示时间（留空立即）', 'startsAt', localDate(a.startsAt), 'datetime-local')}${field('结束显示时间（留空不限期）', 'endsAt', localDate(a.endsAt), 'datetime-local')}</div><p class="muted">HTML 会过滤脚本、事件属性和外部嵌入。CSS 仅作用于公告内容容器。</p><div class="form-actions">${a.id ? `<button type="button" class="button secondary" data-action="withdraw-announcement" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"${a.enabled ? '' : ' disabled'}>撤下公告</button>` : ''}<button class="button">${isCreating ? '创建公告' : '保存公告'}</button></div></form></div>`)}${panel('客户端预览', `<div class="panel-body"><p class="eyebrow">FLUENT STUDIO / NOTICE BUTTON</p><h2 id="announcement-preview-title">${esc(a.title || '公告标题')}</h2><div class="announcement-preview"><pre id="announcement-preview-body">${esc(a.body || '填写公告 HTML 后可在此查看源码。')}</pre><pre id="announcement-preview-css">${esc(a.css || '填写局部 CSS。')}</pre></div><p class="muted">当前修订：${a.revision} · ${a.enabled ? '已启用' : '已隐藏'} · 阅读 ${a.receipts?.read || 0} · 身份领取 ${a.receipts?.claimed || 0}<br>最近保存：${date(a.publishedAt)}</p></div>`)}</div>`;    } else if (view === 'security' && useSso) {
+      $('#content').innerHTML = heading('客户端公告', '分别创建和管理每条公告，可按账号或身份组定向，支持纯文本、Markdown 或 HTML，可选 CSS、显示期限和一次性身份领取。', `<button class="button" data-action="new-announcement">＋ 新建公告</button>`) + summary + panel('公告列表', table(['公告', '受众', '状态与回执', '显示时间', '操作'], list)) + `<div class="announcement-workspace">${panel(isCreating ? '新建公告' : '编辑公告', `<div class="panel-body"><form id="announcement-form" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"><label class="announcement-enable"><input type="checkbox" name="enabled"${a.enabled ? ' checked' : ''}> 向客户端显示此公告</label>${field('公告标题', 'title', a.title, 'text', 'maxlength="120" required')}<label>正文格式<select name="format" aria-label="正文格式"><option value="text"${selected(a.format,'text')}>纯文本</option><option value="markdown"${selected(a.format,'markdown')}>Markdown</option><option value="html"${selected(a.format,'html')}>HTML</option></select></label><label>公告正文<textarea name="body" maxlength="20000" rows="9" required>${esc(a.body)}</textarea></label><label>公告 CSS（可选）<textarea name="css" maxlength="10000" rows="5">${esc(a.css)}</textarea></label><label>受众<select name="audience"><option value="all"${selected('all',a.audience)}>所有登录账号</option><option value="user"${selected('user',a.audience)}>单个账号</option><option value="tiers"${selected('tiers',a.audience)}>身份组</option></select></label><div data-target-user${a.audience === 'user' ? '' : ' hidden'}>${targetFields}</div><fieldset data-target-tiers${a.audience === 'tiers' ? '' : ' hidden'}><legend>接收身份组</legend><div class="announcement-tier-list">${tiers}</div></fieldset>${rewards}<div class="form-grid">${field('开始显示时间（留空立即）', 'startsAt', localDate(a.startsAt), 'datetime-local')}${field('结束显示时间（留空不限期）', 'endsAt', localDate(a.endsAt), 'datetime-local')}</div><div class="form-actions">${a.id ? `<button type="button" class="button secondary" data-action="withdraw-announcement" data-id="${esc(a.id)}" data-revision="${esc(a.revision)}"${a.enabled ? '' : ' disabled'}>撤下公告</button>` : ''}<button class="button">${isCreating ? '创建公告' : '保存公告'}</button></div></form></div>`)}${panel('客户端预览', `<div class="panel-body"><p class="eyebrow">FLUENT STUDIO / NOTICE BUTTON</p><h2 id="announcement-preview-title">${esc(a.title || '公告标题')}</h2><div class="announcement-preview"><iframe id="announcement-preview-frame" title="公告正文预览" src="/announcement-preview.html" sandbox="allow-scripts" hidden></iframe><p id="announcement-preview-error" class="inline-error" hidden></p></div><p class="muted">当前修订：${a.revision} · ${a.enabled ? '已启用' : '已隐藏'} · 阅读 ${a.receipts?.read || 0} · 身份领取 ${a.receipts?.claimed || 0}<br>最近保存：${date(a.publishedAt)}</p></div>`)}</div>`;
+      $('#announcement-preview-frame').addEventListener('load', () => scheduleAnnouncementPreview());
+      scheduleAnnouncementPreview();
+    } else if (view === 'security' && useSso) {
       $('#content').innerHTML = heading('账户安全', '在 ShamiroCloud 账户中心管理密码、动态验证码和恢复方式。') + '<p><a class="button" href="https://profile.shamirocloud.cn/#security">打开账户中心</a></p>';
     } else if (view === 'security') {
       $('#content').innerHTML = heading('账户安全', '更换管理密码与重新生成一次性恢复码均需要再次验证。') + `<div class="grid-2">${panel('修改管理密码', `<div class="panel-body"><form id="password-form">${field('当前密码', 'currentPassword', '', 'password', 'required autocomplete="current-password"')}${field('新密码（至少 12 个字符）', 'password', '', 'password', 'required minlength="12" maxlength="128" autocomplete="new-password"')}${field('当前动态验证码', 'code', '', 'text', 'required autocomplete="one-time-code"')}<button class="button">更新密码并退出全部管理会话</button></form></div>`)}${panel('重新生成恢复码', `<div class="panel-body"><p class="note warning">操作后原有恢复码全部失效。新恢复码只显示一次，请妥善保存。</p><form id="recovery-form">${field('管理员密码', 'password', '', 'password', 'required autocomplete="current-password"')}${field('当前动态验证码', 'code', '', 'text', 'required autocomplete="one-time-code"')}<button class="button secondary">生成新恢复码</button></form></div>`)}</div>`;
@@ -370,7 +394,7 @@ document.addEventListener('submit', async (event) => {
       await renderView('cdks');
     }
     if (form.id === 'announcement-form') {
-      const body = { title: data.title, body: data.body, css: data.css, enabled: data.enabled === 'on', audience: data.audience, targetUser: data.targetUser, targetTiers: new FormData(form).getAll('targetTiers'), rewardTier: data.rewardTier || null, rewardDays: data.rewardDays ? Number(data.rewardDays) : null, claimLabel: data.claimLabel, startsAt: data.startsAt ? new Date(data.startsAt).getTime() : null, endsAt: data.endsAt ? new Date(data.endsAt).getTime() : null, expectedRevision: Number(form.dataset.revision) };
+      const body = { title: data.title, body: data.body, format: data.format, css: data.css, enabled: data.enabled === 'on', audience: data.audience, targetUser: data.targetUser, targetTiers: new FormData(form).getAll('targetTiers'), rewardTier: data.rewardTier || null, rewardDays: data.rewardDays ? Number(data.rewardDays) : null, claimLabel: data.claimLabel, startsAt: data.startsAt ? new Date(data.startsAt).getTime() : null, endsAt: data.endsAt ? new Date(data.endsAt).getTime() : null, expectedRevision: Number(form.dataset.revision) };
       const route = form.dataset.id ? `/api/announcements/${encodeURIComponent(form.dataset.id)}` : '/api/announcements';
       const saved = await api(route, { method: form.dataset.id ? 'PATCH' : 'POST', body });
       announcementSelected = saved.id;
@@ -415,9 +439,10 @@ document.addEventListener('input', (event) => {
   if (event.target.matches('#cdk-form [name=seconds]')) $('.cdk-time-preview').textContent = `每个兑换码增加 ${duration(Math.max(0, Number(event.target.value)))}`;
   const form = event.target.closest('#announcement-form'); if (!form) return;
   $('#announcement-preview-title').textContent = form.elements.title.value || '公告标题';
-  $('#announcement-preview-body').textContent = form.elements.body.value || '填写公告内容后可在此预览。';
+  scheduleAnnouncementPreview();
 });
 document.addEventListener('change', (event) => {
+  if (event.target.matches('#announcement-form [name=format]')) { scheduleAnnouncementPreview(); return; }
   if (event.target.matches('#announcement-form [name=audience]')) {
     const form = event.target.form, value = event.target.value;
     const userFields = form.querySelector('[data-target-user]'), tiersFieldset = form.querySelector('[data-target-tiers]');

@@ -4909,6 +4909,7 @@
     "语音识别程序缺失，请重新下载组件": "The voice recognition program is missing, please re-download the component",
     "此段识别超时，可继续手动试听": "Transcription timed out. You can still preview this clip manually.",
     "此段识别未完成，可继续手动试听": "Transcription incomplete. You can still preview this clip manually.",
-    "无法降低识别任务优先级，已停止以保留直播性能": "Unable to lower recognition priority. Stopped to protect broadcast performance."
+    "无法降低识别任务优先级，已停止以保留直播性能": "Unable to lower recognition priority. Stopped to protect broadcast performance.",
+    "公告响应格式无效": "Invalid announcement response"
   }
 }

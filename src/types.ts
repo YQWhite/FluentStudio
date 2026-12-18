@@ -337,7 +337,7 @@ export interface DesktopState {
   displays: { id: string; label: string }[];
   shortcuts: boolean;
 }
-export interface ClientAnnouncement { id: string; revision: number; title: string; body: string; css?: string; html?: boolean; read?: boolean; claim?: { tier: string; tierLabel: string; days: number | null; label: string; claimed: boolean } | null; publishedAt: number }
+export interface ClientAnnouncement { id: string; revision: number; title: string; body: string; css?: string; html?: boolean; format?: 'text' | 'html' | 'markdown'; read?: boolean; claim?: { tier: string; tierLabel: string; days: number | null; label: string; claimed: boolean } | null; publishedAt: number }
 export interface CloudSyncState {
   phase: 'idle' | 'prompt' | 'disabled' | 'checking' | 'downloading' | 'uploading' | 'synced' | 'conflict' | 'error';
   enabled: boolean;

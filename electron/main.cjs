@@ -575,7 +575,7 @@ if (locked)
             dataDir,
             bootstrapDir: path.join(__dirname, "../client/bootstrap"),
             safeStorage,
-            onAccountChange: () => { observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); },
+            onAccountChange: () => { observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); queueMicrotask(() => { void clientNotices?.accountChanged().catch(() => {}); }); },
             onBeforeLogout: async () => workspaceContext?.prepareLogout(),
             localUi: typeof __FLUENT_LOCAL_UI__ !== "undefined"
               ? { metadata: __FLUENT_LOCAL_UI__, path: path.join(__dirname, "../client/ui.enc") }

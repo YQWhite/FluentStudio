@@ -8,7 +8,7 @@ fs.writeFileSync(path.join(out,'index.html'), '<!doctype html><html><meta charse
 fs.writeFileSync(path.join(out,'harness.tsx'), `import React,{useState}from'react';import{createRoot}from'react-dom/client';import{ClientNotifications,UpdateSettings}from'../../src/components/ClientNotifications';import'../../src/styles/base.css';import'../../src/styles/studio.css';let initial={overlay:false,shortcuts:false,displays:[],announcement:{active:null,unread:false},whatsNew:{version:'2.5.2',notes:'',visible:false},update:{phase:'current',currentVersion:'2.5.1',release:null,downloadedBytes:0,totalBytes:0,progress:0,canCancel:false}};window.calls=[];function App(){const[state,setState]=useState(initial);window.configure=next=>setState(s=>({...s,...next}));window.desktop={invoke:async action=>{window.calls.push(action);if(action==='announcement-dismiss')window.configure({announcement:{...state.announcement,unread:false}});if(action==='whats-new-dismiss')window.configure({whatsNew:{...state.whatsNew,visible:false}});return state.update},onState:()=>()=>{}};return <><UpdateSettings desktop={state}/><ClientNotifications desktop={state}/></>}createRoot(document.getElementById('root')).render(<App/>);`);
 const vite=await createServer({server:{port:0,host:'127.0.0.1',hmr:false},logLevel:'error'});await vite.listen();let browser;
 try {
-  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1100,height:850}}), errors=[];page.on('pageerror',e=>errors.push(e.message));
+  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1100,height:850},locale:'zh-CN'}), errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${vite.httpServer.address().port}/test-results/client-notifications/index.html`);await page.getByRole('button',{name:'检查更新'}).waitFor();
   assert.equal(await page.getByRole('dialog').count(),0);
   await page.evaluate(()=>window.configure({announcement:{active:{id:'main',revision:1,title:'维护公告',body:'<img src=x onerror="window.injected=true">\n第二行',publishedAt:Date.now()},unread:true}}));
@@ -48,4 +48,4 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('dialog',{name:'软件更新'}).count(),1);
   assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,defaultHidden:true,announcementPlaintext:true,whatsNewOnceDismiss:true,whatsNewNoAutoInstall:true,oneModalQueue:true,confirmRequired:true,laterAndManualReopen:true,progressAndCancel:true,silentDoesNotPrompt:true,requiredCannotDismiss:true}));
-}finally{await browser?.close();await vite.close();}
+}catch(error){console.error(error);throw error;}finally{await browser?.close();await vite.close();}

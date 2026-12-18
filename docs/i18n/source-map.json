@@ -1718,89 +1718,89 @@
   "阅读状态暂时无法保存": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 56
+      "line": 39
     }
   ],
   "身份领取失败，请重试": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 62
+      "line": 46
     }
   ],
   "{p0} 条新公告": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 66
+      "line": 50
     }
   ],
   "领取身份：{p0}": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 66
+      "line": 50
     }
   ],
   "公告 · {p0}": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 68
+      "line": 52
     }
   ],
   "领取身份 · {p0}": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 68
+      "line": 52
     }
   ],
   "关闭公告": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 72
+      "line": 56
     }
   ],
   "FLUENT STUDIO / ANNOUNCEMENT": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 74
+      "line": 58
     }
   ],
   "已领取：{p0}": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 78
+      "line": 62
     }
   ],
   "领取 {p0}{p1}": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 78
+      "line": 62
     }
   ],
   " · {p0} 天": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 78
+      "line": 62
     }
   ],
   " · 长期有效": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 78
+      "line": 62
     }
   ],
   "正在领取…": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 81
+      "line": 65
     }
   ],
   "关闭": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 82
+      "line": 66
     },
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 74
+      "line": 75
     },
     {
       "file": "src/studio/CanvasElementProperties.tsx",
@@ -1822,141 +1822,141 @@
   "我知道了": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 82
+      "line": 66
     },
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 106
+      "line": 107
     }
   ],
   "无法保存公告阅读状态": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 37
+      "line": 38
     }
   ],
   "无法保存版本说明阅读状态": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 41
+      "line": 42
     }
   ],
   "无法保存同步选择，请重试": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 47
+      "line": 48
     }
   ],
   "更新恢复提示": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "FLUENT STUDIO / UPDATE RECOVERY": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "更新未完成": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "重新检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "本次更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "关闭弹窗": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 95
+      "line": 96
     }
   ],
   "FLUENT STUDIO / WHAT’S NEW": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 77
+      "line": 78
     }
   ],
   "已更新至 ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 77
+      "line": 78
     }
   ],
   "本次更新内容": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 78
+      "line": 79
     }
   ],
   "开始使用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 79
+      "line": 80
     }
   ],
   "开启云同步": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 81
+      "line": 82
     }
   ],
   "FLUENT STUDIO / CLOUD SYNC": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 82
+      "line": 83
     }
   ],
   "让你的工作台随账号同行。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 82
+      "line": 83
     }
   ],
   "是否开启云同步？": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 83
+      "line": 84
     }
   ],
   "自动保存比赛配置、画布布局和上传素材。换设备登录后，可继续使用你的工作台。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 83
+      "line": 84
     }
   ],
   "你可以随时在左上角「个人资料」中开启或关闭。关闭后，本机配置和云端已有内容都会保留。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 84
+      "line": 85
     }
   ],
   "暂不启用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 85
+      "line": 86
     }
   ],
   "正在保存…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 85
+      "line": 86
     },
     {
       "file": "src/components/HlaeSetup.tsx",
@@ -1978,19 +1978,19 @@
   "开启自动同步": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 85
+      "line": 86
     }
   ],
   "更新失败，请稍后重试": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 91
+      "line": 92
     }
   ],
   "软件更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 94
+      "line": 95
     },
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
@@ -2000,151 +2000,151 @@
   "软件公告": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 94
+      "line": 95
     }
   ],
   "FLUENT STUDIO / ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 97
+      "line": 98
     }
   ],
   "请更新至 {p0}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 98
+      "line": 99
     }
   ],
   "发现新版本 {p0}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 98
+      "line": 99
     }
   ],
   "当前版本 ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 100
+      "line": 101
     }
   ],
   "副机应用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 100
+      "line": 101
     }
   ],
   "LTS 长期支持": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 100
+      "line": 101
     }
   ],
   "本次更新包含维护与兼容性改进。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 101
+      "line": 102
     }
   ],
   "更新会保留账号、比赛配置和上传素材。安装时将停止当前输出，并自动重启软件。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 102
+      "line": 103
     }
   ],
   "更新下载进度": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 103
+      "line": 104
     }
   ],
   "正在下载 {p0}% · {p1} / {p2}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 103
+      "line": 104
     }
   ],
   "正在安装，即将重启…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 103
+      "line": 104
     }
   ],
   "正在校验并准备更新…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 103
+      "line": 104
     }
   ],
   "取消下载": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 105
+      "line": 106
     }
   ],
   "稍后再说": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 105
+      "line": 106
     }
   ],
   "立即更新并重启": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 105
+      "line": 106
     }
   ],
   "停止副机录制和回放后将提示安装必要更新。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 116
+      "line": 117
     }
   ],
   "直播输出停止后将提示安装必要更新。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 116
+      "line": 117
     }
   ],
   "副机应用已是最新版本。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 118
+      "line": 119
     }
   ],
   "当前已是最新 LTS 版本。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 118
+      "line": 119
     }
   ],
   "暂时无法检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 119
+      "line": 120
     }
   ],
   "启动时自动检查副机版本。停止录制和回放后可安装。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 122
+      "line": 123
     }
   ],
   "启动时自动检查新版本。更新会保留现有配置和素材。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 122
+      "line": 123
     }
   ],
   "正在检查…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 122
+      "line": 123
     }
   ],
   "检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 122
+      "line": 123
     }
   ],
   "无法保存选择，请重试": [
@@ -28185,22 +28185,28 @@
       "line": 14
     }
   ],
+  "公告响应格式无效": [
+    {
+      "file": "electron/client-notices.cjs",
+      "line": 37
+    }
+  ],
   "暂时无法读取公告": [
     {
       "file": "electron/client-notices.cjs",
-      "line": 40
+      "line": 50
     }
   ],
   "公告内容过大": [
     {
       "file": "electron/client-notices.cjs",
-      "line": 41
+      "line": 51
     }
   ],
   "领取身份需要登录账号": [
     {
       "file": "electron/client-notices.cjs",
-      "line": 63
+      "line": 81
     }
   ],
   "配置嵌套层数过多": [
@@ -29665,410 +29671,414 @@
       "line": 51
     }
   ],
-  "更新版本号无效": [
+  "更新安装器验证失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 28
+      "line": 42
     },
     {
       "file": "electron/updater.cjs",
-      "line": 31
+      "line": 823
+    }
+  ],
+  "更新版本号无效": [
+    {
+      "file": "electron/updater.cjs",
+      "line": 49
+    },
+    {
+      "file": "electron/updater.cjs",
+      "line": 52
     }
   ],
   "更新清单格式无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 50
+      "line": 71
     }
   ],
   "更新签名校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 60
+      "line": 81
     }
   ],
   "更新包不适用于当前客户端": [
     {
       "file": "electron/updater.cjs",
-      "line": 68
+      "line": 89
     }
   ],
   "更新版本必须高于当前版本": [
     {
       "file": "electron/updater.cjs",
-      "line": 70
+      "line": 91
     }
   ],
   "更新下载地址无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 84
+      "line": 105
     }
   ],
   "更新清单内容无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 108
+      "line": 129
     }
   ],
   "更新策略无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 113
+      "line": 134
     }
   ],
   "差量更新清单无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 119
+      "line": 140
     }
   ],
   "更新临时路径无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 134
+      "line": 155
     }
   ],
   "更新 ZIP 包含不安全路径": [
     {
       "file": "electron/updater.cjs",
-      "line": 147
+      "line": 168
     },
     {
       "file": "electron/updater.cjs",
-      "line": 159
+      "line": 180
     }
   ],
   "当前安装目录不支持自动更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 166
+      "line": 187
     }
   ],
   "安装目录不可写，请将客户端放到可写文件夹后重试": [
     {
       "file": "electron/updater.cjs",
-      "line": 170
+      "line": 191
     },
     {
       "file": "electron/updater.cjs",
-      "line": 181
+      "line": 202
     }
   ],
   "更新 ZIP 文件数量无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 197
+      "line": 218
     }
   ],
   "更新 ZIP 包含重复路径、链接或不支持的文件": [
     {
       "file": "electron/updater.cjs",
-      "line": 213
+      "line": 234
     }
   ],
   "更新 ZIP 文件与目录冲突": [
     {
       "file": "electron/updater.cjs",
-      "line": 220
+      "line": 241
     },
     {
       "file": "electron/updater.cjs",
-      "line": 231
+      "line": 252
     }
   ],
   "更新 ZIP 解压大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 223
+      "line": 244
     }
   ],
   "更新 ZIP 缺少客户端程序或应用资源": [
     {
       "file": "electron/updater.cjs",
-      "line": 244
+      "line": 265
     }
   ],
   "更新 ZIP 文件大小与清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 263
+      "line": 284
     }
   ],
   "更新 ZIP 文件不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 267
+      "line": 288
     }
   ],
   "安装程序大小无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 278
+      "line": 299
     }
   ],
   "安装程序内部载荷无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 286
+      "line": 307
     }
   ],
   "安装程序缺少有效更新载荷": [
     {
       "file": "electron/updater.cjs",
-      "line": 288
+      "line": 309
     }
   ],
   "安装程序载荷过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 296
+      "line": 317
     }
   ],
   "安装程序内部载荷校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 298
+      "line": 319
     }
   ],
   "差量包内容超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 309
+      "line": 330
     },
     {
       "file": "electron/updater.cjs",
-      "line": 315
+      "line": 336
     }
   ],
   "差量包内容不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 318
+      "line": 339
     }
   ],
   "差量块索引无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 325
+      "line": 346
     }
   ],
   "差量块偏移无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 329
+      "line": 350
     }
   ],
   "差量块大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 333
+      "line": 354
     }
   ],
   "本地安装文件不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 351
+      "line": 372
     }
   ],
   "本地安装与差量包所需的基线不同": [
     {
       "file": "electron/updater.cjs",
-      "line": 366
+      "line": 387
     }
   ],
   "差量包不适用于当前版本": [
     {
       "file": "electron/updater.cjs",
-      "line": 377
+      "line": 398
     }
   ],
   "差量包文件信息无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 387
+      "line": 408
     }
   ],
   "差量包展开大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 390
+      "line": 411
     }
   ],
   "差量包缺少变更文件": [
     {
       "file": "electron/updater.cjs",
-      "line": 395
+      "line": 416
     }
   ],
   "差量包文件清单不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 400
+      "line": 421
     }
   ],
   "差量包文件与目录冲突": [
     {
       "file": "electron/updater.cjs",
-      "line": 404
+      "line": 425
     }
   ],
   "差量包文件大小校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 423
+      "line": 444
     }
   ],
   "差量包文件完整性校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 431
+      "line": 452
     }
   ],
   "更新直连下载地址无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 438
+      "line": 459
     }
   ],
   "更新直连信息与签名清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 447
+      "line": 468
     }
   ],
   "更新下载服务配置无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 454
+      "line": 475
     }
   ],
   "无法获取更新直连地址 ({p0})": [
     {
       "file": "electron/updater.cjs",
-      "line": 462
+      "line": 483
     }
   ],
   "差量更新直连不可用": [
     {
       "file": "electron/updater.cjs",
-      "line": 467
+      "line": 488
     }
   ],
   "更新直连信息过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 470
+      "line": 491
     },
     {
       "file": "electron/updater.cjs",
-      "line": 472
+      "line": 493
     }
   ],
   "更新下载失败 ({p0})": [
     {
       "file": "electron/updater.cjs",
-      "line": 488
+      "line": 509
     }
   ],
   "更新下载长度与签名清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 491
+      "line": 512
     }
   ],
   "更新下载超过签名大小": [
     {
       "file": "electron/updater.cjs",
-      "line": 499
+      "line": 520
     }
   ],
   "更新文件完整性校验失败，请重新下载": [
     {
       "file": "electron/updater.cjs",
-      "line": 505
+      "line": 526
     }
   ],
   "更新服务配置无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 538
+      "line": 559
     }
   ],
   "无法读取更新信息": [
     {
       "file": "electron/updater.cjs",
-      "line": 591
+      "line": 612
     }
   ],
   "更新清单过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 593
+      "line": 614
     }
   ],
   "检查更新失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 625
+      "line": 646
     }
   ],
   "请先检查是否有可用更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 636
+      "line": 657
     }
   ],
   "当前仍在直播输出，停止输出后再安装必要更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 641
+      "line": 662
     }
   ],
   "原生更新辅助程序无效，请重新安装客户端": [
     {
       "file": "electron/updater.cjs",
-      "line": 755
+      "line": 776
     }
   ],
   "无法启动更新安装器（{p0}），请重试": [
     {
       "file": "electron/updater.cjs",
-      "line": 794
-    }
-  ],
-  "更新安装器验证失败": [
-    {
-      "file": "electron/updater.cjs",
-      "line": 806
+      "line": 815
     }
   ],
   "更新失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 829
+      "line": 846
     }
   ],
   "更新未完成，已恢复上一版本。{p0}可稍后重新检查更新。": [
     {
       "file": "electron/updater.cjs",
-      "line": 890
+      "line": 907
     }
   ],
   "原因：{p0}": [
     {
       "file": "electron/updater.cjs",
-      "line": 890
+      "line": 907
     },
     {
       "file": "electron/updater.cjs",
-      "line": 891
+      "line": 908
     }
   ],
   "上次更新未完成，当前客户端文件已保留。{p0}请重新检查更新。": [
     {
       "file": "electron/updater.cjs",
-      "line": 891
+      "line": 908
     }
   ],
   "账号已切换，请重新连接。": [
@@ -31104,7 +31114,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 1382
+      "line": 1387
     }
   ],
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
@@ -31898,7 +31908,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 1383
+      "line": 1388
     }
   ],
   "已追加「{p0}」到「{p1}」（共 {p2} 机位 · {p3} 航点）{p4}": [
@@ -31940,43 +31950,43 @@
   "无效的 AI 导播开关": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1387
+      "line": 1392
     }
   ],
   "已进入 HLAE 运镜打点模式（F5 打点 · F7 试飞 · F8 保存 · F4 退出）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1468
+      "line": 1473
     }
   ],
   "已退出 HLAE 运镜打点模式": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1469
+      "line": 1474
     }
   ],
   "至少需要 2 个路径点才能保存预设轨迹。": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1526
+      "line": 1531
     }
   ],
   "已将「{p0}」追加到「{p1}」（共 {p2} 机位 · {p3} 航点）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1560
+      "line": 1565
     }
   ],
   "已保存新运镜预设「{p0}」（ID: {p1} · {p2} 航点）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1600
+      "line": 1605
     }
   ],
   "所选录像不可用，请刷新 Demo 列表。": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1661
+      "line": 1666
     }
   ],
   "无效的模型名称": [

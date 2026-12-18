@@ -235,6 +235,9 @@ tbody tr { transition: background .14s ease; }
 .announcement-tier input, input[type=checkbox] { accent-color: var(--accent); }
 .announcement-workspace .panel-body { padding: 21px; }
 .announcement-workspace .announcement-preview { margin: 16px 0; }
+.announcement-preview iframe { display: block; width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 9px; background: #141b17; }
+.announcement-preview iframe[hidden], .announcement-preview [hidden] { display: none; }
+.announcement-preview:has(iframe[hidden]) { min-height: 0; margin: 0; }
 .announcement-workspace .announcement-preview pre { padding: 12px 14px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; background: #111614; font: 11px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .announcement-workspace #announcement-preview-title { overflow-wrap: anywhere; }
 .announcement-enable { border-radius: 9px; }

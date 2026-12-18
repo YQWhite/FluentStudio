@@ -4,6 +4,7 @@ import { Bell, Cloud, Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { DesktopState } from '../types';
 import '../styles/client-notifications.css';
 import { useAccount } from '../state/account';
+import ClientAnnouncementContent from './ClientAnnouncementContent';
 import { activeModal, useModalSlot } from '../state/modal-queue';
 
 const size = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -103,7 +104,7 @@ export function ClientNotifications({ desktop, replay = false, suppressAnnouncem
       {busy && <div className="client-update-progress"><div role="progressbar" aria-label="更新下载进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ width: `${update!.phase === 'downloading' ? percent : 100}%` }}/></div><span>{update!.phase === 'downloading' ? `正在下载 ${percent}% · ${size(update!.downloadedBytes)} / ${size(update!.totalBytes)}` : update!.phase === 'installing' ? '正在安装，即将重启…' : '正在校验并准备更新…'}</span></div>}
       {(error || update!.error) && <p role="alert" className="client-update-error">{error || update!.error}</p>}
       <div className="client-modal-actions">{busy ? (!required && <button type="button" className="button secondary" disabled={!update!.canCancel} onClick={() => { void window.desktop?.invoke('updater-cancel').catch(issue => setError(issue.message)); }}>取消下载</button>) : <>{!required && <button type="button" className="button secondary" onClick={later}>稍后再说</button>}<button type="button" className="button primary" onClick={() => void install()}><Download size={15}/>立即更新并重启</button></>}</div>
-    </> : <><p className="client-modal-description">{new Date(announcement!.publishedAt).toLocaleString()}</p><div className="client-modal-body">{announcement!.body}</div>{error && <p role="alert" className="client-update-error">{error}</p>}<div className="client-modal-actions"><button type="button" className="button primary" onClick={() => void dismissNotice()}>我知道了</button></div></>}
+    </> : <><p className="client-modal-description">{new Date(announcement!.publishedAt).toLocaleString()}</p><ClientAnnouncementContent announcement={announcement!}/>{error && <p role="alert" className="client-update-error">{error}</p>}<div className="client-modal-actions"><button type="button" className="button primary" onClick={() => void dismissNotice()}>我知道了</button></div></>}
   </section></div>, document.body);
 }
 

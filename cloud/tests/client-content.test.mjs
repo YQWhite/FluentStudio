@@ -15,7 +15,7 @@ import { createAdmin } from '../admin.mjs';
 import { createSession } from '../auth.mjs';
 import { sha256, keyedHash } from '../crypto.mjs';
 import { publishUi } from '../ui-bundle.mjs';
-import { initClientContent, publishRelease, latestRelease, setActiveRelease, setReleaseEnabled, releaseList, updateReleaseNotes, announcementStatus, updateAnnouncement, activeAnnouncement, createAnnouncement, announcementList, pendingClientAnnouncements, sanitizeAnnouncementHtml, sanitizeAnnouncementCss } from '../client-content.mjs';
+import { initClientContent, publishRelease, latestRelease, setActiveRelease, setReleaseEnabled, releaseList, updateReleaseNotes, announcementStatus, updateAnnouncement, activeAnnouncement, createAnnouncement, announcementList, pendingClientAnnouncements, sanitizeAnnouncementHtml, sanitizeAnnouncementCss, renderAnnouncementBody } from '../client-content.mjs';
 
 function fixture(t) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-client-content-'));
@@ -437,6 +437,42 @@ test('personal, tier and all-user announcements filter recipients and grant each
   assert.equal(sanitizeAnnouncementHtml('<p onclick="x()">ok<script>bad()</script><a href="javascript:alert(1)">link</a></p>'), '<p>ok<a>link</a></p>');
   assert.equal(sanitizeAnnouncementCss('body { color: red; position: fixed; }'), '#client-announcement-content body{color:red}');
 });
+test('plain text and Markdown announcements retain editable source and render without requiring CSS', t => {
+  const { cfg, db } = fixture(t), now = Date.now();
+  db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES(?,?,?,?,?,?,?,?)')
+    .run('reader', 'reader', 'reader@example.test', 'reader', 'unused', now, now, now);
+  const text = '第一行\n第二行 <literal> & 原文';
+  const plain = createAnnouncement(db, { title: '纯文本', body: text, format: 'text', enabled: true }, 'admin', now);
+  assert.equal(plain.body, text); assert.equal(plain.css, ''); assert.equal(plain.format, 'text');
+  const markdown = '# Markdown 标题\n\n**粗体** 和 *斜体*\n\n- 第一项\n- 第二项\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```js\nconst x = "<tag>";\n```\n\n<script>alert(1)</script>';
+  const md = createAnnouncement(db, { title: 'Markdown', body: markdown, format: 'markdown', enabled: true }, 'admin', now + 1);
+  assert.equal(md.body, markdown);
+  const items = pendingClientAnnouncements(db, 'reader', now + 2);
+  assert.equal(items.find(item => item.id === plain.id).body, '第一行<br />第二行 &lt;literal&gt; &amp; 原文');
+  const rendered = items.find(item => item.id === md.id);
+  assert.match(rendered.body, /<h1>Markdown 标题<\/h1>/);
+  assert.match(rendered.body, /<strong>粗体<\/strong>/);
+  assert.match(rendered.body, /<table>/); assert.match(rendered.body, /<pre><code/);
+  assert.doesNotMatch(rendered.body, /<script|alert\(1\)/);
+  assert.equal(rendered.css, ''); assert.equal(rendered.html, true);
+  assert.equal(announcementList(db).find(item => item.id === md.id).body, markdown);
+  assert.equal(activeAnnouncement(db, cfg, now + 2).payload.id, md.id);
+  assert.equal(renderAnnouncementBody('旧公告第一行\n第二行'), '旧公告第一行<br />第二行');
+  assert.throws(() => createAnnouncement(db, { title: 'Invalid', body: 'x', format: 'unsupported' }, 'admin'), /格式/);
+  assert.equal(renderAnnouncementBody('[坏链接](javascript:alert(1))', 'markdown').includes('href='), false);
+});
+
+test('legacy startup endpoint selects a new all-user announcement without leaking private audiences or rewards', t => {
+  const { cfg, db } = fixture(t), now = Date.now();
+  const visible = createAnnouncement(db, { title: '全体', body: '正文', format: 'text', enabled: true }, 'admin', now);
+  createAnnouncement(db, { title: '身份组专用', body: 'private', enabled: true, audience: 'tiers', targetTiers: ['professional'] }, 'admin', now + 1);
+  createAnnouncement(db, { title: '领取', body: 'reward', enabled: true, rewardTier: 'professional' }, 'admin', now + 2);
+  createAnnouncement(db, { title: '尚未开始', body: 'future', enabled: true, startsAt: now + 1000 }, 'admin', now + 3);
+  assert.equal(activeAnnouncement(db, cfg, now + 4).payload.id, visible.id);
+  updateAnnouncement(db, { id: visible.id, enabled: false }, 'admin', now + 5);
+  assert.equal(activeAnnouncement(db, cfg, now + 6), null);
+});
+
 test('announcement and release management require administrator session, same origin and CSRF', async (t) => {
   const { cfg, db, dataDir } = fixture(t), storage = fakeStorage();
   const service = createAdmin({ db, config: cfg, releaseStorage: storage }); t.after(() => service.close()); const call = await serve(service.app, t);
@@ -447,6 +483,9 @@ test('announcement and release management require administrator session, same or
   db.prepare('INSERT INTO admins(id,email,password_hash,totp_secret,created_at) VALUES (?,?,?,?,?)').run(adminId, 'admin@example.test', 'not-used', 'encrypted-test-secret', Date.now());
   db.prepare('INSERT INTO admin_sessions(token_hash,admin_id,csrf_hash,created_at,expires_at) VALUES (?,?,?,?,?)').run(sha256(token), adminId, sha256(csrf), Date.now(), Date.now() + 60000);
   const headers = { Cookie: `fluent_admin=${token}`, Origin: cfg.adminOrigin, 'X-CSRF-Token': csrf };
+  assert.equal((await call('/api/announcements/preview', { body: '**hello**', format: 'markdown' })).response.status, 403);
+  const preview = await call('/api/announcements/preview', { body: '**hello**', format: 'markdown' }, headers);
+  assert.equal(preview.response.status, 200); assert.match(preview.data.body, /<strong>hello<\/strong>/); assert.equal(preview.data.css, '');
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, 'X-CSRF-Token': 'bad' }, 'PATCH')).response.status, 403);
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, Origin: 'https://evil.test' }, 'PATCH')).response.status, 403);
   const saved = await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, headers, 'PATCH'); assert.equal(saved.response.status, 200); assert.equal(saved.data.enabled, false);

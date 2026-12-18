@@ -201,9 +201,10 @@ try {
   await page.locator('[data-action=new-announcement]').click();
   const announcementForm = page.locator('#announcement-form');
   await page.getByLabel('向客户端显示此公告').check();
+  await page.getByLabel('正文格式', { exact: true }).selectOption('html');
   await page.getByLabel('公告标题', { exact: true }).fill('定向 HTML 公告');
-  await page.getByLabel('正文 HTML', { exact: true }).fill('<p class="notice">第一行公告</p><script>window.testInjected=true</script>');
-  await page.getByLabel('公告 CSS', { exact: true }).fill('.notice { color: red; }');
+  await page.getByLabel('公告正文', { exact: true }).fill('<p class="notice">第一行公告</p><script>window.testInjected=true</script>');
+  await page.getByLabel('公告 CSS（可选）', { exact: true }).fill('.notice { color: red; }');
   await announcementForm.locator('[name=audience]').selectOption('tiers');
   const targetTier = announcementForm.locator('[name=targetTiers][value=professional]');
   assert.equal(await targetTier.isEnabled(), true);
@@ -211,6 +212,11 @@ try {
   await announcementForm.locator('[name=rewardTier]').selectOption('flagship');
   await page.getByLabel('身份有效天数（留空为长期）', { exact: true }).fill('14');
   await page.getByLabel('领取按钮文字', { exact: true }).fill('领取旗舰权益');
+  const previewFrame = page.frameLocator('#announcement-preview-frame');
+  await previewFrame.locator('.notice').waitFor();
+  assert.equal(await previewFrame.locator('#client-announcement-content script').count(), 0);
+  assert.equal(await previewFrame.locator('.notice').evaluate(node => getComputedStyle(node).color), 'rgb(255, 0, 0)');
+  await page.waitForFunction(() => document.querySelector('#announcement-preview-error')?.hidden === true);
   const localDateTime = (value) => new Date(value - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   await page.getByLabel('开始显示时间（留空立即）', { exact: true }).fill(localDateTime(Date.now() - 60_000));
   await page.getByLabel('结束显示时间（留空不限期）', { exact: true }).fill(localDateTime(Date.now() + 86_400_000));
@@ -239,7 +245,7 @@ try {
   assert.equal(await page.getByLabel('公告标题', { exact: true }).inputValue(), '');
   await page.getByLabel('向客户端显示此公告').check();
   await page.getByLabel('公告标题', { exact: true }).fill('第二条独立公告');
-  await page.getByLabel('正文 HTML', { exact: true }).fill('<p>第二条正文</p>');
+  await page.getByLabel('公告正文', { exact: true }).fill('第二条正文\n第二行普通文字');
   const secondAnnouncementSave = page.waitForResponse((response) => response.url().endsWith('/api/announcements') && response.request().method() === 'POST');
   await page.getByRole('button', { name: '创建公告', exact: true }).click();
   assert.equal((await secondAnnouncementSave).ok(), true);
@@ -251,6 +257,21 @@ try {
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements WHERE enabled=1').get().count, 2);
   await page.locator('[data-announcement-row]').nth(1).waitFor();
   assert.equal(await page.locator('[data-announcement-row]').count(), 2);
+  assert.equal(secondNotice.format, 'text'); assert.equal(secondNotice.css, '');
+  await page.locator('[data-action=new-announcement]').click();
+  assert.equal(await page.locator('#announcement-preview-frame').isVisible(), false);
+  assert.equal(await page.getByText('填写局部 CSS。', { exact: true }).count(), 0);
+  await page.getByLabel('公告标题', { exact: true }).fill('Markdown 公告');
+  await page.getByLabel('正文格式', { exact: true }).selectOption('markdown');
+  await page.getByLabel('公告正文', { exact: true }).fill('# 公告标题\n\n**重要内容**\n\n- 第一条\n- 第二条');
+  await previewFrame.getByRole('heading', { name: '公告标题', exact: true }).waitFor();
+  assert.equal(await previewFrame.locator('strong').innerText(), '重要内容');
+  assert.equal(await previewFrame.locator('li').count(), 2);
+  const markdownSave = page.waitForResponse(response => response.url().endsWith('/api/announcements') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: '创建公告', exact: true }).click();
+  assert.equal((await markdownSave).ok(), true);
+  await page.locator('[data-announcement-row]').nth(2).waitFor();
+  assert.equal(db.prepare('SELECT format FROM client_announcements WHERE title=?').get('Markdown 公告').format, 'markdown');
   await page.locator(`[data-announcement-row="${notice.id}"] [data-action=edit-announcement]`).click();
   assert.equal(await page.locator('#announcement-form').getAttribute('data-id'), notice.id);
   assert.equal(await page.getByLabel('公告标题', { exact: true }).inputValue(), '定向 HTML 公告');
@@ -258,10 +279,14 @@ try {
   await page.getByRole('button', { name: '撤下公告', exact: true }).click();
   await page.getByText('客户端公告已撤下', { exact: true }).waitFor();
   assert.equal(db.prepare('SELECT enabled FROM client_announcements WHERE id=?').get(notice.id).enabled, 0);
-  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements').get().count, 2);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM client_announcements').get().count, 3);
   assert.equal(db.prepare('SELECT enabled FROM client_announcements WHERE id=?').get(secondNotice.id).enabled, 1);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, tested: ['email+TOTP setup', 'recovery login', 'global policy update', 'legacy CDK grouping/search/redemption', 'CDK generation/download/revocation', 'responsive CDK page', 'all admin pages', 'release management page', 'multiple independent announcements', 'targeted HTML/CSS announcement with schedule and one-time identity claim'], artifacts: artifactDir }));
+  console.log(JSON.stringify({ ok: true, tested: ['email+TOTP setup', 'recovery login', 'global policy update', 'legacy CDK grouping/search/redemption', 'CDK generation/download/revocation', 'responsive CDK page', 'all admin pages', 'release management page', 'multiple independent announcements', 'plain text and Markdown sandbox previews without CSS', 'targeted HTML/CSS announcement with schedule and one-time identity claim'], artifacts: artifactDir }));
+} catch (error) {
+  await page.screenshot({ path: path.join(artifactDir, 'failure.png'), fullPage: true });
+  console.error('Browser errors:', errors);
+  throw error;
 } finally {
   await browser.close(); await new Promise((resolve) => server.close(resolve)); service.close(); db.close(); fs.rmSync(dataDir, { recursive: true, force: true });
 }

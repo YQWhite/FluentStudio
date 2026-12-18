@@ -11,6 +11,7 @@ export function httpApp(cfg, admin = false) {
       defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
       imgSrc: ["'self'", 'data:', ...(cfg.cspImageSources || [])], connectSrc: ["'self'"],
       mediaSrc: ["'self'", ...(cfg.cspMediaSources || [])],
+      frameSrc: ["'self'"],
       frameAncestors: ["'none'"], objectSrc: ["'none'"], baseUri: ["'self'"],
       formAction: ["'self'"], upgradeInsecureRequests: cfg.cookieSecure ? [] : null,
     } } : false,
