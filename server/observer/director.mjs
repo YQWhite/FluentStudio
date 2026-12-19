@@ -8,6 +8,7 @@ import { DemoTrainer, loadDemoParser } from "./demo-trainer.mjs";
 import { isFirearmWeapon, isRealEnemyHurt, isUtilityDamageWeapon } from "./models/features.mjs";
 import mapsMeta from "../../shared/maps.json" with { type: "json" };
 import campathTools from "../../shared/fluentcampath.cjs";
+import { attachDefaultCameraCleanup } from './default-camera-cleanup.mjs';
 
 const { createFluentCampath, parseFluentCampath } = campathTools;
 const CAMPACKS_LIBRARY_VERSION = "campacks-80-20261216";
@@ -54,6 +55,22 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
     } catch { return {}; }
   }
   function accountControls() { return controls; }
+  attachDefaultCameraCleanup({
+    app, directory: savedDir, identity: accountIdentity,
+    canWrite,
+    readConfiguration: () => {
+      const owner = getConfigurationOwner();
+      if (owner && owner !== accountIdentity()) return null;
+      const saved = getConfiguration();
+      return saved === undefined ? initialConfiguration(accountIdentity(), true) : saved;
+    },
+    saveConfiguration: next => {
+      if (getConfigurationOwner() && getConfigurationOwner() !== accountIdentity())
+        throw Object.assign(new Error('账号配置已切换，请重新确认。'), { status: 409 });
+      saveConfiguration(next, accountIdentity());
+      ensureAccess();
+    },
+  });
   function saveControls(patch) {
     if (!currentKey() || !canAccess() || !canWrite()) throw new Error("AI 导播配置当前为只读");
     const next = { ...controls, ...patch, version: 1 };

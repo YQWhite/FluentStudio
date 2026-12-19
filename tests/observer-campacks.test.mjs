@@ -13,7 +13,7 @@ const byId = new Map(added.map(zone => [zone.id, zone]));
 const now = 1800000000000;
 const createEngine = () => new CinematicPredictor(filename, { readOnly: true });
 
-test('observer defaults load and round-trip with the complete 80-zone library', () => {
+test('observer defaults load and round-trip with the 74-zone library without default test cameras', () => {
   const director = createEngine();
   assert.ok(!director.loadError);
   const saved = validateObserverConfiguration({
@@ -22,12 +22,12 @@ test('observer defaults load and round-trip with the complete 80-zone library', 
   assert.deepEqual(saved.cinematics, library);
   director.applyConfiguration(saved.cinematics, saved.cinematics);
   assert.deepEqual(director.configuration(), library);
-  assert.equal(all.length, 80);
+  assert.equal(all.length, 74);
   assert.equal(added.length, 62);
-  assert.deepEqual(all.slice(18), added);
+  assert.deepEqual(all.slice(12), added);
   assert.equal(byId.size, added.length);
   const cameras = all.flatMap(zone => zone.cameras);
-  assert.equal(cameras.length, 89);
+  assert.equal(cameras.length, 77);
   assert.equal(new Set(cameras.map(c => c.id)).size, cameras.length);
   assert.equal(library.settings.enabled, false);
   assert.equal(library.settings.dynamicChainEnabled, true);

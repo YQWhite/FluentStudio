@@ -44,7 +44,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 211
+      "line": 212
     },
     {
       "file": "src/studio/ConfigPackageCard.tsx",
@@ -158,7 +158,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 570
+      "line": 572
     },
     {
       "file": "src/listen-in/ChatPanel.tsx",
@@ -1440,7 +1440,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 540
+      "line": 541
     }
   ],
   "兑换使用时长或版本权益，成功后将发送邮件回执。": [
@@ -1959,6 +1959,10 @@
       "line": 86
     },
     {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 69
+    },
+    {
       "file": "src/components/HlaeSetup.tsx",
       "line": 123
     },
@@ -2176,7 +2180,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 407
+      "line": 408
     },
     {
       "file": "src/i18n/LanguageGate.tsx",
@@ -2415,6 +2419,72 @@
     {
       "file": "src/components/ConfigImportNotifications.tsx",
       "line": 28
+    }
+  ],
+  "无法读取清理状态": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 27
+    }
+  ],
+  "已清理 {p0} 个默认测试运镜，其他运镜已保留。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 52
+    }
+  ],
+  "已保留默认测试运镜，不再提示。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 52
+    }
+  ],
+  "无法保存清理选择，请重试。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 53
+    }
+  ],
+  "是否删除默认测试运镜？": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 60
+    }
+  ],
+  "新版镜头库已移除旧版内置的默认测试运镜。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 61
+    }
+  ],
+  "当前配置有 {p0} 个可清理的默认测试点位。仅删除仍保持原样且未被自定义规则引用的测试运镜。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 63
+    }
+  ],
+  "保留新版镜头库、12 个 Dust2 旧录制点位，以及你新增或修改过的运镜。其他导播设置保持原样。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 64
+    }
+  ],
+  "正在等待可写配置，请稍后重试。": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 65
+    }
+  ],
+  "保留，不再提示": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 68
+    }
+  ],
+  "删除默认测试运镜": [
+    {
+      "file": "src/components/DefaultCameraCleanup.tsx",
+      "line": 69
     }
   ],
   " 已暂停": [
@@ -3588,7 +3658,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 77
     }
   ],
   "赛后数据台 / COUNTER-STRIKE 2": [
@@ -3968,7 +4038,7 @@
   "导播总览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 72
+      "line": 73
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -3978,13 +4048,13 @@
   "OVERVIEW": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 72
+      "line": 73
     }
   ],
   "副机击杀回放": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 73
+      "line": 74
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -3994,31 +4064,31 @@
   "INSTANT REPLAY": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 73
+      "line": 74
     }
   ],
   "语音捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "VOICE CAPTURE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 74
+      "line": 75
     }
   ],
   "局内语音与文字": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "LISTEN-IN": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/listen-in/ListenInCard.tsx",
@@ -4028,7 +4098,7 @@
   "AI 导播": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/lan/main.tsx",
@@ -4042,7 +4112,7 @@
   "比赛准备": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 77
+      "line": 78
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4052,25 +4122,25 @@
   "MATCH PREPARATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 77
+      "line": 78
     }
   ],
   "画布编辑": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 78
+      "line": 79
     }
   ],
   "CANVAS EDITOR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 78
+      "line": 79
     }
   ],
   "自定义": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/studio/MediaSettings.tsx",
@@ -4088,17 +4158,17 @@
   "CUSTOMIZATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 79
+      "line": 80
     }
   ],
   "原生小地图": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 80
+      "line": 81
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 88
+      "line": 89
     },
     {
       "file": "src/lan/main.tsx",
@@ -4128,13 +4198,13 @@
   "NATIVE RADAR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "输出与捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 81
+      "line": 82
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4144,13 +4214,13 @@
   "OUTPUT": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 81
+      "line": 82
     }
   ],
   "连接与设置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 82
+      "line": 83
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4160,25 +4230,25 @@
   "CONNECTION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 82
+      "line": 83
     }
   ],
   "团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 83
+      "line": 84
     }
   ],
   "TEAM WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 83
+      "line": 84
     }
   ],
   "顶部分数板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 86
+      "line": 87
     },
     {
       "file": "src/lan/main.tsx",
@@ -4212,7 +4282,7 @@
   "双侧选手栏": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 87
+      "line": 88
     },
     {
       "file": "src/lan/main.tsx",
@@ -4238,7 +4308,7 @@
   "当前观战选手": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 89
+      "line": 90
     },
     {
       "file": "src/lan/main.tsx",
@@ -4268,7 +4338,7 @@
   "地图 BP 序列": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 90
+      "line": 91
     },
     {
       "file": "src/lan/main.tsx",
@@ -4302,7 +4372,7 @@
   "赛事播报层": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 91
+      "line": 92
     },
     {
       "file": "src/lan/main.tsx",
@@ -4332,37 +4402,37 @@
   " 画布仍有基于之前配置的未保存草稿，请确认后再保存。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 202
+      "line": 203
     }
   ],
   "已载入团队空间「{p0}」的配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 203
+      "line": 204
     }
   ],
   "已退出团队空间，已恢复个人配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 203
+      "line": 204
     }
   ],
   "工作空间需要桌面客户端。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 217
+      "line": 218
     }
   ],
   "工作空间操作失败。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 224
+      "line": 225
     }
   ],
   "已复制到剪贴板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 230
+      "line": 231
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
@@ -4372,125 +4442,125 @@
   "UI 输出已停用。配置完成后，点击顶部「启用 UI」开启预览与输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 234
+      "line": 235
     }
   ],
   "请先在顶部启用 UI，再开启屏幕遮罩。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 243
+      "line": 244
     }
   ],
   "屏幕遮罩需要从 Fluent Observer.exe 启动": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 245
+      "line": 246
     }
   ],
   "观察 HUD 仅在旗舰版主机客户端可用。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 249
+      "line": 250
     }
   ],
   "GSI 配置已导出": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 254
+      "line": 255
     }
   ],
   "比赛与 HUD 配置由主机同步": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 259
+      "line": 260
     }
   ],
   "旗舰版主机客户端可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 260
+      "line": 261
     }
   ],
   "专业版、开发者版和旗舰版可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 261
+      "line": 262
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 262
+      "line": 263
     }
   ],
   "AI 导播仅在旗舰版主机客户端开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 266
+      "line": 267
     }
   ],
   "团队空间面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 267
+      "line": 268
     }
   ],
   "画布编辑面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 268
+      "line": 269
     }
   ],
   "自定义素材有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 270
+      "line": 271
     }
   ],
   "画布有未保存修改，请先保存或撤销修改。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 273
+      "line": 274
     }
   ],
   "阵容有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 280
+      "line": 281
     }
   ],
   "选手池有未保存修改，请先保存或取消编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 284
+      "line": 285
     }
   ],
   "当前页面有未保存修改，请先保存或取消后打开自定义。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 293
+      "line": 294
     }
   ],
   "FLUENT ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 341
+      "line": 342
     }
   ],
   "OBSERVER": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 341
+      "line": 342
     }
   ],
   "已就绪": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 347
+      "line": 348
     }
   ],
   "正在连接": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 347
+      "line": 348
     },
     {
       "file": "src/lan/main.tsx",
@@ -4500,197 +4570,197 @@
   "副机 · 主机同步配置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 348
+      "line": 349
     }
   ],
   "最小化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 354
+      "line": 355
     }
   ],
   "最大化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 360
+      "line": 361
     }
   ],
   "收起到托盘": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 366
+      "line": 367
     }
   ],
   "LOCAL BROADCAST STUDIO": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 373
+      "line": 374
     }
   ],
   "WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 380
+      "line": 381
     }
   ],
   "击杀回放副机": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 408
+      "line": 409
     }
   ],
   "赛事转播控制台": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 408
+      "line": 409
     }
   ],
   "使用与连接指南": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 414
+      "line": 415
     }
   ],
   "FLUENT OBSERVER ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 418
+      "line": 419
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 547
+      "line": 548
     }
   ],
   "工作空间 ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 425
+      "line": 426
     }
   ],
   "BROADCAST CONTROL / ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 430
+      "line": 431
     }
   ],
   "连接主机并用 GOTV 2 流抓取击杀回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 436
+      "line": 437
     }
   ],
   "配置本机 OBS、GSI 和副机应用更新。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 436
+      "line": 437
     }
   ],
   "配置自动观战、第三人称运镜与游戏内路径录制。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 438
+      "line": 439
     }
   ],
   "连接队伍语音，让每一次发言与选手身份对应。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 439
+      "line": 440
     }
   ],
   "独立录音、语句剪选与多轨语音回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 440
+      "line": 441
     }
   ],
   "画面、数据与每一个关键时刻，尽在掌控。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 442
+      "line": 443
     }
   ],
   "调整小地图布局、显示效果与画面流畅度。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 444
+      "line": 445
     }
   ],
   "从本地屏幕到 OBS，让每一帧清晰输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 446
+      "line": 447
     }
   ],
   "队伍阵容、赛制、地图 BP 与赛事素材，在这里一次准备好。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 448
+      "line": 449
     }
   ],
   "按 SteamID 管理选手图片，让画布元素自动跟随当前选手。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 450
+      "line": 451
     }
   ],
   "管理成员、共享转播配置与工作空间权限。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 452
+      "line": 453
     }
   ],
   "连接比赛与输出画面，随时进入转播。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 453
+      "line": 454
     }
   ],
   "独立预览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 466
+      "line": 467
     }
   ],
   "关闭屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 474
+      "line": 475
     }
   ],
   "开启屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 474
+      "line": 475
     }
   ],
   "当前配置处于只读模式，原文件已保留。请使用匹配版本或恢复有效配置后再编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 480
+      "line": 481
     }
   ],
   "登录后管理团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 539
+      "line": 540
     }
   ],
   "创建或加入空间，与团队共享比赛配置、画布布局和素材。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 539
+      "line": 540
     }
   ],
   "login": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 539
+      "line": 540
     }
   ],
   "登录账号": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 539
+      "line": 540
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -4700,31 +4770,31 @@
   "团队空间暂不可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 540
+      "line": 541
     }
   ],
   "专业版、开发者版和旗舰版账号可以创建或加入团队空间。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 540
+      "line": 541
     }
   ],
   "redeem": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 540
+      "line": 541
     }
   ],
   "CRAFTED FOR EVERY CLUTCH.": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 550
+      "line": 551
     }
   ],
   "已导入 {p0} 套 UI，尚未切换正式输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 563
+      "line": 565
     }
   ],
   "COACH": [
@@ -6910,7 +6980,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 296
+      "line": 313
     }
   ],
   "暂停时运镜": [
@@ -6924,7 +6994,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 297
+      "line": 314
     }
   ],
   "自定义点位": [
@@ -10422,7 +10492,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 294
+      "line": 311
     }
   ],
   "指定区域无人 (高概率 ×2.5)": [
@@ -11202,7 +11272,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 303
+      "line": 320
     }
   ],
   "纯路径角": [
@@ -11212,7 +11282,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 304
+      "line": 321
     }
   ],
   "群体中心": [
@@ -11222,7 +11292,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 305
+      "line": 322
     }
   ],
   "锁焦领头": [
@@ -11232,7 +11302,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 306
+      "line": 323
     }
   ],
   "区域无人空镜": [
@@ -11242,7 +11312,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 295
+      "line": 312
     }
   ],
   "开局慢镜全景": [
@@ -11252,7 +11322,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 298
+      "line": 315
     }
   ],
   "下包残局环绕": [
@@ -11262,7 +11332,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 299
+      "line": 316
     }
   ],
   "CT 回防包点": [
@@ -31114,7 +31184,7 @@
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 1387
+      "line": 1404
     }
   ],
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
@@ -31782,55 +31852,73 @@
   "当前版本无法读取此运镜预设": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 1259
+      "line": 594
     }
   ],
   "已有运镜预设无法读取，原文件已保留。": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 1375
+      "line": 702
     }
   ],
   "检测到{p0}，衔接暂停运镜「{p1}」": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 1804
+      "line": 1131
     }
   ],
   "检测到指定区域无人 ({p0} 0 人 · 高概率空镜 ×{p1}) → {p2}": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 2043
+      "line": 1370
     }
   ],
   "命中规则「{p0}」→ {p1}": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 2044
+      "line": 1371
     }
   ],
   "检测到指定区域无人 ({p0} 0 人 · 高概率 ×{p1}) → {p2}": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 2099
+      "line": 1426
     }
   ],
   "检测到{p0}名选手符合衔接轨迹「{p1}」→ {p2}": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 2100
+      "line": 1427
     }
   ],
   "动态队列预排后续运镜: {p0}": [
     {
       "file": "server/observer/cinematic-predictor.mjs",
-      "line": 2165
+      "line": 1492
     }
   ],
   "AI 导播配置数据无效或来自较新版本": [
     {
       "file": "server/observer/configuration.mjs",
       "line": 30
+    }
+  ],
+  "账号已切换，请重新确认清理选择。": [
+    {
+      "file": "server/observer/default-camera-cleanup.mjs",
+      "line": 49
+    }
+  ],
+  "清理选择无效，请刷新后重试。": [
+    {
+      "file": "server/observer/default-camera-cleanup.mjs",
+      "line": 51
+    }
+  ],
+  "当前配置为只读，请等待配置载入后重试。": [
+    {
+      "file": "server/observer/default-camera-cleanup.mjs",
+      "line": 52
     }
   ],
   "训练参数超出允许范围。": [
@@ -31890,103 +31978,109 @@
   "AI 导播仅向旗舰版开放": [
     {
       "file": "server/observer/director.mjs",
-      "line": 21
+      "line": 22
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 27
+      "line": 28
     }
   ],
   "AI 导播配置当前为只读": [
     {
       "file": "server/observer/director.mjs",
-      "line": 22
+      "line": 23
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 58
+      "line": 75
     },
     {
       "file": "server/observer/director.mjs",
-      "line": 1388
+      "line": 1405
+    }
+  ],
+  "账号配置已切换，请重新确认。": [
+    {
+      "file": "server/observer/director.mjs",
+      "line": 69
     }
   ],
   "已追加「{p0}」到「{p1}」（共 {p2} 机位 · {p3} 航点）{p4}": [
     {
       "file": "server/observer/director.mjs",
-      "line": 522
+      "line": 539
     }
   ],
   " · 航点已自动清空，可直接 F5 录下一机位": [
     {
       "file": "server/observer/director.mjs",
-      "line": 523
+      "line": 540
     }
   ],
   "已新建「{p0}」机位 #1（{p1} 航点）{p2}": [
     {
       "file": "server/observer/director.mjs",
-      "line": 570
+      "line": 587
     }
   ],
   " · 已锁至该点位，继续 F5/F8 录机位 #2": [
     {
       "file": "server/observer/director.mjs",
-      "line": 571
+      "line": 588
     }
   ],
   "镜头配置文件内容无效": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1293
+      "line": 1310
     }
   ],
   "镜头库更新选择无效，请刷新后重试": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1307
+      "line": 1324
     }
   ],
   "无效的 AI 导播开关": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1392
+      "line": 1409
     }
   ],
   "已进入 HLAE 运镜打点模式（F5 打点 · F7 试飞 · F8 保存 · F4 退出）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1473
+      "line": 1490
     }
   ],
   "已退出 HLAE 运镜打点模式": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1474
+      "line": 1491
     }
   ],
   "至少需要 2 个路径点才能保存预设轨迹。": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1531
+      "line": 1548
     }
   ],
   "已将「{p0}」追加到「{p1}」（共 {p2} 机位 · {p3} 航点）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1565
+      "line": 1582
     }
   ],
   "已保存新运镜预设「{p0}」（ID: {p1} · {p2} 航点）": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1605
+      "line": 1622
     }
   ],
   "所选录像不可用，请刷新 Demo 列表。": [
     {
       "file": "server/observer/director.mjs",
-      "line": 1666
+      "line": 1683
     }
   ],
   "无效的模型名称": [

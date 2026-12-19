@@ -1,7 +1,7 @@
 {
   "name": "fluent-observer",
   "productName": "Fluent Studio",
-  "version": "2.12.3",
+  "version": "2.12.4",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",

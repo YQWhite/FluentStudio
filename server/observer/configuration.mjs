@@ -58,5 +58,6 @@ export function validateObserverConfiguration(input) {
       .filter(key => Object.hasOwn(recorder, key)).map(key => [key, recorder[key]]),
   );
   return { version: 1, cinematics, strategy, onboarded: input.onboarded, cinematicEnabled: input.cinematicEnabled,
+    ...(typeof input.campacksLibraryDecision === 'string' && { campacksLibraryDecision: input.campacksLibraryDecision }),
     ...(portableRecorder && { recorder: portableRecorder }), ...(customModel !== undefined && { customModel }) };
 }

@@ -51,6 +51,7 @@ import { HlaeQuickLaunch, HlaeStartupPrompt } from "./HlaeSetup";
 import { ClientNotifications } from "./ClientNotifications";
 import ClientAnnouncementButton from "./ClientAnnouncementButton";
 import ClientWelcome from './ClientWelcome';
+import DefaultCameraCleanup from './DefaultCameraCleanup';
 import { LanConsoleEntry } from "./LanConsoleEntry";
 const Overview = lazy(() => import("../studio/panels/Overview"));
 const MatchPreparation = lazy(() => import("../studio/panels/MatchPreparation"));
@@ -558,6 +559,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
         <ObserverOnboarding key={account?.user?.id} onOpen={() => navigate("observer")} />
       </Suspense>}
       <ClientNotifications desktop={desktop} replay={replay} suppressAnnouncements/>
+      {!replay && (account?.development || account?.user) && <DefaultCameraCleanup key={account?.user?.id || 'development'} onDone={setToast}/>}
       {!replay && <ClientAnnouncementButton desktop={desktop}/>}
       {!replay && <ClientWelcome desktop={desktop} account={account}/>}
       {!replay && <LayoutImportNotifications desktop={desktop} canImport={canvasAllowed} blocked={()=>canvasDirty.current||libraryDirty||customizationDirty||rosterDirty.A||rosterDirty.B} onImported={collection=>{setToast(`已导入 ${collection.importedIds?.length||1} 套 UI，尚未切换正式输出。`);if(tab==='canvas')window.dispatchEvent(new CustomEvent('fluent-open-ui-scheme',{detail:collection}));else{importedScheme.current=collection;setTab('canvas');}}}/>}
