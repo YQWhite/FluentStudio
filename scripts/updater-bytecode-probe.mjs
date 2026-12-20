@@ -228,5 +228,7 @@ app.whenReady().then(async()=>{
     !path.basename(directory).startsWith("fluent-updater-bytecode-")
   )
     throw new Error("Unexpected bytecode probe directory");
-  fs.rmSync(directory, { recursive: true, force: true });
+  // result.json 已写入时，Windows 仍可能短暂占用辅助进程或新启动程序的文件。
+  // 等待系统释放句柄后再清理；持续失败仍让构建报错。
+  await fs.promises.rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 }
