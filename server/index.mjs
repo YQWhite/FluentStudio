@@ -46,6 +46,7 @@ import { voiceActivity } from '../shared/voice.mjs';
 import { createListenIn } from './listen-in.mjs';
 import { createChatDisplay } from './chat-display.mjs';
 import { createDataSource } from './data-source.mjs';
+import { createResultPush } from './result-push.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -223,6 +224,7 @@ export async function startServer({
     const event = normalizeKill(input, frame, { mode });
     if (events.some((e) => e.id === event.id)) return event;
     events = [...events, event].slice(-5);
+    if (mode === 'live') resultPush?.event(event, frame, input.type === 'player_death' ? 'hlae' : 'manual');
     lanGame?.exact(event, settings);
     publishOutput("events", events);
     return event;
@@ -288,7 +290,7 @@ export async function startServer({
     return readLanObserver();
   };
   app.use((req, res, next) => {
-    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
+    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source|result-push)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
     if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '不能导入较新版本的配置；请使用匹配版本，原配置未被修改。', code: 'SETTINGS_VERSION_TOO_NEW' });
     next();
   });
@@ -520,6 +522,24 @@ export async function startServer({
     app.post('/api/data-source/pull', async (_req, res, next) => { try { res.json(await dataSource.pull()); } catch (error) { next(error); } });
     app.post('/api/data-source/avatar', async (req, res, next) => { try { res.json(await dataSource.avatar(req.body || {})); } catch (error) { next(error); } });
   }
+  const resultPush = replayOnly ? null : createResultPush({ directory: path.join(dataDir, 'result-push'),
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    getPulledMatch: () => {
+      const source = dataSource?.snapshot();
+      return { matchId: source?.matchId || source?.config.matchId || '',
+        signature: JSON.stringify([source?.config.url || '', source?.config.matchId || '']) };
+    },
+  });
+  if (resultPush) {
+    app.get('/api/result-push', (_req, res) => res.set('Cache-Control', 'no-store').json(resultPush.snapshot()));
+    app.put('/api/result-push', (req, res, next) => { try { res.json(resultPush.configure(req.body)); } catch (error) { next(error); } });
+    app.post('/api/result-push/send', async (req, res, next) => { try { res.json(await resultPush.send(req.body?.reportId)); } catch (error) { next(error); } });
+    app.get('/api/result-push/reports/:id', (req, res, next) => {
+      try { res.set('Cache-Control', 'no-store').attachment('FluentStudio-MatchResult.json').json(resultPush.report(req.params.id)); }
+      catch (error) { next(error); }
+    });
+  }
   const layoutList = () => currentLayoutLibrary(settings);
   const layoutItem = id => { const item = layoutList().items.find(item => item.id === id); if (!item) throw new Error('布局不存在'); return item; };
   const storeLayouts = library => { validateLayoutLibrary(library, validateSettings); persist({ ...settings, layoutLibrary: library }); return layoutList(); };
@@ -709,6 +729,7 @@ export async function startServer({
     demoSeries = null;
     resultsTracker.reset();
     finishedMaps.resetTracking();
+    resultPush?.reset();
     demoFinishedFrame = null;
     autoResults.reset();
     const next = syncSeries(
@@ -780,6 +801,7 @@ export async function startServer({
     const results = resultsTracker.update(next, settings, next.receivedAt, gsi);
     const scoresPresent = hasMapScores(req.body.map);
     const current = syncSeries(results ? { ...next, results } : next, { scoresPresent, observe: !replayOnly });
+    if (!replayOnly) resultPush?.observe(current, settings, gsi);
     if (!replayOnly) finishedMaps.observe(current, settings);
     const roundDisplayScore = roundDisplay.update(settings, current, req.body.map, scoresPresent);
     frame = withFinishedMap(roundDisplayScore ? { ...current, roundDisplayScore } : current);
@@ -881,6 +903,7 @@ export async function startServer({
     clearInterval(demoTimer);
     clearInterval(healthTimer);
     dataSource?.close();
+    resultPush?.close();
     observer?.close();
     throw e;
   }
@@ -935,6 +958,7 @@ export async function startServer({
     listenIn,
     chatDisplay,
     dataSource,
+    resultPush,
     getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
     applyCompleteConfiguration,
@@ -956,6 +980,7 @@ export async function startServer({
       listenIn?.close();
       chatDisplay?.close();
       dataSource?.close();
+      resultPush?.close();
       await new Promise((resolve) => io.close(resolve));
     },
   };
@@ -966,6 +991,7 @@ export async function startServer({
     if (migration.readOnly) throw Object.assign(new Error('配置来自较新版本，请先更新客户端。'), { status: 409 });
     validateSettings(migration.settings);
     dataSource?.suspend();
+    resultPush?.suspend();
     const imported = persist(migration.settings);
     mapSeriesSync.reset({ requireLive: frame.phase !== "waiting" });
     roundDisplay.reset();

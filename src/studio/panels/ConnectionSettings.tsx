@@ -8,6 +8,7 @@ import StudioPageSlots from '../StudioPageSlots';
 import ConfigPackageCard from '../ConfigPackageCard';
 import { PerformanceDiagnostics } from '../PerformanceDiagnostics';
 import DataSourceSettings from '../DataSourceSettings';
+import ResultPushSettings from '../ResultPushSettings';
 import LanguageSettings from '../LanguageSettings';
 import ClientAppearanceSettings from '../ClientAppearanceSettings';
 import '../../styles/setup-page.css';
@@ -76,6 +77,7 @@ export default function ConnectionSettings({
         </div>
       </div>
       <DataSourceSettings readOnly={!!status.settingsReadOnly} />
+      <ResultPushSettings readOnly={!!status.settingsReadOnly} />
       <LanguageSettings />
       <ClientAppearanceSettings />
       <HlaeSetupPanel />

@@ -1,0 +1,1986 @@
+{
+  "format": "fluent-match-result",
+  "version": 1,
+  "matchId": "example-match-001",
+  "reportId": "00000000-0000-4000-8000-000000000001",
+  "event": "map.finished",
+  "generatedAt": "2026-12-20T10:02:05.000Z",
+  "competition": {
+    "event": "Example Cup",
+    "stage": "Format demonstration",
+    "bestOf": 3,
+    "seriesScore": {
+      "A": 1,
+      "B": 0
+    },
+    "maps": [
+      {
+        "map": "de_mirage",
+        "action": "pick",
+        "picker": "A",
+        "resultKnown": true
+      }
+    ]
+  },
+  "map": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "de_mirage",
+    "number": 1,
+    "score": {
+      "A": 2,
+      "B": 0,
+      "CT": 0,
+      "T": 2
+    },
+    "finalSides": {
+      "A": "T",
+      "B": "CT"
+    },
+    "winner": "A",
+    "roundsPlayed": 2,
+    "durationMs": 125000,
+    "firstObservedAt": "2026-12-20T10:00:00.000Z",
+    "startedAt": "2026-12-20T10:00:30.000Z",
+    "finishedAt": "2026-12-20T10:02:05.000Z"
+  },
+  "teams": [
+    {
+      "slot": "A",
+      "id": "example-alpha",
+      "name": "Example Alpha",
+      "gameName": "Example Alpha",
+      "short": "ALP",
+      "roster": [
+        "76561198000000001",
+        "76561198000000002",
+        "76561198000000003",
+        "76561198000000004",
+        "76561198000000005"
+      ],
+      "players": [
+        {
+          "steamId": "76561198000000001",
+          "name": "Example Alpha 1",
+          "gameName": "Example Player 1",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "A",
+          "isCoach": false,
+          "stats": {
+            "kills": 2,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 2,
+            "score": 4,
+            "roundsPlayed": 2,
+            "damage": 200,
+            "adr": 100,
+            "headshots": 1,
+            "headshotPercent": 50,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 2,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 2,
+            "openingDeaths": 0,
+            "weaponKills": {
+              "ak47": 2
+            },
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 2,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 2,
+            "score": 4
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 200,
+            "headshots": 1,
+            "killsWithEvents": 2,
+            "weaponKills": {
+              "ak47": 2
+            },
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000002",
+          "name": "Example Alpha 2",
+          "gameName": "Example Player 2",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "A",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000003",
+          "name": "Example Alpha 3",
+          "gameName": "Example Player 3",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "A",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000004",
+          "name": "Example Alpha 4",
+          "gameName": "Example Player 4",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "A",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000005",
+          "name": "Example Alpha 5",
+          "gameName": "Example Player 5",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "A",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        }
+      ],
+      "coaches": []
+    },
+    {
+      "slot": "B",
+      "id": "example-beta",
+      "name": "Example Beta",
+      "gameName": "Example Beta",
+      "short": "BET",
+      "roster": [
+        "76561198000000006",
+        "76561198000000007",
+        "76561198000000008",
+        "76561198000000009",
+        "76561198000000010"
+      ],
+      "players": [
+        {
+          "steamId": "76561198000000006",
+          "name": "Example Beta 1",
+          "gameName": "Example Player 6",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "B",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 2,
+            "assists": 0,
+            "kdRatio": 0,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 0,
+            "kastPercent": 0,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 2,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 2,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000007",
+          "name": "Example Beta 2",
+          "gameName": "Example Player 7",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "B",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000008",
+          "name": "Example Beta 3",
+          "gameName": "Example Player 8",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "B",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000009",
+          "name": "Example Beta 4",
+          "gameName": "Example Player 9",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "B",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        },
+        {
+          "steamId": "76561198000000010",
+          "name": "Example Beta 5",
+          "gameName": "Example Player 10",
+          "realName": "Fictional Player",
+          "country": "CN",
+          "team": "B",
+          "isCoach": false,
+          "stats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "kdRatio": null,
+            "mvps": 0,
+            "score": 0,
+            "roundsPlayed": 2,
+            "damage": 0,
+            "adr": 0,
+            "headshots": 0,
+            "headshotPercent": null,
+            "survivedRounds": 2,
+            "kastPercent": 100,
+            "multiKillRounds": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0
+            },
+            "openingKills": 0,
+            "openingDeaths": 0,
+            "weaponKills": {},
+            "utilityDamage": null,
+            "enemiesFlashed": null,
+            "accuracyPercent": null,
+            "hltvRating": null
+          },
+          "gameMatchStats": {
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "mvps": 0,
+            "score": 0
+          },
+          "coverage": {
+            "roundsObserved": 2,
+            "roundsComplete": 2,
+            "completeMap": true,
+            "completeKillEvents": true
+          },
+          "observed": {
+            "damage": 0,
+            "headshots": 0,
+            "killsWithEvents": 0,
+            "weaponKills": {},
+            "wallbangKills": 0,
+            "noScopeKills": 0,
+            "smokeKills": 0,
+            "blindKills": 0,
+            "airborneKills": 0,
+            "flashAssists": 0,
+            "clutchAttempts": 0,
+            "clutchWins": 0
+          }
+        }
+      ],
+      "coaches": []
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "winner": "A",
+      "side": "CT",
+      "reason": "ct_win_defuse",
+      "durationMs": 30000,
+      "observedFromFreeze": true,
+      "complete": true,
+      "economy": {
+        "round": 1,
+        "A": 22500,
+        "B": 22500
+      },
+      "players": [
+        {
+          "steamId": "76561198000000001",
+          "team": "A",
+          "side": "CT",
+          "kills": 1,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 1,
+          "damage": 100,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 1,
+          "gameRoundStats": {
+            "round_kills": 1,
+            "round_killhs": 1,
+            "round_totaldmg": 100
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000002",
+          "team": "A",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000003",
+          "team": "A",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000004",
+          "team": "A",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000005",
+          "team": "A",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000006",
+          "team": "B",
+          "side": "T",
+          "kills": 0,
+          "deaths": 1,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": false,
+          "traded": false,
+          "kast": false,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 0,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000007",
+          "team": "B",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000008",
+          "team": "B",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000009",
+          "team": "B",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000010",
+          "team": "B",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        }
+      ],
+      "kills": [
+        {
+          "id": "example-kill-1",
+          "round": 1,
+          "occurredAt": "2026-12-20T10:00:31.000Z",
+          "source": "hlae",
+          "attacker": {
+            "steamId": "76561198000000001",
+            "team": "A"
+          },
+          "victim": {
+            "steamId": "76561198000000006",
+            "team": "B"
+          },
+          "assist": null,
+          "weapon": "ak47",
+          "headshot": true,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false,
+          "attackerBlind": false,
+          "flashAssist": false,
+          "airborne": false
+        }
+      ],
+      "eventCoverageComplete": true,
+      "clutches": []
+    },
+    {
+      "round": 2,
+      "winner": "A",
+      "side": "T",
+      "reason": "t_win_bomb",
+      "durationMs": 30000,
+      "observedFromFreeze": true,
+      "complete": true,
+      "economy": {
+        "round": 2,
+        "A": 22500,
+        "B": 22500
+      },
+      "players": [
+        {
+          "steamId": "76561198000000001",
+          "team": "A",
+          "side": "T",
+          "kills": 1,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 100,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 1,
+          "gameRoundStats": {
+            "round_kills": 1,
+            "round_killhs": 0,
+            "round_totaldmg": 100
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000002",
+          "team": "A",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000003",
+          "team": "A",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000004",
+          "team": "A",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000005",
+          "team": "A",
+          "side": "T",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000006",
+          "team": "B",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 1,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": false,
+          "traded": false,
+          "kast": false,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 0,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000007",
+          "team": "B",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000008",
+          "team": "B",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000009",
+          "team": "B",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        },
+        {
+          "steamId": "76561198000000010",
+          "team": "B",
+          "side": "CT",
+          "kills": 0,
+          "deaths": 0,
+          "assists": 0,
+          "headshots": 0,
+          "damage": 0,
+          "survived": true,
+          "traded": null,
+          "kast": true,
+          "observedFromFreeze": true,
+          "complete": true,
+          "eventKills": 0,
+          "gameRoundStats": {
+            "round_kills": 0,
+            "round_killhs": 0,
+            "round_totaldmg": 0
+          },
+          "startLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          },
+          "endLoadout": {
+            "money": 3000,
+            "equipmentValue": 4500,
+            "health": 100,
+            "armor": 100,
+            "helmet": true,
+            "defuseKit": null,
+            "weapons": [
+              {
+                "name": "weapon_ak47",
+                "type": "Rifle",
+                "state": "active",
+                "ammo": 30,
+                "reserve": 90
+              }
+            ]
+          }
+        }
+      ],
+      "kills": [
+        {
+          "id": "example-kill-2",
+          "round": 2,
+          "occurredAt": "2026-12-20T10:01:36.000Z",
+          "source": "hlae",
+          "attacker": {
+            "steamId": "76561198000000001",
+            "team": "A"
+          },
+          "victim": {
+            "steamId": "76561198000000006",
+            "team": "B"
+          },
+          "assist": null,
+          "weapon": "ak47",
+          "headshot": false,
+          "wallbang": false,
+          "noScope": false,
+          "throughSmoke": false,
+          "attackerBlind": false,
+          "flashAssist": false,
+          "airborne": false
+        }
+      ],
+      "eventCoverageComplete": true,
+      "clutches": []
+    }
+  ],
+  "events": [
+    {
+      "id": "example-kill-1",
+      "round": 1,
+      "occurredAt": "2026-12-20T10:00:31.000Z",
+      "source": "hlae",
+      "attacker": {
+        "steamId": "76561198000000001",
+        "team": "A"
+      },
+      "victim": {
+        "steamId": "76561198000000006",
+        "team": "B"
+      },
+      "assist": null,
+      "weapon": "ak47",
+      "headshot": true,
+      "wallbang": false,
+      "noScope": false,
+      "throughSmoke": false,
+      "attackerBlind": false,
+      "flashAssist": false,
+      "airborne": false
+    },
+    {
+      "id": "example-kill-2",
+      "round": 2,
+      "occurredAt": "2026-12-20T10:01:36.000Z",
+      "source": "hlae",
+      "attacker": {
+        "steamId": "76561198000000001",
+        "team": "A"
+      },
+      "victim": {
+        "steamId": "76561198000000006",
+        "team": "B"
+      },
+      "assist": null,
+      "weapon": "ak47",
+      "headshot": false,
+      "wallbang": false,
+      "noScope": false,
+      "throughSmoke": false,
+      "attackerBlind": false,
+      "flashAssist": false,
+      "airborne": false
+    }
+  ],
+  "coverage": {
+    "sawLiveMap": true,
+    "roundsObserved": 2,
+    "roundsComplete": 2,
+    "completeMap": true,
+    "eventsObserved": 2,
+    "eventsTruncated": false,
+    "unavailableMetrics": [
+      "utilityDamage",
+      "enemiesFlashed",
+      "accuracyPercent",
+      "hltvRating"
+    ]
+  }
+}

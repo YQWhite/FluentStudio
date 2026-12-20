@@ -1998,7 +1998,7 @@
     },
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 83
+      "line": 85
     }
   ],
   "软件公告": [
@@ -9306,7 +9306,7 @@
     },
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "等待连接": [
@@ -16981,6 +16981,10 @@
     {
       "file": "src/studio/DataSourceSettings.tsx",
       "line": 47
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 71
     }
   ],
   "拉取比赛 ID": [
@@ -17203,6 +17207,10 @@
     {
       "file": "src/studio/panels/ReplayControl.tsx",
       "line": 189
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 86
     }
   ],
   "正在拉取…": [
@@ -18836,181 +18844,181 @@
   "本地服务": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "未连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "数据源": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "实时 GSI": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "模拟数据": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "游戏数据包": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 25
+      "line": 26
     }
   ],
   "运行时间": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "{p0} 分 {p1} 秒": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "桌面快捷键": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "已注册": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "注册失败 / 已被占用": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "请使用桌面程序": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 27
+      "line": 28
     }
   ],
   "最后 GSI 输入": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "尚未收到": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "CS2 数据连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 34
+      "line": 35
     }
   ],
   "GAME STATE INTEGRATION": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 34
+      "line": 35
     }
   ],
   "正在使用模拟数据": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "CS2 GSI 已连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "等待游戏连接": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "HTTP · 127.0.0.1:": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 41
+      "line": 42
     }
   ],
   "选择已识别的 CS2 目录并安装 GSI 配置。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 47
+      "line": 48
     }
   ],
   "安装成功后，重启 CS2 以加载连接配置。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 48
+      "line": 49
     }
   ],
   "进入 OB / GOTV 观战以接收完整数据。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 49
+      "line": 50
     }
   ],
   "在本控制台切换到「实时数据」。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 50
+      "line": 51
     }
   ],
   "手动导出 GSI 配置": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 55
+      "line": 56
     }
   ],
   "游戏未启动时，可先使用模拟对局检查画面。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 57
+      "line": 58
     }
   ],
   "运行状态": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 61
+      "line": 62
     }
   ],
   "STATUS": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 61
+      "line": 62
     }
   ],
   "请在同一台电脑运行 CS2 与 OBS。重新导出配置后，请同步替换游戏目录中的配置文件。": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 72
+      "line": 73
     }
   ],
   "LONG TERM SUPPORT": [
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
-      "line": 83
+      "line": 85
     }
   ],
   "请输入有效的 17 位 SteamID64（以 7656119 开头）。": [
@@ -22437,6 +22445,240 @@
     {
       "file": "src/studio/ReplayTransport.tsx",
       "line": 101
+    }
+  ],
+  "无法读取完赛推送设置": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 35
+    }
+  ],
+  "完赛数据已推送。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 54
+    }
+  ],
+  "完赛推送设置已保存。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 54
+    }
+  ],
+  "完赛数据推送失败": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 55
+    }
+  ],
+  "推送成功": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 58
+    }
+  ],
+  "正在推送…": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 87
+    }
+  ],
+  "推送失败，可重试": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 59
+    }
+  ],
+  "完赛数据已保存，等待推送": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 59
+    }
+  ],
+  "等待真实比赛完赛": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 59
+    }
+  ],
+  "推送完赛数据": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 60
+    }
+  ],
+  "MATCH RESULTS API": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 60
+    }
+  ],
+  "按队伍整理选手总数据、逐回合统计和已采集的击杀明细，通过比赛 ID 推送到你的服务器。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 61
+    }
+  ],
+  "仅采集真实 GSI；中途接入或缺失的指标会标记不完整，不会用估算值补齐。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 62
+    }
+  ],
+  "完赛数据推送地址": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 64
+    }
+  ],
+  "https://your-server.example/api/matches/{matchId}/results": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 65
+    }
+  ],
+  "每图完赛自动推送": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 66
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 67
+    }
+  ],
+  "失败时保留本地记录，可自动重试或手动重推。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 66
+    }
+  ],
+  "沿用拉取接口的比赛 ID": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 68
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 69
+    }
+  ],
+  "尚未获得比赛 ID": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 68
+    }
+  ],
+  "完赛推送比赛 ID": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 71
+    }
+  ],
+  "Bearer 鉴权令牌（可选）": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 72
+    }
+  ],
+  "完赛推送鉴权令牌": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 72
+    }
+  ],
+  "请求超时（秒）": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 73
+    }
+  ],
+  "完赛推送超时": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 73
+    }
+  ],
+  "失败自动重试": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 74
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 74
+    }
+  ],
+  "断网时本地保存，联网后继续补传。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 74
+    }
+  ],
+  "地址支持 ": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 76
+    }
+  ],
+  "{matchId}": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 76
+    }
+  ],
+  "。请在开赛前确认比赛 ID；每张地图作为独立报告归入同一场比赛。": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 76
+    }
+  ],
+  "完赛记录": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 78
+    },
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 78
+    }
+  ],
+  " 位选手 · ": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 82
+    }
+  ],
+  "回合采集完整": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 82
+    }
+  ],
+  "部分回合数据缺失": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 82
+    }
+  ],
+  "下载完赛 JSON": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 85
+    }
+  ],
+  "保存并推送所选记录": [
+    {
+      "file": "src/studio/ResultPushSettings.tsx",
+      "line": 87
     }
   ],
   "绑定选手": [
@@ -26876,7 +27118,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 489
+      "line": 491
     }
   ],
   "决胜图": [
@@ -27167,6 +27409,60 @@
     {
       "file": "shared/program-scenes.mjs",
       "line": 25
+    }
+  ],
+  "完赛推送设置无效": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 7
+    }
+  ],
+  "请设置有效的比赛 ID、鉴权令牌和 5–120 秒超时": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 13
+    }
+  ],
+  "完赛推送地址无效": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 14
+    }
+  ],
+  "请先填写完赛推送地址": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 16
+    }
+  ],
+  "自动推送需要有效的比赛 ID": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 17
+    }
+  ],
+  "推送地址不能包含空格": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 22
+    }
+  ],
+  "推送地址只支持 {matchId} 占位符": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 24
+    }
+  ],
+  "请填写有效的 HTTP / HTTPS 推送地址": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 26
+    }
+  ],
+  "推送地址只支持不含账号密码和片段的 HTTP / HTTPS 链接": [
+    {
+      "file": "shared/result-push.mjs",
+      "line": 28
     }
   ],
   "配置来自较新版本，当前程序以只读方式打开，原文件不会被覆盖。": [
@@ -30542,7 +30838,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 182
+      "line": 183
     }
   ],
   "账号状态已改变，请重新打开画布": [
@@ -31140,47 +31436,47 @@
   "配置暂不可读取，已保留原文件并禁止覆盖：{p0}": [
     {
       "file": "server/index.mjs",
-      "line": 105
+      "line": 106
     }
   ],
   "需要开启 UI 使用授权": [
     {
       "file": "server/index.mjs",
-      "line": 184
+      "line": 185
     }
   ],
   "无效的本机服务地址": [
     {
       "file": "server/index.mjs",
-      "line": 242
+      "line": 244
     }
   ],
   "仅允许本地控制台操作": [
     {
       "file": "server/index.mjs",
-      "line": 244
+      "line": 246
     }
   ],
   "副机只读，比赛配置由主机同步。": [
     {
       "file": "server/index.mjs",
-      "line": 247
+      "line": 249
     }
   ],
   "导播地图设置无效": [
     {
       "file": "server/index.mjs",
-      "line": 273
+      "line": 275
     },
     {
       "file": "server/index.mjs",
-      "line": 423
+      "line": 425
     }
   ],
   "AI 导播仅对旗舰版开放": [
     {
       "file": "server/index.mjs",
-      "line": 286
+      "line": 288
     },
     {
       "file": "server/observer/director.mjs",
@@ -31190,199 +31486,199 @@
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 291
+      "line": 293
     }
   ],
   "不能导入较新版本的配置；请使用匹配版本，原配置未被修改。": [
     {
       "file": "server/index.mjs",
-      "line": 292
+      "line": 294
     }
   ],
   "无法读取完整配置扩展": [
     {
       "file": "server/index.mjs",
-      "line": 310
+      "line": 312
     }
   ],
   "当前配置为只读": [
     {
       "file": "server/index.mjs",
-      "line": 328
+      "line": 330
     },
     {
       "file": "server/index.mjs",
-      "line": 995
+      "line": 1021
     }
   ],
   "当前配置为只读，已阻止覆盖原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 336
+      "line": 338
     }
   ],
   "请先登录并完成授权": [
     {
       "file": "server/index.mjs",
-      "line": 421
+      "line": 423
     }
   ],
   "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64": [
     {
       "file": "server/index.mjs",
-      "line": 472
+      "line": 474
     }
   ],
   "布局不存在": [
     {
       "file": "server/index.mjs",
-      "line": 524
+      "line": 544
     },
     {
       "file": "server/index.mjs",
-      "line": 534
+      "line": 554
     },
-    {
-      "file": "server/index.mjs",
-      "line": 558
-    }
-  ],
-  "当前配置为只读，无法修改布局": [
-    {
-      "file": "server/index.mjs",
-      "line": 526
-    }
-  ],
-  "请先启用另一套布局，再删除当前启用的布局": [
-    {
-      "file": "server/index.mjs",
-      "line": 557
-    }
-  ],
-  "非法素材路径": [
-    {
-      "file": "server/index.mjs",
-      "line": 566
-    }
-  ],
-  "最多保存 30 套布局": [
-    {
-      "file": "server/index.mjs",
-      "line": 575
-    }
-  ],
-  "导入后将超过 30 套布局，请先删除部分布局": [
     {
       "file": "server/index.mjs",
       "line": 578
     }
   ],
+  "当前配置为只读，无法修改布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 546
+    }
+  ],
+  "请先启用另一套布局，再删除当前启用的布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 577
+    }
+  ],
+  "非法素材路径": [
+    {
+      "file": "server/index.mjs",
+      "line": 586
+    }
+  ],
+  "最多保存 30 套布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 595
+    }
+  ],
+  "导入后将超过 30 套布局，请先删除部分布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 598
+    }
+  ],
   "当前配置为只读，无法导出完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 591
+      "line": 611
     }
   ],
   "请上传完整配置包文件": [
     {
       "file": "server/index.mjs",
-      "line": 601
+      "line": 621
     }
   ],
   "配置包来自较新版本，请先更新软件；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 610
+      "line": 630
     }
   ],
   "此配置包需要更新版本才能读取；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 612
+      "line": 632
     }
   ],
   "仅支持 PNG、JPEG、WebP 图片": [
     {
       "file": "server/index.mjs",
-      "line": 629
+      "line": 649
     }
   ],
   "图片应小于 1 MB": [
     {
       "file": "server/index.mjs",
-      "line": 632
+      "line": 652
     }
   ],
   "图片文件内容与格式不一致": [
     {
       "file": "server/index.mjs",
-      "line": 642
+      "line": 662
     }
   ],
   "音频文件不得超过 32 MiB": [
     {
       "file": "server/index.mjs",
-      "line": 665
+      "line": 685
     }
   ],
   "无法读取音频上传": [
     {
       "file": "server/index.mjs",
-      "line": 665
+      "line": 685
     }
   ],
   "无效的数据源": [
     {
       "file": "server/index.mjs",
-      "line": 694
+      "line": 714
     }
   ],
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 746
+      "line": 767
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 761
+      "line": 782
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 763
+      "line": 784
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 897
+      "line": 920
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 923
+      "line": 946
     }
   ],
   "配置来自较新版本，请先更新客户端。": [
     {
       "file": "server/index.mjs",
-      "line": 966
+      "line": 991
     }
   ],
   "当前配置为只读，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 983
+      "line": 1009
     }
   ],
   "此配置需要更新版本才能读取": [
     {
       "file": "server/index.mjs",
-      "line": 998
+      "line": 1024
     }
   ],
   "随身控制台已开启": [
@@ -32283,6 +32579,76 @@
     {
       "file": "server/observer/models/features.mjs",
       "line": 148
+    }
+  ],
+  "尚无可推送的完赛记录": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 61
+    }
+  ],
+  "当前无法修改完赛推送设置": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 74
+    }
+  ],
+  "请登录后推送完赛数据": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 89
+    }
+  ],
+  "已有完赛数据正在推送": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 90
+    }
+  ],
+  "请先保存完赛推送地址": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 91
+    }
+  ],
+  "请先设置或拉取有效的比赛 ID": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 95
+    }
+  ],
+  "完赛数据超过 8 MiB，无法推送": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 100
+    },
+    {
+      "file": "server/result-push.mjs",
+      "line": 149
+    }
+  ],
+  "完赛服务器返回 HTTP {p0}": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 110
+    }
+  ],
+  "完赛服务器回执过大": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 115
+    }
+  ],
+  "完赛服务器需要返回 JSON 回执": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 119
+    }
+  ],
+  "完赛服务器回执中的比赛 ID 或报告 ID 不匹配": [
+    {
+      "file": "server/result-push.mjs",
+      "line": 121
     }
   ],
   "录音日期无效": [

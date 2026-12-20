@@ -1,4 +1,7 @@
 .data-source-card { min-width: 0; }
+.result-push-switch { margin:16px 0; }
+.result-push-help { color:#7f9474;font-size:11px;line-height:1.8; }
+.result-push-select { margin-top:16px; }.result-push-select select { width:100%;padding:10px;border:1px solid #35462e;background:#111812;color:#c6d7bb;border-radius:5px; }
 .ds-intro { display:flex;align-items:center;gap:14px;padding:16px 0 20px;color:var(--lime); }
 .ds-intro p { margin:0 0 7px;color:#c1d1b5;font-size:12px;line-height:1.8; }
 .ds-intro small,.ds-fields details p { color:#7f9474;font-size:11px;line-height:1.8; }
