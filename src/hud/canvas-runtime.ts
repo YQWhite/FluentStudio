@@ -35,9 +35,29 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
     const hiddenImages = new Map<HTMLImageElement, {value:string;priority:string}>();
     const originalPriority = new Map<HTMLElement, { value: string; priority: string }>();
     const logicDisplays = new Map<HTMLElement, { value: string; priority: string }>();
-    const scaled = new WeakSet<HTMLElement>();
     const pendingScales = new Map<HTMLElement, { value: string; priority: string }>();
-    let pending = 0;
+    const geometryIds = new Set(configured.filter(id => {
+      const item = config.nodes[id];
+      return item.x || item.y || item.scale !== undefined;
+    }).flatMap(id => [id, ...canvasAncestors(id)]));
+    const observedGeometry = new Set<HTMLElement>();
+    let pending = 0, layoutDirty = true;
+    function schedule(layout = false) {
+      layoutDirty ||= layout;
+      if (!pending) pending = requestAnimationFrame(apply);
+    }
+    const resize = new ResizeObserver(() => schedule(true));
+    resize.observe(stage);
+    // 逻辑父层与 DOM 父层可能不同；只监听定位相关的节点及其实际布局容器。
+    function observeGeometry(nodes: Map<string, HTMLElement>) {
+      const next = new Set<HTMLElement>();
+      for (const id of geometryIds) {
+        let element = nodes.get(id);
+        while (element && element !== stage) { next.add(element); element = element.parentElement || undefined; }
+      }
+      for (const element of observedGeometry) if (!next.has(element)) { resize.unobserve(element); observedGeometry.delete(element); }
+      for (const element of next) if (!observedGeometry.has(element)) { resize.observe(element); observedGeometry.add(element); }
+    }
     function property(element: HTMLElement, name: string, value: string) {
       if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
     }
@@ -77,7 +97,6 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
         const sy = parent && bounds && parent.offsetHeight ? bounds.height / parent.offsetHeight / stageScale || 1 : sx;
         property(element, '--canvas-anchor-x', `${(before.left - after.left) / stageScale / sx}px`);
         property(element, '--canvas-anchor-y', `${(before.top - after.top) / stageScale / sy}px`);
-        scaled.add(element);
       }
       pendingScales.clear();
     }
@@ -96,12 +115,15 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
     // 用当前状态计算画布规则并应用到本帧 DOM。后续数据更新与 DOM 变化合并到下一绘制帧执行。
     function apply() {
       pending = 0;
+      const measureLayout = layoutDirty;
+      layoutDirty = false;
       const logicContext = createCanvasLogicContext({ settings: settingsStore.get(), match: matchStore.get(), gsi: gsiStore.get(), status: statusStore.get(), connected: connectionStore.get(), layer: new URLSearchParams(location.search).get('layer') || 'all' });
       const nodes = new Map<string, HTMLElement>();
       for (const entry of entries) {
         const element = stage!.querySelector<HTMLElement>(entry.selector); if (!element) continue;
         attribute(element, 'data-ui-node', entry.id); nodes.set(entry.id, element);
       }
+      observeGeometry(nodes);
       for (const [id, element] of nodes) {
         const entry = canvasNodeMap[id], item = config.nodes?.[id];
         const effectiveZ = effectivePriorities.get(id);
@@ -138,7 +160,7 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
           let ancestor = element.parentElement;
           while (ancestor && ancestor !== stage) { attribute(ancestor, 'data-canvas-unclip', 'true'); unclip.add(ancestor); ancestor = ancestor.parentElement; }
         }
-        if (item.scale !== undefined && !scaled.has(element)) {
+        if (item.scale !== undefined && measureLayout) {
           pendingScales.set(element, { value: element.style.getPropertyValue('scale'), priority: element.style.getPropertyPriority('scale') });
           property(element, '--canvas-anchor-x', '0px'); property(element, '--canvas-anchor-y', '0px');
           element.style.setProperty('scale', '1', 'important');
@@ -176,21 +198,25 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
       }
       if (css.isConnected) { settleScales(); customTypography(); }
     }
-    const schedule = () => { if (!pending) pending = requestAnimationFrame(apply); };
     // Compute original typography before enabling optional custom text rules.
     apply(); css.textContent = canvasCss(config); viewport.append(css); settleScales(); customTypography();
     stage.dataset.canvasLayering = String(layerParents.size > 0);
     const mutations = new MutationObserver((records) => {
       // Changing a text-node's characters cannot change its parent-relative coordinate basis.
-      if (records.some((record) => record.type === 'attributes' ? record.attributeName === 'srcset' ? (record.target as HTMLImageElement).hasAttribute('srcset') : replacementImages.get(record.target as HTMLImageElement)?.replacement !== (record.target as HTMLImageElement).getAttribute('src') : [...record.addedNodes, ...record.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE))) schedule();
+      if (records.some((record) => record.type === 'attributes' ? record.attributeName === 'srcset' ? (record.target as HTMLImageElement).hasAttribute('srcset') : replacementImages.get(record.target as HTMLImageElement)?.replacement !== (record.target as HTMLImageElement).getAttribute('src') : [...record.addedNodes, ...record.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE))) schedule(true);
     });
     mutations.observe(stage, { childList: true, subtree: true, ...(configured.some((id) => config.nodes[id].asset || config.nodes[id].binding) ? { attributes: true, attributeFilter: ['src','srcset'] } : {}) });
-    const resize = new ResizeObserver(schedule); resize.observe(stage);
+    // load 不冒泡，捕获图片完成事件；尺寸不变的替换图也需要校准缩放锚点。
+    const imageLoaded = (event: Event) => { if (event.target instanceof HTMLImageElement) schedule(true); };
+    stage.addEventListener('load', imageLoaded, true);
+    stage.addEventListener('error', imageLoaded, true);
+    const refresh = () => schedule();
     const subscriptions: (() => void)[] = [];
-    if (configured.some(id => config.nodes[id].binding || config.nodes[id].logic)) subscriptions.push(settingsStore.subscribe(schedule));
-    if (configured.some(id => config.nodes[id].logic)) subscriptions.push(matchStore.subscribe(schedule), gsiStore.subscribe(schedule), statusStore.subscribe(schedule), connectionStore.subscribe(schedule));
+    if (configured.some(id => config.nodes[id].binding || config.nodes[id].logic)) subscriptions.push(settingsStore.subscribe(refresh));
+    if (configured.some(id => config.nodes[id].logic)) subscriptions.push(matchStore.subscribe(refresh), gsiStore.subscribe(refresh), statusStore.subscribe(refresh), connectionStore.subscribe(refresh));
     return () => {
       cancelAnimationFrame(pending); mutations.disconnect(); resize.disconnect(); subscriptions.forEach(unsubscribe => unsubscribe()); css.remove();
+      stage.removeEventListener('load', imageLoaded, true); stage.removeEventListener('error', imageLoaded, true);
       for (const element of touched) for (const name of ['data-canvas-prefix', 'data-canvas-suffix', 'data-canvas-custom', 'data-canvas-rendered', 'data-canvas-relative', 'data-canvas-transformable', 'data-canvas-priority', 'data-canvas-effective-z']) element.removeAttribute(name);
       for (const [element, priority] of originalPriority) { if (priority.value) element.style.setProperty('z-index', priority.value, priority.priority); else element.style.removeProperty('z-index'); }
       for (const [element, prior] of logicDisplays) { if (prior.value) element.style.setProperty('display', prior.value, prior.priority); else element.style.removeProperty('display'); }
