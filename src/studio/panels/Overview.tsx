@@ -35,7 +35,7 @@ const layerLabels = {
   series: "地图 BP 序列",
   announcement: "赛事播报层",
 };
-const battleExampleSteps = ['三连胜火焰 · 正常布局','A 队 1v3 · 观战独存选手','A 队 1v3 · 观战对手',
+const battleExampleSteps = ['三连胜流动背景 · 正常布局','A 队 1v3 · 观战独存选手','A 队 1v3 · 观战对手',
   '1v1 · 仍在观战阵亡选手 C','1v1 · 观战存活选手 A','1v1 · 观战存活选手 B','1v1 · 自由视角',
   'B 队 1v3 · 右侧独存卡片','回合结束 · 恢复常规布局','下一回合准备 · 恢复侧栏'];
 export default function Overview({ context }: { context: PanelContext }) {

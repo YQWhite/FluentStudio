@@ -98,6 +98,15 @@ test('default root visibility preserves game/pause/scene/output filtering while 
   assert.equal(resolveNodeVisibility(custom.id, customCtx), false);
 });
 
+test('watermark defaults to the game HUD scene while custom rules can show or hide it in any scene', () => {
+  for(const scene of ['game','lineup','break','veto','results','scene_custom']) {
+    const settings={broadcast:{...defaults.broadcast,scene}};
+    assert.equal(resolveNodeVisibility('watermark',context({settings})),scene==='game',scene);
+    assert.equal(resolveNodeVisibility('watermark',context({settings:{...settings,canvas:{...canvasDefaults,nodes:{watermark:{logic:rule(state('always'))}}}}})),true,'explicit show: '+scene);
+    assert.equal(resolveNodeVisibility('watermark',context({settings:{...settings,canvas:{...canvasDefaults,nodes:{watermark:{logic:rule(state('always'),'hide','hide')}}}}})),false,'explicit hide: '+scene);
+  }
+});
+
 test('technical pauses from live GSI and demo activate pause-only canvas nodes', () => {
   const live = normalizeGsi({
     map: { name: 'de_mirage', phase: 'live' },

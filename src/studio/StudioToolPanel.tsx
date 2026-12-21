@@ -40,11 +40,11 @@ function prepareDocument(child: Window, title: string, editor: boolean) {
   target.title = title; target.documentElement.lang = document.documentElement.lang || 'zh-CN';
   target.documentElement.className = document.documentElement.className;
   const copyAppearance = () => {
-    for (const name of ['data-client-mode', 'data-client-theme']) {
+    for (const name of ['data-client-mode', 'data-client-theme', 'data-client-navigation', 'data-client-controls']) {
       const value = document.documentElement.getAttribute(name);
       if (value) target.documentElement.setAttribute(name, value); else target.documentElement.removeAttribute(name);
     }
-    for (const name of ['--client-accent', '--client-accent-ink']) {
+    for (const name of [...target.documentElement.style, ...document.documentElement.style].filter(name => name.startsWith('--client-'))) {
       target.documentElement.style.setProperty(name, document.documentElement.style.getPropertyValue(name));
     }
   };
@@ -62,7 +62,7 @@ function prepareDocument(child: Window, title: string, editor: boolean) {
   const observer = new MutationObserver(copyStyles);
   observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'media'] });
   const appearanceObserver = new MutationObserver(copyAppearance);
-  appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-client-mode', 'data-client-theme', 'style'] });
+  appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-client-mode', 'data-client-theme', 'data-client-navigation', 'data-client-controls', 'style'] });
   return () => { observer.disconnect(); appearanceObserver.disconnect(); };
 }
 export default function StudioToolPanel({ id, side, mode, title, children, onModeChange, className = '', width }: StudioToolPanelProps) {

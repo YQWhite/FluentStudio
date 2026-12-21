@@ -11,7 +11,7 @@ import { clutchLayoutDemo } from '../server/demo.mjs';
 import { defaults } from '../shared/model.mjs';
 import { gsiFromMatch } from '../shared/gsi-fields.mjs';
 
-test('live GSI animates solo/duel cards, retains camera receivers, draws streak flames and exposes a dedicated demo', {timeout:90000}, async t=>{
+test('live GSI animates clutch cards, flows score backgrounds, marks the observed duel HP bar and preserves custom watermark rules', {timeout:90000}, async t=>{
   if(!existsSync(chromium.executablePath()))return t.skip('Playwright Chromium is not installed');
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'fluent-clutch-browser-'));
   t.after(()=>fs.rm(dir,{recursive:true,force:true,maxRetries:20,retryDelay:100}));
@@ -35,17 +35,21 @@ test('live GSI animates solo/duel cards, retains camera receivers, draws streak 
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
   let receivers=0;page.on('request',r=>{if(r.url().startsWith('https://vdo.ninja/'))receivers++;});
   await page.goto(base+'/preview');await page.locator('[data-clutch-layout="standard"]').waitFor();
-  await page.locator('.score-logo.a .streak-flame-mask.is-present').waitFor();await page.waitForTimeout(650);
-  assert.equal(await page.locator('.score-logo.a').getAttribute('data-win-streak'),'3');
+  await page.locator('.score-number.a .streak-flow.is-present').waitFor();await page.waitForTimeout(650);
+  assert.equal(await page.locator('.score-number.a').getAttribute('data-win-streak'),'3');
+  assert.equal(await page.locator('.score-logo .streak-flow').count(),0,'team logos retain their normal background');
   const count=receivers;assert.equal(count,2,'one receiver per configured camera');
-  const flame=page.locator('.score-logo.a .streak-flame-body');const firstLength=await flame.evaluate(p=>p.getTotalLength());
-  await page.waitForTimeout(300);assert.ok(Math.abs(await flame.evaluate(p=>p.getTotalLength())-firstLength)>.05,'the flame silhouette redraws dynamically');
+  const ribbon=page.locator('.score-number.a .streak-flow-ribbon');const firstLength=await ribbon.evaluate(p=>p.getTotalLength());
+  await page.waitForTimeout(300);assert.ok(Math.abs(await ribbon.evaluate(p=>p.getTotalLength())-firstLength)>.05,'the score background keeps flowing');
   const capture=async name=>{if(process.env.FLUENT_HUD_CAPTURE_DIR){await fs.mkdir(process.env.FLUENT_HUD_CAPTURE_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.FLUENT_HUD_CAPTURE_DIR,name+'.png')});}};
-  await capture('连胜火焰示例');
+  await capture('连胜比分流动背景-2.12.8');
   const slot=id=>page.locator(`.clutch-player-slot[data-player="${id}"]`);
+  const border=id=>slot(id).locator('.focus-bar').evaluate(n=>getComputedStyle(n).outlineColor);
+  const rgb=hex=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')';
   await send(1);await page.locator('[data-clutch-layout="1vN"]').waitFor();await page.waitForTimeout(650);
   assert.equal(await page.locator('.clutch-player-slot[data-active=true]').count(),1);
   assert.equal(await slot(ids[0]).getAttribute('data-position'),'left');await capture('1vN布局示例');
+  assert.equal(await border(ids[0]),'rgba(0, 0, 0, 0)','no observed border in 1vN UI');
   await slot(ids[0]).evaluate(n=>n.dataset.instance='retained-a');await slot(ids[5]).evaluate(n=>n.dataset.instance='retained-b');
   const soloX=(await slot(ids[0]).boundingBox()).x;
   await send(3);await page.locator('[data-clutch-layout="1v1"]').waitFor();await page.waitForTimeout(70);
@@ -53,16 +57,23 @@ test('live GSI animates solo/duel cards, retains camera receivers, draws streak 
   await page.waitForTimeout(650);
   assert.equal(await page.locator('.clutch-player-slot[data-active=true]').count(),2);
   assert.equal(await slot(ids[2]).getAttribute('data-active'),'false','dead POV C never displaces the survivors');
+  assert.equal(await border(ids[0]),'rgba(0, 0, 0, 0)');assert.equal(await border(ids[5]),'rgba(0, 0, 0, 0)');
   const centered=async()=>{const a=await slot(ids[0]).boundingBox(),b=await slot(ids[5]).boundingBox(),top=await page.locator('.scoreboard').boundingBox();assert.ok(Math.abs((Math.min(a.x,b.x)+Math.max(a.x+a.width,b.x+b.width))/2-(top.x+top.width/2))<1,'the complete pair, including its gap, is centered on the top bar');};
   await centered();
   await send(4);await page.locator(`.clutch-player-slot[data-player="${ids[0]}"][data-observed=true]`).waitFor();await page.waitForTimeout(650);
   await centered();await capture('1v1布局示例');
+  assert.equal(await border(ids[0]),rgb(settings.broadcast.ctColor));assert.equal(await border(ids[5]),'rgba(0, 0, 0, 0)');
+  await call('/api/settings',{canvas:{nodes:{'focus.bar':{css:'background:transparent;'}}}},'PATCH');await page.waitForTimeout(250);
+  assert.equal(await slot(ids[0]).locator('.focus-bar').evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');
+  assert.equal(await border(ids[0]),rgb(settings.broadcast.ctColor),'the observed border works without a background');await capture('1v1-观战血量条边框-2.12.8');
   if(process.env.FLUENT_HUD_CAPTURE_DIR){
     await page.evaluate(()=>{const r=document.querySelector('.scoreboard').getBoundingClientRect();const line=document.createElement('div');line.id='alignment-guide';Object.assign(line.style,{position:'fixed',left:`${r.x+r.width/2}px`,top:'20px',bottom:'10px',borderLeft:'2px dashed #29e4bf',zIndex:'999999',pointerEvents:'none'});document.body.append(line);});
     await capture('1v1-双框整体对齐顶栏-v3');await page.evaluate(()=>document.getElementById('alignment-guide').remove());
   }
   await send(5);await page.locator(`.clutch-player-slot[data-player="${ids[5]}"][data-observed=true]`).waitFor();await page.waitForTimeout(650);await centered();
+  assert.equal(await border(ids[5]),rgb(settings.broadcast.tColor));assert.equal(await border(ids[0]),'rgba(0, 0, 0, 0)');
   await send(6);await page.locator(`.clutch-player-slot[data-player="${ids[0]}"][data-position=split-left]`).waitFor();await page.waitForTimeout(650);
+  assert.equal(await border(ids[0]),'rgba(0, 0, 0, 0)');assert.equal(await border(ids[5]),'rgba(0, 0, 0, 0)','free camera has no observed border');
   await call('/api/settings',{canvas:{nodes:{focus:{x:.08,scale:.85},scoreboard:{x:.04}}}},'PATCH');await page.waitForTimeout(750);await centered();
   await call('/api/settings',{canvas:{nodes:{}}},'PATCH');await page.waitForTimeout(750);await centered();
   assert.equal(await slot(ids[0]).getAttribute('data-instance'),'retained-a');assert.equal(await slot(ids[5]).getAttribute('data-instance'),'retained-b');
@@ -71,12 +82,19 @@ test('live GSI animates solo/duel cards, retains camera receivers, draws streak 
   assert.equal(await scoreOnly.locator('.clutch-players').count(),0);assert.equal(await scoreOnly.locator('iframe').count(),0,'scoreboard-only output opens no player camera receivers');await scoreOnly.close();
   await send(7);await page.locator(`.clutch-player-slot[data-player="${ids[5]}"][data-position=right]`).waitFor();
   await send(9);await page.locator('[data-clutch-layout="standard"]').waitFor();
-  await call('/api/settings',{broadcast:{winStreakThreshold:4}},'PATCH');await page.locator('.streak-flame-mask').waitFor({state:'detached'});
+  await call('/api/settings',{broadcast:{winStreakThreshold:4}},'PATCH');await page.locator('.streak-flow').waitFor({state:'detached'});
+  for(const scene of ['lineup','break','veto','results']){
+    await call('/api/settings',{broadcast:{scene,transition:{style:'cut'}}},'PATCH');await page.locator('.broadcast-watermark').waitFor({state:'detached'});
+  }
+  const when={kind:'state',path:'always',op:'eq',value:true};
+  await call('/api/settings',{canvas:{nodes:{watermark:{logic:{when,then:'show',else:'hide'}}}}},'PATCH');await page.locator('.broadcast-watermark').waitFor();
+  await call('/api/settings',{broadcast:{scene:'game'},canvas:{nodes:{watermark:{logic:{when,then:'hide',else:'hide'}}}}},'PATCH');await page.locator('.broadcast-watermark').waitFor({state:'detached'});
+  await call('/api/settings',{canvas:{nodes:{}}},'PATCH');await page.locator('.broadcast-watermark').waitFor();
   const control=await context.newPage();control.on('pageerror',e=>errors.push(e.message));await control.goto(base);await control.locator('[data-language-confirm]').click();
   await control.getByRole('switch',{name:'1vN布局',exact:true}).waitFor();
   const switched=control.waitForResponse(r=>r.url().endsWith('/api/mode')&&r.request().method()==='POST');
   await control.getByRole('button',{name:'启用三项并演示（3 连胜）',exact:true}).click();await switched;
-  await page.locator('.score-logo.a .streak-flame-mask.is-present').waitFor();
+  await page.locator('.score-number.a .streak-flow.is-present').waitFor();
   const state=await fetch(base+'/api/state').then(r=>r.json());assert.equal(state.status.mode,'demo');assert.equal(state.settings.broadcast.winStreakThreshold,3);assert.equal(typeof state.match.hudExample,'string');
   assert.deepEqual(errors,[]);
 });

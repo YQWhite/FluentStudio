@@ -14,7 +14,7 @@ import "../styles/map-series.css";
 import { useSeriesCarousel } from '../hud/series-carousel';
 import { SERIES_VISIBLE_COUNT } from '../../shared/series-carousel.mjs';
 import { overtimeTarget } from '../../shared/round-display.mjs';
-import { StreakFlame } from './StreakFlame';
+import { StreakFlow } from './StreakFlow';
 type BombVisual = {
   round: string;
   state: "planting" | "planted" | "defusing" | "defused";
@@ -245,13 +245,13 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
         <span>{s.stage}</span>
       </div>
       <div className="score-main broadcast-blue">
-        <div className="score-logo a" data-streak-active={s.broadcast.winStreakFlames && m.winStreak?.team==='A' && m.winStreak.wins>=s.broadcast.winStreakThreshold} data-win-streak={m.winStreak?.team === 'A' ? m.winStreak.wins : 0} style={{'--streak-tone':sideColor(s,a.side)} as React.CSSProperties}>
-          <StreakFlame visible={s.broadcast.winStreakFlames && m.winStreak?.team==='A' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
+        <div className="score-logo a">
           <TeamMark team={a} />
         </div>
         <SeriesPips value={series.A} />
-        <b className="score-number a">
-          <RollingNumber value={scoreA} />
+        <b className="score-number a" data-win-streak={m.winStreak?.team==='A'?m.winStreak.wins:0} style={{'--streak-tone':sideColor(s,a.side)} as React.CSSProperties}>
+          <StreakFlow visible={s.broadcast.winStreakFlames && m.winStreak?.team==='A' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
+          <span className="score-value"><RollingNumber value={scoreA} /></span>
         </b>
         <div
           className={`score-clock ${displayBomb && !gg ? "bomb" : ""}`}
@@ -320,12 +320,12 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
             </>
           )}
         </div>
-        <b className="score-number b">
-          <RollingNumber value={scoreB} />
+        <b className="score-number b" data-win-streak={m.winStreak?.team==='B'?m.winStreak.wins:0} style={{'--streak-tone':sideColor(s,b.side)} as React.CSSProperties}>
+          <StreakFlow visible={s.broadcast.winStreakFlames && m.winStreak?.team==='B' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
+          <span className="score-value"><RollingNumber value={scoreB} /></span>
         </b>
         <SeriesPips value={series.B} />
-        <div className="score-logo b" data-streak-active={s.broadcast.winStreakFlames && m.winStreak?.team==='B' && m.winStreak.wins>=s.broadcast.winStreakThreshold} data-win-streak={m.winStreak?.team === 'B' ? m.winStreak.wins : 0} style={{'--streak-tone':sideColor(s,b.side)} as React.CSSProperties}>
-          <StreakFlame visible={s.broadcast.winStreakFlames && m.winStreak?.team==='B' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
+        <div className="score-logo b">
           <TeamMark team={b} />
         </div>
         <span className="side-marker a" />

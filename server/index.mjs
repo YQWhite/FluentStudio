@@ -20,7 +20,8 @@ import { createFinishedMapStore, snapshotFinishedMap } from './finished-map.mjs'
 import { migrateSettings, SETTINGS_SCHEMA_VERSION } from "../shared/settings-migrations.mjs";
 import { excludeGsiCoaches, gsiFromMatch, publicGsi } from "../shared/gsi-fields.mjs";
 import { decodeFontUpload } from "./font-upload.mjs";
-import { AUDIO_MAX_BYTES, storeAudioUpload } from './audio-upload.mjs';
+import { inspectAudioFile } from './audio-file.mjs';
+import { storeFileUpload, inspectImageFile, validateClientBackground } from './file-upload.mjs';
 import { createMatchPauseTracker } from '../shared/match-pause.mjs';
 import { createRoundDisplayTracker, hasMapScores } from '../shared/round-display.mjs';
 import { createMediaLease } from './media-lease.mjs';
@@ -327,6 +328,7 @@ export async function startServer({
     if (input.observer !== undefined) result.observer = validateObserverConfiguration(input.observer);
     if (input.replay !== undefined) result.replay = validateReplaySettings(input.replay);
     if (input.hlae !== undefined) result.hlae = normalizeLaunchOptions(input.hlae);
+    if (input.clientBackground !== undefined) result.clientBackground = validateClientBackground(input.clientBackground);
     return result;
   }
   function saveSettingsFile(value, extras, owner = observerConfigOwner) {
@@ -344,6 +346,7 @@ export async function startServer({
     saveSettingsFile(settings, next, owner);
     configurationExtras = next;
     observerConfigOwner = owner;
+    io.to('control').emit('client-background', configurationExtras.clientBackground ?? null);
   }
   // 先捕获当前布局并落盘，再更新内存和教练名单，供同步事件的订阅方读取。
   function writeSettings(next, extras = configurationExtras, owner = observerConfigOwner) {
@@ -354,6 +357,7 @@ export async function startServer({
     settings = next;
     configurationExtras = extras;
     observerConfigOwner = owner;
+    io.to('control').emit('client-background', configurationExtras.clientBackground ?? null);
     coachIds = getCoachIds();
     replayEvents.emit('settings');
     updateVoice();
@@ -655,7 +659,10 @@ export async function startServer({
   });
   app.use(
     "/uploads",
-    express.static(uploadDir, { immutable: true, maxAge: "1y" }),
+    express.static(uploadDir, { immutable: true, maxAge: "1y", setHeaders(res, filename) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (filename.endsWith('.svg')) res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'");
+    } }),
   );
   app.post("/api/assets", (req, res) => {
     try {
@@ -696,10 +703,25 @@ export async function startServer({
       res.status(400).json({ error: e.message });
     }
   });
-  app.post('/api/audio', express.raw({ type: ['application/octet-stream', 'audio/*'], limit: AUDIO_MAX_BYTES }), (req,res) => {
-    try { res.json(storeAudioUpload(req.body, uploadDir, req.query.name === undefined ? '' : req.query.name)); }
-    catch (error) { res.status(400).json({ error: error.message }); }
-  }, (error,_req,res,_next) => res.status(error.type === 'entity.too.large' ? 413 : 400).json({ error: error.type === 'entity.too.large' ? '音频文件不得超过 32 MiB' : '无法读取音频上传' }));
+  app.post('/api/audio', async (req,res) => {
+    try {
+      if (!req.is(['application/octet-stream','audio/*'])) throw new Error('无法读取音频上传');
+      res.json(await storeFileUpload(req, uploadDir, source => inspectAudioFile(source, req.query.name === undefined ? '' : req.query.name)));
+    } catch (error) { res.status(400).json({ error: error.message }); }
+  });
+  app.post('/api/client-background', async (req,res) => {
+    try {
+      if (settingsReadOnly) throw new Error('当前配置为只读');
+      if (!req.is(['application/octet-stream','image/*'])) throw new Error('无法读取背景图片上传');
+      const result = await storeFileUpload(req, uploadDir, inspectImageFile);
+      if (req.query.migrate !== '1' || configurationExtras.clientBackground === undefined) storeConfigurationExtras({ ...configurationExtras, clientBackground: result.path });
+      res.json({ ...result, path: configurationExtras.clientBackground });
+    } catch (error) { res.status(400).json({ error: error.message }); }
+  });
+  app.delete('/api/client-background', (_req,res) => {
+    try { storeConfigurationExtras({ ...configurationExtras, clientBackground: '' }); res.json({ ok:true }); }
+    catch (error) { res.status(400).json({ error:error.message }); }
+  });
   const mediaLease=createMediaLease();
   app.post('/api/media/lease',(req,res)=>{try{res.json(mediaLease.claim(req.body.clientId,req.body.output));}catch(error){res.status(400).json({error:error.message});}});
   app.post('/api/media/release',(req,res)=>{try{res.json(mediaLease.release(req.body.clientId));}catch(error){res.status(400).json({error:error.message});}});
@@ -848,6 +870,7 @@ export async function startServer({
     socket.emit('hud-output', hudOutput.snapshot());
     if (scope === 'hud-state') return;
     socket.join(scope === 'editor' ? 'editor' : scope === 'control' ? 'control' : 'output');
+    if (scope === 'control') socket.emit('client-background', configurationExtras.clientBackground ?? null);
     socket.emit("settings", settings);
     if (scope === 'editor') { publishEditorFrame(socket); return; }
     if (scope !== 'control') {
@@ -1061,6 +1084,7 @@ export async function startServer({
       extras.observer ??= null;
       extras.hlae ??= '';
       extras.directorRadar ??= null;
+      extras.clientBackground ??= '';
     }
     if (replayFromManifest && !received?.replay && previousReplay) extras.replay = previousReplay;
     const nextReplay = extras.replay || (!preserveMissing && previousReplay ? { gotvDelay: 5, pre: 3, post: 2, retentionRounds: 2 } : undefined);

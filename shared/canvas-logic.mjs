@@ -184,7 +184,7 @@ const defaultWhen = {
   bp: {kind:'any',items:[flag('standaloneVeto'),all(flag('layerAnnouncement'), flag('sceneVeto'))]},
   results: all(flag('layerAnnouncement'), flag('sceneResults')),
   announcement: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), flag('announcementVisible')),
-  watermark: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), not(flag('sceneVeto')), not(flag('sceneResults'))),
+  watermark: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), flag('game')),
   sponsor: all(flag('layerAnnouncement'), flag('sponsorsEnabled'), flag('hasSponsors'), not(flag('sceneVeto'))),
   'scoreboard.gg': all(flag('gameOver'), flag('showGG')),
 };

@@ -30,6 +30,7 @@ import {
   useMatch,
   useSettings,
   useStatus,
+  useClientBackground,
 } from "../state/store";
 import type { PanelContext, Tab } from "../studio/types";
 import LayoutImportNotifications from './LayoutImportNotifications';
@@ -44,7 +45,8 @@ import "../styles/studio-polish.css";
 import "../styles/client-theme.css";
 import "../styles/client-light.css";
 import "../styles/client-controls.css";
-import { clientAccent, clientAccentInk, useClientAppearance } from '../client-appearance';
+import "../styles/client-surfaces.css";
+import { clientChromeStyle, useClientAppearance } from '../client-appearance';
 import { accountAllowed, accountCanvasAllowed, useAccount } from "../state/account";
 import { GsiInstallPrompt } from "./GsiInstallPrompt";
 import { HlaeQuickLaunch, HlaeStartupPrompt } from "./HlaeSetup";
@@ -94,14 +96,25 @@ const layerLabels = {
 const replayTabs = new Set<Tab>(["replay", "setup"]);
 export function Studio({ replay = false }: { replay?: boolean }) {
   const appearance = useClientAppearance();
-  const accent = clientAccent(appearance);
+  const syncedBackground = useClientBackground(), backgroundImage = syncedBackground ?? appearance.backgroundImage;
+  const migratedBackground = useRef(false);
+  useEffect(() => {
+    if (syncedBackground !== null || !appearance.backgroundImage || migratedBackground.current) return;
+    migratedBackground.current = true;
+    void (async () => {
+      try {
+        const blob = await (await fetch(appearance.backgroundImage)).blob();
+        const response = await fetch('/api/client-background?migrate=1', { method:'POST', headers:{ 'Content-Type':'application/octet-stream' }, body:blob });
+        if (!response.ok) migratedBackground.current = false;
+      } catch { migratedBackground.current = false; }
+    })();
+  }, [syncedBackground, appearance.backgroundImage]);
   const appearanceStyle = {
-    '--client-accent': accent,
-    '--client-accent-ink': clientAccentInk(accent),
-    '--client-wallpaper': appearance.backgroundImage ? `url("${appearance.backgroundImage}")` : 'none',
+    ...clientChromeStyle(appearance),
+    '--client-wallpaper': backgroundImage ? `url("${backgroundImage}")` : 'none',
     '--client-wallpaper-brightness': `${appearance.backgroundBrightness}%`,
     '--client-wallpaper-blur': `${appearance.backgroundBlurMode === 'clear' ? 0 : appearance.backgroundBlur}px`,
-    '--client-wallpaper-shade': appearance.backgroundImage ? `${appearance.backgroundShade}%` : '0%',
+    '--client-wallpaper-shade': backgroundImage ? `${appearance.backgroundShade}%` : '0%',
     '--client-frost-blur': appearance.backgroundBlurMode === 'frosted' ? `${Math.max(8, appearance.backgroundBlur)}px` : '0px',
   } as CSSProperties;
   // Portaled dialogs and detached tools inherit the same appearance as the studio.
@@ -109,19 +122,22 @@ export function Studio({ replay = false }: { replay?: boolean }) {
     const root = document.documentElement;
     const previousMode = root.getAttribute('data-client-mode');
     const previousTheme = root.getAttribute('data-client-theme');
-    const previousAccent = root.style.getPropertyValue('--client-accent');
-    const previousInk = root.style.getPropertyValue('--client-accent-ink');
+    const chromeStyle = clientChromeStyle(appearance);
+    const previousStyle = Object.fromEntries(Object.keys(chromeStyle).map(key => [key, root.style.getPropertyValue(key)]));
+    const previousSurfaces = [root.getAttribute('data-client-navigation'), root.getAttribute('data-client-controls')];
     root.dataset.clientMode = appearance.mode;
     root.dataset.clientTheme = appearance.theme;
-    root.style.setProperty('--client-accent', accent);
-    root.style.setProperty('--client-accent-ink', clientAccentInk(accent));
+    for (const group of ['navigation', 'controls'] as const) root.setAttribute(`data-client-${group}`, appearance.surfaces[`${appearance.theme}-${appearance.mode}`]?.[group] ? 'custom' : 'default');
+    for (const [key, value] of Object.entries(chromeStyle)) root.style.setProperty(key, value);
     return () => {
       if (previousMode) root.setAttribute('data-client-mode', previousMode); else root.removeAttribute('data-client-mode');
       if (previousTheme) root.setAttribute('data-client-theme', previousTheme); else root.removeAttribute('data-client-theme');
-      if (previousAccent) root.style.setProperty('--client-accent', previousAccent); else root.style.removeProperty('--client-accent');
-      if (previousInk) root.style.setProperty('--client-accent-ink', previousInk); else root.style.removeProperty('--client-accent-ink');
+      for (const [index, group] of ['navigation', 'controls'].entries()) {
+        if (previousSurfaces[index]) root.setAttribute(`data-client-${group}`, previousSurfaces[index]!); else root.removeAttribute(`data-client-${group}`);
+      }
+      for (const [key, value] of Object.entries(previousStyle)) { if (value) root.style.setProperty(key, value); else root.style.removeProperty(key); }
     };
-  }, [appearance.mode, appearance.theme, accent]);
+  }, [appearance]);
   const account = useAccount();
   const observerAllowed = !replay && !!window.desktop && account?.deviceRole !== "replay" && account?.user?.tier === "flagship";
   const usageAllowed = accountAllowed(account);
@@ -334,7 +350,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
     open,
   };
   return (
-    <div className="studio-shell" data-client-mode={appearance.mode} data-client-theme={appearance.theme} data-client-wallpaper={appearance.backgroundImage ? "true" : "false"} style={appearanceStyle}>
+    <div className="studio-shell" data-client-mode={appearance.mode} data-client-theme={appearance.theme} data-client-wallpaper={backgroundImage ? "true" : "false"} style={appearanceStyle}>
       <header className="titlebar">
         <div className="titlebar-brand">
           <img src="/icon.svg" alt="" />

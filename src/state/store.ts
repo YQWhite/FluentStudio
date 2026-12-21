@@ -64,6 +64,8 @@ export const statusStore = atom<Status>({
 export const connectionStore = atom(false);
 export const hudOutputStore = atom(false);
 export const useHudOutput = () => useSyncExternalStore(hudOutputStore.subscribe, hudOutputStore.get);
+export const clientBackgroundStore = atom<string | null | undefined>(undefined);
+export const useClientBackground = () => useSyncExternalStore(clientBackgroundStore.subscribe, clientBackgroundStore.get);
 let editorSettings: Partial<Settings> | null = null;
 let editorMatch = false;
 let liveSettings = defaults as Settings;
@@ -113,6 +115,7 @@ export function connect({ control = false, editor = false, stateOnly = false }: 
   if (socket) return;
   socket = io({ transports: ["websocket", "polling"], auth: { scope: stateOnly ? 'hud-state' : control ? "control" : editor ? "editor" : "output" } });
   socket.on('hud-output', (state: { enabled: boolean }) => hudOutputStore.set(state?.enabled === true));
+  if (control) socket.on('client-background', (value: string | null) => clientBackgroundStore.set(typeof value === 'string' && (!value || /^\/uploads\/[a-f0-9]{24,64}\.[a-z0-9]+$/i.test(value)) ? value : null));
   socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
   socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
   socket.on('voice', (activity: VoiceActivity) => voiceStore.set(activity));

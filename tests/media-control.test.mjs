@@ -29,6 +29,19 @@ function fakePlayer(){const audios=[],timers=new Map(),ramps=[],errors=[];let se
   return{player,audios,ramps,errors,block:value=>{blocked=value;},flush(){for(const fn of [...timers.values()])fn();timers.clear();}};
 }
 const track=(id,extras={})=>({id,asset:'/uploads/'+id+'.wav',key:id,volume:1,priority:20,loop:true,resume:true,...extras});
+
+test('pause-specific fades travel with the pause track and leave victory/global fades unchanged',()=>{
+  const media=config();media.pause={...media.pause,enabled:true,asset:'/uploads/pause.wav',fadeInMs:2400,fadeOutMs:3700};
+  assert.deepEqual(validateMediaSettings(media).pause,media.pause);
+  for(const key of ['fadeInMs','fadeOutMs'])for(const value of [-1,60001,NaN,'1'])assert.throws(()=>validateMediaSettings({...media,pause:{...media.pause,[key]:value}}));
+  const intent=createMediaIntentResolver().update(media,context(media,{phase:'timeout_ct'}));
+  assert.equal(intent.loops[0].fadeInMs,2400);assert.equal(intent.loops[0].fadeOutMs,3700);
+  const f=fakePlayer();f.player.update(intent,{volume:.5,fadeInMs:800,fadeOutMs:1000});assert.deepEqual(f.ramps.at(-1),{value:.5,time:4.4});
+  f.player.update({loops:[],oneShots:[track('victory',{priority:80,loop:false})]},{});
+  assert.ok(f.ramps.some(r=>r.value===0&&r.time===5.7));assert.deepEqual(f.ramps.at(-1),{value:.5,time:2.8});
+  f.player.stop();f.player.update({loops:[{...intent.loops[0],fadeInMs:0,fadeOutMs:0}],oneShots:[]},{});assert.equal(f.ramps.at(-1).time,2);
+  f.player.update({loops:[],oneShots:[]},{});assert.ok(f.audios.every(a=>a.paused));f.player.close();
+});
 test('WebAudio crossfades are scheduled once, pause music resumes, and immediate stop mutes every stream',async()=>{
   const f=fakePlayer(),music=track('pause');f.player.update({loops:[music],oneShots:[]},{volume:.5,fadeInMs:800,fadeOutMs:1000});const first=f.audios[0];first.currentTime=12;
   for(let i=0;i<10;i++)f.player.update({loops:[music],oneShots:[]},{});assert.equal(first.plays,1);assert.equal(f.ramps.filter(value=>value.value===.5).length,1);

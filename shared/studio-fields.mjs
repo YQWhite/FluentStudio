@@ -143,7 +143,7 @@ const schema = {
   announcement: { visible: boolean, title: string, subtitle: string }, veto: [{ map: string, picker: string, pickerKey: string, score: string, state: string, resultKnown: boolean }],
   players: { '*': { name: string, avatar: image } }, library: { players: [player], teams: [team] },
   broadcast: { showGG:boolean, overtimePersistent:boolean, pauseBrowserAudio:boolean, pauseSystemAudio:boolean, overtimeIntroSeconds:number, motion: string, ctColor: string, tColor: string, scene: string, title: string, subtitle: string, coaches: { A: { name: string, avatar: image, steamId: string }, B: { name: string, avatar: image, steamId: string } }, sponsorLogo: image, brandText: string, location: string },
-  media:{enabled:boolean,volume:number,fadeInMs:number,fadeOutMs:number,pause:{enabled:boolean,splitKinds:boolean,splitSides:boolean,resume:boolean},roundWin:{enabled:boolean,splitMatchWin:boolean}},
+  media:{enabled:boolean,volume:number,fadeInMs:number,fadeOutMs:number,pause:{enabled:boolean,splitKinds:boolean,splitSides:boolean,resume:boolean,fadeInMs:number,fadeOutMs:number},roundWin:{enabled:boolean,splitMatchWin:boolean}},
 };
 function pathParts(value) {
   if (typeof value !== 'string' || !value || value.length > 500) fail('设置路径无效');
@@ -191,7 +191,7 @@ function metadata(parts, value) {
   const path = canonicalPath(parts), last = parts.at(-1), root = parts[0];
   const section = root === 'radar' ? 'radar' : root === 'output' ? 'output' : ['players','library'].includes(root) ? 'customize' : ['broadcast','focus','visible','sponsors','media'].includes(root) ? 'overview' : 'match';
   const entry = { path, label: labels[path] || parts.map(part => wordLabels[part] || (/^\d{1,6}$/.test(part) ? `第 ${Number(part)+1} 项` : part)).join(' / '), type: typeof value === 'boolean' ? 'toggle' : typeof value === 'number' ? 'number' : 'text', value, section, readOnly: false };
-  const mediaLabels={'broadcast.showGG':'比赛结束显示 GG','media.enabled':'音频总开关','media.volume':'总音量','media.fadeInMs':'音乐淡入时长（毫秒）','media.fadeOutMs':'音乐淡出时长（毫秒）','media.pause.enabled':'暂停音乐','media.pause.splitKinds':'技术暂停与战术暂停使用不同音乐','media.pause.splitSides':'暂停音乐按阵营区分','media.pause.resume':'暂停音乐继续上次进度','media.roundWin.enabled':'回合胜利音乐','media.roundWin.splitMatchWin':'区分普通胜利与比赛结束胜利'};
+  const mediaLabels={'broadcast.showGG':'比赛结束显示 GG','media.enabled':'音频总开关','media.volume':'总音量','media.fadeInMs':'音乐淡入时长（毫秒）','media.fadeOutMs':'音乐淡出时长（毫秒）','media.pause.fadeInMs':'暂停音乐淡入时长（毫秒）','media.pause.fadeOutMs':'暂停音乐淡出时长（毫秒）','media.pause.enabled':'暂停音乐','media.pause.splitKinds':'技术暂停与战术暂停使用不同音乐','media.pause.splitSides':'暂停音乐按阵营区分','media.pause.resume':'暂停音乐继续上次进度','media.roundWin.enabled':'回合胜利音乐','media.roundWin.splitMatchWin':'区分普通胜利与比赛结束胜利'};
   if(mediaLabels[path])entry.label=mediaLabels[path];
   if (['logo','avatar','portrait','image','sponsorLogo'].includes(last)) entry.type = 'image';
   else if (['color','ctColor','tColor'].includes(last)) entry.type = 'color';
@@ -201,7 +201,7 @@ function metadata(parts, value) {
   const range = path === 'radar.size' ? [240,460,1] : path === 'radar.opacity' ? [0,1,0.01] : path === 'output.safeArea' ? [0,80,1] : path === 'matchRules.regulationHalf' ? [1,30,1] : path === 'matchRules.overtimeHalf' ? [1,15,1] : path === 'sponsors.interval' ? [3,120,1] : root === 'teams' && last === 'series' ? [0,3,1] : null;
   if (range) [entry.min,entry.max,entry.step] = range;
   if(path==='media.volume'){entry.min=0;entry.max=1;entry.step=.01;}
-  if(['media.fadeInMs','media.fadeOutMs'].includes(path)){entry.min=0;entry.max=15000;entry.step=1;}
+  if(['media.fadeInMs','media.fadeOutMs','media.pause.fadeInMs','media.pause.fadeOutMs'].includes(path)){entry.min=0;entry.max=path.startsWith('media.pause.')?60000:15000;entry.step=1;}
   return entry;
 }
 /** @param {any} settings @returns {SettingCatalogEntry[]} */

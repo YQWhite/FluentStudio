@@ -43,7 +43,9 @@ test('strict manifest paths, Windows aliases, size/hash limits and duplicate pat
   const settings={path:'settings.json',size:2,sha256:'a'.repeat(64)};
   for(const badPath of ['../settings.json','credentials.json','/uploads/a.png','uploads/../auth.json','uploads/a\\b.png','uploads/C:/a.png','uploads/CON.png','uploads/.env','uploads/a.png.','uploads/a.png ','uploads/gsi-token','uploads/session.json','uploads/%2e%2e/key','uploads//a.png'])assert.throws(()=>syncFiles([settings,{...settings,path:badPath}]));
   assert.equal(syncFiles([{...settings,size:16*1024*1024}])[0].size,16*1024*1024);
-  for(const bad of [[{...settings,sha256:'bad'}],[{...settings,size:0}],[{...settings,size:16*1024*1024+1}],[{...settings,extra:true}],Array.from({length:1001},(_,i)=>({...settings,path:i?'uploads/'+i+'.png':'settings.json'})),[settings,{...settings,path:'uploads/A.png'},{...settings,path:'uploads/a.png'}],[{...settings,path:'uploads/only.png'}],[settings,...Array.from({length:9},(_,i)=>({...settings,path:'uploads/'+i+'.bin',size:64*1024*1024}))]])assert.throws(()=>syncFiles(bad));
+  assert.equal(syncFiles([settings,{...settings,path:'uploads/background.gif',size:1024**4},{...settings,path:'uploads/pause.wav',size:1024**4}]).length,3);
+  assert.throws(()=>syncFiles([settings,{...settings,path:'uploads/pause.wav',size:Number.MAX_SAFE_INTEGER}]));
+  for(const bad of [[{...settings,sha256:'bad'}],[{...settings,size:0}],[{...settings,size:16*1024*1024+1}],[{...settings,extra:true}],Array.from({length:1001},(_,i)=>({...settings,path:i?'uploads/'+i+'.png':'settings.json'})),[settings,{...settings,path:'uploads/A.png'},{...settings,path:'uploads/a.png'}],[{...settings,path:'uploads/only.png'}]])assert.throws(()=>syncFiles(bad));
 });
 test('direct PUT checksums, HEAD-only commit, S3 manifest and isolated presigned GET restore roundtrip',async t=>{
   const f=fixture(t),auth=f.user();setSyncState(f.db,auth,{enabled:true});

@@ -15,7 +15,7 @@ const MAX_FILE = 64 * 1024 * 1024;
 const MAX_FILES = 5000;
 const MAX_SETTINGS = 16 * 1024 * 1024;
 const MAX_MANIFEST = 4 * 1024 * 1024;
-const EXTENSIONS = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i;
+const EXTENSIONS = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ico|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i;
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 export function validateReplaySettings(value) {
@@ -72,7 +72,8 @@ function safeMedia(filename, bytes) {
       : extension === '.webp' ? magic === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
         : extension === '.avif' ? /avif|avis/.test(bytes.toString('ascii', 4, 16))
         : extension === '.gif' ? ['GIF87a', 'GIF89a'].includes(bytes.toString('ascii', 0, 6))
-          : extension === '.bmp' ? magic === 'BM'
+          : extension === '.bmp' ? bytes.toString('ascii',0,2) === 'BM'
+            : extension === '.ico' ? bytes.readUInt32LE(0) === 0x10000
             : extension === '.ttf' ? bytes.readUInt32BE(0) === 0x00010000 || magic === 'true'
               : extension === '.otf' ? magic === 'OTTO'
                 : extension === '.woff' ? magic === 'wOFF'
@@ -196,7 +197,7 @@ export async function importConfigurationPackage(buffer, {
     const mode = (entry.externalFileAttributes >>> 16) & 0xf000;
     const pathName = entry.path;
     if (entry.type !== 'File' || (mode && mode !== 0x8000) || typeof pathName !== 'string' || pathName.startsWith('/') || pathName.includes('\\') || pathName.split('/').some(part => part === '.' || part === '..') || entries.has(pathName.toLowerCase())) throw new Error('完整配置包含非法路径、重复文件或链接');
-    const allowed = pathName === 'manifest.json' || pathName === 'settings.json' || /^assets\/[a-f0-9]{64}\.(png|jpe?g|webp|gif|avif|bmp|svg|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i.test(pathName);
+    const allowed = pathName === 'manifest.json' || pathName === 'settings.json' || /^assets\/[a-f0-9]{64}\.(png|jpe?g|webp|gif|avif|bmp|svg|ico|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i.test(pathName);
     const max = pathName === 'manifest.json' ? MAX_MANIFEST : pathName === 'settings.json' ? MAX_SETTINGS : MAX_FILE;
     if (!allowed || !Number.isSafeInteger(entry.uncompressedSize) || entry.uncompressedSize < 0 || entry.uncompressedSize > max) throw new Error('完整配置包包含不支持或过大的文件');
     total += entry.uncompressedSize; if (total > MAX_TOTAL) throw new Error('完整配置包解压后超过 512 MiB');

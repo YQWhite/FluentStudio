@@ -4,8 +4,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { portableSettings, sanitize } = require('../shared/portable-configuration.mjs');
 
-const MAX_FILE = 64 * 1024 * 1024, MAX_TOTAL = 512 * 1024 * 1024, MAX_SETTINGS = 16 * 1024 * 1024, MAX_FILES = 1000;
-const ASSET = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i;
+const MAX_SETTINGS = 16 * 1024 * 1024, MAX_FILES = 1000;
+const ASSET = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ico|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i;
 const SECRET = /^(?:__proto__|constructor|prototype|auth|token|accessToken|refreshToken|password|credentials|smtp|smtpPassword|gsiToken|apiKey|secret)$/i;
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 function cleanConfiguration(value, depth = 0, inStudioValues = false, studio = false) {
@@ -31,10 +31,10 @@ function validateFiles(files) {
   let total = 0; const seen = new Set();
   for (const file of files) {
     safeFile(file.path);
-    if (seen.has(file.path.toLowerCase()) || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.size) || file.size < 1 || file.size > (file.path === 'settings.json' ? MAX_SETTINGS : MAX_FILE)) throw new Error('云同步文件信息无效');
+    if (seen.has(file.path.toLowerCase()) || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.size) || file.size < 1 || file.path === 'settings.json' && file.size > MAX_SETTINGS) throw new Error('云同步文件信息无效');
     seen.add(file.path.toLowerCase()); total += file.size;
   }
-  if (!seen.has('settings.json') || total > MAX_TOTAL) throw new Error('云同步配置缺失或超过总容量限制');
+  if (!seen.has('settings.json') || !Number.isSafeInteger(total)) throw new Error('云同步配置缺失或超过总容量限制');
   return files;
 }
 function directUrl(value, userId, file, assetUrlPrefix) {
@@ -97,7 +97,6 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
         if (entry.isDirectory()) { await scan(filename,name); continue; }
         if (!entry.isFile() || !ASSET.test(entry.name)) continue;
         safeFile(name); const stat = await fsp.stat(filename);
-        if (stat.size > MAX_FILE) throw new Error('同步素材超过单文件容量限制');
         const old = cache.get(name); let sha256 = old?.size === stat.size && old?.mtime === stat.mtimeMs ? old.sha256 : null;
         if (!sha256) { const digest = crypto.createHash('sha256'); for await(const chunk of fs.createReadStream(filename))digest.update(chunk); sha256 = digest.digest('hex'); cache.set(name,{size:stat.size,mtime:stat.mtimeMs,sha256}); }
         files.push({path:name,size:stat.size,sha256});
@@ -124,9 +123,27 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     for (const item of prepared.uploads) {
       assertActive(id,epoch,signal); const file = expected.get(item.path);
       if (!file) throw new Error('云同步上传文件未在清单中'); expected.delete(item.path);
-      const bytes = item.path === 'settings.json' ? local.bytes : await fsp.readFile(path.join(dataDir,...safeFile(item.path).split('/')));
-      if(bytes.length!==file.size || hash(bytes)!==file.sha256) throw new Error('同步期间本地文件已改变，请重试');
-      const response = await fetchImpl(directUrl(item.url,id,file,assetUrlPrefix),{method:'PUT',headers:directHeaders(item.headers),body:bytes,signal,redirect:'error'});
+      const filename = path.join(dataDir,...safeFile(item.path).split('/'));
+      let body, stream, transferred = 0;
+      const digest = crypto.createHash('sha256');
+      if (item.path === 'settings.json' || file.size <= 8 * 1024 * 1024) {
+        body = item.path === 'settings.json' ? local.bytes : await fsp.readFile(filename);
+        if(body.length!==file.size || hash(body)!==file.sha256) throw new Error('同步期间本地文件已改变，请重试');
+      } else {
+        stream = fs.createReadStream(filename);
+        body = (async function* () {
+          for await (const chunk of stream) {
+            assertActive(id,epoch,signal); transferred += chunk.length;
+            if (transferred > file.size) throw new Error('同步期间本地文件已改变，请重试');
+            digest.update(chunk); yield chunk;
+          }
+        })();
+      }
+      let response;
+      try {
+        response = await fetchImpl(directUrl(item.url,id,file,assetUrlPrefix),{method:'PUT',headers:directHeaders(item.headers),body,signal,redirect:'error',...(stream && {duplex:'half'})});
+        if (stream && (transferred !== file.size || digest.digest('hex') !== file.sha256)) throw new Error('同步期间本地文件已改变，请重试');
+      } finally { stream?.destroy(); }
       if (!response.ok) throw new Error(`素材直连上传失败 (${response.status})`);
       assertActive(id,epoch,signal); sent++; notify({progress:sent/Math.max(1,prepared.uploads.length)});
     }

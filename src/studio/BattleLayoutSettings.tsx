@@ -4,8 +4,8 @@ import type { Settings } from '../types';
 export default function BattleLayoutSettings({settings,save}:{settings:Settings;save:(patch:unknown)=>void}) {
   const broadcast=settings.broadcast;
   return <Card title="连胜与残局布局" kicker="MATCH MOMENTS">
-    <div className="focus-setting"><div><strong>连胜队标火焰</strong><p>在顶栏队标后显示浅阵营色动态火焰，按当前地图连续获胜回合计算。</p></div>
-      <Toggle label="连胜队标火焰" checked={broadcast.winStreakFlames} onChange={winStreakFlames=>save({broadcast:{winStreakFlames}})}/></div>
+    <div className="focus-setting"><div><strong>连胜比分背景</strong><p>在连胜队伍的比分后显示浅阵营色流动背景，按当前地图连续获胜回合计算。</p></div>
+      <Toggle label="连胜比分背景" checked={broadcast.winStreakFlames} onChange={winStreakFlames=>save({broadcast:{winStreakFlames}})}/></div>
     {broadcast.winStreakFlames && <label className="field"><span>触发连胜回合数</span><input aria-label="触发连胜回合数" type="number" min={2} max={30} step={1} key={broadcast.winStreakThreshold} defaultValue={broadcast.winStreakThreshold}
       onBlur={event=>{const value=event.currentTarget.valueAsNumber;if(Number.isFinite(value))save({broadcast:{winStreakThreshold:Math.max(2,Math.min(30,Math.round(value)))}});else event.currentTarget.value=String(broadcast.winStreakThreshold);}}
       onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur();}}/></label>}

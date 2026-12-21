@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { inspectAudio, AUDIO_MAX_BYTES } from '../server/audio-upload.mjs';
+import { inspectAudio } from '../server/audio-upload.mjs';
+import { inspectAudioFile } from '../server/audio-file.mjs';
 import { startServer } from '../server/index.mjs';
 import { createMediaLease } from '../server/media-lease.mjs';
 import { defaults, validateSettings } from '../shared/model.mjs';
@@ -15,14 +16,14 @@ import { exportLayoutPackage, importLayoutPackage } from '../server/layout-packa
 const { safeFile }=createRequire(import.meta.url)('../electron/cloud-sync.cjs');
 export function wavFixture(dataSize=64){const bytes=Buffer.alloc(44+dataSize);bytes.write('RIFF');bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVEfmt ',8);bytes.writeUInt32LE(16,16);bytes.writeUInt16LE(1,20);bytes.writeUInt16LE(1,22);bytes.writeUInt32LE(8000,24);bytes.writeUInt32LE(16000,28);bytes.writeUInt16LE(2,32);bytes.writeUInt16LE(16,34);bytes.write('data',36);bytes.writeUInt32LE(dataSize,40);return bytes;}
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-test('audio inspection validates WAV/MP3/OGG/FLAC/M4A containers and rejects extension substitution and truncated data',()=>{
+test('audio inspection validates WAV/MP3/OGG/FLAC/M4A containers and rejects extension substitution and truncated data',async()=>{
   const mp3=Buffer.alloc(834);mp3.set([255,251,144,0]);mp3.set([255,251,144,0],417);
   const head=Buffer.alloc(19);head.write('OpusHead');head[8]=1;head[9]=1;const ogg=Buffer.alloc(28+head.length);ogg.write('OggS');ogg[5]=2;ogg[26]=1;ogg[27]=head.length;head.copy(ogg,28);
   const flac=Buffer.alloc(48);flac.write('fLaC');flac[4]=128;flac.writeUIntBE(34,5,3);flac[42]=255;flac[43]=248;
   const box=(type,body)=>{const bytes=Buffer.alloc(8+body.length);bytes.writeUInt32BE(bytes.length);bytes.write(type,4);body.copy(bytes,8);return bytes;};
   const handler=Buffer.alloc(12);handler.write('soun',8);const m4a=Buffer.concat([box('ftyp',Buffer.from('M4A \0\0\0\0')),box('moov',box('trak',box('mdia',box('hdlr',handler)))),box('mdat',Buffer.from([1,2,3,4]))]);
-  for(const [extension,bytes]of Object.entries({wav:wavFixture(),mp3,ogg,flac,m4a})){const result=inspectAudio(bytes,'音轨.'+extension);assert.equal(result.extension,extension);assert.equal(result.sha256,hash(bytes));assert.equal(result.size,bytes.length);assert.throws(()=>inspectAudio(bytes,'fake.exe'));assert.throws(()=>inspectAudio(bytes,'../track.'+extension));}
-  const corrupt=wavFixture();corrupt.writeUInt32LE(0xffffff,40);for(const bytes of [Buffer.from('<script>alert(1)</script>'),corrupt,wavFixture().subarray(0,46),Buffer.alloc(AUDIO_MAX_BYTES+1)])assert.throws(()=>inspectAudio(bytes));
+  for(const [extension,bytes]of Object.entries({wav:wavFixture(),mp3,ogg,flac,m4a})){const result=inspectAudio(bytes,'音轨.'+extension);assert.equal(result.extension,extension);assert.equal(result.sha256,hash(bytes));assert.equal(result.size,bytes.length);assert.throws(()=>inspectAudio(bytes,'fake.exe'));assert.throws(()=>inspectAudio(bytes,'../track.'+extension));const file={size:bytes.length,read:async(offset,length)=>{assert.ok(offset>=0&&length>=0&&offset+length<=bytes.length);return bytes.subarray(offset,offset+length);}};assert.deepEqual(await inspectAudioFile(file,'音轨.'+extension),{extension,mime:result.mime});await assert.rejects(()=>inspectAudioFile(file,'fake.exe'));}
+  const corrupt=wavFixture();corrupt.writeUInt32LE(0xffffff,40);for(const bytes of [Buffer.from('<script>alert(1)</script>'),corrupt,wavFixture().subarray(0,46)])assert.throws(()=>inspectAudio(bytes));
   const video=Buffer.from(m4a);video.write('vide',video.indexOf('soun'));assert.throws(()=>inspectAudio(video,'clip.m4a'));
 });
 
@@ -47,7 +48,7 @@ test('raw audio upload bypasses the JSON limit and stores a hashed immutable ass
     const response=await upload();assert.equal(response.status,200);const result=await response.json();assert.equal(result.path,'/uploads/'+hash(bytes)+'.wav');assert.equal(result.mime,'audio/wav');assert.equal(result.size,bytes.length);
     const asset=await fetch(origin+result.path);assert.equal(asset.status,200);assert.equal(hash(Buffer.from(await asset.arrayBuffer())),hash(bytes));assert.equal((await upload()).status,200);assert.equal(fs.readdirSync(path.join(directory,'uploads')).length,1);
     const bad=await fetch(origin+'/api/audio?name=wrong.mp3',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes});assert.equal(bad.status,400);assert.equal(fs.readdirSync(path.join(directory,'uploads')).length,1);
-    const oversized=await fetch(origin+'/api/audio?name=large.wav',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:Buffer.alloc(AUDIO_MAX_BYTES+1)});assert.equal(oversized.status,413);assert.equal(fs.readdirSync(path.join(directory,'uploads')).length,1);
+    const large=wavFixture(40*1024*1024),largeResponse=await fetch(origin+'/api/audio?name=large.wav',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:large});assert.equal(largeResponse.status,200);assert.equal((await largeResponse.json()).size,large.length);assert.equal(fs.readdirSync(path.join(directory,'uploads')).length,2);
     const forbidden=await fetch(origin+'/api/audio?name=track.wav',{method:'POST',headers:{'Content-Type':'application/octet-stream',Origin:'https://untrusted.invalid'},body:bytes});assert.equal(forbidden.status,403);
   }finally{await service?.close();await fsp.rm(directory,{recursive:true,force:true});}
 });

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-export const AUDIO_MAX_BYTES = 32 * 1024 * 1024;
 export const AUDIO_TYPES = Object.freeze({ wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4' });
 const invalid = () => { throw new Error('音频内容无效或已损坏，仅支持 WAV、MP3、OGG、FLAC、M4A'); };
 const ascii = (bytes, start, length) => bytes.toString('ascii', start, start + length);
@@ -85,7 +84,7 @@ function m4a(bytes) {
   walk(0,bytes.length,0); if (!fileType || !audio || video || !media) invalid();
 }
 export function inspectAudio(bytes, name = '') {
-  if (!Buffer.isBuffer(bytes) || bytes.length < 24 || bytes.length > AUDIO_MAX_BYTES) throw new Error('请选择小于等于 32 MiB 的音频文件');
+  if (!Buffer.isBuffer(bytes) || bytes.length < 24) invalid();
   if (typeof name !== 'string' || name.length > 200 || /[\\/\x00-\x1f\x7f]/.test(name)) throw new Error('音频文件名无效');
   const magic = ascii(bytes,0,4);
   const extension = magic === 'RIFF' ? 'wav' : magic === 'OggS' ? 'ogg' : magic === 'fLaC' ? 'flac' : ascii(bytes,4,4) === 'ftyp' ? 'm4a' : ascii(bytes,0,3) === 'ID3' || bytes[0] === 255 && (bytes[1] & 224) === 224 ? 'mp3' : null;

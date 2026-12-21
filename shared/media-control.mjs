@@ -1,7 +1,7 @@
 import { validateCanvasExpression, evaluateCanvasExpression, canvasMatchOutcome } from './canvas-logic.mjs';
 /** @typedef {import('./canvas-logic.mjs').CanvasLogicExpression} MediaExpression */
 /** @typedef {{id:string,name:string,asset:string,when:MediaExpression,trigger:'enter'|'while',loop:boolean,resume:boolean,volume:number,priority:number}} MediaRule */
-/** @typedef {{enabled:boolean,splitKinds:boolean,splitSides:boolean,resume:boolean,asset:string,technical:string,tactical:string,CT:string,T:string,when?:MediaExpression}} PauseMusic */
+/** @typedef {{enabled:boolean,splitKinds:boolean,splitSides:boolean,resume:boolean,asset:string,technical:string,tactical:string,CT:string,T:string,when?:MediaExpression,fadeInMs?:number,fadeOutMs?:number}} PauseMusic */
 /** @typedef {{version:1,enabled:boolean,volume:number,fadeInMs:number,fadeOutMs:number,pause:PauseMusic,roundWin:{enabled:boolean,splitMatchWin:boolean,asset:string,matchWin:string,when?:MediaExpression},rules:MediaRule[]}} MediaSettings */
 export const mediaDefaults = Object.freeze({ version: 1, enabled: true, volume: .7, fadeInMs: 800, fadeOutMs: 1000, pause: Object.freeze({ enabled: false, splitKinds: false, splitSides: false, resume: true, asset: '', technical: '', tactical: '', CT: '', T: '' }), roundWin: Object.freeze({ enabled: false, splitMatchWin: false, asset: '', matchWin: '' }), rules: [] });
 const own = (value,key) => Object.getOwnPropertyDescriptor(value,key)?.value;
@@ -30,7 +30,7 @@ export function validateMediaSettings(input) {
   if (input === undefined) return structuredClone(mediaDefaults);
   record(input,['version','enabled','volume','fadeInMs','fadeOutMs','pause','roundWin','rules']);
   const pause=own(input,'pause'), round=own(input,'roundWin'), rules=own(input,'rules');
-  record(pause,['enabled','splitKinds','splitSides','resume','asset','technical','tactical','CT','T','when']); record(round,['enabled','splitMatchWin','asset','matchWin','when']);
+  record(pause,['enabled','splitKinds','splitSides','resume','asset','technical','tactical','CT','T','when','fadeInMs','fadeOutMs']); record(round,['enabled','splitMatchWin','asset','matchWin','when']);
   if (own(input,'version') !== 1 || !Array.isArray(rules) || rules.length>32 || Object.keys(rules).some(key=>!/^\d+$/.test(key))) throw new Error('音频版本无效或音轨超过 32 条');
   const result=[];for(let index=0;index<rules.length;index++)result.push(validateMediaRule(own(rules,String(index)))); if(new Set(result.map(rule=>rule.id)).size!==result.length)throw new Error('音轨标识不能重复');
   const optionalPauseValue = (key, validate) => Object.hasOwn(pause,key) ? validate(own(pause,key)) : mediaDefaults.pause[key];
@@ -42,7 +42,9 @@ export function validateMediaSettings(input) {
       splitSides:boolean(own(pause,'splitSides')),resume:boolean(own(pause,'resume')),asset:validateAudioAsset(own(pause,'asset')),
       technical:optionalPauseValue('technical',validateAudioAsset),tactical:optionalPauseValue('tactical',validateAudioAsset),
       CT:validateAudioAsset(own(pause,'CT')),T:validateAudioAsset(own(pause,'T')),
-      ...(Object.hasOwn(pause,'when')?{when:validateCanvasExpression(own(pause,'when'))}:{})
+      ...(Object.hasOwn(pause,'when')?{when:validateCanvasExpression(own(pause,'when'))}:{}),
+      ...(Object.hasOwn(pause,'fadeInMs')?{fadeInMs:number(own(pause,'fadeInMs'),0,60000,true)}:{}),
+      ...(Object.hasOwn(pause,'fadeOutMs')?{fadeOutMs:number(own(pause,'fadeOutMs'),0,60000,true)}:{})
     },
     roundWin:{enabled:boolean(own(round,'enabled')),splitMatchWin:boolean(own(round,'splitMatchWin')),asset:validateAudioAsset(own(round,'asset')),matchWin:validateAudioAsset(own(round,'matchWin')),...(Object.hasOwn(round,'when')?{when:validateCanvasExpression(own(round,'when'))}:{})},
     rules:result
@@ -120,7 +122,7 @@ export function createMediaIntentResolver({now=()=>performance.now(),settleMs=30
           channel=kind;
         }
       }
-      if(asset)loops.push(track('pause-'+channel,asset,{loop:true,resume:pause.resume,priority:20}));
+      if(asset)loops.push(track('pause-'+channel,asset,{loop:true,resume:pause.resume,priority:20,...(pause.fadeInMs!==undefined?{fadeInMs:pause.fadeInMs}:{}),...(pause.fadeOutMs!==undefined?{fadeOutMs:pause.fadeOutMs}:{})}));
     }
     for(const rule of media.rules){
       const yes=evaluateCanvasExpression(rule.when,context)===true, before=previous.get(rule.id)===true;

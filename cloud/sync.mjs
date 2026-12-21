@@ -3,7 +3,7 @@ import { tx, audit } from './db.mjs';
 import { limiter } from './http.mjs';
 import { workspaceSyncAccess } from './workspaces.mjs';
 
-export const SYNC_LIMITS = Object.freeze({ files: 1000, totalBytes: 512 * 1024 * 1024, fileBytes: 64 * 1024 * 1024, settingsBytes: 16 * 1024 * 1024 });
+export const SYNC_LIMITS = Object.freeze({ files: 1000, totalBytes: Number.MAX_SAFE_INTEGER, fileBytes: Number.MAX_SAFE_INTEGER, settingsBytes: 16 * 1024 * 1024 });
 const bad = (message, status = 400, code = 'sync_invalid') => Object.assign(new Error(message), { status, code });
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const conflict = () => bad('云端配置已变化，请先读取最新版本再同步', 409, 'sync_conflict');
@@ -71,7 +71,7 @@ export function syncFiles(input) {
     total += file.size;
     return { path: filePath, sha256: file.sha256, size: file.size };
   }).sort((a, b) => a.path.localeCompare(b.path, 'en'));
-  if (!seen.has('settings.json') || total > SYNC_LIMITS.totalBytes) throw bad('同步清单缺少配置文件或总大小超过 512 MiB');
+  if (!seen.has('settings.json') || !Number.isSafeInteger(total)) throw bad('同步清单缺少配置文件或文件总长度无效');
   return files;
 }
 function prefix(userId) { return `users/${userId}/config-sync/v1/`; }
