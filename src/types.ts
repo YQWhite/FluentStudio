@@ -299,6 +299,7 @@ export interface ReplayStatus {
   latestRecordedRound?: { id: string; label: string; count: number };
   transport?: ReplayPlayback;
   network?: {
+    compatibility?: { compatible: boolean | null; mainVersion: string | null; replayVersion: string | null; protocol?: number | null; reason: string };
     mode: 'lan' | 'p2p'; path?: 'lan' | 'public' | 'p2p'; peerIp?: string; peerName?: string;
     code?: string; devices?: { id: string; name: string; mode: 'lan' | 'p2p' }[];
     message: string; ndi?: 'added' | 'present' | 'manual';

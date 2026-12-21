@@ -18,6 +18,7 @@ import { initWorkspaces, workspaceRoutes, publicWorkspaceRoutes } from './worksp
 import { initDiagnostics, diagnosticsUploadRoutes } from './diagnostics.mjs';
 import { initDesktopUsage } from './desktop-usage.mjs';
 import { replayNetworkRoutes } from './replay-network.mjs';
+import { replayCompatibilityRoutes } from './replay-compatibility.mjs';
 import { initClientGifts, clientGiftRoutes } from './client-gifts.mjs';
 
 // 先挂载公开接口，再为其余 v1 路由挂载用户认证。仅启用 SSO 时，旧认证入口返回客户端升级提示。
@@ -42,6 +43,7 @@ export function createApi(options = {}) {
   publicUiRoutes(app, { cfg });
   app.use(['/v1/client/releases/download', '/v1/client/releases/download-link'], limiter(30));
   publicClientContentRoutes(app, { db, cfg, storage });
+  replayCompatibilityRoutes(app);
   app.use('/v1/client/broadcast-assets', limiter(30));
   broadcastAssetRoutes(app, storage);
   app.get('/v1/plans', (_req, res) => {

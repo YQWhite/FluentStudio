@@ -9,6 +9,7 @@ import { selectManagementResources } from "./protect-management.mjs";
 import { prepareReplayFfmpeg } from "./prepare-replay-ffmpeg.mjs";
 import { prepareEasyTier } from "./prepare-easytier.mjs";
 import { nativeI18nPlugin } from './i18n-plugin.mjs';
+import { clientVersion, clientUiVersion } from './client-version.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,8 +21,8 @@ const stage = path.join(buildRoot, "client-stage");
 const packageRoot = path.join(buildRoot, "package");
 const cloudOutput = path.join(buildRoot, "cloud-ui");
 const outputRoot = path.resolve(root, "..");
-const packageInfo = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-const version = packageInfo.version;
+const version = clientVersion(root, replayBuild ? 'replay' : 'lts');
+const uiVersion = clientUiVersion(version, replayBuild ? 'replay' : 'lts');
 const presentMonFiles = [
   ['PresentMon.exe', 'releases/download/v2.6.0/PresentMon-2.6.0-x64.exe', 'b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af'],
   ['PresentMon-LICENSE.txt', 'raw/v2.6.0/LICENSE.txt', '4c949341b1893c8c6ad82f7fb4eedf622cd1fd9c22a9af8f19b2dac19d1947b6'],
@@ -108,7 +109,7 @@ function publicConfiguration() {
   const parsed = new URL(apiUrl);
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash)
     throw new Error("Production API must be an HTTPS origin without credentials, path, query or fragment");
-  return { apiUrl: parsed.origin, uiVersion: version, publicKey: key.export({ type: "spki", format: "pem" }) };
+  return { apiUrl: parsed.origin, uiVersion, publicKey: key.export({ type: "spki", format: "pem" }) };
 }
 
 // 仅构建 UI 时在云端包生成后返回。完整构建先校验客户端产物，再按发行渠道和参数决定交付位置及是否发布。
@@ -178,7 +179,7 @@ async function main() {
   const cloudPaths = new Set(["index.html", ...management.cloudOnly]);
   const cloudFiles = uiFiles.filter((file) => cloudPaths.has(file.relative));
   const bundle = gzipSync(Buffer.from(JSON.stringify({
-    version,
+    version: uiVersion,
     files: cloudFiles.map((file) => ({ path: file.relative, data: fs.readFileSync(file.filename).toString("base64") })),
   })), { level: 9, mtime: 0 });
   const bundlePath = path.join(cloudOutput, "ui.bundle.gz");
@@ -201,7 +202,7 @@ async function main() {
     if (!lanFiles.some(file => file.path === "lan-console/index.html")) throw new Error("LAN UI build has no index.html");
   }
   const managementBundle = gzipSync(Buffer.from(JSON.stringify({
-    version,
+    version: uiVersion,
     files: [
       ...uiFiles.filter((file) => managementPaths.has(file.relative)).map((file) => ({ path: file.relative, data: fs.readFileSync(file.filename).toString("base64") })),
       ...lanFiles,
@@ -217,7 +218,7 @@ async function main() {
     cloudBytes: bundle.length,
   }, null, 2));
   fs.writeFileSync(path.join(cloudOutput, "build.json"), JSON.stringify({
-    version,
+    version: uiVersion,
     createdAt: new Date().toISOString(),
     files: cloudFiles.length,
     sourceResources: uiFiles.length,
@@ -247,7 +248,7 @@ async function main() {
     tag: localUiCipher.getAuthTag().toString("base64"),
     sha256: crypto.createHash("sha256").update(localUiBytes).digest("hex"),
     size: localUiBytes.length,
-    version,
+    version: uiVersion,
   };
   fs.writeFileSync(path.join(stage, "client", "ui.enc"), localUiBytes);
   for (const filename of ["icon.png", "preload.cjs", "overlay-preload.cjs"])
@@ -283,7 +284,7 @@ async function main() {
     // becomes undefined inside a bundled CJS/bytecode module.
     alias: { "css-tree": require.resolve("css-tree") },
     plugins: [nativeI18nPlugin()],
-    define: { __FLUENT_PROTECTED__: "true", __FLUENT_REPLAY__: JSON.stringify(replayBuild), __FLUENT_LOCAL_UI__: JSON.stringify(localUiMetadata), __FLUENT_RELEASE_NOTES__: JSON.stringify(fs.readFileSync(path.join(root, "docs", `UPDATE-${version}.txt`), "utf8")), __FLUENT_UPDATE_HELPER__: JSON.stringify(fs.readFileSync(path.join(root, "scripts", "update-helper.ps1"), "utf8")), __FLUENT_UPDATE_LAUNCHER__: JSON.stringify(updateLauncher.base64), __FLUENT_OBSERVER_TRAINER__: observerWorker ? JSON.stringify(observerWorker.outputFiles[0].text) : "undefined", "process.env.NODE_ENV": '"production"' },
+    define: { __FLUENT_PROTECTED__: "true", __FLUENT_REPLAY__: JSON.stringify(replayBuild), __FLUENT_LOCAL_UI__: JSON.stringify(localUiMetadata), __FLUENT_RELEASE_NOTES__: JSON.stringify(fs.readFileSync(path.join(root, "docs", replayBuild ? `UPDATE-REPLAY-${version}.txt` : `UPDATE-${version}.txt`), "utf8")), __FLUENT_UPDATE_HELPER__: JSON.stringify(fs.readFileSync(path.join(root, "scripts", "update-helper.ps1"), "utf8")), __FLUENT_UPDATE_LAUNCHER__: JSON.stringify(updateLauncher.base64), __FLUENT_OBSERVER_TRAINER__: observerWorker ? JSON.stringify(observerWorker.outputFiles[0].text) : "undefined", "process.env.NODE_ENV": '"production"' },
     logLevel: "warning",
   });
   const electronPath = require("electron");

@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { clientVersion } from './client-version.mjs';
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -12,6 +13,7 @@ const channel = options['--channel'] || 'lts';
 if (args.length % 2 || Object.keys(options).some(name => !['--client', '--channel'].includes(name)) || !['lts', 'replay'].includes(channel))
   throw new Error('Usage: create-update-package.mjs [--client <protected directory>] [--channel lts|replay]');
 const replay = channel === 'replay';
+pkg.version = clientVersion(root, channel);
 const productName = replay ? 'Fluent Studio Replay' : 'Fluent Studio';
 const client = options['--client'] ? path.resolve(options['--client']) : replay ? path.join(root, 'build-replay/package/win-unpacked') : path.resolve(root, '..', '客户端');
 const asar = await import('@electron/asar');

@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+import { clientVersion } from './client-version.mjs';
 const require = createRequire(import.meta.url);
 const { readUpdateZip, materializeDelta, compareVersions, extractUpdateZip, extractInstallerPayload, DELTA_INDEX, DELTA_BLOCK_SIZE, MAX_DELTA_PATCH } = require('../electron/updater.cjs');
 const root = path.resolve(import.meta.dirname, '..');
@@ -14,7 +15,7 @@ const releases = path.join(root, replay ? 'build-replay/releases' : 'build-onlin
 const product = replay ? 'Fluent-Studio-Replay' : 'Fluent-Studio';
 const exeName = product.replaceAll('-', ' ') + '.exe';
 const installer = version => path.join(releases, `${product}-${version}-win32-x64-Setup.exe`);
-const version = JSON.parse(await fsp.readFile(path.join(root, 'package.json'), 'utf8')).version;
+const version = clientVersion(root, channel);
 const from = process.argv[3];
 if ((process.argv.length !== 4 && (process.argv.length !== 6 || process.argv[4] !== '--channel')) || !['lts', 'replay'].includes(channel) ||
     process.argv[2] !== '--from' || !from || compareVersions(version, from) <= 0)

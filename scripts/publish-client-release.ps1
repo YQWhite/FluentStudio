@@ -1,4 +1,5 @@
 param(
+    [ValidateSet('lts','replay')][string]$Channel='lts',
     [string]$SshHost='shamiro',
     [string]$NotesFile,
     [ValidateSet('optional','silent','required')][string]$Policy='optional',
@@ -8,18 +9,26 @@ param(
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'remote-command.ps1')
 $taskRoot=Split-Path -Parent $PSScriptRoot
-$taskPackage=Get-Content -LiteralPath (Join-Path $taskRoot 'package.json') -Raw | ConvertFrom-Json
+$taskVersionFile = if ($Channel -eq 'replay') { 'replay-version.json' } else { 'package.json' }
+$taskPackage=Get-Content -LiteralPath (Join-Path $taskRoot $taskVersionFile) -Raw | ConvertFrom-Json
 $taskVersion=$taskPackage.version
 if ($taskVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'LTS version must be major.minor.patch.' }
-$taskInstaller=Join-Path $taskRoot ('build-online\releases\Fluent-Studio-'+$taskVersion+'-win32-x64-Setup.exe')
+$taskBuildRoot = if ($Channel -eq 'replay') { 'build-replay' } else { 'build-online' }
+$taskProduct = if ($Channel -eq 'replay') { 'Fluent-Studio-Replay' } else { 'Fluent-Studio' }
+$taskInstaller=Join-Path $taskRoot ($taskBuildRoot+'\releases\'+$taskProduct+'-'+$taskVersion+'-win32-x64-Setup.exe')
 if (-not (Test-Path -LiteralPath $taskInstaller)) { throw 'Build the native Windows installer before publishing.' }
 if (-not $NotesFile) {
-    $taskPreferredNotes=Join-Path $taskRoot ('docs\UPDATE-'+$taskVersion+'.txt')
+    $taskNotesPrefix = if ($Channel -eq 'replay') { 'UPDATE-REPLAY-' } else { 'UPDATE-' }
+    $taskPreferredNotes=Join-Path $taskRoot ('docs\'+$taskNotesPrefix+$taskVersion+'.txt')
     $NotesFile=if (Test-Path -LiteralPath $taskPreferredNotes) { $taskPreferredNotes } else { Join-Path $taskRoot ('docs\RELEASE-'+$taskVersion+'.md') }
 }
 if (-not (Test-Path -LiteralPath $NotesFile)) { throw 'Create versioned release notes before publishing.' }
 if ($SshHost -notmatch '^[a-zA-Z0-9@._-]+$') { throw 'Invalid SSH host.' }
 if ($FullOnly -and $DeltaFrom) { throw 'Choose explicit delta bases or FullOnly.' }
+if ($Channel -eq 'replay') {
+    if ($DeltaFrom) { throw 'Replay publishing currently requires a full installer.' }
+    $FullOnly = $true
+}
 if (!$FullOnly -and !$DeltaFrom) {
     $taskCurrent = Invoke-RestMethod -Uri 'https://fluentapi.shamirocloud.cn/v1/client/releases/latest' -TimeoutSec 15
     if ($taskCurrent.payload.version -and $taskCurrent.payload.version -ne $taskVersion) { $DeltaFrom = @($taskCurrent.payload.version) }
@@ -47,5 +56,5 @@ foreach ($taskBase in ($taskDeltas.Keys | Sort-Object)) {
     $taskDeltaArgs += " --delta '$taskBase' '$taskRemoteDelta'"
     $taskCleanup += " '$taskRemoteDelta'"
 }
-Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"cd /opt/fluentstudio/api && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --notes-file '$taskRemote/notes.txt' --policy '$Policy'$taskDeltaArgs && rm -f $taskCleanup && rmdir '$taskRemote'")
-Write-Output ('LTS client '+$taskVersion+' published through the backend to S3.')
+Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"cd /opt/fluentstudio/api && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --channel '$Channel' --notes-file '$taskRemote/notes.txt' --policy '$Policy'$taskDeltaArgs && rm -f $taskCleanup && rmdir '$taskRemote'")
+Write-Output ($Channel+' client '+$taskVersion+' published through the backend to S3.')

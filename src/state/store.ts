@@ -62,6 +62,8 @@ export const statusStore = atom<Status>({
   gsiPort: 3199,
 });
 export const connectionStore = atom(false);
+export const hudOutputStore = atom(false);
+export const useHudOutput = () => useSyncExternalStore(hudOutputStore.subscribe, hudOutputStore.get);
 let editorSettings: Partial<Settings> | null = null;
 let editorMatch = false;
 let liveSettings = defaults as Settings;
@@ -107,9 +109,10 @@ export const observeDiagnostics = (fn: (active: boolean) => void) => {
 export function submitDiagnosticSample(sample: Record<string, number | string | null>) {
   if (diagnosticsActive.get() && socket?.connected) socket.volatile.emit('diagnostics:sample', sample);
 }
-export function connect({ control = false, editor = false }: { control?: boolean; editor?: boolean } = {}) {
+export function connect({ control = false, editor = false, stateOnly = false }: { control?: boolean; editor?: boolean; stateOnly?: boolean } = {}) {
   if (socket) return;
-  socket = io({ transports: ["websocket", "polling"], auth: { scope: control ? "control" : editor ? "editor" : "output" } });
+  socket = io({ transports: ["websocket", "polling"], auth: { scope: stateOnly ? 'hud-state' : control ? "control" : editor ? "editor" : "output" } });
+  socket.on('hud-output', (state: { enabled: boolean }) => hudOutputStore.set(state?.enabled === true));
   socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
   socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
   socket.on('voice', (activity: VoiceActivity) => voiceStore.set(activity));
@@ -125,6 +128,7 @@ export function connect({ control = false, editor = false }: { control?: boolean
   });
   socket.on("connect", () => connectionStore.set(true));
   socket.on("disconnect", () => {
+    hudOutputStore.set(false);
     voiceStore.set({});
     listenInStore.set(null);
     chatDisplayStore.set(null);
@@ -134,6 +138,7 @@ export function connect({ control = false, editor = false }: { control?: boolean
   });
 }
 export function disconnect() {
+  hudOutputStore.set(false);
   voiceStore.set({});
   listenInStore.set(null);
   chatDisplayStore.set(null);

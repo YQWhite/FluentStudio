@@ -5,6 +5,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { clientVersion } from './client-version.mjs';
 
 // This verifier only reads public production endpoints and temporary local files.
 // It deliberately never imports the installer launcher or creates an updater.
@@ -41,9 +42,10 @@ function origin(value, label) {
 
 function optionsFromArgs(args) {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const options = { version: pkg.version, api: 'https://fluentapi.shamirocloud.cn', site: 'https://fluent.shamirocloud.cn', timeoutMs: 300000 };
+  const options = { version: pkg.version, channel: 'lts', api: 'https://fluentapi.shamirocloud.cn', site: 'https://fluent.shamirocloud.cn', timeoutMs: 300000 };
   const names = new Map([
     ['--version', 'version'], ['--api', 'api'], ['--site', 'site'],
+    ['--channel', 'channel'],
     ['--public-key', 'publicKey'], ['--output', 'output'],
     ['--sha256', 'sha256'], ['--inner-sha256', 'innerSha256'],
     ['--size', 'size'], ['--timeout-ms', 'timeoutMs'], ['--delta-from', 'deltaFrom'],
@@ -54,6 +56,8 @@ function optionsFromArgs(args) {
     options[name] = args[++index];
   }
   compareVersions(options.version, '0.0.0');
+  ensure(['lts', 'replay'].includes(options.channel), 'Channel must be lts or replay');
+  if (!args.includes('--version')) options.version = clientVersion(root, options.channel);
   if (options.deltaFrom) ensure(compareVersions(options.version, options.deltaFrom) > 0, 'The delta base must be older than the release');
   ensure(compareVersions(options.version, '0.0.0') > 0, 'Expected version must be greater than 0.0.0');
   options.api = origin(options.api, 'API');
@@ -93,7 +97,7 @@ async function digest(filename) {
 // 先固定验签后的版本，再验证安装包、官网跳转和可选的增量重建。失败也会记录报告和临时文件清理结果。
 async function verify(options) {
   const report = {
-    ok: false, startedAt: new Date().toISOString(), version: options.version,
+    ok: false, startedAt: new Date().toISOString(), version: options.version, channel: options.channel,
     apiOrigin: options.api, websiteOrigin: options.site, transport: [],
     installerLaunched: false, userClientProcessTouched: false,
     sourceChanged: false, temporaryFilesCleaned: false,
@@ -101,8 +105,8 @@ async function verify(options) {
   let temporary, failure, release, delta;
   const signal = AbortSignal.timeout(options.timeoutMs);
   const storageHost = 'cn-nb2.rains3.com';
-  const storagePath = () => `/fluentstudio/releases/lts/win32/x64/${release.version}/${release.sha256}.exe`;
-  const deltaStoragePath = () => delta ? `/fluentstudio/releases/lts/win32/x64/${release.version}/delta/${delta.from}/${delta.sha256}.zip` : null;
+  const storagePath = () => `/fluentstudio/releases/${options.channel}/win32/x64/${release.version}/${release.sha256}.exe`;
+  const deltaStoragePath = () => delta ? `/fluentstudio/releases/${options.channel}/win32/x64/${release.version}/delta/${delta.from}/${delta.sha256}.zip` : null;
 
   // The native helper can support older API proxies. This production verifier
   // explicitly forbids that fallback, proving the complete package used S3.
@@ -142,8 +146,8 @@ async function verify(options) {
 
   try {
     const pinned = pinnedKey(options);
-    const envelope = await json(new URL('/v1/client/releases/latest?platform=win32&arch=x64&channel=lts', options.api), 'Latest release');
-    release = validateReleaseEnvelope(envelope, { apiUrl: options.api, publicKey: pinned.key, currentVersion: '0.0.0' });
+    const envelope = await json(new URL('/v1/client/releases/latest?platform=win32&arch=x64&channel='+options.channel, options.api), 'Latest release');
+    release = validateReleaseEnvelope(envelope, { apiUrl: options.api, publicKey: pinned.key, currentVersion: '0.0.0', channel: options.channel });
     ensure(release.version === options.version, 'Production latest release differs from the expected version');
     ensure(release.packageFormat === 'installer', 'The production release must be a Windows installer');
     if (options.sha256) ensure(release.sha256 === options.sha256, 'Signed package SHA256 differs from the expected SHA256');
@@ -168,9 +172,9 @@ async function verify(options) {
     if (options.innerSha256) ensure(inner.sha256 === options.innerSha256, 'Inner ZIP SHA256 differs from the expected SHA256');
     report.inner = { ...inner, independentHashVerified: true };
 
-    const websiteRelease = await json(new URL('/portal-api/release', options.site), 'Website release');
+    const websiteRelease = await json(new URL('/portal-api/release?channel='+options.channel, options.site), 'Website release');
     ensure(websiteRelease.version === release.version && websiteRelease.size === release.size && websiteRelease.packageFormat === release.packageFormat, 'Website release metadata does not match the signed API release');
-    const download = await readOnlyFetch(new URL('/portal-api/download', options.site), { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    const download = await readOnlyFetch(new URL('/portal-api/download?channel='+options.channel, options.site), { redirect: 'manual', signal: AbortSignal.timeout(15000) });
     ensure(download.status === 302, 'Website download did not return status 302');
     let location;
     try { location = new URL(download.headers.get('location')); } catch { throw new Error('Website download did not return a valid absolute destination'); }
@@ -189,13 +193,13 @@ async function verify(options) {
       const deltaZip = path.join(temporary, 'delta.zip');
       const baseZip = path.join(temporary, 'baseline.zip'), base = path.join(temporary, 'baseline');
       const staged = path.join(temporary, 'staged');
-      const localBase = path.join(root, 'build-online/releases', `Fluent-Studio-${delta.from}-win32-x64-Setup.exe`);
+      const localBase = path.join(root, options.channel === 'replay' ? 'build-replay/releases' : 'build-online/releases', `${options.channel === 'replay' ? 'Fluent-Studio-Replay' : 'Fluent-Studio'}-${delta.from}-win32-x64-Setup.exe`);
       await Promise.all([
         downloadVerifiedRelease({ ...release, ...delta, packageFormat: 'zip' }, deltaZip, { apiUrl: options.api, fetchImpl: readOnlyFetch, signal }),
         extractInstallerPayload(localBase, baseZip, { signal }),
       ]);
       await extractUpdateZip(baseZip, base, { signal });
-      await materializeDelta(deltaZip, base, staged, { from: delta.from, version: release.version, signal });
+      await materializeDelta(deltaZip, base, staged, { from: delta.from, version: release.version, signal, exeName: options.channel === 'replay' ? 'Fluent Studio Replay.exe' : 'Fluent Studio.exe' });
       const { entries } = await readUpdateZip(innerZip);
       const files = entries.filter(({ entry }) => entry.type === 'File');
       for (const { entry, relative } of files) {
@@ -228,10 +232,10 @@ async function verify(options) {
 }
 
 if (process.argv.slice(2).some((arg) => arg === '--help' || arg === '-h')) {
-  console.log(`Usage: node scripts/verify-production-release.mjs [--version 2.6.0] [--sha256 HEX] [--inner-sha256 HEX] [--size BYTES]
+  console.log(`Usage: node scripts/verify-production-release.mjs [--version 2.6.0] [--channel lts|replay] [--sha256 HEX] [--inner-sha256 HEX] [--size BYTES]
        [--api HTTPS_ORIGIN] [--site HTTPS_ORIGIN] [--public-key PEM_PATH] [--output JSON_PATH] [--timeout-ms 300000] [--delta-from BASE_VERSION]
 
-Defaults to the source package version, production API/website, and the protected client's existing public signing key.
+Defaults to the selected channel's source version, production API/website, and the protected client's existing public signing key.
 Performs GET requests only, validates the S3 installer and inner ZIP, and removes temporary files.
 With --delta-from, downloads the signed delta and proves the reconstructed files match the full installer.
 Does not launch an installer or alter a client, account, release, or production service. Reports omit signed URL queries.`);

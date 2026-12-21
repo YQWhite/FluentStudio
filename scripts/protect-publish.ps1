@@ -1,4 +1,5 @@
 param(
+    [ValidateSet('lts','replay')][string]$Channel = 'lts',
     [string]$SshHost = 'shamiro',
     [string]$RemoteRoot = '/opt/fluentstudio',
     [string]$RemoteData = '/var/lib/fluentstudio',
@@ -7,8 +8,9 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'remote-command.ps1')
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$bundlePath = Join-Path $projectRoot 'build-online\cloud-ui\ui.bundle.gz'
-$buildInfoPath = Join-Path $projectRoot 'build-online\cloud-ui\build.json'
+$taskBuildRoot = if ($Channel -eq 'replay') { 'build-replay' } else { 'build-online' }
+$bundlePath = Join-Path $projectRoot ($taskBuildRoot + '\cloud-ui\ui.bundle.gz')
+$buildInfoPath = Join-Path $projectRoot ($taskBuildRoot + '\cloud-ui\build.json')
 if (-not (Test-Path -LiteralPath $bundlePath)) { throw 'UI bundle is missing. Run the protected build first.' }
 $buildInfo = Get-Content -LiteralPath $buildInfoPath -Raw | ConvertFrom-Json
 if ($buildInfo.version -notmatch '^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$') { throw 'Invalid version.' }

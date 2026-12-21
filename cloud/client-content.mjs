@@ -184,11 +184,13 @@ export async function publishRelease({ db, cfg, filename, version, channel, note
   if (!storage.configured) throw bad('服务器尚未配置发布包存储', 503);
   const origin = new URL(cfg.apiOrigin);
   if (origin.protocol !== 'https:' && !cfg.testOnlyAllowHttp) throw bad('发布地址必须使用 HTTPS');
-  const uiMetadataPath = path.join(cfg.dataDir, 'ui', version, 'meta.json');
+  const namespaced = target.channel === 'replay' ? version + '-replay' : version;
+  const uiVersion = fs.existsSync(path.join(cfg.dataDir, 'ui', namespaced, 'meta.json')) ? namespaced : version;
+  const uiMetadataPath = path.join(cfg.dataDir, 'ui', uiVersion, 'meta.json');
   if (!fs.existsSync(uiMetadataPath)) throw bad('请先发布此版本的签名云端界面，再发布安装包');
   const ui = JSON.parse(fs.readFileSync(uiMetadataPath, 'utf8'));
-  if (ui.payload?.version !== version || !crypto.verify(null, Buffer.from(JSON.stringify(ui.payload)), fs.readFileSync(cfg.publicPath), Buffer.from(ui.signature || '', 'base64'))) throw bad('同版本云端界面签名校验失败');
-  const uiFile = path.join(cfg.dataDir, 'ui', version, 'bundle.enc');
+  if (ui.payload?.version !== uiVersion || !crypto.verify(null, Buffer.from(JSON.stringify(ui.payload)), fs.readFileSync(cfg.publicPath), Buffer.from(ui.signature || '', 'base64'))) throw bad('同版本云端界面签名校验失败');
+  const uiFile = path.join(cfg.dataDir, 'ui', uiVersion, 'bundle.enc');
   if (!fs.existsSync(uiFile)) throw bad('同版本云端界面加密包缺失');
   const uiCipher = fs.readFileSync(uiFile);
   if (uiCipher.length !== ui.payload.size || crypto.createHash('sha256').update(uiCipher).digest('hex') !== ui.payload.sha256) throw bad('同版本云端界面加密包校验失败');

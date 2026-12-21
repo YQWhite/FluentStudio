@@ -153,6 +153,7 @@ test('Replay and LTS serve independent signed releases and storage objects at th
   const ltsBytes = makeInstaller(ltsFile, 'LTS installer bytes');
   const deltaBytes = makeZip(deltaFile, 'Replay delta');
   publishFixtureUi(cfg, version);
+  publishFixtureUi(cfg, version + '-replay');
   const replayOptions = { db, cfg, filename: replayFile, version, channel: 'replay', updatePolicy: 'required',
     deltas: [{ from, filename: deltaFile }], storage };
   const replayKey = `releases/replay/win32/x64/${version}/${sha256(replayBytes)}.exe`;

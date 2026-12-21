@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
+import { replayClient, replayCompatibility } from './replay-compatibility.mjs';
 
 const lifetime = 45000;
 const codeLifetime = 5 * 60000;
@@ -53,6 +54,7 @@ export function createReplayRendezvous({ key, now = Date.now }) {
         !crypto.verify(null, Buffer.from(JSON.stringify(identity)), key, Buffer.from(ticket.signature, 'base64')))
       throw error(403, '请重新获取客户端启动授权');
     const { role, device } = identity;
+    const client = replayClient(input.client);
     const { action, instance } = input;
     if (!['status', 'join', 'leave'].includes(action) || !isId(instance))
       throw error(400, '回放配对请求无效');
@@ -75,6 +77,7 @@ export function createReplayRendezvous({ key, now = Date.now }) {
       room[role] = self = { device, instance, key: identity.key };
     }
     self.deadline = time + lifetime;
+    self.client = client;
     self.name = typeof input.name === 'string' ? input.name.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 48) : '';
     self.nics = interfaces(input.interfaces);
     self.ip = typeof sourceIp === 'string' ? sourceIp.replace(/^::ffff:/i, '') : '';
@@ -87,9 +90,12 @@ export function createReplayRendezvous({ key, now = Date.now }) {
       }
     }
     const { main } = room;
+    const compatibility = replayCompatibility(main?.client, room.replay?.client);
+    if (compatibility.compatible === false) room.match = undefined;
     const lan = main && room.replay ? lanAddresses(room.replay, main) : [];
     const canJoin = main && (main.mode === 'p2p' || lan.length > 0);
     if (action === 'join') {
+      if (compatibility.compatible === false) throw error(409, '主端与 Replay 协议不兼容，请更新不兼容的客户端');
       if (!canJoin || input.device !== main.device) throw error(409, '主机已离线，或两台设备不在同一局域网');
       if (!room.attempts || room.attempts.until <= time) room.attempts = { count: 0, until: time + 60000 };
       if (room.attempts.count >= 5) throw error(429, '配对码输错次数过多，请一分钟后重试');
@@ -102,12 +108,12 @@ export function createReplayRendezvous({ key, now = Date.now }) {
     }
     const peer = role === 'main' ? room.replay : main;
     const plan = room.match && peer && {
-      id: room.match.id, mode: main.mode, peerDevice: peer.device, peerKey: peer.key, peerName: peer.name,
+      id: room.match.id, mode: main.mode, peerDevice: peer.device, peerKey: peer.key, peerName: peer.name, compatibility,
       ...(main.mode === 'lan' ? { addresses: lanAddresses(self, peer) } :
         { secret: room.match.secret, publicBind: self.publicIp, publicPeer: peer.publicIp,
           peerEgress: net.isIPv4(peer.ip) ? peer.ip : undefined }),
     };
-    return { code: role === 'main' ? self.code : undefined, plan,
+    return { code: role === 'main' ? self.code : undefined, plan, compatibility,
       devices: role === 'replay' && canJoin ? [{ id: main.device, name: main.name || '直播主机', mode: main.mode }] : [] };
   };
 }

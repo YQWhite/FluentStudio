@@ -47,6 +47,7 @@ import { createListenIn } from './listen-in.mjs';
 import { createChatDisplay } from './chat-display.mjs';
 import { createDataSource } from './data-source.mjs';
 import { createResultPush } from './result-push.mjs';
+import { createHudOutput } from './hud-output.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -180,13 +181,24 @@ export async function startServer({
     allowRequest: (req, cb) => cb(null, allowedOrigin(req.headers.origin)),
   });
   io.use((socket, next) => {
+    if (socket.handshake.auth?.scope === 'hud-state' && (!accountBridge || accountBridge.isResident() || accountBridge.isEditorAllowed?.())) return next();
     if (socket.handshake.auth?.scope === 'editor') return !accountBridge || accountBridge.isEditorAllowed?.() ? next() : next(new Error('画布编辑需要专业版、开发者版或旗舰版账号'));
     if (!accountBridge || accountBridge.isAllowed() || (accountBridge.isResident() && socket.handshake.auth?.scope === 'control')) return next();
     next(new Error('需要开启 UI 使用授权'));
   });
   function publishOutput(event, value) {
-    if (!accountBridge || accountBridge.isAllowed()) io.to('control').to('output').emit(event, value);
+    if (!accountBridge || accountBridge.isAllowed()) {
+      io.to('control').emit(event, value);
+      if (hudOutput.snapshot().enabled) io.to('output').emit(event, value);
+    }
   }
+  const hudOutput = createHudOutput(dataDir, value => {
+    io.emit('hud-output', value);
+    if (value.enabled) {
+      if (!accountBridge || accountBridge.isAllowed()) publishOutputSnapshot(io.to('output'));
+      publishEditorFrame();
+    } else { diagnosticSources.clear(); }
+  });
   const listenIn = replayOnly ? null : createListenIn({
     directory: path.join(dataDir, 'listen-in'),
     identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
@@ -400,6 +412,11 @@ export async function startServer({
     res.json({ settings, match: frame, status: status(), gsi: !accountBridge || accountBridge.isAllowed() ? rawGsi : {} }),
   );
   app.get("/api/settings", (_req, res) => res.json(settings));
+  app.get('/api/hud-output', (_req, res) => res.set('Cache-Control', 'no-store').json(hudOutput.snapshot()));
+  app.put('/api/hud-output', (req, res, next) => {
+    if (accountBridge && !accountBridge.isResident()) return res.status(403).json({ error: '请在本机控制台设置 HUD 输出' });
+    try { res.json(hudOutput.configure(req.body)); } catch (error) { next(error); }
+  });
   if (listenIn) {
     app.get('/api/listenin', (_req, res) => res.set('Cache-Control', 'no-store').json(listenIn.state()));
     app.post('/api/listenin', async (req, res, next) => {
@@ -827,6 +844,8 @@ export async function startServer({
   });
   io.on("connection", (socket) => {
     const scope = socket.handshake.auth?.scope;
+    socket.emit('hud-output', hudOutput.snapshot());
+    if (scope === 'hud-state') return;
     socket.join(scope === 'editor' ? 'editor' : scope === 'control' ? 'control' : 'output');
     socket.emit("settings", settings);
     if (scope === 'editor') { publishEditorFrame(socket); return; }
@@ -845,19 +864,24 @@ export async function startServer({
       });
       socket.on('disconnect', () => diagnosticSources.delete(socket.id));
     }
-    if (!accountBridge || accountBridge.isAllowed()) socket.emit("match", frame);
-    if (!accountBridge || accountBridge.isAllowed()) socket.emit("gsi", rawGsi);
+    if (scope === 'control' || hudOutput.snapshot().enabled) publishOutputSnapshot(socket);
     socket.emit("status", status());
-    if (!accountBridge || accountBridge.isAllowed()) socket.emit("events", events);
+  });
+  function publishOutputSnapshot(socket) {
     if (!accountBridge || accountBridge.isAllowed()) {
+      socket.emit('match', frame);
+      socket.emit('gsi', rawGsi);
+      socket.emit('events', events);
+      socket.emit('status', status());
       socket.emit('voice', voiceState);
       socket.emit('listenin', listenIn?.program?.() || null);
       socket.emit('chat-display', chatDisplay?.program?.() || null);
     }
-  });
+  }
   let editorTick = 0;
   // 编辑器用独立的演示帧预览布局，直播和播出授权的变化不会切换其数据源。
   function publishEditorFrame(target = io.to('editor')) {
+    if (!hudOutput.snapshot().enabled) return;
     const simulated = demoFrame(editorTick, 'normal', settings.teams);
     target.emit('match', simulated);
     target.emit('gsi', gsiFromMatch(simulated));
@@ -887,7 +911,8 @@ export async function startServer({
     }
   }, 100);
   const healthTimer = setInterval(() => {
-    io.to('control').to('output').emit("status", status());
+    io.to('control').emit('status', status());
+    if (hudOutput.snapshot().enabled) io.to('output').emit('status', status());
     const alive = events.filter((e) => e.expiresAt > Date.now());
     if (alive.length !== events.length) {
       events = alive;
@@ -959,6 +984,7 @@ export async function startServer({
     chatDisplay,
     dataSource,
     resultPush,
+    hudOutput,
     getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
     applyCompleteConfiguration,

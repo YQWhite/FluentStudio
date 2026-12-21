@@ -17,7 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, patchSettings, useTeams } from "../../state/store";
+import { api, patchSettings, useTeams, useHudOutput } from "../../state/store";
 import type { Settings } from "../../types";
 import { Field, Metric, TeamPreview, Toggle } from "../controls";
 import type { PanelContext } from "../types";
@@ -38,6 +38,7 @@ const layerLabels = {
 export default function Overview({ context }: { context: PanelContext }) {
   const account = useAccount();
   const active = accountAllowed(account);
+  const hudEnabled = useHudOutput();
   const teams = useTeams();
   const [radarStats, setRadarStats] = useState<{
     fps: number;
@@ -118,7 +119,7 @@ export default function Overview({ context }: { context: PanelContext }) {
             </div>
           </div>
           <div className="monitor-screen">
-            {active ? <iframe title="节目预览" src="/preview" /> : <div className="preview-locked"><LockKeyhole size={25} /><strong>{account?.user ? "UI 已停用" : "登录后启用 UI"}</strong><span>{account?.user ? "点击顶部「启用 UI」开启节目画面，停用期间不计时。" : "请先登录账号，节目预览与输出将在手动启用后开启。"}</span>{!account?.user && <button type="button" className="button secondary" onClick={() => openAccountDialog("login")}>登录 / 注册</button>}{account?.error && <small role="alert">{account.error}</small>}</div>}
+            {active ? hudEnabled ? <iframe title="节目预览" src="/preview" /> : <div className="preview-locked"><EyeOff size={25}/><strong>HUD 输出已关闭</strong><span>自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。</span></div> : <div className="preview-locked"><LockKeyhole size={25} /><strong>{account?.user ? "UI 已停用" : "登录后启用 UI"}</strong><span>{account?.user ? "点击顶部「启用 UI」开启节目画面，停用期间不计时。" : "请先登录账号，节目预览与输出将在手动启用后开启。"}</span>{!account?.user && <button type="button" className="button secondary" onClick={() => openAccountDialog("login")}>登录 / 注册</button>}{account?.error && <small role="alert">{account.error}</small>}</div>}
           </div>
           <div className="monitor-footer">
             <span>
@@ -143,6 +144,7 @@ export default function Overview({ context }: { context: PanelContext }) {
             </div>
             <SlidersHorizontal size={17} />
           </div>
+          <div className="hud-output-control"><div><strong>HUD 输出</strong><small>关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。</small></div><Toggle label="HUD 输出" checked={hudEnabled} onChange={enabled => void run(() => api('hud-output', 'PUT', { enabled }))}/></div>
           <div className="source-switch">
             <button
               className={status.mode === "live" ? "selected" : ""}
@@ -225,14 +227,14 @@ export default function Overview({ context }: { context: PanelContext }) {
         <Metric
           icon={<Crosshair size={18} />}
           label="雷达渲染"
-          value={active ? "已启用" : "已停用"}
+          value={active && hudEnabled ? "已启用" : "已停用"}
           detail={
-            radarStats && status.connected
+            active && hudEnabled && radarStats && status.connected
               ? `当前 ${radarStats.fps} FPS`
               : "比赛小地图"
           }
           tag={
-            radarStats && status.connected
+            active && hudEnabled && radarStats && status.connected
               ? `${radarStats.fps} FPS 实测`
               : `${settings.radar.fps} FPS 上限`
           }

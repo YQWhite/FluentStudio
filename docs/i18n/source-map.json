@@ -3300,7 +3300,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 210
+      "line": 212
     },
     {
       "file": "src/studio/ReplayTransport.tsx",
@@ -3874,7 +3874,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 302
+      "line": 304
     },
     {
       "file": "server/lan-game.mjs",
@@ -4058,7 +4058,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 157
+      "line": 159
     }
   ],
   "INSTANT REPLAY": [
@@ -4994,7 +4994,7 @@
     },
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1102
+      "line": 1108
     }
   ],
   "回放操作未完成": [
@@ -5428,7 +5428,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 167
+      "line": 169
     }
   ],
   "回放上屏中": [
@@ -5438,7 +5438,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 167
+      "line": 169
     }
   ],
   "播放已取消": [
@@ -5466,7 +5466,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 164
+      "line": 166
     }
   ],
   "等待副机": [
@@ -5476,7 +5476,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 164
+      "line": 166
     }
   ],
   "录制就绪": [
@@ -5516,7 +5516,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 198
+      "line": 200
     }
   ],
   " · 第 $1 回合": [
@@ -5530,7 +5530,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 207
+      "line": 209
     }
   ],
   " 段": [
@@ -5552,7 +5552,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 210
+      "line": 212
     }
   ],
   "视角已确认": [
@@ -5562,7 +5562,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 211
+      "line": 213
     }
   ],
   "视角未确认": [
@@ -5572,7 +5572,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 211
+      "line": 213
     }
   ],
   "播放 {p0} 的片段": [
@@ -5588,7 +5588,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 212
+      "line": 214
     }
   ],
   "等待副机录制片段。": [
@@ -5828,7 +5828,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
     }
   ],
   "断开此设备": [
@@ -9586,7 +9586,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 304
+      "line": 306
     },
     {
       "file": "shared/canvas-logic.mjs",
@@ -13244,7 +13244,7 @@
   "请求失败": [
     {
       "file": "src/state/store.ts",
-      "line": 156
+      "line": 161
     }
   ],
   "请选择 WAV、MP3、OGG、FLAC 或 M4A 音频。": [
@@ -16690,7 +16690,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 102
+      "line": 104
     }
   ],
   "无法创建图片，请重试": [
@@ -17206,7 +17206,7 @@
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 189
+      "line": 191
     },
     {
       "file": "src/studio/ResultPushSettings.tsx",
@@ -17990,7 +17990,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 310
+      "line": 312
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -18008,7 +18008,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 303
+      "line": 305
     }
   ],
   "回合结束": [
@@ -19814,7 +19814,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 87
+      "line": 88
     }
   ],
   " 张比赛地图 ·": [
@@ -20360,7 +20360,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 242
+      "line": 244
     }
   ],
   "1920 × 1080 · Full HD": [
@@ -20524,197 +20524,225 @@
   "MATCH SESSION": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 85
+      "line": 86
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 264
+      "line": 266
     }
   ],
   "系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 86
+      "line": 87
     }
   ],
   "比赛准备 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 88
+      "line": 89
     }
   ],
   "节目画面": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 104
+      "line": 105
     }
   ],
   "展开预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 111
+      "line": 112
     }
   ],
   "节目预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
+    }
+  ],
+  "HUD 输出已关闭": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 122
+    }
+  ],
+  "自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 122
     }
   ],
   "登录后启用 UI": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
     }
   ],
   "点击顶部「启用 UI」开启节目画面，停用期间不计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
     }
   ],
   "请先登录账号，节目预览与输出将在手动启用后开启。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
     }
   ],
   "登录 / 注册": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 121
+      "line": 122
     }
   ],
   "模拟数据源": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 128
     }
   ],
   "CS2 · GSI 已连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 129
+      "line": 130
     }
   ],
   "等待 CS2 · GSI 输入": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 130
+      "line": 131
     }
   ],
   "透明输出 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 134
+      "line": 135
     }
   ],
   " FPS RADAR": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 134
+      "line": 135
     }
   ],
   "QUICK CONTROLS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 141
+      "line": 142
     }
   ],
   "转播控制": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 142
+      "line": 143
+    }
+  ],
+  "HUD 输出": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 147
+    },
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 147
+    }
+  ],
+  "关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 147
     }
   ],
   "实时数据": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 152
+      "line": 154
     }
   ],
   "模拟对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 159
+      "line": 161
     }
   ],
   "画面图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 163
+      "line": 165
     }
   ],
   "复制 OBS 捕获地址": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 191
+      "line": 193
     }
   ],
   "MAP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 199
+      "line": 201
     }
   ],
   "换图与地图 BP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 199
+      "line": 201
     }
   ],
   "配置禁选顺序、操作队伍与系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 199
+      "line": 201
     }
   ],
   "{p0} 系列赛胜场": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 201
+      "line": 203
     }
   ],
   "交换开局 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 202
+      "line": 204
     }
   ],
   "交换当前 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 202
+      "line": 204
     }
   ],
   "数据连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 210
+      "line": 212
     }
   ],
   "内置场景 · 10 Hz": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 220
+      "line": 222
     }
   ],
   "雷达渲染": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 227
+      "line": 229
     }
   ],
   "当前 {p0} FPS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 231
+      "line": 233
     }
   ],
   "比赛小地图": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 232
+      "line": 234
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -20724,85 +20752,85 @@
   "{p0} × {p1} · 16:9": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 250
+      "line": 252
     }
   ],
   "活动捕获客户端": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 255
+      "line": 257
     }
   ],
   "包含控制台、预览及 OBS 图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 257
+      "line": 259
     }
   ],
   "编辑赛事": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 266
+      "line": 268
     }
   ],
   "SCENE TEST": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 293
+      "line": 295
     }
   ],
   "开播前，先演练。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 296
+      "line": 298
     }
   ],
   "无需启动游戏，检查下包、暂停和烟火密集场景。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 297
+      "line": 299
     }
   ],
   "正常对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 300
+      "line": 302
     }
   ],
   "下包与烟雾状态": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 301
+      "line": 303
     }
   ],
   "40 组烟火": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 305
+      "line": 307
     }
   ],
   "30 秒动效演练": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 306
+      "line": 308
     }
   ],
   "加时赛": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 307
+      "line": 309
     }
   ],
   "回合胜利": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 308
+      "line": 310
     }
   ],
   "拆弹动效": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 309
+      "line": 311
     }
   ],
   "BUILT FOR BROADCAST": [
@@ -21013,468 +21041,480 @@
       "line": 98
     }
   ],
-  "当前主机配对码": [
+  "服务器已确认两端兼容，可独立更新。": [
+    {
+      "file": "src/studio/panels/ReplayControl.tsx",
+      "line": 100
+    }
+  ],
+  "主端与 Replay 协议不兼容，请更新不兼容的客户端": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
       "line": 101
     }
   ],
+  "当前主机配对码": [
+    {
+      "file": "src/studio/panels/ReplayControl.tsx",
+      "line": 103
+    }
+  ],
   "配对码": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 102
+      "line": 104
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 121
+      "line": 123
     }
   ],
   "局域网 · 默认": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 107
+      "line": 109
     }
   ],
   "远程直连": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 109
+      "line": 111
     }
   ],
   "刷新配对码": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 111
+      "line": 113
     }
   ],
   "选择主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "请选择主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 118
+      "line": 120
     }
   ],
   "暂无可配对的主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 118
+      "line": 120
     }
   ],
   "远程": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 119
+      "line": 121
     }
   ],
   "局域网": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 119
+      "line": 121
     }
   ],
   "输入主机显示的 6 位数字": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 122
+      "line": 124
     }
   ],
   "连接主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 124
+      "line": 126
     }
   ],
   "刷新设备": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "断开连接": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 128
+      "line": 130
     }
   ],
   "远程模式优先尝试公网 IPv4，无法直连时使用 EasyTier 打洞。两端启动远程连接时会请求 Windows 管理员授权。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 129
+      "line": 131
     }
   ],
   "副机登录同一账号，在设备列表中选择这台主机并输入配对码。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 130
+      "line": 132
     }
   ],
   "请在 NDI Access Manager 的「External Sources」中添加副机虚拟地址，然后重启主机 OBS。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 132
+      "line": 134
     }
   ],
   "副机已添加到 NDI 外部源。如果主机 OBS 已打开，请重启 OBS 使配置生效。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 133
+      "line": 135
     }
   ],
   "启动远程网络后，主机才能添加 NDI 外部源。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 134
+      "line": 136
     }
   ],
   "副机虚拟地址": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 135
+      "line": 137
     }
   ],
   "FLUENT STUDIO / INSTANT REPLAY": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 157
+      "line": 159
     }
   ],
   "主机报击杀，副机提前转到击杀者视角。保存的片段由导播选择上屏。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 157
+      "line": 159
     }
   ],
   "下载副机应用": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 161
+      "line": 163
     }
   ],
   "副机录制就绪": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 165
+      "line": 167
     }
   ],
   "副机尚未启用录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 165
+      "line": 167
     }
   ],
   "主机 OBS 就绪": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 166
+      "line": 168
     }
   ],
   "主机 OBS 尚未配置": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 166
+      "line": 168
     }
   ],
   "使用同一账号配对": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 171
+      "line": 173
     }
   ],
   "主机和副机各占一个设备位置。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 171
+      "line": 173
     }
   ],
   " GOTV 时间差": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 179
+      "line": 181
     }
   ],
   "1 流按 0 秒计算。输入比赛服为 2 流设置的延迟，设置会自动发给当前配对的副机。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 180
+      "line": 182
     }
   ],
   "2 流 GOTV 延迟（秒）": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 181
+      "line": 183
     }
   ],
   "击杀前（秒）": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 182
+      "line": 184
     }
   ],
   "击杀后（秒）": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 183
+      "line": 185
     }
   ],
   "延迟短于击杀前时长，临时切镜时可能录不到完整前摇。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 184
+      "line": 186
     }
   ],
   "时间窗口用于提前切镜和截取播放区间；副机 GSI 有足够数据时会确认实际击杀。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 184
+      "line": 186
     }
   ],
   "NDI 源名称（可选）": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 185
+      "line": 187
     }
   ],
   "配对后自动填写": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 185
+      "line": 187
     }
   ],
   "自动清理 · 保留最近回合数": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 186
+      "line": 188
     }
   ],
   " 配对与演播": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 192
+      "line": 194
     }
   ],
   "两台设备登录同一个账号。配对后副机从 2 流观战，主机继续直播。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 193
+      "line": 195
     }
   ],
   "停止配对与抓取": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 195
+      "line": 197
     }
   ],
   "开始等待副机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 195
+      "line": 197
     }
   ],
   "正在配置 OBS 场景…": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 196
+      "line": 198
     }
   ],
   "正在等待 OBS 就绪…": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 196
+      "line": 198
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 240
+      "line": 242
     }
   ],
   "配置主机 OBS": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 196
+      "line": 198
     }
   ],
   "首次配置前安装 NDI 组件。自动启用 OBS WebSocket 需要先关闭 OBS。配置完成后，主机可继续原有观战视角。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 200
+      "line": 202
     }
   ],
   " 副机片段": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 204
+      "line": 206
     }
   ],
   "播放已录制的最后一回合": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 206
+      "line": 208
     }
   ],
   "{p0} · {p1} 段": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 207
+      "line": 209
     }
   ],
   "等待副机完成一回合的录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 207
+      "line": 209
     }
   ],
   "完成配对和副机 OBS 设置后，收到比赛击杀才会生成片段。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 213
+      "line": 215
     }
   ],
   "已连接主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 225
+      "line": 227
     }
   ],
   "等待主机配对": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 225
+      "line": 227
     }
   ],
   "主机配置已同步": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 226
+      "line": 228
     }
   ],
   "等待比赛配置": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 226
+      "line": 228
     }
   ],
   "GSI 已收到游戏数据": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 227
+      "line": 229
     }
   ],
   "GSI 等待游戏数据": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 227
+      "line": 229
     }
   ],
   "OBS 正在缓冲": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 228
+      "line": 230
     }
   ],
   "OBS 需要重启": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 228
+      "line": 230
     }
   ],
   "OBS 未开始录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 228
+      "line": 230
     }
   ],
   "登录后选择主机": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 233
+      "line": 235
     }
   ],
   "请使用与直播主机相同的账号。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 233
+      "line": 235
     }
   ],
   " 配对状态": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 234
+      "line": 236
     }
   ],
   "在主机打开「副机击杀回放」，将显示的配对码填到上方。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 235
+      "line": 237
     }
   ],
   "重新获取启动授权": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 236
+      "line": 238
     }
   ],
   " HUD 与选手素材只读，跟随同账号主机。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 237
+      "line": 239
     }
   ],
   " 副机环境": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 239
+      "line": 241
     }
   ],
   "首次配置前安装 NDI 组件。自动启用 OBS WebSocket 需要先关闭 OBS。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 239
+      "line": 241
     }
   ],
   "正在配置 OBS 录制…": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 240
+      "line": 242
     }
   ],
   "重新连接并开始录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 240
+      "line": 242
     }
   ],
   "配置 OBS 并开始录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 240
+      "line": 242
     }
   ],
   "停止录制": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 241
+      "line": 243
     }
   ],
   "已启用回放缓冲。请关闭副机的 OBS，再点击「重新连接并开始录制」。Fluent 会启动 OBS 并验证回放缓冲。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 244
+      "line": 246
     }
   ],
   "NDI：": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 245
+      "line": 247
     }
   ],
   "自动切视角需要副机的 CS2 观战窗口在前台。": [
     {
       "file": "src/studio/panels/ReplayControl.tsx",
-      "line": 246
+      "line": 248
     }
   ],
   "赞助商横幅": [
@@ -27118,7 +27158,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 491
+      "line": 508
     }
   ],
   "决胜图": [
@@ -29276,7 +29316,7 @@
     },
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1147
+      "line": 1153
     }
   ],
   "回放请求编号无效": [
@@ -29750,141 +29790,141 @@
   "副机连接已断开": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 323
+      "line": 324
     }
   ],
   "远程配对已取消": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 383
+      "line": 384
     }
   ],
   "请结束当前录制和回放，再切换网络": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 504
+      "line": 510
     }
   ],
   "请选择有效的网络模式": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 505
+      "line": 511
     }
   ],
   "请在主机选择回放网络": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 507
+      "line": 513
     }
   ],
   "无法切换视角：请让副机 CS2 观战窗口保持前台": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 680
+      "line": 686
     }
   ],
   "副机未返回有效的回放文件": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 704
+      "line": 710
     },
     {
       "file": "electron/replay-controller.cjs",
-      "line": 758
+      "line": 764
     }
   ],
   "片段不可用，或副机正在播放": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 875
+      "line": 881
     }
   ],
   "副机准备回放超时": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 932
+      "line": 938
     }
   ],
   "副机操作超时": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 952
+      "line": 958
     }
   ],
   "副机未返回有效的回放时长": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 981
+      "line": 987
     }
   ],
   "请先结束当前录制或回放": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1024
+      "line": 1030
     },
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1128
+      "line": 1134
     }
   ],
   "请在主机导入回放配置": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1086
+      "line": 1092
     }
   ],
   "请结束当前录制或回放操作，再导入回放配置": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1087
+      "line": 1093
     }
   ],
   "请登录并完成本次启动授权": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1093
+      "line": 1099
     }
   ],
   "当前没有可调速的回放": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1097
+      "line": 1103
     }
   ],
   "请在网络配置中重新启动远程连接": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1108
+      "line": 1114
     }
   ],
   "请先结束录制及当前连接": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1116
+      "line": 1122
     }
   ],
   "请选择设备并输入主机配对码": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1122
+      "line": 1128
     }
   ],
   "请在网络配置中使用远程配对码": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1123
+      "line": 1129
     }
   ],
   "请先在主机结束回放": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1135
+      "line": 1141
     }
   ],
   "此设备不支持该回放操作": [
     {
       "file": "electron/replay-controller.cjs",
-      "line": 1155
+      "line": 1161
     }
   ],
   "无法校验配对身份，请确认两台设备登录同一个账号": [
@@ -30838,7 +30878,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 183
+      "line": 185
     }
   ],
   "账号状态已改变，请重新打开画布": [
@@ -31433,50 +31473,56 @@
       "line": 11
     }
   ],
+  "HUD 输出开关无效": [
+    {
+      "file": "server/hud-output.mjs",
+      "line": 14
+    }
+  ],
   "配置暂不可读取，已保留原文件并禁止覆盖：{p0}": [
     {
       "file": "server/index.mjs",
-      "line": 106
+      "line": 107
     }
   ],
   "需要开启 UI 使用授权": [
     {
       "file": "server/index.mjs",
-      "line": 185
+      "line": 187
     }
   ],
   "无效的本机服务地址": [
     {
       "file": "server/index.mjs",
-      "line": 244
+      "line": 256
     }
   ],
   "仅允许本地控制台操作": [
     {
       "file": "server/index.mjs",
-      "line": 246
+      "line": 258
     }
   ],
   "副机只读，比赛配置由主机同步。": [
     {
       "file": "server/index.mjs",
-      "line": 249
+      "line": 261
     }
   ],
   "导播地图设置无效": [
     {
       "file": "server/index.mjs",
-      "line": 275
+      "line": 287
     },
     {
       "file": "server/index.mjs",
-      "line": 425
+      "line": 442
     }
   ],
   "AI 导播仅对旗舰版开放": [
     {
       "file": "server/index.mjs",
-      "line": 288
+      "line": 300
     },
     {
       "file": "server/observer/director.mjs",
@@ -31486,199 +31532,205 @@
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 293
+      "line": 305
     }
   ],
   "不能导入较新版本的配置；请使用匹配版本，原配置未被修改。": [
     {
       "file": "server/index.mjs",
-      "line": 294
+      "line": 306
     }
   ],
   "无法读取完整配置扩展": [
     {
       "file": "server/index.mjs",
-      "line": 312
+      "line": 324
     }
   ],
   "当前配置为只读": [
     {
       "file": "server/index.mjs",
-      "line": 330
+      "line": 342
     },
     {
       "file": "server/index.mjs",
-      "line": 1021
+      "line": 1047
     }
   ],
   "当前配置为只读，已阻止覆盖原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 338
+      "line": 350
+    }
+  ],
+  "请在本机控制台设置 HUD 输出": [
+    {
+      "file": "server/index.mjs",
+      "line": 417
     }
   ],
   "请先登录并完成授权": [
     {
       "file": "server/index.mjs",
-      "line": 423
+      "line": 440
     }
   ],
   "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64": [
     {
       "file": "server/index.mjs",
-      "line": 474
+      "line": 491
     }
   ],
   "布局不存在": [
     {
       "file": "server/index.mjs",
-      "line": 544
+      "line": 561
     },
     {
       "file": "server/index.mjs",
-      "line": 554
+      "line": 571
     },
-    {
-      "file": "server/index.mjs",
-      "line": 578
-    }
-  ],
-  "当前配置为只读，无法修改布局": [
-    {
-      "file": "server/index.mjs",
-      "line": 546
-    }
-  ],
-  "请先启用另一套布局，再删除当前启用的布局": [
-    {
-      "file": "server/index.mjs",
-      "line": 577
-    }
-  ],
-  "非法素材路径": [
-    {
-      "file": "server/index.mjs",
-      "line": 586
-    }
-  ],
-  "最多保存 30 套布局": [
     {
       "file": "server/index.mjs",
       "line": 595
     }
   ],
+  "当前配置为只读，无法修改布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 563
+    }
+  ],
+  "请先启用另一套布局，再删除当前启用的布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 594
+    }
+  ],
+  "非法素材路径": [
+    {
+      "file": "server/index.mjs",
+      "line": 603
+    }
+  ],
+  "最多保存 30 套布局": [
+    {
+      "file": "server/index.mjs",
+      "line": 612
+    }
+  ],
   "导入后将超过 30 套布局，请先删除部分布局": [
     {
       "file": "server/index.mjs",
-      "line": 598
+      "line": 615
     }
   ],
   "当前配置为只读，无法导出完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 611
+      "line": 628
     }
   ],
   "请上传完整配置包文件": [
     {
       "file": "server/index.mjs",
-      "line": 621
+      "line": 638
     }
   ],
   "配置包来自较新版本，请先更新软件；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 630
+      "line": 647
     }
   ],
   "此配置包需要更新版本才能读取；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 632
+      "line": 649
     }
   ],
   "仅支持 PNG、JPEG、WebP 图片": [
     {
       "file": "server/index.mjs",
-      "line": 649
+      "line": 666
     }
   ],
   "图片应小于 1 MB": [
     {
       "file": "server/index.mjs",
-      "line": 652
+      "line": 669
     }
   ],
   "图片文件内容与格式不一致": [
     {
       "file": "server/index.mjs",
-      "line": 662
+      "line": 679
     }
   ],
   "音频文件不得超过 32 MiB": [
     {
       "file": "server/index.mjs",
-      "line": 685
+      "line": 702
     }
   ],
   "无法读取音频上传": [
     {
       "file": "server/index.mjs",
-      "line": 685
+      "line": 702
     }
   ],
   "无效的数据源": [
     {
       "file": "server/index.mjs",
-      "line": 714
+      "line": 731
     }
   ],
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 767
+      "line": 784
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 782
+      "line": 799
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 784
+      "line": 801
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 920
+      "line": 945
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 946
+      "line": 971
     }
   ],
   "配置来自较新版本，请先更新客户端。": [
     {
       "file": "server/index.mjs",
-      "line": 991
+      "line": 1017
     }
   ],
   "当前配置为只读，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 1009
+      "line": 1035
     }
   ],
   "此配置需要更新版本才能读取": [
     {
       "file": "server/index.mjs",
-      "line": 1024
+      "line": 1050
     }
   ],
   "随身控制台已开启": [

@@ -97,6 +97,8 @@ function ReplayNetwork({ replay, main, allowed }: { replay: ReturnType<typeof us
       {(main || !allowed || state?.paired) && <button type="button" className="button secondary" onClick={() => setOpen(value => !value)}
         aria-expanded={expanded} aria-controls="replay-network-settings"><Settings2 size={16}/>网络配置</button>}
     </div>
+    {network?.compatibility?.compatible === true && <p className="replay-network-note">服务器已确认两端兼容，可独立更新。</p>}
+    {network?.compatibility?.compatible === false && <p className="replay-error" role="alert">主端与 Replay 协议不兼容，请更新不兼容的客户端</p>}
     {main && network?.code && !state?.paired && <div className="replay-network-details">
       <label>当前主机配对码<input value={network.code} readOnly onFocus={event => event.currentTarget.select()} /></label>
       <button type="button" className="button secondary" onClick={() => void copy(network.code!, '配对码')}><Copy size={15}/>复制</button>

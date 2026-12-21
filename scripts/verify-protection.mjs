@@ -43,7 +43,7 @@ export async function verifyProtection() {
   assert.ok(!encryptedUi.includes(Buffer.from("<!DOCTYPE html>")), "Resident UI contains raw HTML");
   const config = JSON.parse(extract("client/config.json").toString("utf8"));
   const packagedInfo = JSON.parse(extract("package.json").toString("utf8"));
-  assert.equal(config.uiVersion, packagedInfo.version, "Client metadata and pinned cloud UI version must match");
+  assert.equal(config.uiVersion, args.includes('--replay') ? packagedInfo.version + '-replay' : packagedInfo.version, "Client metadata and pinned cloud UI version must match its channel");
   assert.equal(new URL(config.apiUrl).protocol, "https:", "Production API must use HTTPS");
   assert.equal(crypto.createPublicKey(config.publicKey).asymmetricKeyType, "ed25519", "Client must pin an Ed25519 public key");
   assert.ok(!JSON.stringify(config).includes("PRIVATE KEY"), "Private key leaked in client config");

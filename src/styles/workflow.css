@@ -35,3 +35,4 @@
 .map-session-controls .field { flex: 1; min-width: 120px; margin-bottom: 0; }
 @media(max-width: 1250px) { .broadcast-desk { grid-template-columns: 1fr 1fr; } .broadcast-desk > .card:last-child { grid-column: 1 / -1; } .broadcast-desk > .card:last-child .form-grid { grid-template-columns: 1fr 1fr; gap: 16px; } }
 @media(max-width: 850px) { .broadcast-desk { grid-template-columns: 1fr; } .broadcast-desk > .card:last-child { grid-column: auto; } .preparation-jumps button { padding: 10px; } .preparation-body { padding: 0 8px 8px; } }
+.hud-output-control{display:flex;align-items:center;gap:18px;padding:14px 0;margin-bottom:12px;border-bottom:1px solid var(--border,#30352f)}.hud-output-control>div{flex:1;min-width:0}.hud-output-control strong{display:block;font-size:13px}.hud-output-control small{display:block;margin-top:7px;font-size:11px;line-height:1.6;color:var(--muted,#99a193)}

@@ -4980,6 +4980,14 @@
     "完赛服务器返回 HTTP {p0}": "The results server returned HTTP {p0}",
     "完赛服务器回执过大": "The results server receipt is too large",
     "完赛服务器需要返回 JSON 回执": "The results server must return a JSON receipt",
-    "完赛服务器回执中的比赛 ID 或报告 ID 不匹配": "The match ID or report ID in the server receipt does not match"
+    "完赛服务器回执中的比赛 ID 或报告 ID 不匹配": "The match ID or report ID in the server receipt does not match",
+    "HUD 输出已关闭": "HUD output is off",
+    "自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。": "Auto director still follows its own switches. Turn HUD output on to restore the picture.",
+    "HUD 输出": "HUD output",
+    "关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。": "Turning this off stops all HUD, preview and recorder display rendering. Auto director follows its own switches. Account activation and usage metering remain unchanged.",
+    "服务器已确认两端兼容，可独立更新。": "The server confirmed both clients are compatible and can update independently.",
+    "主端与 Replay 协议不兼容，请更新不兼容的客户端": "Studio and Replay protocols are incompatible. Update the incompatible client.",
+    "HUD 输出开关无效": "Invalid HUD output switch",
+    "请在本机控制台设置 HUD 输出": "Change HUD output from the local console"
   }
 }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { connect, disconnect } from "./state/store";
+import { connect, disconnect, useHudOutput } from "./state/store";
 import { accountAllowed, accountCanvasAllowed, accountFlagship, refreshAccount, useAccount } from "./state/account";
 import { MediaController } from "./hud/MediaController";
 import "./styles/base.css";
@@ -34,11 +34,14 @@ function useRefreshingAccount() {
 }
 function ObserverHudGate() {
   const account = useRefreshingAccount();
-  if (!accountFlagship(account)) return null;
+  const enabled = useHudOutput(), allowed = accountFlagship(account);
+  useEffect(() => { if (allowed) connect({ stateOnly: true }); return disconnect; }, [allowed]);
+  if (!allowed || !enabled) return null;
   return <Suspense fallback={null}><ProgramOutput /></Suspense>;
 }
 function OnlineGate() {
   const account = useRefreshingAccount();
+  const hudEnabled = useHudOutput();
   const allowed = accountAllowed(account);
   const editorAllowed = accountCanvasAllowed(account);
   const renderAllowed = editor ? editorAllowed : allowed;
@@ -48,9 +51,9 @@ function OnlineGate() {
     return disconnect;
   }, [renderAllowed]);
   // The control studio stays mounted. Authorization gates every output renderer.
-  if ((overlay || preview) && !renderAllowed) return null;
+  if ((overlay || preview) && (!renderAllowed || !hudEnabled)) return null;
   return <>
-    {desktopMonitor && allowed && !replayStation && <MediaController systemMonitor />}
+    {desktopMonitor && allowed && hudEnabled && !replayStation && <MediaController systemMonitor />}
     <Suspense fallback={null}>{overlay || preview ? <Overlay preview={preview} /> : <Studio replay={replayStation} />}</Suspense>
   </>;
 }

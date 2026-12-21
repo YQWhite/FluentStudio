@@ -60,7 +60,8 @@ test('replay directory verifies account and code before releasing a LAN or rever
   assert.deepEqual((await replay.send(egress, [['192.168.99.4']])).data.devices, []);
   const sub = [['192.168.11.3']];
   const found = (await replay.send(egress, sub)).data;
-  assert.deepEqual(found, { devices: [{ id: main.device, name: 'main', mode: 'lan' }] });
+  assert.deepEqual(found.devices, [{ id: main.device, name: 'main', mode: 'lan' }]);
+  assert.equal(found.compatibility.compatible, true);
   const wrong = String((Number(announce.data.code) + 1) % 1000000).padStart(6, '0');
   assert.equal((await replay.send(egress, sub, { action: 'join', device: main.device, code: wrong })).response.status, 403);
   const joined = (await replay.send(egress, sub, { action: 'join', device: main.device, code: announce.data.code })).data.plan;
@@ -70,7 +71,7 @@ test('replay directory verifies account and code before releasing a LAN or rever
   assert.equal(paired.peerDevice, replay.device);
   assert.deepEqual(paired.addresses, ['192.168.11.3']);
   await main.send(egress, [], { action: 'leave' });
-  assert.deepEqual((await replay.send(egress, sub)).data, { devices: [] });
+  assert.deepEqual((await replay.send(egress, sub)).data.devices, []);
   const remote = (await main.send(egress, [['192.168.11.2']], { mode: 'p2p' })).data;
   const publicSub = '1.0.0.1';
   const publicJoin = (await replay.send(publicSub, [[publicSub, '255.255.255.255']],

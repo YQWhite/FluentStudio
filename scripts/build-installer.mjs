@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { clientVersion } from './client-version.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 function option(name) { const index = args.indexOf(name); if (index < 0) return null; if (!args[index+1] || args[index+1].startsWith('--')) throw new Error(`Missing ${name}`); return args[index+1]; }
-const version = option('--version') || JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
+const version = option('--version') || clientVersion(root, option('--channel') || 'lts');
 if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) throw new Error('Installer version must be major.minor.patch.');
 const channel = option('--channel') ?? 'lts';
 if (channel !== 'lts' && channel !== 'replay') throw new Error('Installer channel must be lts or replay.');

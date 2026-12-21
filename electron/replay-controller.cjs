@@ -138,6 +138,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     network: { mode: rendezvous ? mode : room ? 'p2p' : 'lan', peerIp: room?.peer,
       code: role === 'main' ? (rendezvous ? directory?.code : room?.code) : undefined,
       devices: directory?.devices, path: route, peerName: activePlan?.peerName,
+      compatibility: directory?.compatibility,
       message: networkMessage, ndi: ndiLease?.status },
   });
   const changed = () => notify?.();
@@ -463,6 +464,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       if (directory !== session) return;
     }
     const pending = rendezvous({ action, instance: session.id, mode, name: hostname,
+      ...(clientVersion && { client: { version: clientVersion, protocol: 1, settingsSchema: 2 } }),
       interfaces: reportedInterfaces(), ...(action === 'join' && { device: data?.device, code: data?.code }) }, session.abort.signal);
     session.pending = pending;
     try {
@@ -470,6 +472,10 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       if (directory !== session) return;
       session.code = result.code;
       session.devices = result.devices;
+      session.compatibility = result.compatibility;
+      if (result.compatibility?.compatible === false) {
+        closeLink(); networkMessage = '主端与 Replay 协议不兼容，请更新不兼容的客户端'; return;
+      }
       acceptPlan(result.plan, session);
     } catch (issue) {
       if (directory !== session) return;
