@@ -1,0 +1,975 @@
+{
+  "format": "fluent-match-live",
+  "version": 1,
+  "matchId": "demo-match-001",
+  "sessionId": "2b43ef50-e25e-4795-abd6-030e15c213c2",
+  "sequence": 1,
+  "messageId": "82315ae0-9624-44bb-b883-b8d7fe611f90",
+  "capturedAt": "2026-12-21T12:00:00.000Z",
+  "competition": {
+    "event": "Example Cup",
+    "stage": "BO3"
+  },
+  "map": {
+    "name": "de_mirage",
+    "round": 13,
+    "roundIndex": 12,
+    "phase": "live",
+    "roundPhase": "live",
+    "state": "live"
+  },
+  "teams": [
+    {
+      "slot": "A",
+      "id": "A",
+      "name": "Alpha",
+      "short": "ALP",
+      "side": "CT",
+      "score": 7,
+      "players": [
+        "76561198000000001",
+        "76561198000000002",
+        "76561198000000003",
+        "76561198000000004",
+        "76561198000000005"
+      ]
+    },
+    {
+      "slot": "B",
+      "id": "B",
+      "name": "Beta",
+      "short": "BET",
+      "side": "T",
+      "score": 5,
+      "players": [
+        "76561198000000006",
+        "76561198000000007",
+        "76561198000000008",
+        "76561198000000009",
+        "76561198000000010"
+      ]
+    }
+  ],
+  "type": "gsi",
+  "intervalSeconds": 3,
+  "gsi": {
+    "provider": {
+      "name": "Counter-Strike 2",
+      "steamid": "",
+      "timestamp": 1797840650
+    },
+    "map": {
+      "name": "de_mirage",
+      "mode": "competitive",
+      "phase": "live",
+      "round": 12,
+      "team_ct": {
+        "score": 7
+      },
+      "team_t": {
+        "score": 5
+      }
+    },
+    "round": {
+      "phase": "live",
+      "win_team": null
+    },
+    "player": {
+      "steamid": "76561198000000001",
+      "name": "Alpha 1",
+      "team": "CT",
+      "observer_slot": 0,
+      "state": {
+        "health": 100,
+        "armor": 100,
+        "helmet": true,
+        "money": 3250,
+        "flashed": 0,
+        "smoked": 0,
+        "burning": 0,
+        "equip_value": 4950,
+        "round_kills": 0,
+        "defusekit": true
+      },
+      "match_stats": {
+        "kills": 18,
+        "deaths": 10,
+        "assists": 3,
+        "mvps": 0,
+        "score": 0
+      },
+      "position": "-1942.5997715806022, 223.55507982702693, -100",
+      "forward": "0.4436660217022285, 0.8961922010299563, 0",
+      "weapons": {
+        "weapon_0": {
+          "name": "m4a1_silencer",
+          "type": "Rifle",
+          "state": "active",
+          "ammo_clip": 24,
+          "ammo_reserve": 90
+        },
+        "weapon_1": {
+          "name": "smokegrenade",
+          "type": "Grenade",
+          "state": "holstered",
+          "ammo_clip": 0,
+          "ammo_reserve": 0
+        },
+        "weapon_2": {
+          "name": "flashbang",
+          "type": "Grenade",
+          "state": "holstered",
+          "ammo_clip": 0,
+          "ammo_reserve": 0
+        },
+        "weapon_3": {
+          "name": "usp_silencer",
+          "type": "Pistol",
+          "state": "holstered",
+          "ammo_clip": 12,
+          "ammo_reserve": 48
+        },
+        "weapon_4": {
+          "name": "hegrenade",
+          "type": "Grenade",
+          "state": "holstered",
+          "ammo_clip": 0,
+          "ammo_reserve": 0
+        },
+        "weapon_5": {
+          "name": "incgrenade",
+          "type": "Grenade",
+          "state": "holstered",
+          "ammo_clip": 0,
+          "ammo_reserve": 0
+        }
+      }
+    },
+    "allplayers": {
+      "76561198000000001": {
+        "steamid": "76561198000000001",
+        "name": "Alpha 1",
+        "team": "CT",
+        "observer_slot": 0,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 3250,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 4950,
+          "round_kills": 0,
+          "defusekit": true
+        },
+        "match_stats": {
+          "kills": 18,
+          "deaths": 10,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-1942.5997715806022, 223.55507982702693, -100",
+        "forward": "0.4436660217022285, 0.8961922010299563, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "m4a1_silencer",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "usp_silencer",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 12,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "incgrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000002": {
+        "steamid": "76561198000000002",
+        "name": "Alpha 2",
+        "team": "CT",
+        "observer_slot": 1,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 1450,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 5750,
+          "round_kills": 3,
+          "defusekit": true
+        },
+        "match_stats": {
+          "kills": 24,
+          "deaths": 11,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-1279.4455655778847, -480.7940222713987, -100",
+        "forward": "-0.5144059594167756, 0.8575467969251046, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "awp",
+            "type": "SniperRifle",
+            "state": "active",
+            "ammo_clip": 5,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "usp_silencer",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 12,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "incgrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000003": {
+        "steamid": "76561198000000003",
+        "name": "Alpha 3",
+        "team": "CT",
+        "observer_slot": 2,
+        "state": {
+          "health": 46,
+          "armor": 100,
+          "helmet": true,
+          "money": 650,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 4200,
+          "round_kills": 0,
+          "defusekit": true
+        },
+        "match_stats": {
+          "kills": 15,
+          "deaths": 12,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-370.00475889271, -1591.440372509365, -100",
+        "forward": "-0.9995354737526215, 0.030476822506986412, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "m4a1_silencer",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "usp_silencer",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 12,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "incgrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000004": {
+        "steamid": "76561198000000004",
+        "name": "Alpha 4",
+        "team": "CT",
+        "observer_slot": 3,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 3100,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 3900,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 11,
+          "deaths": 13,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-279.20978610712564, -2257.2720956331486, -100",
+        "forward": "-0.5656966831143145, -0.8246134019729868, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "m4a1_silencer",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "usp_silencer",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 12,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "incgrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000005": {
+        "steamid": "76561198000000005",
+        "name": "Alpha 5",
+        "team": "CT",
+        "observer_slot": 4,
+        "state": {
+          "health": 0,
+          "armor": 100,
+          "helmet": true,
+          "money": 200,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 1850,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 9,
+          "deaths": 14,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-580.6325904231076, -17.237008698484715, -100",
+        "forward": "0.38824102913537656, -0.9215578675785389, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "awp",
+            "type": "SniperRifle",
+            "state": "active",
+            "ammo_clip": 5,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "usp_silencer",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 12,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "incgrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000006": {
+        "steamid": "76561198000000006",
+        "name": "Beta 1",
+        "team": "T",
+        "observer_slot": 5,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 4200,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 4500,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 21,
+          "deaths": 15,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "625.4066119826412, 8.205746221206937, -100",
+        "forward": "0.9852317296632417, -0.1712262797142337, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "ak47",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "glock",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 20,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "molotov",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000007": {
+        "steamid": "76561198000000007",
+        "name": "Beta 2",
+        "team": "T",
+        "observer_slot": 6,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 800,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 5300,
+          "round_kills": 1,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 16,
+          "deaths": 16,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "1158.0900696092558, -970.6205824119625, -100",
+        "forward": "0.6764049215676338, 0.7365299600688917, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "ak47",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "glock",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 20,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "molotov",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_6": {
+            "name": "c4",
+            "type": "C4",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000008": {
+        "steamid": "76561198000000008",
+        "name": "Beta 3",
+        "team": "T",
+        "observer_slot": 7,
+        "state": {
+          "health": 78,
+          "armor": 100,
+          "helmet": true,
+          "money": 1700,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 2750,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 12,
+          "deaths": 17,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "996.1409647112614, -1765.2991032339257, -100",
+        "forward": "-0.2543054520161403, 0.9671239512466159, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "awp",
+            "type": "SniperRifle",
+            "state": "active",
+            "ammo_clip": 5,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "glock",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 20,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "molotov",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000009": {
+        "steamid": "76561198000000009",
+        "name": "Beta 4",
+        "team": "T",
+        "observer_slot": 8,
+        "state": {
+          "health": 0,
+          "armor": 100,
+          "helmet": true,
+          "money": 950,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 1100,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 17,
+          "deaths": 18,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-63.09211464392638, -705.0290259226381, -100",
+        "forward": "-0.951208565805954, 0.308548641768814, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "ak47",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "glock",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 20,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "molotov",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      },
+      "76561198000000010": {
+        "steamid": "76561198000000010",
+        "name": "Beta 5",
+        "team": "T",
+        "observer_slot": 9,
+        "state": {
+          "health": 100,
+          "armor": 100,
+          "helmet": true,
+          "money": 2300,
+          "flashed": 0,
+          "smoked": 0,
+          "burning": 0,
+          "equip_value": 2100,
+          "round_kills": 0,
+          "defusekit": false
+        },
+        "match_stats": {
+          "kills": 8,
+          "deaths": 19,
+          "assists": 3,
+          "mvps": 0,
+          "score": 0
+        },
+        "position": "-911.4810812931464, -1113.4417127251181, -100",
+        "forward": "-0.773574910916826, -0.6337048660062702, 0",
+        "weapons": {
+          "weapon_0": {
+            "name": "ak47",
+            "type": "Rifle",
+            "state": "active",
+            "ammo_clip": 24,
+            "ammo_reserve": 90
+          },
+          "weapon_1": {
+            "name": "smokegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_2": {
+            "name": "flashbang",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_3": {
+            "name": "glock",
+            "type": "Pistol",
+            "state": "holstered",
+            "ammo_clip": 20,
+            "ammo_reserve": 48
+          },
+          "weapon_4": {
+            "name": "hegrenade",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          },
+          "weapon_5": {
+            "name": "molotov",
+            "type": "Grenade",
+            "state": "holstered",
+            "ammo_clip": 0,
+            "ammo_reserve": 0
+          }
+        }
+      }
+    },
+    "phase_countdowns": {
+      "phase": "live",
+      "phase_ends_in": "94"
+    },
+    "allgrenades": {
+      "fx-0-1": {
+        "id": "fx-0-1",
+        "owner": "demo-0",
+        "type": "inferno",
+        "position": [
+          -1440.8320000000003,
+          -120.09280000000035,
+          -100
+        ],
+        "velocity": null,
+        "detonated": false,
+        "lifetime": 4.5,
+        "effecttime": 0,
+        "lifetimeKnown": true,
+        "effecttimeKnown": true,
+        "flames": [
+          [
+            -1440.8320000000003,
+            -120.09280000000035,
+            -100
+          ],
+          [
+            -1363.7248000000002,
+            -156.07616000000007,
+            -100
+          ],
+          [
+            -1502.5177600000004,
+            -181.7785600000002,
+            -100
+          ]
+        ]
+      },
+      "fx-1-0": {
+        "id": "fx-1-0",
+        "owner": "demo-1",
+        "type": "smoke",
+        "position": [
+          -926.7840000000006,
+          -120.09280000000035,
+          -100
+        ],
+        "velocity": null,
+        "detonated": false,
+        "lifetime": 16.6,
+        "effecttime": 15,
+        "lifetimeKnown": true,
+        "effecttimeKnown": true,
+        "flames": []
+      },
+      "fx-2-1": {
+        "id": "fx-2-1",
+        "owner": "demo-2",
+        "type": "smoke",
+        "position": [
+          -412.7359999999999,
+          -120.09280000000035,
+          -100
+        ],
+        "velocity": null,
+        "detonated": false,
+        "lifetime": 1.6,
+        "effecttime": 0.01,
+        "lifetimeKnown": true,
+        "effecttimeKnown": true,
+        "flames": []
+      },
+      "fx-3-2": {
+        "id": "fx-3-2",
+        "owner": "demo-3",
+        "type": "inferno",
+        "position": [
+          101.3119999999999,
+          -120.09280000000035,
+          -100
+        ],
+        "velocity": null,
+        "detonated": false,
+        "lifetime": 3.125,
+        "effecttime": 0,
+        "lifetimeKnown": true,
+        "effecttimeKnown": true,
+        "flames": [
+          [
+            101.3119999999999,
+            -120.09280000000035,
+            -100
+          ],
+          [
+            178.41919999999982,
+            -156.07616000000007,
+            -100
+          ],
+          [
+            39.6262399999996,
+            -181.7785600000002,
+            -100
+          ]
+        ]
+      }
+    },
+    "bomb": {}
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format": "fluent-match-live",
+  "version": 1,
+  "matchId": "demo-match-001",
+  "sessionId": "2b43ef50-e25e-4795-abd6-030e15c213c2",
+  "sequence": 2,
+  "messageId": "901b3022-6c09-4517-8f1b-84c3ff8dd013",
+  "capturedAt": "2026-12-21T12:00:00.000Z",
+  "competition": {
+    "event": "Example Cup",
+    "stage": "BO3"
+  },
+  "map": {
+    "name": "de_mirage",
+    "round": 13,
+    "roundIndex": 12,
+    "phase": "live",
+    "roundPhase": "live",
+    "state": "live"
+  },
+  "teams": [
+    {
+      "slot": "A",
+      "id": "A",
+      "name": "Alpha",
+      "short": "ALP",
+      "side": "CT",
+      "score": 7,
+      "players": [
+        "76561198000000001",
+        "76561198000000002",
+        "76561198000000003",
+        "76561198000000004",
+        "76561198000000005"
+      ]
+    },
+    {
+      "slot": "B",
+      "id": "B",
+      "name": "Beta",
+      "short": "BET",
+      "side": "T",
+      "score": 5,
+      "players": [
+        "76561198000000006",
+        "76561198000000007",
+        "76561198000000008",
+        "76561198000000009",
+        "76561198000000010"
+      ]
+    }
+  ],
+  "type": "kill",
+  "kill": {
+    "id": "hlae-example-kill-1",
+    "source": "hlae",
+    "occurredAt": "2026-12-21T12:00:00.000Z",
+    "round": 13,
+    "attacker": {
+      "steamId": "76561198000000001",
+      "name": "Alpha 1",
+      "side": "CT",
+      "team": "A"
+    },
+    "victim": {
+      "steamId": "76561198000000006",
+      "name": "Beta 1",
+      "side": "T",
+      "team": "B"
+    },
+    "assist": null,
+    "weapon": "ak47",
+    "headshot": true,
+    "wallbang": false,
+    "noScope": false,
+    "throughSmoke": false,
+    "attackerBlind": false,
+    "flashAssist": false,
+    "airborne": false
+  }
+}

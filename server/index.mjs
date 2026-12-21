@@ -48,6 +48,7 @@ import { createListenIn } from './listen-in.mjs';
 import { createChatDisplay } from './chat-display.mjs';
 import { createDataSource } from './data-source.mjs';
 import { createResultPush } from './result-push.mjs';
+import { createRealtimePush } from './realtime-push.mjs';
 import { createHudOutput } from './hud-output.mjs';
 import {
   validateLibrary,
@@ -233,11 +234,14 @@ export async function startServer({
       gsiWork: diagnosticGsiWork, gsiAge: diagnosticGsiAt === null ? null : now - diagnosticGsiAt,
     };
   }
-  function addKill(input) {
+  function addKill(input, source = 'manual') {
     const event = normalizeKill(input, frame, { mode });
     if (events.some((e) => e.id === event.id)) return event;
     events = [...events, event].slice(-5);
-    if (mode === 'live') resultPush?.event(event, frame, input.type === 'player_death' ? 'hlae' : 'manual');
+    if (mode === 'live') {
+      resultPush?.event(event, frame, source);
+      realtimePush?.event(event, frame, settings, source);
+    }
     lanGame?.exact(event, settings);
     publishOutput("events", events);
     return event;
@@ -247,7 +251,7 @@ export async function startServer({
       if (event.type === 'player_chat') { chatDisplay?.add(event); return; }
       // Optional assist data should not discard an otherwise valid kill.
       if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
-      addKill(event);
+      addKill(event, 'hlae');
     }
   });
   app.use(express.json({ limit: "2mb" }));
@@ -543,14 +547,15 @@ export async function startServer({
     app.post('/api/data-source/pull', async (_req, res, next) => { try { res.json(await dataSource.pull()); } catch (error) { next(error); } });
     app.post('/api/data-source/avatar', async (req, res, next) => { try { res.json(await dataSource.avatar(req.body || {})); } catch (error) { next(error); } });
   }
+  const getPushMatch = () => {
+    const source = dataSource?.snapshot();
+    return { matchId: source?.matchId || source?.config.matchId || '',
+      signature: JSON.stringify([source?.config.url || '', source?.config.matchId || '']) };
+  };
   const resultPush = replayOnly ? null : createResultPush({ directory: path.join(dataDir, 'result-push'),
     identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
     canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
-    getPulledMatch: () => {
-      const source = dataSource?.snapshot();
-      return { matchId: source?.matchId || source?.config.matchId || '',
-        signature: JSON.stringify([source?.config.url || '', source?.config.matchId || '']) };
-    },
+    getPulledMatch: getPushMatch,
   });
   if (resultPush) {
     app.get('/api/result-push', (_req, res) => res.set('Cache-Control', 'no-store').json(resultPush.snapshot()));
@@ -560,6 +565,16 @@ export async function startServer({
       try { res.set('Cache-Control', 'no-store').attachment('FluentStudio-MatchResult.json').json(resultPush.report(req.params.id)); }
       catch (error) { next(error); }
     });
+  }
+  const realtimePush = replayOnly ? null : createRealtimePush({ directory: path.join(dataDir, 'realtime-push'),
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    getPulledMatch: getPushMatch,
+  });
+  if (realtimePush) {
+    app.get('/api/realtime-push', (_req,res) => res.set('Cache-Control','no-store').json(realtimePush.snapshot()));
+    app.put('/api/realtime-push', (req,res,next) => { try { res.json(realtimePush.configure(req.body)); } catch(error) { next(error); } });
+    app.post('/api/realtime-push/retry-kills', (_req,res,next) => { try { res.json(realtimePush.retryKills()); } catch(error) { next(error); } });
   }
   const layoutList = () => currentLayoutLibrary(settings);
   const layoutItem = id => { const item = layoutList().items.find(item => item.id === id); if (!item) throw new Error('布局不存在'); return item; };
@@ -769,6 +784,7 @@ export async function startServer({
     resultsTracker.reset();
     finishedMaps.resetTracking();
     resultPush?.reset();
+    realtimePush?.reset();
     demoFinishedFrame = null;
     autoResults.reset();
     const next = syncSeries(
@@ -848,6 +864,7 @@ export async function startServer({
     lanGame?.update(frame, settings, gsi.map?.round_wins, frame.receivedAt, gsi.allplayers);
     if (!replayOnly) autoResults.observe(frame);
     rawGsi = publicGsi(gsi);
+    realtimePush?.observe(frame, settings, gsi);
     publishOutput("gsi", rawGsi);
     lastGsi = Date.now();
     packets++;
@@ -953,6 +970,7 @@ export async function startServer({
     clearInterval(healthTimer);
     dataSource?.close();
     resultPush?.close();
+    realtimePush?.close();
     observer?.close();
     throw e;
   }
@@ -1008,6 +1026,7 @@ export async function startServer({
     chatDisplay,
     dataSource,
     resultPush,
+    realtimePush,
     hudOutput,
     getVoicePlayers: () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 15000 ? voiceGsiPlayers : [],
     readCompleteConfiguration,
@@ -1031,6 +1050,7 @@ export async function startServer({
       chatDisplay?.close();
       dataSource?.close();
       resultPush?.close();
+      realtimePush?.close();
       await new Promise((resolve) => io.close(resolve));
     },
   };
@@ -1042,6 +1062,7 @@ export async function startServer({
     validateSettings(migration.settings);
     dataSource?.suspend();
     resultPush?.suspend();
+    realtimePush?.suspend();
     const imported = persist(migration.settings);
     mapSeriesSync.reset({ requireLive: frame.phase !== "waiting" });
     roundDisplay.reset();
