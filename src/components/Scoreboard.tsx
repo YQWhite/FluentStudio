@@ -14,6 +14,7 @@ import "../styles/map-series.css";
 import { useSeriesCarousel } from '../hud/series-carousel';
 import { SERIES_VISIBLE_COUNT } from '../../shared/series-carousel.mjs';
 import { overtimeTarget } from '../../shared/round-display.mjs';
+import { StreakFlame } from './StreakFlame';
 type BombVisual = {
   round: string;
   state: "planting" | "planted" | "defusing" | "defused";
@@ -244,7 +245,8 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
         <span>{s.stage}</span>
       </div>
       <div className="score-main broadcast-blue">
-        <div className="score-logo a">
+        <div className="score-logo a" data-streak-active={s.broadcast.winStreakFlames && m.winStreak?.team==='A' && m.winStreak.wins>=s.broadcast.winStreakThreshold} data-win-streak={m.winStreak?.team === 'A' ? m.winStreak.wins : 0} style={{'--streak-tone':sideColor(s,a.side)} as React.CSSProperties}>
+          <StreakFlame visible={s.broadcast.winStreakFlames && m.winStreak?.team==='A' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
           <TeamMark team={a} />
         </div>
         <SeriesPips value={series.A} />
@@ -322,7 +324,8 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
           <RollingNumber value={scoreB} />
         </b>
         <SeriesPips value={series.B} />
-        <div className="score-logo b">
+        <div className="score-logo b" data-streak-active={s.broadcast.winStreakFlames && m.winStreak?.team==='B' && m.winStreak.wins>=s.broadcast.winStreakThreshold} data-win-streak={m.winStreak?.team === 'B' ? m.winStreak.wins : 0} style={{'--streak-tone':sideColor(s,b.side)} as React.CSSProperties}>
+          <StreakFlame visible={s.broadcast.winStreakFlames && m.winStreak?.team==='B' && m.winStreak.wins>=s.broadcast.winStreakThreshold} motion={s.broadcast.motion}/>
           <TeamMark team={b} />
         </div>
         <span className="side-marker a" />

@@ -779,6 +779,7 @@ export async function startServer({
         "round",
         "defuse",
         "results",
+        "clutch-layouts",
       ].includes(req.body.scenario)
     )
       return res.status(400).json({ error: "无效的场景" });
@@ -817,7 +818,7 @@ export async function startServer({
     }
     const results = resultsTracker.update(next, settings, next.receivedAt, gsi);
     const scoresPresent = hasMapScores(req.body.map);
-    const current = syncSeries(results ? { ...next, results } : next, { scoresPresent, observe: !replayOnly });
+    const current = syncSeries({ ...next, winStreak: resultsTracker.winStreak(settings), ...(results && { results }) }, { scoresPresent, observe: !replayOnly });
     if (!replayOnly) resultPush?.observe(current, settings, gsi);
     if (!replayOnly) finishedMaps.observe(current, settings);
     const roundDisplayScore = roundDisplay.update(settings, current, req.body.map, scoresPresent);

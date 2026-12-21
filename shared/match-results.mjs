@@ -143,6 +143,18 @@ export class MatchResultsTracker {
     }
   }
 
+  winStreak(settings) {
+    let team = null, wins = 0;
+    for (let round = this.#completed; round > 0; round--) {
+      const side = this.#rounds.get(round)?.outcome?.side;
+      if (!side) break;
+      const winner = slotFor(side, this.#sideAt(round, settings));
+      if (team && winner !== team) break;
+      team = winner; wins++;
+    }
+    return { team, wins };
+  }
+
   // 接收同一张图的连续赛况，只在确认完赛后定稿，避免晚到的数据重算结果。
   /** @returns {MatchResults | null} */
   update(match, settings, now = Date.now(), rawGsi) {

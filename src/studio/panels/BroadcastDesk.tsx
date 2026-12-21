@@ -5,6 +5,7 @@ import type { PanelContext } from '../types';
 import type { ProgramTransitionConfig } from '../../types';
 import '../../styles/focus-settings.css';
 import '../../styles/program-controls.css';
+import BattleLayoutSettings from '../BattleLayoutSettings';
 export default function BroadcastDesk({context}: {context:PanelContext}) {
  const {settings,save}=context;
  const transition=settings.broadcast.transition;
@@ -44,6 +45,7 @@ export default function BroadcastDesk({context}: {context:PanelContext}) {
     </label>
   )}
  </Card>
+      <BattleLayoutSettings settings={settings} save={save}/>
       <Card title="当前观战选手" kicker="PLAYER FOCUS">
         <div className="focus-setting">
           <div>

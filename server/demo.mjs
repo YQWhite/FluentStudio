@@ -26,6 +26,29 @@ const names = [
   "m0NESY",
   "karrigan",
 ];
+// Dedicated, deterministic tour: both solo sides, dead POV, each survivor, free camera and round reset.
+export function clutchLayoutDemo(tick, teams = defaults.teams, matchRules = defaults.matchRules) {
+  const step = Math.floor(tick / 50) % 10;
+  const base = demoFrame(tick, 'normal', teams, matchRules);
+  const states = [
+    {a:[0,1,2,3,4],b:[5,6,7,8,9],observed:2},
+    {a:[0],b:[5,6,7],observed:0},
+    {a:[0],b:[5,6,7],observed:6},
+    {a:[0],b:[5],observed:2},
+    {a:[0],b:[5],observed:0},
+    {a:[0],b:[5],observed:5},
+    {a:[0],b:[5],observed:-1},
+    {a:[0,1,2],b:[5],observed:5},
+    {a:[0,1,2],b:[],observed:0},
+    {a:[0,1,2,3,4],b:[5,6,7,8,9],observed:2},
+  ];
+  const state=states[step],sides=ruleSides({teams,matchRules},{roundIndex:7});
+  return {...base,phase:step===9?'freezetime':step===8?'over':'live',roundState:step===9?'freezetime':step===8?'over':'live',mapPhase:'live',
+    round:8,roundIndex:7,teamSides:sides,teamNames:{[sides.A]:teams.A.name,[sides.B]:teams.B.name},score:{[sides.A]:5,[sides.B]:2},winStreak:{team:'A',wins:3},
+    winner:step===8?sides.A:null,observed:state.observed<0?'':`demo-${state.observed}`,countdown:step===9?15:80,
+    hudExample:String(step),players:base.players.map((p,i)=>({...p,team:i<5?sides.A:sides.B,
+      hp:(i<5?state.a:state.b).includes(i)?i===0?67:i===5?82:100:0}))};
+}
 function overtimeDemoFrame(tick, teams, matchRules) {
   // Two consecutive OT rounds, each with a buy period, player losses and a winner.
   const cycle = (tick / 10) % 48;
@@ -67,6 +90,7 @@ export function demoFrame(
   matchRules = defaults.matchRules,
 ) {
   if (scenario === "overtime") return overtimeDemoFrame(tick, teams, matchRules);
+  if (scenario === 'clutch-layouts') return clutchLayoutDemo(tick, teams, matchRules);
   const second = Math.floor(tick / 10),
     cycle = second % 30,
     motion = scenario === "motion";

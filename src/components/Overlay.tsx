@@ -42,6 +42,7 @@ import { observeProgramPerformance } from '../hud/diagnostic-observer';
 import { useAccount } from '../state/account';
 import { ListenInOutput } from '../listen-in/ListenInOutput';
 import { ChatOutput } from '../listen-in/ChatOutput';
+import { ClutchPlayers } from './ClutchPlayers';
 
 const noSubscription = () => () => {};
 
@@ -156,6 +157,7 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
   const running = connected && status.connected && m.players.length > 0,
     timeout = logicContext.state.timeout,
     game = onAir === 'game';
+  const adaptivePlayers = !editor && !standalone && (s.broadcast.clutch1vN || s.broadcast.duel1v1);
   const timeoutSide = logicContext.state.pauseSideCT ? "CT" : logicContext.state.pauseSideT ? "T" : null;
   return (
     <div
@@ -204,14 +206,15 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
               <SeriesBar />
             </ErrorBoundary>
           )}
-          {(visible('rosterLeft') || visible('rosterRight')) && (
+          {!adaptivePlayers && (visible('rosterLeft') || visible('rosterRight')) && (
             <ErrorBoundary name="Players">
               {visible('rosterLeft') && <Roster team={teams.A} align="left" />}
               {visible('rosterRight') && <Roster team={teams.B} align="right" />}
             </ErrorBoundary>
           )}
         </Presence>
-        {(visible('focus') || (logicContext.state.visibleFocus && logicContext.state.layerFocus && running)) && (
+        {adaptivePlayers && (visible('rosterLeft') || visible('rosterRight') || visible('focus') || (logicContext.state.visibleFocus && logicContext.state.layerFocus && running)) && <ErrorBoundary name="Clutch layouts"><ClutchPlayers left={visible('rosterLeft')} right={visible('rosterRight')} focus={visible('focus')}/></ErrorBoundary>}
+        {!adaptivePlayers && (visible('focus') || (logicContext.state.visibleFocus && logicContext.state.layerFocus && running)) && (
           <Presence
             visible={visible('focus')}
             className="focus-information"

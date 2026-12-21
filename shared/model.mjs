@@ -73,6 +73,10 @@ export const defaults = {
   library: { players: [], teams: [] },
   broadcast: {
     showGG: false,
+    winStreakFlames: false,
+    winStreakThreshold: 3,
+    clutch1vN: false,
+    duel1v1: false,
     autoResults: false,
     economyCurve: false,
     overtimePersistent: true,
@@ -454,6 +458,9 @@ export function validateSettings(patch) {
   )
     throw new Error("品牌文字或赞助图片无效");
   if(typeof merged.broadcast.showGG !== 'boolean') throw new Error('GG 开关无效');
+  if (['winStreakFlames','clutch1vN','duel1v1'].some(key => typeof merged.broadcast[key] !== 'boolean') ||
+      !Number.isInteger(merged.broadcast.winStreakThreshold) || merged.broadcast.winStreakThreshold < 2 || merged.broadcast.winStreakThreshold > 30)
+    throw new Error('连胜与残局布局设置无效，连胜场数应为 2–30 的整数');
   validateProgramScenes(merged.broadcast, safeAsset);
   validateCanvasLogicReferences({...merged,canvas:clean.canvas||merged.canvas,logic:clean.logic||merged.logic});
   return clean;

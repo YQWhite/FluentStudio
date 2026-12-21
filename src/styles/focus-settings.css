@@ -16,22 +16,22 @@
   pointer-events: none;
   z-index: 2;
 }
-.overlay-viewport .focus-card .focus-bar {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar {
   display: grid;
   grid-template-columns: 82px minmax(0, 1fr) 82px;
   gap: 0;
   padding: 0 7px;
   z-index: 3;
 }
-.overlay-viewport .focus-card .focus-bar > .focus-hp,
-.overlay-viewport .focus-card .focus-bar > strong,
-.overlay-viewport .focus-card .focus-bar > .focus-ammo {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-hp,
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > strong,
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo {
   grid-row: 1;
   position: relative;
   inset: auto;
   box-sizing: border-box;
 }
-.overlay-viewport .focus-card .focus-bar > .focus-hp {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-hp {
   grid-column: 1;
   display: flex;
   align-items: center;
@@ -48,7 +48,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.overlay-viewport .focus-card .focus-bar > strong {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > strong {
   grid-column: 2;
   min-width: 0;
   text-align: center;
@@ -61,7 +61,7 @@
   line-height: 32px;
   white-space: nowrap;
 }
-.overlay-viewport .focus-card .focus-bar > .focus-ammo {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo {
   grid-column: 3;
   display: flex;
   align-items: center;
@@ -76,12 +76,12 @@
   align-items: center;
   min-width: 0;
 }
-.overlay-viewport .focus-card .focus-bar > .focus-ammo .weapon-icon {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo .weapon-icon {
   width: 29px;
   height: 21px;
   margin-right: 2px;
 }
-.overlay-viewport .focus-card .focus-bar > .focus-ammo small {
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo small {
   font-size: 11px;
 }
 .focus-setting {

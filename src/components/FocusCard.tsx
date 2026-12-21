@@ -5,10 +5,11 @@ import { DamageTrail } from "../hud/motion";
 import "../styles/players.css";
 import { PlayerCameraDeck } from "./PlayerCameraDeck";
 import "../styles/focus-settings.css";
-export function FocusCard({ replay = false }: { replay?: boolean } = {}) {
+import type { Player } from '../types';
+export function FocusCard({ replay = false, player, embedded = false, cameraActive = true }: { replay?: boolean; player?: Player; embedded?: boolean; cameraActive?: boolean } = {}) {
   const m = useMatch(),
     s = useSettings(),
-    p = m.players.find((p) => p.id === m.observed);
+    p = player || m.players.find((p) => p.id === m.observed);
   const who = p ? identity(s, p) : null,
     weapon = p?.weapons.find((w) => w.active),
     hideImages = !!s.focus?.hideDefaultAvatar && !who?.hasAvatar;
@@ -16,8 +17,8 @@ export function FocusCard({ replay = false }: { replay?: boolean } = {}) {
   // preloaded receivers mounted so first-person return reuses their connections.
   return (
     <div
-      className="focus-card"
-      data-ui-node="focus"
+      className={embedded ? 'focus-card-view' : 'focus-card'}
+      data-ui-node={embedded ? undefined : 'focus'}
       data-steamid={p?.id}
       hidden={!p}
       style={
@@ -29,8 +30,8 @@ export function FocusCard({ replay = false }: { replay?: boolean } = {}) {
       <div className="focus-content">
         {!replay && <div className="focus-camera" data-ui-node="focus.camera">
           <PlayerCameraDeck
-            players={m.players}
-            observed={p?.id || ""}
+            players={embedded ? (p ? [p] : []) : m.players}
+            observed={cameraActive ? p?.id || '' : ''}
             settings={s}
             avatar={who?.avatar || "/assets/logos/player_CT_default.png"}
             showAvatar={s.focus?.showAvatar !== false && !hideImages}

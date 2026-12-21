@@ -35,6 +35,9 @@ const layerLabels = {
   series: "地图 BP 序列",
   announcement: "赛事播报层",
 };
+const battleExampleSteps = ['三连胜火焰 · 正常布局','A 队 1v3 · 观战独存选手','A 队 1v3 · 观战对手',
+  '1v1 · 仍在观战阵亡选手 C','1v1 · 观战存活选手 A','1v1 · 观战存活选手 B','1v1 · 自由视角',
+  'B 队 1v3 · 右侧独存卡片','回合结束 · 恢复常规布局','下一回合准备 · 恢复侧栏'];
 export default function Overview({ context }: { context: PanelContext }) {
   const account = useAccount();
   const active = accountAllowed(account);
@@ -310,6 +313,7 @@ export default function Overview({ context }: { context: PanelContext }) {
               { id: "round", label: "回合胜利" },
               { id: "defuse", label: "拆弹动效" },
               { id: "results", label: "赛后结算" },
+              { id: 'clutch-layouts', label: '连胜与残局布局示例' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -330,6 +334,17 @@ export default function Overview({ context }: { context: PanelContext }) {
                 {item.label}
               </button>
             ))}
+          </div>
+          <div className="battle-layout-example">
+            <strong>连胜与残局布局示例</strong>
+            <p>每 5 秒依次演示连胜、左右两队 1vN、1v1、观战阵亡选手、切换双方存活选手、自由视角和回合恢复。</p>
+            <button type="button" className="button secondary" onClick={()=>void run(async()=>{
+              await patchSettings({broadcast:{winStreakFlames:true,winStreakThreshold:3,clutch1vN:true,duel1v1:true}});
+              await api('demo','POST',{scenario:'clutch-layouts'});
+              if(status.mode!=='demo')await api('mode','POST',{mode:'demo'});
+              setScenario('clutch-layouts');
+            })}>启用三项并演示（3 连胜）</button>
+            {status.mode==='demo' && scenario==='clutch-layouts' && <p role="status">{battleExampleSteps[Number(match.hudExample)] || ''}</p>}
           </div>
         </div>
       </div>

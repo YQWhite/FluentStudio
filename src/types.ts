@@ -97,6 +97,8 @@ export interface Match {
   observed: string;
   receivedAt: number;
   history: string[];
+  winStreak?: { team: 'A' | 'B' | null; wins: number };
+  hudExample?: string;
   winner: Side | null;
   roundState: string;
   teamStats: Record<Side, { losses: number | null; timeouts: number | null }>;
@@ -206,6 +208,10 @@ export interface Settings {
   library: Library;
   broadcast: {
     showGG: boolean;
+    winStreakFlames: boolean;
+    winStreakThreshold: number;
+    clutch1vN: boolean;
+    duel1v1: boolean;
     motion: "full" | "reduced" | "off";
     ctColor: string;
     tColor: string;

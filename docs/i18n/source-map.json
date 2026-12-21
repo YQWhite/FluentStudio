@@ -1626,7 +1626,7 @@
     },
     {
       "file": "src/components/Overlay.tsx",
-      "line": 245
+      "line": 248
     }
   ],
   "拆除炸弹倒计时": [
@@ -3670,25 +3670,25 @@
   "READY WHEN YOU ARE.": [
     {
       "file": "src/components/Overlay.tsx",
-      "line": 255
+      "line": 258
     }
   ],
   "等待游戏数据 · 可在控制台开启模拟对局": [
     {
       "file": "src/components/Overlay.tsx",
-      "line": 258
+      "line": 261
     }
   ],
   "正在连接本地数据服务…": [
     {
       "file": "src/components/Overlay.tsx",
-      "line": 259
+      "line": 262
     }
   ],
   "SIMULATED MATCH · NOT LIVE GAME DATA": [
     {
       "file": "src/components/Overlay.tsx",
-      "line": 265
+      "line": 268
     }
   ],
   "{p0} · 选手摄像头": [
@@ -3734,7 +3734,7 @@
     },
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 242
+      "line": 243
     },
     {
       "file": "src/components/TimeoutBoard.tsx",
@@ -3832,23 +3832,23 @@
   "GG": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 259
+      "line": 261
     }
   ],
   "G": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 259
+      "line": 261
     },
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 259
+      "line": 261
     }
   ],
   "炸弹已拆除": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 266
+      "line": 268
     },
     {
       "file": "server/lan-game.mjs",
@@ -3858,23 +3858,23 @@
   "正在拆除炸弹": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 268
+      "line": 270
     }
   ],
   "正在安放炸弹": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 270
+      "line": 272
     }
   ],
   "炸弹已安放": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 271
+      "line": 273
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 304
+      "line": 307
     },
     {
       "file": "server/lan-game.mjs",
@@ -3884,31 +3884,31 @@
   "炸弹爆炸倒计时": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 335
+      "line": 338
     }
   ],
   "Overtime, first to {p0}": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 354
+      "line": 357
     }
   ],
   "OVERTIME": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 355
+      "line": 358
     }
   ],
   "FIRST TO ": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 355
+      "line": 358
     }
   ],
   "VS": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 365
+      "line": 368
     },
     {
       "file": "src/components/TimeoutBoard.tsx",
@@ -4316,7 +4316,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 47
+      "line": 49
     },
     {
       "file": "src/studio/panels/MatchSetup.tsx",
@@ -5206,7 +5206,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 29
+      "line": 30
     },
     {
       "file": "src/studio/panels/SponsorSettings.tsx",
@@ -5276,7 +5276,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 114
+      "line": 116
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -5294,7 +5294,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 119
+      "line": 121
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -5314,7 +5314,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 135
+      "line": 137
     }
   ],
   "撤下公告": [
@@ -5352,11 +5352,11 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 13
+      "line": 14
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 14
+      "line": 15
     }
   ],
   "赛后 5 秒自动切换": [
@@ -5366,11 +5366,11 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 16
+      "line": 17
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 16
+      "line": 17
     }
   ],
   "HUD 图层": [
@@ -5828,7 +5828,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "断开此设备": [
@@ -7344,7 +7344,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 21
+      "line": 22
     }
   ],
   "播完接续": [
@@ -9586,7 +9586,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 306
+      "line": 309
     },
     {
       "file": "shared/canvas-logic.mjs",
@@ -13465,6 +13465,82 @@
     {
       "file": "src/studio/AvatarJsonField.tsx",
       "line": 21
+    }
+  ],
+  "连胜与残局布局": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 6
+    }
+  ],
+  "MATCH MOMENTS": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 6
+    }
+  ],
+  "连胜队标火焰": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 7
+    },
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 8
+    }
+  ],
+  "在顶栏队标后显示浅阵营色动态火焰，按当前地图连续获胜回合计算。": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 7
+    }
+  ],
+  "触发连胜回合数": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 9
+    },
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 9
+    }
+  ],
+  "1vN布局": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 12
+    },
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 13
+    }
+  ],
+  "一队仅剩一名存活选手时，以观战选手框样式替换该队侧栏。": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 12
+    }
+  ],
+  "1v1布局": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 15
+    }
+  ],
+  "双方各剩一人时隐藏侧栏，两位存活选手平滑展开；切换观战目标时总框保持居中。": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 14
+    }
+  ],
+  "同时开启时优先使用 1v1布局，其余残局使用 1vN布局。动画跟随 HUD 动效设置。": [
+    {
+      "file": "src/studio/BattleLayoutSettings.tsx",
+      "line": 16
     }
   ],
   "{p0} CSS 编辑器": [
@@ -17656,25 +17732,25 @@
   "ON AIR": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 13
+      "line": 14
     }
   ],
   " 编辑场景": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 15
+      "line": 16
     }
   ],
   "经济走势 · ": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 17
+      "line": 18
     }
   ],
   "曲线": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 17
+      "line": 18
     },
     {
       "file": "src/studio/panels/CanvasEditor.tsx",
@@ -17688,115 +17764,115 @@
   "折线": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 17
+      "line": 18
     }
   ],
   "经济走势用曲线": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 17
+      "line": 18
     }
   ],
   "转场设置": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 19
+      "line": 20
     }
   ],
   "方式": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 21
+      "line": 22
     }
   ],
   "转场方式": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 21
+      "line": 22
     }
   ],
   "品牌遮罩": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 21
+      "line": 22
     }
   ],
   "淡入淡出": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 21
+      "line": 22
     }
   ],
   "时长（毫秒）": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 22
+      "line": 23
     }
   ],
   "转场时长": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 22
+      "line": 23
     }
   ],
   "遮罩颜色": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 23
+      "line": 24
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 23
+      "line": 24
     }
   ],
   "点缀色": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 24
+      "line": 25
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "转场标志（默认 Fluent）": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "HUD 动效": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 28
+      "line": 29
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "完整动效": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "简化动效": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "关闭动效": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "赞助商轮播": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 29
+      "line": 30
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -17806,11 +17882,11 @@
   "自动跟随换边": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 30
+      "line": 31
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 30
+      "line": 31
     },
     {
       "file": "src/studio/panels/MatchSetup.tsx",
@@ -17824,11 +17900,11 @@
   "比赛结束显示 GG": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 31
+      "line": 32
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 31
+      "line": 32
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -17838,49 +17914,49 @@
   "加时提示常驻": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 32
+      "line": 33
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 32
+      "line": 33
     }
   ],
   "每回合开始前显示（秒）": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 35
+      "line": 36
     }
   ],
   "PLAYER FOCUS": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 47
+      "line": 49
     }
   ],
   "显示选手头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 50
+      "line": 52
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 54
+      "line": 56
     }
   ],
   "在未接入摄像头时显示选手头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 51
+      "line": 53
     }
   ],
   "显示头像背景": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 61
+      "line": 63
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 65
+      "line": 67
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -17890,73 +17966,73 @@
   "仅在选手头像显示时生效。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 62
+      "line": 64
     }
   ],
   "无头像时自动隐藏默认头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 78
+      "line": 80
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 82
+      "line": 84
     }
   ],
   "当前观战选手未绑定头像时，隐藏默认头像、头像背景和半身立绘。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 79
+      "line": 81
     }
   ],
   "同时隐藏侧边栏默认头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 89
+      "line": 91
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 93
+      "line": 95
     }
   ],
   "开启上方开关后可选。侧边栏只隐藏未绑定头像选手的默认图。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 90
+      "line": 92
     }
   ],
   "显示选手半身立绘": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 101
+      "line": 103
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 105
+      "line": 107
     }
   ],
   "在信息条上方显示独立的选手立绘，可在选手档案上传透明 PNG。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 102
+      "line": 104
     }
   ],
   "赛事播报": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 111
+      "line": 113
     }
   ],
   "ON-AIR ANNOUNCEMENT": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 111
+      "line": 113
     }
   ],
   "撤下播报": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 135
+      "line": 137
     }
   ],
   "加时提示": [
@@ -17990,7 +18066,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 312
+      "line": 315
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -18008,7 +18084,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 305
+      "line": 308
     }
   ],
   "回合结束": [
@@ -19814,7 +19890,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 88
+      "line": 91
     }
   ],
   " 张比赛地图 ·": [
@@ -20360,7 +20436,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 244
+      "line": 247
     }
   ],
   "1920 × 1080 · Full HD": [
@@ -20521,228 +20597,288 @@
       "line": 162
     }
   ],
+  "三连胜火焰 · 正常布局": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 38
+    }
+  ],
+  "A 队 1v3 · 观战独存选手": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 38
+    }
+  ],
+  "A 队 1v3 · 观战对手": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 38
+    }
+  ],
+  "1v1 · 仍在观战阵亡选手 C": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 39
+    }
+  ],
+  "1v1 · 观战存活选手 A": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 39
+    }
+  ],
+  "1v1 · 观战存活选手 B": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 39
+    }
+  ],
+  "1v1 · 自由视角": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 39
+    }
+  ],
+  "B 队 1v3 · 右侧独存卡片": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 40
+    }
+  ],
+  "回合结束 · 恢复常规布局": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 40
+    }
+  ],
+  "下一回合准备 · 恢复侧栏": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 40
+    }
+  ],
   "MATCH SESSION": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 86
+      "line": 89
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 266
+      "line": 269
     }
   ],
   "系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 87
+      "line": 90
     }
   ],
   "比赛准备 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 89
+      "line": 92
     }
   ],
   "节目画面": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 105
+      "line": 108
     }
   ],
   "展开预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 112
+      "line": 115
     }
   ],
   "节目预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "HUD 输出已关闭": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "登录后启用 UI": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "点击顶部「启用 UI」开启节目画面，停用期间不计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "请先登录账号，节目预览与输出将在手动启用后开启。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "登录 / 注册": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 122
+      "line": 125
     }
   ],
   "模拟数据源": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 128
+      "line": 131
     }
   ],
   "CS2 · GSI 已连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 130
+      "line": 133
     }
   ],
   "等待 CS2 · GSI 输入": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 131
+      "line": 134
     }
   ],
   "透明输出 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 135
+      "line": 138
     }
   ],
   " FPS RADAR": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 135
+      "line": 138
     }
   ],
   "QUICK CONTROLS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 142
+      "line": 145
     }
   ],
   "转播控制": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 143
+      "line": 146
     }
   ],
   "HUD 输出": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 147
+      "line": 150
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 147
+      "line": 150
     }
   ],
   "关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 147
+      "line": 150
     }
   ],
   "实时数据": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 154
+      "line": 157
     }
   ],
   "模拟对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 161
+      "line": 164
     }
   ],
   "画面图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 165
+      "line": 168
     }
   ],
   "复制 OBS 捕获地址": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 193
+      "line": 196
     }
   ],
   "MAP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 201
+      "line": 204
     }
   ],
   "换图与地图 BP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 201
+      "line": 204
     }
   ],
   "配置禁选顺序、操作队伍与系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 201
+      "line": 204
     }
   ],
   "{p0} 系列赛胜场": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 203
+      "line": 206
     }
   ],
   "交换开局 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 204
+      "line": 207
     }
   ],
   "交换当前 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 204
+      "line": 207
     }
   ],
   "数据连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 212
+      "line": 215
     }
   ],
   "内置场景 · 10 Hz": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 222
+      "line": 225
     }
   ],
   "雷达渲染": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 229
+      "line": 232
     }
   ],
   "当前 {p0} FPS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 233
+      "line": 236
     }
   ],
   "比赛小地图": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 234
+      "line": 237
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -20752,85 +20888,107 @@
   "{p0} × {p1} · 16:9": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 252
+      "line": 255
     }
   ],
   "活动捕获客户端": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 257
+      "line": 260
     }
   ],
   "包含控制台、预览及 OBS 图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 259
+      "line": 262
     }
   ],
   "编辑赛事": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 268
+      "line": 271
     }
   ],
   "SCENE TEST": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 295
+      "line": 298
     }
   ],
   "开播前，先演练。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 298
+      "line": 301
     }
   ],
   "无需启动游戏，检查下包、暂停和烟火密集场景。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 299
+      "line": 302
     }
   ],
   "正常对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 302
+      "line": 305
     }
   ],
   "下包与烟雾状态": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 303
+      "line": 306
     }
   ],
   "40 组烟火": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 307
+      "line": 310
     }
   ],
   "30 秒动效演练": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 308
+      "line": 311
     }
   ],
   "加时赛": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 309
+      "line": 312
     }
   ],
   "回合胜利": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 310
+      "line": 313
     }
   ],
   "拆弹动效": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 311
+      "line": 314
+    }
+  ],
+  "连胜与残局布局示例": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 316
+    },
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 339
+    }
+  ],
+  "每 5 秒依次演示连胜、左右两队 1vN、1v1、观战阵亡选手、切换双方存活选手、自由视角和回合恢复。": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 340
+    }
+  ],
+  "启用三项并演示（3 连胜）": [
+    {
+      "file": "src/studio/panels/Overview.tsx",
+      "line": 346
     }
   ],
   "BUILT FOR BROADCAST": [
@@ -27230,151 +27388,157 @@
   "配置必须为对象": [
     {
       "file": "shared/model.mjs",
-      "line": 272
+      "line": 276
     }
   ],
   "暂停音乐输出设置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 279
+      "line": 283
     }
   ],
   "赛制或换边参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 296
+      "line": 300
     }
   ],
   "赞助商图片或轮播参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 329
+      "line": 333
     }
   ],
   "队伍阵营或颜色无效": [
     {
       "file": "shared/model.mjs",
-      "line": 332
+      "line": 336
     }
   ],
   "队名过长": [
     {
       "file": "shared/model.mjs",
-      "line": 339
+      "line": 343
     }
   ],
   "队标必须使用本地素材或上传的图片": [
     {
       "file": "shared/model.mjs",
-      "line": 346
+      "line": 350
     }
   ],
   "两个队伍需要分属 CT 和 T": [
     {
       "file": "shared/model.mjs",
-      "line": 349
+      "line": 353
     }
   ],
   "雷达性能参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 354
+      "line": 358
     }
   ],
   "雷达尺寸或透明度超出范围": [
     {
       "file": "shared/model.mjs",
-      "line": 361
+      "line": 365
     }
   ],
   "请选择 1080p、1440p 或 4K": [
     {
       "file": "shared/model.mjs",
-      "line": 369
+      "line": 373
     }
   ],
   "安全边距无效": [
     {
       "file": "shared/model.mjs",
-      "line": 375
+      "line": 379
     }
   ],
   "图层开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 378
+      "line": 382
     }
   ],
   "特效开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 380
+      "line": 384
     }
   ],
   "观战选手显示开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 382
+      "line": 386
     }
   ],
   "赛事文字过长": [
     {
       "file": "shared/model.mjs",
-      "line": 389
+      "line": 393
     }
   ],
   "地图序列无效": [
     {
       "file": "shared/model.mjs",
-      "line": 407
+      "line": 411
     }
   ],
   "地图比分自动同步开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 409
+      "line": 413
     }
   ],
   "播报文字无效": [
     {
       "file": "shared/model.mjs",
-      "line": 417
+      "line": 421
     }
   ],
   "转播包装配置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 429
+      "line": 433
     }
   ],
   "暂停教练需要选择有效的选手池 SteamID": [
     {
       "file": "shared/model.mjs",
-      "line": 433
+      "line": 437
     }
   ],
   "教练姓名或本地头像路径无效": [
     {
       "file": "shared/model.mjs",
-      "line": 441
+      "line": 445
     }
   ],
   "系列赛胜场应为 0 到 3 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 444
+      "line": 448
     }
   ],
   "品牌文字或赞助图片无效": [
     {
       "file": "shared/model.mjs",
-      "line": 455
+      "line": 459
     }
   ],
   "GG 开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 456
+      "line": 460
+    }
+  ],
+  "连胜与残局布局设置无效，连胜场数应为 2–30 的整数": [
+    {
+      "file": "shared/model.mjs",
+      "line": 463
     }
   ],
   "配置嵌套过深": [
@@ -31554,7 +31718,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 1047
+      "line": 1048
     }
   ],
   "当前配置为只读，已阻止覆盖原文件。": [
@@ -31688,49 +31852,49 @@
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 784
+      "line": 785
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 799
+      "line": 800
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 801
+      "line": 802
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 945
+      "line": 946
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 971
+      "line": 972
     }
   ],
   "配置来自较新版本，请先更新客户端。": [
     {
       "file": "server/index.mjs",
-      "line": 1017
+      "line": 1018
     }
   ],
   "当前配置为只读，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 1035
+      "line": 1036
     }
   ],
   "此配置需要更新版本才能读取": [
     {
       "file": "server/index.mjs",
-      "line": 1050
+      "line": 1051
     }
   ],
   "随身控制台已开启": [
