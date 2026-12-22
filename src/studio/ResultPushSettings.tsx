@@ -65,8 +65,8 @@ function ResultPushForm({ readOnly }: { readOnly: boolean }) {
         placeholder="https://your-server.example/api/matches/{matchId}/results" value={draft.url} onChange={e => change({ url: e.target.value })}/></label>
       <div className="ds-switch result-push-switch"><div><strong>每图完赛自动推送</strong><small>失败时保留本地记录，可自动重试或手动重推。</small></div>
         <Toggle label="每图完赛自动推送" checked={draft.enabled} onChange={enabled => change({ enabled })} disabled={disabled}/></div>
-      <div className="ds-switch result-push-switch"><div><strong>沿用拉取接口的比赛 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div>
-        <Toggle label="沿用拉取接口的比赛 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId => change({ usePulledMatchId })} disabled={disabled}/></div>
+      <div className="ds-switch result-push-switch"><div><strong>沿用当前已加载比赛的 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div>
+        <Toggle label="沿用当前已加载比赛的 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId => change({ usePulledMatchId })} disabled={disabled}/></div>
       <div className="ds-avatar-fields">
         <label className="field">比赛 ID<input aria-label="完赛推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e => change({ matchId: e.target.value })}/></label>
         <label className="field">Bearer 鉴权令牌（可选）<input aria-label="完赛推送鉴权令牌" type="password" autoComplete="new-password" value={draft.token} onChange={e => change({ token: e.target.value })}/></label>

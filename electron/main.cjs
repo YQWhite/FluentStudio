@@ -596,6 +596,7 @@ if (locked)
           port: serverPort,
           accountBridge,
           replayOnly,
+          getWorkspaceContext: () => workspaceContext?.getState() || null,
           observerResourcesDir: replayOnly ? undefined : path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'), 'observer-assets'),
           withConfigurationPackage: task => workspaceContext ? workspaceContext.withConfigurationPackage(task) : task(),
           readReplayPackageSettings: () => replayController?.getPortableSettings?.(),

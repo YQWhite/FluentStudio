@@ -39,7 +39,7 @@ export function migrateSettings(input) {
   const savedItems=Array.isArray(source.layoutLibrary?.items)?source.layoutLibrary.items:[];
   const futureLogic = Number(source.logic?.version||1)>1 || savedItems.some(item=>Number(item?.configuration?.logic?.version||1)>1||Number(item?.configuration?.schemaVersion||1)>SETTINGS_SCHEMA_VERSION);
   const futureMedia=Number(source.media?.version||1)>1||savedItems.some(item=>Number(item?.configuration?.media?.version||1)>1);
-  const readOnly = version > SETTINGS_SCHEMA_VERSION || futureCanvas || futureStudio || futureLogic || futureMedia || Number(source.layoutLibrary?.version || 1) > 2;
+  const readOnly = version > SETTINGS_SCHEMA_VERSION || futureCanvas || futureStudio || futureLogic || futureMedia || Number(source.layoutLibrary?.version || 1) > 2 || Number(source.tournaments?.version || 1) > 1;
   if (readOnly) report('schemaVersion', '配置来自较新版本，当前程序以只读方式打开，原文件不会被覆盖。');
   if (!object(input)) report('', '配置根节点无效；使用安全默认结构，原始文件须先备份。');
   if (!source.sponsors && source.broadcast?.sponsorLogo) {

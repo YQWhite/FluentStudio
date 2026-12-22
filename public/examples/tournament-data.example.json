@@ -1,0 +1,204 @@
+{
+  "format": "fluent-tournament-data",
+  "version": 1,
+  "tournamentId": "demo-cup-2026",
+  "name": "Fluent Studio 演示锦标赛",
+  "description": "四队单淘汰赛示例，可直接体验加载比赛与晋级。",
+  "timeZone": "Asia/Shanghai",
+  "stages": [
+    {
+      "id": "playoffs",
+      "name": "淘汰赛",
+      "format": "single-elimination"
+    }
+  ],
+  "players": [
+    {
+      "steamId": "76561198000100001",
+      "name": "ALP 1"
+    },
+    {
+      "steamId": "76561198000100002",
+      "name": "ALP 2"
+    },
+    {
+      "steamId": "76561198000100003",
+      "name": "ALP 3"
+    },
+    {
+      "steamId": "76561198000100004",
+      "name": "ALP 4"
+    },
+    {
+      "steamId": "76561198000100005",
+      "name": "ALP 5"
+    },
+    {
+      "steamId": "76561198000100006",
+      "name": "BRV 1"
+    },
+    {
+      "steamId": "76561198000100007",
+      "name": "BRV 2"
+    },
+    {
+      "steamId": "76561198000100008",
+      "name": "BRV 3"
+    },
+    {
+      "steamId": "76561198000100009",
+      "name": "BRV 4"
+    },
+    {
+      "steamId": "76561198000100010",
+      "name": "BRV 5"
+    },
+    {
+      "steamId": "76561198000100011",
+      "name": "CHA 1"
+    },
+    {
+      "steamId": "76561198000100012",
+      "name": "CHA 2"
+    },
+    {
+      "steamId": "76561198000100013",
+      "name": "CHA 3"
+    },
+    {
+      "steamId": "76561198000100014",
+      "name": "CHA 4"
+    },
+    {
+      "steamId": "76561198000100015",
+      "name": "CHA 5"
+    },
+    {
+      "steamId": "76561198000100016",
+      "name": "DLT 1"
+    },
+    {
+      "steamId": "76561198000100017",
+      "name": "DLT 2"
+    },
+    {
+      "steamId": "76561198000100018",
+      "name": "DLT 3"
+    },
+    {
+      "steamId": "76561198000100019",
+      "name": "DLT 4"
+    },
+    {
+      "steamId": "76561198000100020",
+      "name": "DLT 5"
+    }
+  ],
+  "teams": [
+    {
+      "id": "alpha",
+      "name": "ALPHA",
+      "short": "ALP",
+      "roster": [
+        "76561198000100001",
+        "76561198000100002",
+        "76561198000100003",
+        "76561198000100004",
+        "76561198000100005"
+      ]
+    },
+    {
+      "id": "bravo",
+      "name": "BRAVO",
+      "short": "BRV",
+      "roster": [
+        "76561198000100006",
+        "76561198000100007",
+        "76561198000100008",
+        "76561198000100009",
+        "76561198000100010"
+      ]
+    },
+    {
+      "id": "charlie",
+      "name": "CHARLIE",
+      "short": "CHA",
+      "roster": [
+        "76561198000100011",
+        "76561198000100012",
+        "76561198000100013",
+        "76561198000100014",
+        "76561198000100015"
+      ]
+    },
+    {
+      "id": "delta",
+      "name": "DELTA",
+      "short": "DLT",
+      "roster": [
+        "76561198000100016",
+        "76561198000100017",
+        "76561198000100018",
+        "76561198000100019",
+        "76561198000100020"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "demo-semi-1",
+      "name": "半决赛一",
+      "stageId": "playoffs",
+      "round": 1,
+      "order": 1,
+      "bestOf": 3,
+      "teamAId": "alpha",
+      "teamBId": "bravo",
+      "veto": [
+        {
+          "map": "Mirage",
+          "action": "pick",
+          "pickerKey": "A"
+        },
+        {
+          "map": "Nuke",
+          "action": "pick",
+          "pickerKey": "B"
+        },
+        {
+          "map": "Ancient",
+          "action": "pick",
+          "pickerKey": "decider"
+        }
+      ]
+    },
+    {
+      "id": "demo-semi-2",
+      "name": "半决赛二",
+      "stageId": "playoffs",
+      "round": 1,
+      "order": 2,
+      "bestOf": 3,
+      "teamAId": "charlie",
+      "teamBId": "delta"
+    },
+    {
+      "id": "demo-final",
+      "name": "总决赛",
+      "stageId": "playoffs",
+      "round": 2,
+      "order": 3,
+      "bestOf": 3,
+      "sourceA": {
+        "matchId": "demo-semi-1",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "demo-semi-2",
+        "outcome": "winner"
+      }
+    }
+  ],
+  "broadcastMatchId": "demo-semi-1",
+  "nextMatchId": "demo-semi-2"
+}

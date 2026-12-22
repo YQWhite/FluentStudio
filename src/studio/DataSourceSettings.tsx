@@ -7,7 +7,7 @@ import '../styles/data-source.css';
 
 type Config = typeof dataSourceDefaults;
 type SourceState = { config: Config; phase: string; busy: boolean; paused?: boolean; error: string; lastAttempt: number; lastSuccess: number; nextPullAt: number; completed: number; total: number; unchanged: boolean;
-  matchId: string; summary: null | { addedPlayers: number; updatedPlayers: number; teams: number; coaches: number; images: number } };
+  matchId: string; tournamentId?: string; summary: null | { addedPlayers: number; updatedPlayers: number; teams: number; coaches: number; images: number } };
 export default function DataSourceSettings({ readOnly = false }: { readOnly?: boolean }) {
   const [draft, setDraft] = useState<Config>({ ...dataSourceDefaults }), [state, setState] = useState<SourceState | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
@@ -40,10 +40,15 @@ export default function DataSourceSettings({ readOnly = false }: { readOnly?: bo
   const phase = state?.paused ? 'GSI 已标记比赛开始，数据拉取已暂停' : state?.phase === 'fetching' ? '正在请求比赛 JSON' : state?.phase === 'images' ? `正在保存图片 ${state.completed} / ${state.total}`
     : state?.phase === 'applying' ? '正在应用比赛数据' : state?.phase === 'error' ? '本次拉取失败，比赛配置已保留'
     : state?.phase === 'success' ? state.unchanged ? '数据未变化，已保留当前比赛进度' : '比赛数据已应用' : draft.enabled ? '等待自动拉取' : '自动拉取未开启';
-  return <Card title="自动获取比赛数据" kicker="EXTERNAL JSON DATA SOURCE" className="data-source-card">
+  return <Card title="自动获取比赛与锦标赛数据" kicker="EXTERNAL JSON DATA SOURCE" className="data-source-card">
     <div className="ds-intro"><Globe2 size={25} /><div><p>填写第三方 JSON 地址，自动配置赛事文案、BP、双方阵容、教练与选手素材。</p><small>由本机直接请求你指定的服务器，图片下载后保存到本地选手池。</small></div></div>
     <fieldset disabled={disabled} className="ds-fields">
-      <label className="field ds-address">比赛 JSON 拉取地址<input ref={address} aria-label="比赛 JSON 拉取地址" spellCheck={false} placeholder="https://your-server.example/match?date={date}&id={matchId}" value={draft.url} onChange={event => change({ url: event.target.value })} /></label>
+      <label className="field">拉取内容<select aria-label="拉取内容" value={draft.sourceType} onChange={event => change({ sourceType: event.target.value })}><option value="match">单场比赛配置</option><option value="tournament">锦标赛与赛程</option></select></label>
+      <label className="field ds-address">比赛 JSON 拉取地址<input ref={address} aria-label="比赛 JSON 拉取地址" spellCheck={false} placeholder={draft.sourceType === 'tournament' ? 'https://your-server.example/tournaments/{tournamentId}' : 'https://your-server.example/match?date={date}&id={matchId}'} value={draft.url} onChange={event => change({ url: event.target.value })} /></label>
+      <label className="field">网站 API 令牌（可选）<input aria-label="拉取接口令牌" type="password" autoComplete="off" value={draft.token} onChange={event => change({ token: event.target.value })}/></label>
+      {draft.sourceType === 'tournament' && <><label className="field">锦标赛 ID<input aria-label="拉取锦标赛 ID" value={draft.tournamentId} onChange={event => change({ tournamentId: event.target.value })} placeholder="用于 {tournamentId}，可选"/></label>
+        <Toggle label="跟随网站指定的比赛" checked={draft.followBroadcastMatch} onChange={followBroadcastMatch => change({ followBroadcastMatch })} disabled={disabled}/>
+        <p>锦标赛刷新只更新赛程缓存。开启跟随后，按网站 broadcastMatchId 加载比赛；正在进行的比赛保持锁定，下一场显示为待加载。</p></>}
       <div className="ds-config-grid"><label className="field">比赛 ID<input aria-label="拉取比赛 ID" placeholder="用于 {matchId}，可选" value={draft.matchId} onChange={event => change({ matchId: event.target.value })} /></label>
         <label className="field">日期与时间使用的时区<select aria-label="拉取时区" value={draft.timeZone} onChange={event => change({ timeZone: event.target.value })}><option value="local">本机时区</option><option value="Asia/Shanghai">北京时间 · Asia/Shanghai</option><option value="UTC">UTC</option>{!['local', 'Asia/Shanghai', 'UTC'].includes(draft.timeZone) && <option value={draft.timeZone}>{draft.timeZone}</option>}</select></label>
         <label className="field">拉取间隔（秒）<input aria-label="自动拉取间隔" type="number" min={5} max={3600} value={draft.intervalSeconds} onChange={event => change({ intervalSeconds: Number(event.target.value) })} /></label>

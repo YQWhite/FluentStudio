@@ -135,6 +135,7 @@ export interface Library {
   teams: PoolTeam[];
 }
 export interface Settings {
+  tournaments?: import('../shared/tournaments.mjs').TournamentCollection;
   studio?: StudioConfig;
   layoutLibrary?: { version: number; activeId: string | null; items: { id: string; name: string; createdAt: number; updatedAt: number; configuration: Partial<Settings> }[] };
   schemaVersion?: number;

@@ -57,6 +57,7 @@ import DefaultCameraCleanup from './DefaultCameraCleanup';
 import { LanConsoleEntry } from "./LanConsoleEntry";
 const Overview = lazy(() => import("../studio/panels/Overview"));
 const MatchPreparation = lazy(() => import("../studio/panels/MatchPreparation"));
+const Tournaments = lazy(() => import('../studio/panels/Tournaments'));
 const RadarSettings = lazy(() => import("../studio/panels/RadarSettings"));
 const OutputSettings = lazy(() => import("../studio/panels/OutputSettings"));
 const ConnectionSettings = lazy(
@@ -78,6 +79,7 @@ const nav = [
   { id: 'listenin', label: '局内语音与文字', en: 'LISTEN-IN', icon: Radio },
   { id: "observer", label: "AI 导播", en: "FLUENT OBSERVER", icon: Clapperboard },
   { id: "match", label: "比赛准备", en: "MATCH PREPARATION", icon: UsersRound },
+  { id: 'tournament', label: '锦标赛管理', en: 'TOURNAMENTS', icon: UsersRound },
   { id: "canvas", label: "画布编辑", en: "CANVAS EDITOR", icon: Frame },
   { id: "customize", label: "自定义", en: "CUSTOMIZATION", icon: Layers3 },
   { id: "radar", label: "原生小地图", en: "NATIVE RADAR", icon: Crosshair },
@@ -461,6 +463,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
                   ? "调整小地图布局、显示效果与画面流畅度。"
                   : tab === "output"
                     ? "从本地屏幕到 OBS，让每一帧清晰输出。"
+                    : tab === 'tournament' ? '管理锦标赛、赛程与参赛名单，一键加载本场转播配置。'
                     : tab === "match"
                       ? "队伍阵容、赛制、地图 BP 与赛事素材，在这里一次准备好。"
                     : tab === "customize"
@@ -510,6 +513,7 @@ export function Studio({ replay = false }: { replay?: boolean }) {
           <ObserverWorkspace key={account?.user?.id} observerHud={desktop.observerHud === true}
             onToggleHud={toggleObserverHud} onDownloadGsi={download} notify={setToast} />
         </Suspense>}
+        {tab === 'tournament' && <Suspense fallback={<div className="panel-loading">正在加载锦标赛管理…</div>}><Tournaments context={context}/></Suspense>}
         {tab === "match" && (
           <Suspense
             fallback={<div className="panel-loading">正在加载控制面板…</div>}

@@ -49,6 +49,7 @@ import { createChatDisplay } from './chat-display.mjs';
 import { createDataSource } from './data-source.mjs';
 import { createResultPush } from './result-push.mjs';
 import { createRealtimePush } from './realtime-push.mjs';
+import { createTournamentManager } from './tournaments.mjs';
 import { createHudOutput } from './hud-output.mjs';
 import {
   validateLibrary,
@@ -72,6 +73,7 @@ export async function startServer({
   applyReplayPackageSettings,
   readLegacyHlaeOptions,
   observerResourcesDir,
+  getWorkspaceContext = () => null,
 } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   const settingsPath = path.join(dataDir, "settings.json");
@@ -254,6 +256,7 @@ export async function startServer({
       addKill(event, 'hlae');
     }
   });
+  app.use('/api/tournaments', express.json({ limit: '12mb' }));
   app.use(express.json({ limit: "2mb" }));
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -307,7 +310,7 @@ export async function startServer({
     return readLanObserver();
   };
   app.use((req, res, next) => {
-    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source|result-push)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
+    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source|result-push|tournaments)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
     if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '不能导入较新版本的配置；请使用匹配版本，原配置未被修改。', code: 'SETTINGS_VERSION_TOO_NEW' });
     next();
   });
@@ -535,11 +538,42 @@ export async function startServer({
   });
   const uploadDir = path.join(dataDir, "uploads");
   fs.mkdirSync(uploadDir, { recursive: true });
+  const tournaments = replayOnly ? null : createTournamentManager({ directory: path.join(dataDir, 'tournaments'), uploadDir,
+    getSettings: () => settings, applySettings: persist,
+    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    scope: () => getWorkspaceContext()?.active ? getWorkspaceContext().workspace?.id || '' : '',
+    canWrite: () => !settingsReadOnly && getWorkspaceContext()?.phase !== 'switching' && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    matchActive: () => mode === 'live' && liveMatchStarted,
+    onLoad: () => {
+      resultsTracker.reset(); mapSeriesSync.reset(); demoSeriesSync.reset(); teamResolver.reset(); finishedMaps.resetTracking();
+      resultPush?.reset(); realtimePush?.reset(); autoResults.reset(); demoFinishedFrame = null; demoSeries = null;
+      events = []; publishOutput('events', events); rawGsi = {}; lastGsi = 0;
+      frame = enrich(mode === 'demo' ? demoFrame(0, scenario, settings.teams, settings.matchRules) : emptyMatch());
+      publishOutput('gsi', rawGsi); publishOutput('match', frame);
+    },
+  });
+  if (tournaments) {
+    const tournamentAction = action => async (req, res, next) => { try { res.json(await action(req)); } catch (issue) { next(issue); } };
+    app.get('/api/tournaments', (_req,res) => res.set('Cache-Control','no-store').json(tournaments.snapshot()));
+    app.post('/api/tournaments/import', tournamentAction(req => tournaments.importDocument(req.body)));
+    app.put('/api/tournaments/:id', tournamentAction(req => { if (req.body?.tournament?.id !== req.params.id) throw new Error('锦标赛 ID 不匹配'); return tournaments.save(req.body.tournament, req.body.expectedUpdatedAt); }));
+    app.delete('/api/tournaments/:id', tournamentAction(req => tournaments.remove(req.params.id)));
+    app.post('/api/tournaments/:id/load', tournamentAction(req => tournaments.load(req.params.id, req.body.matchId, { force: req.body.force === true, reload: req.body.reload === true })));
+    app.post('/api/tournaments/unload', tournamentAction(() => tournaments.unload()));
+    app.post('/api/tournaments/:id/generate', tournamentAction(req => tournaments.generate(req.params.id, req.body)));
+    app.post('/api/tournaments/:id/result', tournamentAction(req => tournaments.manualResult(req.params.id, req.body)));
+    app.post('/api/tournaments/:id/map-result', tournamentAction(req => tournaments.recordMap(req.params.id, req.body.matchId, req.body)));
+  }
   const dataSource = replayOnly ? null : createDataSource({ directory: path.join(dataDir, 'data-sources'), uploadDir,
     getSettings: () => settings, applySettings: persist,
     matchActive: () => mode === 'live' && liveMatchStarted,
     identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
     canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    importTournament: (input, options) => tournaments.importDocument(input, { ...options, preserveResults: true }),
+    followTournament: (id, matchId) => tournaments.follow(id, matchId),
+    beforeMatchApply: matchId => { const current = tournaments.binding(); if (mode === 'live' && liveMatchStarted && current?.matchId && (current.tournamentId || current.matchId !== matchId)) throw new Error('比赛进行中，不能应用另一场比赛配置'); },
+    onMatchLoaded: (matchId, url) => tournaments.standaloneLoaded(matchId, url),
+    scope: () => getWorkspaceContext()?.active ? getWorkspaceContext().workspace?.id || '' : '',
   });
   if (dataSource) {
     app.get('/api/data-source', (_req, res) => res.set('Cache-Control', 'no-store').json(dataSource.snapshot()));
@@ -548,7 +582,10 @@ export async function startServer({
     app.post('/api/data-source/avatar', async (req, res, next) => { try { res.json(await dataSource.avatar(req.body || {})); } catch (error) { next(error); } });
   }
   const getPushMatch = () => {
+    const loaded = tournaments?.binding();
+    if (loaded) return loaded;
     const source = dataSource?.snapshot();
+    if (source?.config.sourceType === 'tournament') return { matchId: '', tournamentId: source.config.tournamentId, signature: JSON.stringify(['tournament', source.config.url, source.config.tournamentId]) };
     return { matchId: source?.matchId || source?.config.matchId || '',
       signature: JSON.stringify([source?.config.url || '', source?.config.matchId || '']) };
   };
@@ -556,6 +593,7 @@ export async function startServer({
     identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
     canWrite: () => !settingsReadOnly && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
     getPulledMatch: getPushMatch,
+    onReport: report => tournaments?.onReport(report),
   });
   if (resultPush) {
     app.get('/api/result-push', (_req, res) => res.set('Cache-Control', 'no-store').json(resultPush.snapshot()));
@@ -839,6 +877,7 @@ export async function startServer({
     if (!req.body.provider || typeof req.body.provider !== "object")
       return res.status(400).json({ error: "无效的 GSI 数据" });
     if (mode === "demo") return res.json({ ok: true, ignored: "demo mode" });
+    if (tournaments && !tournaments.acceptFrame(req.body)) return res.json({ ok: true, ignored: 'previous fixture gameover' });
     if (req.body.map?.phase === 'live') liveMatchStarted = true;
     else if (['warmup', 'gameover', 'intermission'].includes(req.body.map?.phase)) liveMatchStarted = false;
     const diagnosticStart = diagnosticsActive ? performance.now() : null;
@@ -969,6 +1008,7 @@ export async function startServer({
     clearInterval(demoTimer);
     clearInterval(healthTimer);
     dataSource?.close();
+    tournaments?.close();
     resultPush?.close();
     realtimePush?.close();
     observer?.close();
@@ -1025,6 +1065,7 @@ export async function startServer({
     listenIn,
     chatDisplay,
     dataSource,
+    tournaments,
     resultPush,
     realtimePush,
     hudOutput,
@@ -1049,6 +1090,7 @@ export async function startServer({
       listenIn?.close();
       chatDisplay?.close();
       dataSource?.close();
+      tournaments?.close();
       resultPush?.close();
       realtimePush?.close();
       await new Promise((resolve) => io.close(resolve));

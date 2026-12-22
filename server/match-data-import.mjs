@@ -28,6 +28,15 @@ const settingFields = {
 };
 export function validateMatchData(input) {
   safeDataTree(input);
+  if (object(input)) {
+    input = structuredClone(input);
+    for (const key of ['settings','players','teams','veto']) if (input[key] === null) delete input[key];
+    if (object(input.settings)) for (const key of Object.keys(input.settings)) if (input.settings[key] === null) delete input.settings[key];
+    if (object(input.teams)) for (const slot of ['A','B']) if (input.teams[slot] === null) delete input.teams[slot];
+    for (const row of [...(Array.isArray(input.players) ? input.players : []), ...Object.values(object(input.teams) ? input.teams : {})]) if (object(row)) {
+      for (const key of Object.keys(row)) if (row[key] === null && !['steamId','id','roster','coachSteamId'].includes(key)) delete row[key];
+    }
+  }
   keys(input, ['format', 'version', 'matchId', 'updatedAt', 'settings', 'players', 'teams', 'veto'], '比赛 JSON');
   if (input.format !== 'fluent-match-data' || input.version !== 1) throw new Error('比赛 JSON 需要 format: "fluent-match-data" 和 version: 1');
   if (input.matchId !== undefined && (typeof input.matchId !== 'string' || input.matchId.length > 160)) throw new Error('matchId 应为不超过 160 字符的字符串');
@@ -57,7 +66,7 @@ export function validateMatchData(input) {
     keys(input.teams, ['A', 'B'], 'teams');
     for (const [slot, team] of Object.entries(input.teams)) keys(team, ['id', 'name', 'short', 'logo', 'color', 'side', 'series', 'roster', 'coachSteamId'], `teams.${slot}`);
   }
-  if (!['settings', 'players', 'teams', 'veto'].some(key => own(input, key))) throw new Error('比赛 JSON 没有可配置的比赛或选手数据');
+  if (!['settings', 'players', 'teams', 'veto'].some(key => own(input, key)) && !input.matchId?.trim()) throw new Error('比赛 JSON 没有可配置的比赛或选手数据');
   const result = structuredClone(input);
   if (result.veto?.some(row => own(row, 'order'))) result.veto.sort((a, b) => a.order - b.order);
   return result;
@@ -72,8 +81,7 @@ export function buildMatchImport(settings, input) {
   for (const row of input.players || []) {
     let player = next.library.players.find(player => player.steamId === row.steamId);
     if (!player) {
-      if (!row.name) throw new Error(`新选手 ${row.steamId} 缺少 name`);
-      player = { steamId: row.steamId, name: row.name, realName: '', country: '', avatar: '', portrait: '', isCoach: false };
+      player = { steamId: row.steamId, name: row.name || row.steamId, realName: '', country: '', avatar: '', portrait: '', isCoach: false };
       next.library.players.push(player); summary.addedPlayers++;
     } else summary.updatedPlayers++;
     Object.assign(player, row);
@@ -94,8 +102,8 @@ export function buildMatchImport(settings, input) {
       const steamId = row.coachSteamId;
       if (steamId !== null && steamId !== '' && !isSteamId(steamId)) throw new Error(`teams.${slot}.coachSteamId 无效`);
       if (steamId) {
-        const coach = next.library.players.find(player => player.steamId === steamId);
-        if (!coach) throw new Error(`教练 ${steamId} 尚未在 players 中定义`);
+        let coach = next.library.players.find(player => player.steamId === steamId);
+        if (!coach) { coach = { steamId, name: steamId, realName: '', country: '', avatar: '', portrait: '', isCoach: true }; next.library.players.push(coach); summary.addedPlayers++; }
         if (input.players?.some(player => player.steamId === steamId && player.isCoach === false)) throw new Error(`教练 ${steamId} 的 isCoach 不能为 false`);
         coach.isCoach = true;
         if (!team.roster.includes(steamId)) team.roster.push(steamId);
@@ -105,6 +113,10 @@ export function buildMatchImport(settings, input) {
         team.roster = team.roster.filter(id => !next.library.players.find(player => player.steamId === id)?.isCoach);
         next.broadcast.coaches[slot] = { steamId: '', name: '', avatar: '' };
       }
+    }
+    for (const steamId of team.roster) {
+      if (!isSteamId(steamId)) throw new Error('阵容需要有效的 SteamID64 字符串');
+      if (!next.library.players.some(player => player.steamId === steamId)) { next.library.players.push({ steamId, name: steamId, realName: '', country: '', avatar: '', portrait: '', isCoach: false }); summary.addedPlayers++; }
     }
     if (previous) Object.assign(previous, team); else next.library.teams.push(team);
     const matchTeam = { ...next.teams[slot], poolId: id, roster: [...team.roster] };

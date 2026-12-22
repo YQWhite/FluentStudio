@@ -52,9 +52,9 @@ function RealtimePushForm({ readOnly }: { readOnly: boolean }) {
     finally{action.current=false;if(alive.current)setBusy(false);}
   }
   return <Card title="推送实时比赛数据" kicker="LIVE MATCH API" className="data-source-card realtime-push-card">
-    <div className="ds-intro"><Radio size={25}/><div><p>由导播端主动把实时状态和击杀事件推送到网站，不需要导播机拥有公网 IP。</p><small>两个项目独立启用、独立配置地址；与完赛结果分开推送，默认沿用拉取接口的比赛 ID。</small></div></div>
+    <div className="ds-intro"><Radio size={25}/><div><p>由导播端主动把实时状态和击杀事件推送到网站，不需要导播机拥有公网 IP。</p><small>两个项目独立启用、独立配置地址；与完赛结果分开推送，默认沿用当前已加载比赛的 ID。</small></div></div>
     <fieldset className="ds-fields" disabled={disabled}>
-      <div className="ds-switch result-push-switch"><div><strong>沿用拉取接口的比赛 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div><Toggle label="实时推送沿用拉取接口的比赛 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId=>change({usePulledMatchId})}/></div>
+      <div className="ds-switch result-push-switch"><div><strong>沿用当前已加载比赛的 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div><Toggle label="实时推送沿用当前已加载比赛的 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId=>change({usePulledMatchId})}/></div>
       <div className="ds-avatar-fields">
         <label className="field">比赛 ID<input aria-label="实时推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e=>change({matchId:e.target.value})}/></label>
         <label className="field">请求超时（秒）<input aria-label="实时推送超时" type="number" min={5} max={120} value={draft.timeoutSeconds} onChange={e=>change({timeoutSeconds:Number(e.target.value)})}/></label>

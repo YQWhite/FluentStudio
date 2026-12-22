@@ -44,7 +44,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 228
+      "line": 230
     },
     {
       "file": "src/studio/ConfigPackageCard.tsx",
@@ -158,7 +158,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 588
+      "line": 592
     },
     {
       "file": "src/listen-in/ChatPanel.tsx",
@@ -1091,6 +1091,14 @@
       "line": 667
     },
     {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2073
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2096
+    },
+    {
       "file": "src/studio/panels/VoiceCapture.tsx",
       "line": 61
     },
@@ -1440,7 +1448,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 557
+      "line": 561
     }
   ],
   "兑换使用时长或版本权益，成功后将发送邮件回执。": [
@@ -1975,6 +1983,10 @@
       "line": 140
     },
     {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2104
+    },
+    {
       "file": "src/studio/RealtimePushSettings.tsx",
       "line": 82
     },
@@ -2184,7 +2196,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 424
+      "line": 426
     },
     {
       "file": "src/i18n/LanguageGate.tsx",
@@ -3307,6 +3319,18 @@
       "line": 212
     },
     {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1103
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1125
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1362
+    },
+    {
       "file": "src/studio/ReplayTransport.tsx",
       "line": 48
     },
@@ -3662,7 +3686,7 @@
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 79
+      "line": 80
     }
   ],
   "赛后数据台 / COUNTER-STRIKE 2": [
@@ -3878,7 +3902,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 307
+      "line": 309
     },
     {
       "file": "server/lan-game.mjs",
@@ -4042,7 +4066,7 @@
   "导播总览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4052,13 +4076,13 @@
   "OVERVIEW": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "副机击杀回放": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 77
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -4068,31 +4092,31 @@
   "INSTANT REPLAY": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 76
+      "line": 77
     }
   ],
   "语音捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 77
+      "line": 78
     }
   ],
   "VOICE CAPTURE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 77
+      "line": 78
     }
   ],
   "局内语音与文字": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 78
+      "line": 79
     }
   ],
   "LISTEN-IN": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 78
+      "line": 79
     },
     {
       "file": "src/listen-in/ListenInCard.tsx",
@@ -4102,7 +4126,7 @@
   "AI 导播": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 79
+      "line": 80
     },
     {
       "file": "src/lan/main.tsx",
@@ -4116,7 +4140,7 @@
   "比赛准备": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 80
+      "line": 81
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4126,25 +4150,41 @@
   "MATCH PREPARATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 80
+      "line": 81
+    }
+  ],
+  "锦标赛管理": [
+    {
+      "file": "src/components/Studio.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 124
+    }
+  ],
+  "TOURNAMENTS": [
+    {
+      "file": "src/components/Studio.tsx",
+      "line": 82
     }
   ],
   "画布编辑": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 81
+      "line": 83
     }
   ],
   "CANVAS EDITOR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 81
+      "line": 83
     }
   ],
   "自定义": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 82
+      "line": 84
     },
     {
       "file": "src/studio/MediaSettings.tsx",
@@ -4162,17 +4202,17 @@
   "CUSTOMIZATION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 82
+      "line": 84
     }
   ],
   "原生小地图": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 83
+      "line": 85
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 91
+      "line": 93
     },
     {
       "file": "src/lan/main.tsx",
@@ -4188,7 +4228,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 33
+      "line": 34
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4202,13 +4242,13 @@
   "NATIVE RADAR": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 83
+      "line": 85
     }
   ],
   "输出与捕获": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 84
+      "line": 86
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4218,13 +4258,13 @@
   "OUTPUT": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 84
+      "line": 86
     }
   ],
   "连接与设置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 85
+      "line": 87
     },
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -4234,25 +4274,25 @@
   "CONNECTION": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 85
+      "line": 87
     }
   ],
   "团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 86
+      "line": 88
     }
   ],
   "TEAM WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 86
+      "line": 88
     }
   ],
   "顶部分数板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 89
+      "line": 91
     },
     {
       "file": "src/lan/main.tsx",
@@ -4268,7 +4308,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 31
+      "line": 32
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4286,7 +4326,7 @@
   "双侧选手栏": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 90
+      "line": 92
     },
     {
       "file": "src/lan/main.tsx",
@@ -4302,7 +4342,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 32
+      "line": 33
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4312,7 +4352,7 @@
   "当前观战选手": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 92
+      "line": 94
     },
     {
       "file": "src/lan/main.tsx",
@@ -4332,7 +4372,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 34
+      "line": 35
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4342,7 +4382,7 @@
   "地图 BP 序列": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 93
+      "line": 95
     },
     {
       "file": "src/lan/main.tsx",
@@ -4362,7 +4402,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 35
+      "line": 36
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4376,7 +4416,7 @@
   "赛事播报层": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 94
+      "line": 96
     },
     {
       "file": "src/lan/main.tsx",
@@ -4396,7 +4436,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 36
+      "line": 37
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4406,37 +4446,37 @@
   " 画布仍有基于之前配置的未保存草稿，请确认后再保存。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 219
+      "line": 221
     }
   ],
   "已载入团队空间「{p0}」的配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 220
+      "line": 222
     }
   ],
   "已退出团队空间，已恢复个人配置。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 220
+      "line": 222
     }
   ],
   "工作空间需要桌面客户端。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 234
+      "line": 236
     }
   ],
   "工作空间操作失败。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 241
+      "line": 243
     }
   ],
   "已复制到剪贴板": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 247
+      "line": 249
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
@@ -4446,125 +4486,129 @@
   "UI 输出已停用。配置完成后，点击顶部「启用 UI」开启预览与输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 251
+      "line": 253
     }
   ],
   "请先在顶部启用 UI，再开启屏幕遮罩。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 260
+      "line": 262
     }
   ],
   "屏幕遮罩需要从 Fluent Observer.exe 启动": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 262
+      "line": 264
     }
   ],
   "观察 HUD 仅在旗舰版主机客户端可用。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 266
+      "line": 268
     }
   ],
   "GSI 配置已导出": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 271
+      "line": 273
     }
   ],
   "比赛与 HUD 配置由主机同步": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 276
+      "line": 278
     }
   ],
   "旗舰版主机客户端可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 277
+      "line": 279
     }
   ],
   "专业版、开发者版和旗舰版可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 278
+      "line": 280
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 279
+      "line": 281
     }
   ],
   "AI 导播仅在旗舰版主机客户端开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 283
+      "line": 285
     }
   ],
   "团队空间面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 284
+      "line": 286
     }
   ],
   "画布编辑面向专业版、开发者版和旗舰版开放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 285
+      "line": 287
     }
   ],
   "自定义素材有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 287
+      "line": 289
     }
   ],
   "画布有未保存修改，请先保存或撤销修改。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 290
+      "line": 292
     }
   ],
   "阵容有未保存修改，请先保存或取消。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 297
+      "line": 299
     }
   ],
   "选手池有未保存修改，请先保存或取消编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 301
+      "line": 303
     }
   ],
   "当前页面有未保存修改，请先保存或取消后打开自定义。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 310
+      "line": 312
     }
   ],
   "FLUENT ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 358
+      "line": 360
     }
   ],
   "OBSERVER": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 358
+      "line": 360
     }
   ],
   "已就绪": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 364
+      "line": 366
+    },
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 92
     }
   ],
   "正在连接": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 364
+      "line": 366
     },
     {
       "file": "src/lan/main.tsx",
@@ -4574,197 +4618,203 @@
   "副机 · 主机同步配置": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 365
+      "line": 367
     }
   ],
   "最小化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 371
+      "line": 373
     }
   ],
   "最大化": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 377
+      "line": 379
     }
   ],
   "收起到托盘": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 383
+      "line": 385
     }
   ],
   "LOCAL BROADCAST STUDIO": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 390
+      "line": 392
     }
   ],
   "WORKSPACE": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 397
+      "line": 399
     }
   ],
   "击杀回放副机": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 425
+      "line": 427
     }
   ],
   "赛事转播控制台": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 425
+      "line": 427
     }
   ],
   "使用与连接指南": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 431
+      "line": 433
     }
   ],
   "FLUENT OBSERVER ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 435
+      "line": 437
     },
     {
       "file": "src/components/Studio.tsx",
-      "line": 564
+      "line": 568
     }
   ],
   "工作空间 ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 442
+      "line": 444
     }
   ],
   "BROADCAST CONTROL / ": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 447
+      "line": 449
     }
   ],
   "连接主机并用 GOTV 2 流抓取击杀回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 453
+      "line": 455
     }
   ],
   "配置本机 OBS、GSI 和副机应用更新。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 453
+      "line": 455
     }
   ],
   "配置自动观战、第三人称运镜与游戏内路径录制。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 455
+      "line": 457
     }
   ],
   "连接队伍语音，让每一次发言与选手身份对应。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 456
+      "line": 458
     }
   ],
   "独立录音、语句剪选与多轨语音回放。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 457
+      "line": 459
     }
   ],
   "画面、数据与每一个关键时刻，尽在掌控。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 459
+      "line": 461
     }
   ],
   "调整小地图布局、显示效果与画面流畅度。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 461
+      "line": 463
     }
   ],
   "从本地屏幕到 OBS，让每一帧清晰输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 463
+      "line": 465
+    }
+  ],
+  "管理锦标赛、赛程与参赛名单，一键加载本场转播配置。": [
+    {
+      "file": "src/components/Studio.tsx",
+      "line": 466
     }
   ],
   "队伍阵容、赛制、地图 BP 与赛事素材，在这里一次准备好。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 465
+      "line": 468
     }
   ],
   "按 SteamID 管理选手图片，让画布元素自动跟随当前选手。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 467
+      "line": 470
     }
   ],
   "管理成员、共享转播配置与工作空间权限。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 469
+      "line": 472
     }
   ],
   "连接比赛与输出画面，随时进入转播。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 470
+      "line": 473
     }
   ],
   "独立预览": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 483
+      "line": 486
     }
   ],
   "关闭屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 491
+      "line": 494
     }
   ],
   "开启屏幕遮罩": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 491
+      "line": 494
     }
   ],
   "当前配置处于只读模式，原文件已保留。请使用匹配版本或恢复有效配置后再编辑。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 497
+      "line": 500
     }
   ],
   "登录后管理团队空间": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 556
+      "line": 560
     }
   ],
   "创建或加入空间，与团队共享比赛配置、画布布局和素材。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 556
+      "line": 560
     }
   ],
   "login": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 556
+      "line": 560
     }
   ],
   "登录账号": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 556
+      "line": 560
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -4774,31 +4824,31 @@
   "团队空间暂不可用": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 557
+      "line": 561
     }
   ],
   "专业版、开发者版和旗舰版账号可以创建或加入团队空间。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 557
+      "line": 561
     }
   ],
   "redeem": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 557
+      "line": 561
     }
   ],
   "CRAFTED FOR EVERY CLUTCH.": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 567
+      "line": 571
     }
   ],
   "已导入 {p0} 套 UI，尚未切换正式输出。": [
     {
       "file": "src/components/Studio.tsx",
-      "line": 581
+      "line": 585
     }
   ],
   "COACH": [
@@ -5129,6 +5179,10 @@
     {
       "file": "src/studio/CanvasLogicEditor.tsx",
       "line": 58
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1648
     }
   ],
   "正在重连": [
@@ -5832,7 +5886,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "断开此设备": [
@@ -6457,6 +6511,10 @@
       "line": 160
     },
     {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1125
+    },
+    {
       "file": "shared/studio-fields.mjs",
       "line": 188
     }
@@ -6549,6 +6607,10 @@
     {
       "file": "src/listen-in/ListenInPanel.tsx",
       "line": 175
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2104
     }
   ],
   "录音持续保存在本机，不按时长、容量或段数自动删除。": [
@@ -9590,7 +9652,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 309
+      "line": 311
     },
     {
       "file": "shared/canvas-logic.mjs",
@@ -10677,6 +10739,14 @@
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
       "line": 769
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 783
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1107
     }
   ],
   "FIRST-PERSON AUTO OBSERVER · ANTI-FLICKER & RETENTION": [
@@ -13410,7 +13480,7 @@
     },
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "图片直链字段": [
@@ -13432,7 +13502,7 @@
     },
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "正在下载…": [
@@ -13460,7 +13530,7 @@
     },
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "、日期与时间占位符，图片会保存为本地素材。": [
@@ -14077,6 +14147,10 @@
     {
       "file": "src/studio/panels/Library.tsx",
       "line": 343
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1886
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -16588,7 +16662,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 753
+      "line": 754
     }
   ],
   "配置包已开始下载。": [
@@ -17079,7 +17153,7 @@
       "line": 42
     }
   ],
-  "自动获取比赛数据": [
+  "自动获取比赛与锦标赛数据": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
       "line": 43
@@ -17103,7 +17177,7 @@
       "line": 44
     }
   ],
-  "比赛 JSON 拉取地址": [
+  "拉取内容": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
       "line": 46
@@ -17113,16 +17187,86 @@
       "line": 46
     }
   ],
-  "https://your-server.example/match?date={date}&id={matchId}": [
+  "单场比赛配置": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
       "line": 46
     }
   ],
-  "比赛 ID": [
+  "锦标赛与赛程": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 46
+    }
+  ],
+  "比赛 JSON 拉取地址": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
       "line": 47
+    },
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 47
+    }
+  ],
+  "网站 API 令牌（可选）": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 48
+    }
+  ],
+  "拉取接口令牌": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 48
+    }
+  ],
+  "锦标赛 ID": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1414
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1416
+    },
+    {
+      "file": "shared/data-source.mjs",
+      "line": 10
+    }
+  ],
+  "拉取锦标赛 ID": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 49
+    }
+  ],
+  "用于 {tournamentId}，可选": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 49
+    }
+  ],
+  "跟随网站指定的比赛": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 50
+    }
+  ],
+  "锦标赛刷新只更新赛程缓存。开启跟随后，按网站 broadcastMatchId 加载比赛；正在进行的比赛保持锁定，下一场显示为待加载。": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 51
+    }
+  ],
+  "比赛 ID": [
+    {
+      "file": "src/studio/DataSourceSettings.tsx",
+      "line": 52
     },
     {
       "file": "src/studio/RealtimePushSettings.tsx",
@@ -17136,219 +17280,219 @@
   "拉取比赛 ID": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 47
+      "line": 52
     }
   ],
   "用于 {matchId}，可选": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 47
+      "line": 52
     }
   ],
   "日期与时间使用的时区": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 48
+      "line": 53
     }
   ],
   "拉取时区": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 48
+      "line": 53
     }
   ],
   "本机时区": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 48
+      "line": 53
     }
   ],
   "北京时间 · Asia/Shanghai": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 48
+      "line": 53
     }
   ],
   "UTC": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 48
+      "line": 53
     }
   ],
   "拉取间隔（秒）": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 49
+      "line": 54
     }
   ],
   "自动拉取间隔": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 49
+      "line": 54
     }
   ],
   "定时自动拉取": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 50
+      "line": 55
     },
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 50
+      "line": 55
     }
   ],
   "软件运行时按间隔检查": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 50
+      "line": 55
     }
   ],
   "比赛开始时暂停拉取": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 51
+      "line": 56
     },
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 51
+      "line": 56
     }
   ],
   "以真实 GSI 的比赛开始标识为准，热身或比赛结束后恢复。": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 51
+      "line": 56
     }
   ],
   "常用占位符 · 点击插入拉取地址": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 52
+      "line": 57
     }
   ],
   "{{p0}}": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 52
+      "line": 57
     }
   ],
   "每次请求重新计算；使用所选时区，时间戳与 UTC 时间不受时区影响。占位符值会自动进行 URL 编码。": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 52
+      "line": 57
     }
   ],
   "本次地址预览": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 53
+      "line": 58
     }
   ],
   "填写地址后显示实际请求链接": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 53
+      "line": 58
     }
   ],
   "默认选手头像 JSON 接口（可选）": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "头像 JSON 地址模板": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "默认头像 JSON 链接": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "图片直链所在字段": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "默认头像 JSON 字段": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "为拉取数据中的选手补充头像。支持日期占位符和 ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "；单个选手可配置独立链接。字段留空表示 JSON 本身是图片链接字符串。": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 54
+      "line": 59
     }
   ],
   "最近成功：": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   "尚未成功拉取比赛数据": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   "新增 ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   " 位 · 更新 ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   " 位 · ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   " 支队伍 · ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   " 位教练 · ": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   " 张图片": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 56
+      "line": 61
     }
   ],
   "完整 JSON 示例": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 58
+      "line": 63
     }
   ],
   "保存设置": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 59
+      "line": 64
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -17362,13 +17506,13 @@
   "正在拉取…": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 59
+      "line": 64
     }
   ],
   "保存并立即拉取": [
     {
       "file": "src/studio/DataSourceSettings.tsx",
-      "line": 59
+      "line": 64
     }
   ],
   "界面语言": [
@@ -18140,7 +18284,7 @@
     },
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 11
+      "line": 12
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -18154,7 +18298,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 315
+      "line": 317
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -18172,7 +18316,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 308
+      "line": 310
     }
   ],
   "回合结束": [
@@ -18351,6 +18495,10 @@
     {
       "file": "src/studio/panels/CanvasEditor.tsx",
       "line": 636
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 299
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
@@ -19689,6 +19837,10 @@
     {
       "file": "src/studio/panels/Library.tsx",
       "line": 223
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1096
     }
   ],
   "添加战队": [
@@ -19785,6 +19937,14 @@
     {
       "file": "src/studio/panels/Library.tsx",
       "line": 316
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1104
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1838
     }
   ],
   "比赛显示名": [
@@ -19978,7 +20138,27 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 91
+      "line": 93
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 447
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 817
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1605
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1967
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 617
     }
   ],
   " 张比赛地图 ·": [
@@ -20037,6 +20217,10 @@
     {
       "file": "src/studio/panels/MapVetoEditor.tsx",
       "line": 222
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1996
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -20121,6 +20305,10 @@
       "line": 286
     },
     {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 782
+    },
+    {
       "file": "shared/studio-fields.mjs",
       "line": 188
     }
@@ -20141,12 +20329,28 @@
     {
       "file": "src/studio/panels/MapVetoEditor.tsx",
       "line": 299
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 678
     }
   ],
   "已结束": [
     {
       "file": "src/studio/panels/MapVetoEditor.tsx",
       "line": 300
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 673
     }
   ],
   "上移地图 {p0}": [
@@ -20200,49 +20404,49 @@
   "赛制与队伍": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 10
+      "line": 11
     }
   ],
   "赛事信息 · 阵营 · 本场阵容": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 10
+      "line": 11
     }
   ],
   "选图顺序 · 比分 · 系列赛进度": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 11
+      "line": 12
     }
   ],
   "赛事素材": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 12
+      "line": 13
     }
   ],
   "包装文案 · 教练 · 赞助商": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 12
+      "line": 13
     }
   ],
   "战队与选手池": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 13
+      "line": 14
     }
   ],
   "常备阵容 · 选手头像 · 摄像头 · 立绘": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 13
+      "line": 14
     }
   ],
   "比赛准备分区": [
     {
       "file": "src/studio/panels/MatchPreparation.tsx",
-      "line": 19
+      "line": 21
     }
   ],
   "赛事标识": [
@@ -20427,12 +20631,20 @@
     {
       "file": "src/studio/panels/MatchSetup.tsx",
       "line": 194
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1618
     }
   ],
   "T": [
     {
       "file": "src/studio/panels/MatchSetup.tsx",
       "line": 195
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1619
     }
   ],
   "系列赛胜场": [
@@ -20524,7 +20736,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 247
+      "line": 249
     }
   ],
   "1920 × 1080 · Full HD": [
@@ -20688,285 +20900,289 @@
   "三连胜流动背景 · 正常布局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 38
+      "line": 39
     }
   ],
   "A 队 1v3 · 观战独存选手": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 38
+      "line": 39
     }
   ],
   "A 队 1v3 · 观战对手": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 38
+      "line": 39
     }
   ],
   "1v1 · 仍在观战阵亡选手 C": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "1v1 · 观战存活选手 A": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "1v1 · 观战存活选手 B": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "1v1 · 自由视角": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "B 队 1v3 · 右侧独存卡片": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "回合结束 · 恢复常规布局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "下一回合准备 · 恢复侧栏": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "MATCH SESSION": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 89
+      "line": 91
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 269
+      "line": 271
     }
   ],
   "系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 90
+      "line": 92
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 781
     }
   ],
   "比赛准备 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 92
+      "line": 94
     }
   ],
   "节目画面": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 108
+      "line": 110
     }
   ],
   "展开预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 115
+      "line": 117
     }
   ],
   "节目预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "HUD 输出已关闭": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "登录后启用 UI": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "点击顶部「启用 UI」开启节目画面，停用期间不计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "请先登录账号，节目预览与输出将在手动启用后开启。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "登录 / 注册": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "模拟数据源": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 131
+      "line": 133
     }
   ],
   "CS2 · GSI 已连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 133
+      "line": 135
     }
   ],
   "等待 CS2 · GSI 输入": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 134
+      "line": 136
     }
   ],
   "透明输出 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 138
+      "line": 140
     }
   ],
   " FPS RADAR": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 138
+      "line": 140
     }
   ],
   "QUICK CONTROLS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 145
+      "line": 147
     }
   ],
   "转播控制": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 146
+      "line": 148
     }
   ],
   "HUD 输出": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 150
+      "line": 152
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 150
+      "line": 152
     }
   ],
   "关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 150
+      "line": 152
     }
   ],
   "实时数据": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 157
+      "line": 159
     }
   ],
   "模拟对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 164
+      "line": 166
     }
   ],
   "画面图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 168
+      "line": 170
     }
   ],
   "复制 OBS 捕获地址": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 196
+      "line": 198
     }
   ],
   "MAP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 204
+      "line": 206
     }
   ],
   "换图与地图 BP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 204
+      "line": 206
     }
   ],
   "配置禁选顺序、操作队伍与系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 204
+      "line": 206
     }
   ],
   "{p0} 系列赛胜场": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 206
+      "line": 208
     }
   ],
   "交换开局 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 207
+      "line": 209
     }
   ],
   "交换当前 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 207
+      "line": 209
     }
   ],
   "数据连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 215
+      "line": 217
     }
   ],
   "内置场景 · 10 Hz": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 225
+      "line": 227
     }
   ],
   "雷达渲染": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 232
+      "line": 234
     }
   ],
   "当前 {p0} FPS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 236
+      "line": 238
     }
   ],
   "比赛小地图": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 237
+      "line": 239
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -20976,107 +21192,107 @@
   "{p0} × {p1} · 16:9": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 255
+      "line": 257
     }
   ],
   "活动捕获客户端": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 260
+      "line": 262
     }
   ],
   "包含控制台、预览及 OBS 图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 262
+      "line": 264
     }
   ],
   "编辑赛事": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 271
+      "line": 273
     }
   ],
   "SCENE TEST": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 298
+      "line": 300
     }
   ],
   "开播前，先演练。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 301
+      "line": 303
     }
   ],
   "无需启动游戏，检查下包、暂停和烟火密集场景。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 302
+      "line": 304
     }
   ],
   "正常对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 305
+      "line": 307
     }
   ],
   "下包与烟雾状态": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 306
+      "line": 308
     }
   ],
   "40 组烟火": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 310
+      "line": 312
     }
   ],
   "30 秒动效演练": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 311
+      "line": 313
     }
   ],
   "加时赛": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 312
+      "line": 314
     }
   ],
   "回合胜利": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 313
+      "line": 315
     }
   ],
   "拆弹动效": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 314
+      "line": 316
     }
   ],
   "连胜与残局布局示例": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 316
+      "line": 318
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 339
+      "line": 341
     }
   ],
   "每 5 秒依次演示连胜、左右两队 1vN、1v1、观战阵亡选手、切换双方存活选手、自由视角和回合恢复。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 340
+      "line": 342
     }
   ],
   "启用三项并演示（3 连胜）": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 346
+      "line": 348
     }
   ],
   "BUILT FOR BROADCAST": [
@@ -21821,6 +22037,1372 @@
     {
       "file": "src/studio/panels/SponsorSettings.tsx",
       "line": 125
+    }
+  ],
+  "未开始": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 28
+    }
+  ],
+  "延期": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2072
+    }
+  ],
+  "已取消": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 32
+    }
+  ],
+  "手动编排": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 35
+    }
+  ],
+  "单淘汰": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 36
+    }
+  ],
+  "双淘汰": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 37
+    }
+  ],
+  "小组循环": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 38
+    }
+  ],
+  "瑞士轮": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 39
+    }
+  ],
+  "总览": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 42
+    }
+  ],
+  "赛程": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 43
+    }
+  ],
+  "对阵与积分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 44
+    }
+  ],
+  "队伍与选手": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 45
+    }
+  ],
+  "设置与同步": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 46
+    }
+  ],
+  "关闭锦标赛编辑": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 95
+    }
+  ],
+  "锦标赛操作失败": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 174
+    }
+  ],
+  "待定": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 181
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 190
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1515
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 197
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 309
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 325
+    },
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 76
+    },
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 76
+    }
+  ],
+  "胜方": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 189
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 308
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 324
+    }
+  ],
+  "负方": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 189
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 308
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 324
+    }
+  ],
+  "当前系列赛尚未结束，确定切换到另一场比赛吗？": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 202
+    }
+  ],
+  "比赛配置已加载，实时状态、击杀与完赛数据跟随本场比赛 ID。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 213
+    }
+  ],
+  "数据无效": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 301
+    }
+  ],
+  "确定删除此条目吗？比赛引用的队伍和选手请先检查。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 310
+    }
+  ],
+  "已删除": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 326
+    },
+    {
+      "file": "src/studio/StudioFieldsEditor.tsx",
+      "line": 124
+    }
+  ],
+  "锦标赛 JSON 超过 12 MiB": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 332
+    }
+  ],
+  "锦标赛已导入": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 340
+    }
+  ],
+  "未分阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 390
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 805
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1554
+    }
+  ],
+  "已加载": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 423
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 640
+    }
+  ],
+  "加载到导播": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 423
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 640
+    }
+  ],
+  "编辑锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 457
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 665
+    }
+  ],
+  "编辑单场比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 458
+    }
+  ],
+  "编辑参赛队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 459
+    }
+  ],
+  "编辑参赛选手": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 460
+    }
+  ],
+  "编辑赛事阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 461
+    }
+  ],
+  "自动编排赛程": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 462
+    }
+  ],
+  "录入系列赛结果": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 463
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1331
+    }
+  ],
+  "录入地图结果": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 464
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1316
+    }
+  ],
+  "四种赛制图示例已导入": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 492
+    }
+  ],
+  "四种赛制图示例": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 495
+    }
+  ],
+  "卸载当前比赛配置关联？已保存的赛程与赛果会保留。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 504
+    }
+  ],
+  "已卸载当前比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 509
+    }
+  ],
+  "卸载当前比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 513
+    }
+  ],
+  "选择锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 517
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 521
+    }
+  ],
+  "新锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 534
+    }
+  ],
+  "新建锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 539
+    }
+  ],
+  "导入 JSON": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 547
+    }
+  ],
+  "导出锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 565
+    }
+  ],
+  "刷新锦标赛状态": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 571
+    }
+  ],
+  "网站指定的下一场已就绪：": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 594
+    }
+  ],
+  "加载指定比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 605
+    }
+  ],
+  "锦标赛分区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 609
+    }
+  ],
+  "从一份赛程开始": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 623
+    }
+  ],
+  "新建锦标赛、导入 JSON，或在设置中拉取网站赛程。队伍、图片与未确定的对阵可以稍后补齐。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 625
+    }
+  ],
+  "示例锦标赛已导入": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 643
+    }
+  ],
+  "载入锦标赛示例": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 646
+    }
+  ],
+  "在此管理赛程、队伍和每一场转播。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 657
+    }
+  ],
+  "参赛队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 670
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 987
+    }
+  ],
+  "比赛总数": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 671
+    }
+  ],
+  "即将进行": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 690
+    },
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 101
+    }
+  ],
+  "查看全部赛程": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 695
+    }
+  ],
+  "先添加队伍和阶段，再新建比赛或自动编排赛程。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 705
+    }
+  ],
+  "筛选赛事阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 713
+    }
+  ],
+  "全部阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 717
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 855
+    }
+  ],
+  "筛选比赛状态": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 725
+    }
+  ],
+  "全部状态": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 729
+    }
+  ],
+  "筛选直播线路": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 737
+    }
+  ],
+  "全部直播线路": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 741
+    }
+  ],
+  "筛选小组": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 749
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 750
+    }
+  ],
+  "新建比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 771
+    }
+  ],
+  "时间 / 比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 778
+    }
+  ],
+  "阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 779
+    }
+  ],
+  "双方队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 780
+    }
+  ],
+  "时间待定": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 798
+    }
+  ],
+  "vs ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 813
+    }
+  ],
+  "编辑": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 835
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1065
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1133
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1189
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 608
+    }
+  ],
+  "暂无符合条件的比赛。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 844
+    }
+  ],
+  "查看对阵阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 851
+    }
+  ],
+  "积分榜小组": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 863
+    }
+  ],
+  "小组，可留空": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 864
+    }
+  ],
+  "队伍位置已保存": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 917
+    }
+  ],
+  "赛制图位置已保存": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 929
+    }
+  ],
+  "阶段队伍顺序已保存": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 941
+    }
+  ],
+  "积分榜": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 947
+    }
+  ],
+  "按积分、地图净胜、地图胜数排序；完全同分时按队伍 ID 稳定显示，最终晋级需按赛事同分规则处理。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 949
+    }
+  ],
+  "队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 956
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1105
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1363
+    }
+  ],
+  "场次": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 957
+    }
+  ],
+  "胜 / 平 / 负": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 958
+    }
+  ],
+  "地图比分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 959
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 37
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 202
+    }
+  ],
+  "积分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 960
+    }
+  ],
+  "已从战队与选手池导入": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1012
+    }
+  ],
+  "从本机资料库导入": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1015
+    }
+  ],
+  "添加队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1033
+    }
+  ],
+  " 位选手": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1050
+    }
+  ],
+  " · 已配置教练": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1051
+    }
+  ],
+  "删除队伍 ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1070
+    }
+  ],
+  "选手与教练": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1079
+    }
+  ],
+  "身份": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1106
+    }
+  ],
+  "待分队": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1123
+    }
+  ],
+  "删除选手 ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1139
+    }
+  ],
+  "赛事阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1157
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 181
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 187
+    }
+  ],
+  "添加阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1173
+    }
+  ],
+  "自动编排": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1209
+    }
+  ],
+  "删除阶段 ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1215
+    }
+  ],
+  "单淘汰与小组单循环支持自动编排；双淘汰、瑞士轮可手动建立赛程和胜方 / 负方晋级关系。自动编排不会覆盖已有比赛。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1222
+    }
+  ],
+  "赛事信息与时区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1231
+    }
+  ],
+  "确定删除此锦标赛及其赛程记录吗？": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1237
+    }
+  ],
+  "锦标赛已删除": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1244
+    }
+  ],
+  "删除锦标赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1248
+    }
+  ],
+  "赛事、赛程、名单、赛果和已下载素材跟随配置云同步；本机已加载比赛与拉取地址单独保存。切换画布方案保留锦标赛管理数据。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1255
+    }
+  ],
+  " · 比赛详情": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1264
+    }
+  ],
+  "收起": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1270
+    }
+  ],
+  " vs ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1274
+    }
+  ],
+  " · BO": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1274
+    }
+  ],
+  "此场没有额外备注。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1277
+    }
+  ],
+  "重新应用本场配置": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1291
+    }
+  ],
+  "编辑比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1299
+    }
+  ],
+  "删除比赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1338
+    }
+  ],
+  "地图与选手数据": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1341
+    }
+  ],
+  "真实 GSI 检测到地图结束后自动归档；一张地图结束不会直接结束 BO3 / BO5 系列赛。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1344
+    }
+  ],
+  "K / D / A": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1364
+    }
+  ],
+  "伤害": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1365
+    }
+  ],
+  "ADR": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1366
+    }
+  ],
+  "此地图未提供选手统计。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1392
+    }
+  ],
+  "锦标赛名称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1424
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1426
+    }
+  ],
+  "赛事简介": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1433
+    }
+  ],
+  "时区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1442
+    }
+  ],
+  "local / Asia/Shanghai": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1448
+    }
+  ],
+  "锦标赛 Logo": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1452
+    }
+  ],
+  "唯一 ID": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1461
+    }
+  ],
+  "条目 ID": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1463
+    }
+  ],
+  "名称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1471
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 188
+    }
+  ],
+  "条目名称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1473
+    }
+  ],
+  " 队 / 晋级来源": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1485
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1487
+    }
+  ],
+  " 胜方": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1531
+    }
+  ],
+  " 负方": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1536
+    }
+  ],
+  "所属阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1546
+    }
+  ],
+  "比赛所属阶段": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1548
+    }
+  ],
+  "小组": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1563
+    }
+  ],
+  "轮次": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1572
+    }
+  ],
+  "比赛轮次": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1574
+    }
+  ],
+  "顺序": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1584
+    }
+  ],
+  "BO 数": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1595
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1958
+    }
+  ],
+  "比赛 BO 数": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1597
+    }
+  ],
+  "A 队起始阵营": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1611
+    }
+  ],
+  "开赛时间（本机时区）": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1623
+    }
+  ],
+  "比赛开赛时间": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1625
+    }
+  ],
+  "直播线路": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1638
+    }
+  ],
+  "比赛直播线路": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1640
+    }
+  ],
+  "双淘汰分区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1663
+    }
+  ],
+  "比赛对阵分区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1665
+    }
+  ],
+  "自动 / 不适用": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1671
+    }
+  ],
+  "胜者组": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1672
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 526
+    }
+  ],
+  "败者组": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1673
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 532
+    }
+  ],
+  "总决赛": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1674
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 619
+    }
+  ],
+  "比赛备注": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1679
+    }
+  ],
+  "地图 BP（可留空）": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1686
+    }
+  ],
+  "添加地图": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1706
+    }
+  ],
+  "BP 地图 ": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1713
+    }
+  ],
+  "PICK": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1743
+    }
+  ],
+  "BAN": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1744
+    }
+  ],
+  "A 队": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1759
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 188
+    }
+  ],
+  "B 队": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1760
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 188
+    }
+  ],
+  "决胜图": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1761
+    },
+    {
+      "file": "shared/map-series.mjs",
+      "line": 22
+    }
+  ],
+  "队伍简称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1785
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1787
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 146
+    }
+  ],
+  "队伍颜色": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1796
+    }
+  ],
+  "参赛队标": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1807
+    }
+  ],
+  "阵容 SteamID64（每行一位，最多 10 人）": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1812
+    }
+  ],
+  "队伍阵容 SteamID": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1814
+    }
+  ],
+  "教练 SteamID64（可留空）": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1822
+    }
+  ],
+  "名单中的选手资料可稍后补齐；未提供头像和立绘时使用默认显示。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1831
+    }
+  ],
+  "选手 SteamID64": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1840
+    }
+  ],
+  "显示名称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1850
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 68
+    }
+  ],
+  "选手显示名称": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1852
+    }
+  ],
+  "真实姓名": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1858
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 188
+    }
+  ],
+  "国家 / 地区": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1867
+    }
+  ],
+  "教练身份": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1883
+    }
+  ],
+  "选手立绘": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1891
+    }
+  ],
+  "阶段赛制": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1900
+    },
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1902
+    }
+  ],
+  "显示顺序": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1915
+    }
+  ],
+  "获胜积分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1926
+    }
+  ],
+  "平局积分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1938
+    }
+  ],
+  "按下方队伍顺序编排，单淘汰支持轮空。此操作仅允许用于尚无比赛的阶段。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1955
+    }
+  ],
+  "赛果地图": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 1998
+    }
+  ],
+  "A 队比分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2010
+    }
+  ],
+  "赛果 A 队比分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2012
+    }
+  ],
+  "B 队比分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2023
+    }
+  ],
+  "赛果 B 队比分": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2025
+    }
+  ],
+  "获胜队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2039
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 70
+    }
+  ],
+  "系列赛获胜队伍": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2041
+    }
+  ],
+  "按比分判断 / 平局": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2047
+    }
+  ],
+  "结果状态": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2063
+    }
+  ],
+  "系列赛已结束": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2070
+    }
+  ],
+  "恢复未开始": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2071
+    }
+  ],
+  "地图比分与系列赛比分分别记录。弃权时可指定获胜队伍，晋级更正不会覆盖已开赛的下游比赛。": [
+    {
+      "file": "src/studio/panels/Tournaments.tsx",
+      "line": 2077
     }
   ],
   "语音捕获需要主机桌面客户端。": [
@@ -22783,13 +24365,13 @@
       "line": 55
     }
   ],
-  "两个项目独立启用、独立配置地址；与完赛结果分开推送，默认沿用拉取接口的比赛 ID。": [
+  "两个项目独立启用、独立配置地址；与完赛结果分开推送，默认沿用当前已加载比赛的 ID。": [
     {
       "file": "src/studio/RealtimePushSettings.tsx",
       "line": 55
     }
   ],
-  "沿用拉取接口的比赛 ID": [
+  "沿用当前已加载比赛的 ID": [
     {
       "file": "src/studio/RealtimePushSettings.tsx",
       "line": 57
@@ -22813,7 +24395,7 @@
       "line": 68
     }
   ],
-  "实时推送沿用拉取接口的比赛 ID": [
+  "实时推送沿用当前已加载比赛的 ID": [
     {
       "file": "src/studio/RealtimePushSettings.tsx",
       "line": 57
@@ -23827,12 +25409,6 @@
       "line": 124
     }
   ],
-  "已删除": [
-    {
-      "file": "src/studio/StudioFieldsEditor.tsx",
-      "line": 124
-    }
-  ],
   "定位图层 {p0}": [
     {
       "file": "src/studio/StudioFieldsEditor.tsx",
@@ -24125,6 +25701,360 @@
     {
       "file": "src/studio/TeamRosterBinding.tsx",
       "line": 111
+    }
+  ],
+  "手动赛制": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 13
+    }
+  ],
+  "单淘汰赛制图": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 14
+    }
+  ],
+  "双淘汰赛制图": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 15
+    }
+  ],
+  "小组循环赛制图": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 16
+    }
+  ],
+  "瑞士轮赛制图": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 17
+    }
+  ],
+  "首轮对阵一": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 67
+    }
+  ],
+  "首轮对阵二": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 68
+    }
+  ],
+  "胜方晋级": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 69
+    }
+  ],
+  "决赛 / 冠军": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 70
+    }
+  ],
+  "胜者组首轮": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 80
+    }
+  ],
+  "胜者组决赛": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 81
+    }
+  ],
+  "败者组晋级": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 82
+    }
+  ],
+  "败者组决赛": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 83
+    }
+  ],
+  "组内两两交手": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 92
+    }
+  ],
+  "分轮次安排比赛": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 93
+    }
+  ],
+  "胜 / 平 / 负积分": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 94
+    }
+  ],
+  "地图净胜与同分规则": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 95
+    }
+  ],
+  "小组排名 / 晋级": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 96
+    }
+  ],
+  "相同战绩队伍配对": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 109
+    }
+  ],
+  "获胜：进入高战绩组": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 110
+    }
+  ],
+  "失利：进入低战绩组": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 111
+    }
+  ],
+  "继续获胜": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 112
+    }
+  ],
+  "按当前战绩重新配对": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 113
+    }
+  ],
+  "继续失利": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 114
+    }
+  ],
+  "达到晋级条件": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 115
+    }
+  ],
+  "下一轮": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 116
+    }
+  ],
+  "达到淘汰条件": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 117
+    }
+  ],
+  "手动设置对阵槽位": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 123
+    }
+  ],
+  "胜方 / 负方来源": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 124
+    }
+  ],
+  "赛果与下一轮": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 125
+    }
+  ],
+  " 队伍位置": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 292
+    }
+  ],
+  "调整队伍位置": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 344
+    }
+  ],
+  "调整图中位置": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 354
+    }
+  ],
+  "恢复自动排布": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 364
+    }
+  ],
+  "上方显示赛制流程，下方读取本阶段实际赛程与队伍位置。网站可提供对阵槽位、种子顺序和图中坐标。": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 371
+    }
+  ],
+  "阶段种子 / 队伍顺序": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 375
+    }
+  ],
+  "调整顺序影响循环矩阵和自动编排种子；已生成比赛的 A / B 槽位可在图中指定。手动指定队伍会替代该槽位的晋级来源。": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 377
+    }
+  ],
+  "上移种子 ": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 389
+    }
+  ],
+  "下移种子 ": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 405
+    }
+  ],
+  "循环赛队伍位置矩阵": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 426
+    }
+  ],
+  "队伍位置": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 430
+    }
+  ],
+  "待安排": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 468
+    }
+  ],
+  "R": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 600
+    }
+  ],
+  "编辑图中比赛 ": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 604
+    }
+  ],
+  "尚未安排本阶段对阵": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 647
+    }
+  ],
+  "先确认队伍位置，再在设置中自动编排，或手动添加比赛并指定晋级来源。": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 649
+    }
+  ],
+  "队伍当前战绩位置": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 658
+    }
+  ],
+  " 胜 · ": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 666
+    }
+  ],
+  " 负": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 666
+    }
+  ],
+  "战绩按已录入赛果计算，下一轮对阵由网站或手动配置提供。晋级与淘汰条件按本赛事规则确认。": [
+    {
+      "file": "src/studio/TournamentFormatDiagram.tsx",
+      "line": 673
+    }
+  ],
+  "无法读取锦标赛状态": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 44
+    }
+  ],
+  "当前已加载比赛": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 79
+    }
+  ],
+  "当前已加载": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 81
+    }
+  ],
+  "比赛加载": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 81
+    }
+  ],
+  "尚未加载比赛": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 85
+    }
+  ],
+  "比赛进行中": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 92
+    }
+  ],
+  "在锦标赛中选择一场比赛，一键应用配置。": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 96
+    }
+  ],
+  "加载下一场": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 120
+    }
+  ],
+  "无法加载下一场": [
+    {
+      "file": "src/studio/TournamentStatus.tsx",
+      "line": 153
     }
   ],
   "摄像头链接必须是有效的 HTTP / HTTPS 播放器网页地址": [
@@ -24757,16 +26687,6 @@
       "line": 160
     }
   ],
-  "地图比分": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 37
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 202
-    }
-  ],
   "{p0} 队选手栏": [
     {
       "file": "shared/canvas-layout.mjs",
@@ -24943,12 +26863,6 @@
     {
       "file": "shared/canvas-layout.mjs",
       "line": 69
-    }
-  ],
-  "获胜队伍": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 70
     }
   ],
   "回合比分": [
@@ -25211,12 +27125,6 @@
       "line": 143
     }
   ],
-  "队伍简称": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 146
-    }
-  ],
   "禁选卡片组": [
     {
       "file": "shared/canvas-layout.mjs",
@@ -25335,16 +27243,6 @@
     {
       "file": "shared/canvas-layout.mjs",
       "line": 179
-    },
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 187
-    }
-  ],
-  "赛事阶段": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 181
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -27404,79 +29302,91 @@
   "拉取地址应为有效的 HTTP / HTTPS 链接，不能包含空格": [
     {
       "file": "shared/data-source.mjs",
-      "line": 22
+      "line": 23
     }
   ],
   "不支持的占位符：{{p0}}": [
     {
       "file": "shared/data-source.mjs",
-      "line": 25
+      "line": 26
     }
   ],
   "请先填写 {{p0}} 对应的值": [
     {
       "file": "shared/data-source.mjs",
-      "line": 26
+      "line": 27
     }
   ],
   "占位符格式无效，请使用 {date} 这样的格式": [
     {
       "file": "shared/data-source.mjs",
-      "line": 29
+      "line": 30
     }
   ],
   "拉取地址只支持不含账号密码和片段的 HTTP / HTTPS 链接": [
     {
       "file": "shared/data-source.mjs",
-      "line": 31
+      "line": 32
     }
   ],
   "头像字段路径请使用 avatar 或 data.avatar，留空表示 JSON 本身为链接字符串": [
     {
       "file": "shared/data-source.mjs",
-      "line": 36
+      "line": 37
     }
   ],
   "头像 JSON 链接无效": [
     {
       "file": "shared/data-source.mjs",
-      "line": 40
+      "line": 41
     }
   ],
   "数据拉取设置格式无效": [
     {
       "file": "shared/data-source.mjs",
-      "line": 45
+      "line": 46
     }
   ],
-  "请设置有效的比赛 ID 和 5–3600 秒的拉取间隔": [
+  "拉取接口令牌无效": [
     {
       "file": "shared/data-source.mjs",
       "line": 48
     }
   ],
-  "时区无效，请选择本机时区、UTC 或 IANA 时区名称": [
+  "锦标赛拉取设置无效": [
     {
       "file": "shared/data-source.mjs",
       "line": 49
     }
   ],
-  "请先填写比赛 JSON 拉取地址": [
+  "请设置有效的比赛 ID 和 5–3600 秒的拉取间隔": [
     {
       "file": "shared/data-source.mjs",
       "line": 51
     }
   ],
+  "时区无效，请选择本机时区、UTC 或 IANA 时区名称": [
+    {
+      "file": "shared/data-source.mjs",
+      "line": 52
+    }
+  ],
+  "请先填写比赛 JSON 拉取地址": [
+    {
+      "file": "shared/data-source.mjs",
+      "line": 54
+    }
+  ],
   "头像 JSON 缺少字段：{p0}": [
     {
       "file": "shared/data-source.mjs",
-      "line": 59
+      "line": 62
     }
   ],
   "头像 JSON 的指定字段需要返回图片直链字符串": [
     {
       "file": "shared/data-source.mjs",
-      "line": 62
+      "line": 65
     }
   ],
   "镜头配置文件大小无效": [
@@ -27694,13 +29604,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 516
-    }
-  ],
-  "决胜图": [
-    {
-      "file": "shared/map-series.mjs",
-      "line": 22
+      "line": 519
     }
   ],
   "Approximate Rating": [
@@ -27766,157 +29670,157 @@
   "配置必须为对象": [
     {
       "file": "shared/model.mjs",
-      "line": 276
+      "line": 278
     }
   ],
   "暂停音乐输出设置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 283
+      "line": 285
     }
   ],
   "赛制或换边参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 300
+      "line": 303
     }
   ],
   "赞助商图片或轮播参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 333
+      "line": 336
     }
   ],
   "队伍阵营或颜色无效": [
     {
       "file": "shared/model.mjs",
-      "line": 336
+      "line": 339
     }
   ],
   "队名过长": [
     {
       "file": "shared/model.mjs",
-      "line": 343
+      "line": 346
     }
   ],
   "队标必须使用本地素材或上传的图片": [
     {
       "file": "shared/model.mjs",
-      "line": 350
+      "line": 353
     }
   ],
   "两个队伍需要分属 CT 和 T": [
     {
       "file": "shared/model.mjs",
-      "line": 353
+      "line": 356
     }
   ],
   "雷达性能参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 358
+      "line": 361
     }
   ],
   "雷达尺寸或透明度超出范围": [
     {
       "file": "shared/model.mjs",
-      "line": 365
+      "line": 368
     }
   ],
   "请选择 1080p、1440p 或 4K": [
     {
       "file": "shared/model.mjs",
-      "line": 373
+      "line": 376
     }
   ],
   "安全边距无效": [
     {
       "file": "shared/model.mjs",
-      "line": 379
+      "line": 382
     }
   ],
   "图层开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 382
+      "line": 385
     }
   ],
   "特效开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 384
+      "line": 387
     }
   ],
   "观战选手显示开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 386
+      "line": 389
     }
   ],
   "赛事文字过长": [
     {
       "file": "shared/model.mjs",
-      "line": 393
+      "line": 396
     }
   ],
   "地图序列无效": [
     {
       "file": "shared/model.mjs",
-      "line": 411
+      "line": 414
     }
   ],
   "地图比分自动同步开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 413
+      "line": 416
     }
   ],
   "播报文字无效": [
     {
       "file": "shared/model.mjs",
-      "line": 421
+      "line": 424
     }
   ],
   "转播包装配置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 433
+      "line": 436
     }
   ],
   "暂停教练需要选择有效的选手池 SteamID": [
     {
       "file": "shared/model.mjs",
-      "line": 437
+      "line": 440
     }
   ],
   "教练姓名或本地头像路径无效": [
     {
       "file": "shared/model.mjs",
-      "line": 445
+      "line": 448
     }
   ],
   "系列赛胜场应为 0 到 3 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 448
+      "line": 451
     }
   ],
   "品牌文字或赞助图片无效": [
     {
       "file": "shared/model.mjs",
-      "line": 459
+      "line": 462
     }
   ],
   "GG 开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 460
+      "line": 463
     }
   ],
   "连胜与残局布局设置无效，连胜场数应为 2–30 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 463
+      "line": 466
     }
   ],
   "配置嵌套过深": [
@@ -28501,12 +30405,6 @@
       "line": 67
     }
   ],
-  "显示名称": [
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 68
-    }
-  ],
   "分组": [
     {
       "file": "shared/studio-fields.mjs",
@@ -28815,24 +30713,6 @@
       "line": 188
     }
   ],
-  "A 队": [
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 188
-    }
-  ],
-  "B 队": [
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 188
-    }
-  ],
-  "名称": [
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 188
-    }
-  ],
   "简称": [
     {
       "file": "shared/studio-fields.mjs",
@@ -28852,12 +30732,6 @@
     }
   ],
   "资料库": [
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 188
-    }
-  ],
-  "真实姓名": [
     {
       "file": "shared/studio-fields.mjs",
       "line": 188
@@ -29101,6 +30975,262 @@
     {
       "file": "shared/studio-fields.mjs",
       "line": 249
+    }
+  ],
+  "锦标赛数据嵌套过深": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 22
+    }
+  ],
+  "锦标赛包含不安全字段": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 26
+    }
+  ],
+  "锦标赛文本格式或长度无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 37
+    }
+  ],
+  "锦标赛、队伍、阶段和比赛需要有效的唯一 ID": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 43
+    }
+  ],
+  "比赛分数或顺序无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 49
+    }
+  ],
+  "锦标赛图片地址无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 65
+    }
+  ],
+  "锦标赛图片只支持本地素材或 HTTP / HTTPS 地址": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 73
+    }
+  ],
+  "锦标赛列表格式或数量无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 83
+    }
+  ],
+  "选手需要字符串格式的 SteamID64": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 88
+    }
+  ],
+  "锦标赛列表存在重复 ID": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 89
+    }
+  ],
+  "晋级来源需要比赛 ID 和 winner / loser": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 97
+    }
+  ],
+  "锦标赛需要 JSON 对象": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 102
+    }
+  ],
+  "阶段队伍位置需要不重复的队伍 ID": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 119
+    }
+  ],
+  "赛制图位置需要 0–8000 范围内的坐标": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 131
+    }
+  ],
+  "队伍阵容需要最多 10 个不重复的 SteamID64": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 157
+    }
+  ],
+  "教练 SteamID64 无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 160
+    }
+  ],
+  "队伍颜色无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 162
+    }
+  ],
+  "比赛 BO 数仅支持 1、3、5": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 176
+    }
+  ],
+  "比赛状态无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 178
+    }
+  ],
+  "比赛双方不能是同一支队伍": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 182
+    }
+  ],
+  "开赛时间无效，请使用 ISO 日期时间": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 185
+    }
+  ],
+  "起始阵营无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 187
+    }
+  ],
+  "地图 BP 格式无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 200
+    }
+  ],
+  "地图选手统计过多": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 206
+    }
+  ],
+  "地图选手统计身份无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 219
+    }
+  ],
+  "获胜队伍必须属于本场双方": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 257
+    }
+  ],
+  "非平局的完赛记录需要指定获胜队伍": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 259
+    }
+  ],
+  "默认阶段": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 293
+    }
+  ],
+  "锦标赛阶段数量超过 32 个": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 302
+    }
+  ],
+  "同一轮同一分区不能重复安排同一队伍": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 325
+    }
+  ],
+  "对阵晋级来源形成循环": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 333
+    }
+  ],
+  "锦标赛时区无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 348
+    }
+  ],
+  "锦标赛管理版本无效": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 368
+    }
+  ],
+  "锦标赛数据超过 8 MiB，请导出归档旧锦标赛后再继续": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 377
+    }
+  ],
+  "需要 fluent-tournament-data / version:1 锦标赛 JSON": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 388
+    }
+  ],
+  "锦标赛 ID 不匹配": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 391
+    },
+    {
+      "file": "server/index.mjs",
+      "line": 559
+    }
+  ],
+  "晋级更正会影响已开赛的下游比赛，请先处理下游比赛": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 531
+    }
+  ],
+  "晋级后的比赛双方不能为同一队伍": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 535
+    }
+  ],
+  "自动编排支持单淘汰或小组单循环阶段；其他阶段可手动编排": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 634
+    }
+  ],
+  "该阶段已有比赛，请先清理或另建阶段": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 636
+    }
+  ],
+  "请选择 2–64 支不同队伍": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 643
+    }
+  ],
+  "自动比赛 ID 与现有比赛冲突，请更换阶段 ID": [
+    {
+      "file": "shared/tournaments.mjs",
+      "line": 706
     }
   ],
   "击杀脚本缺少当前客户端的 GSI 连接信息": [
@@ -30270,25 +32400,25 @@
   "无法读取本地 GSI 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 628
+      "line": 629
     }
   ],
   "镜头配置导入失败": [
     {
       "file": "electron/main.cjs",
-      "line": 756
+      "line": 757
     }
   ],
   "Fluent Observer 启动失败": [
     {
       "file": "electron/main.cjs",
-      "line": 852
+      "line": 853
     }
   ],
   "{p0}\n请确认端口 {p1} 未被其他实例占用。": [
     {
       "file": "electron/main.cjs",
-      "line": 853
+      "line": 854
     }
   ],
   "打点覆盖层需要使用本机服务": [
@@ -31470,7 +33600,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 187
+      "line": 189
     }
   ],
   "账号状态已改变，请重新打开画布": [
@@ -31874,50 +34004,50 @@
   "下载服务器的跳转地址为空": [
     {
       "file": "server/data-source.mjs",
-      "line": 15
+      "line": 17
     }
   ],
-  "第三方服务器返回 HTTP {p0}": [
+  "鉴权拉取地址不允许跨域重定向": [
     {
       "file": "server/data-source.mjs",
       "line": 19
     }
   ],
+  "第三方服务器返回 HTTP {p0}": [
+    {
+      "file": "server/data-source.mjs",
+      "line": 23
+    }
+  ],
   "服务器返回的文件超过大小限制": [
     {
       "file": "server/data-source.mjs",
-      "line": 20
+      "line": 24
     },
     {
       "file": "server/data-source.mjs",
-      "line": 25
+      "line": 29
     }
   ],
   "第三方服务器返回了空内容": [
     {
       "file": "server/data-source.mjs",
-      "line": 22
+      "line": 26
     }
   ],
   "第三方服务器跳转次数过多": [
     {
       "file": "server/data-source.mjs",
-      "line": 30
+      "line": 34
     }
   ],
   "第三方服务器未返回有效 JSON": [
     {
       "file": "server/data-source.mjs",
-      "line": 34
+      "line": 38
     }
   ],
   "图片内容为空或无效": [
-    {
-      "file": "server/data-source.mjs",
-      "line": 41
-    }
-  ],
-  "图片直链需要返回 PNG、JPEG 或 WebP 图片": [
     {
       "file": "server/data-source.mjs",
       "line": 45
@@ -31926,101 +34056,123 @@
   "请填写头像 JSON 链接": [
     {
       "file": "server/data-source.mjs",
-      "line": 61
+      "line": 62
     }
   ],
   "{p0} 图片地址必须为字符串": [
     {
       "file": "server/data-source.mjs",
-      "line": 101
+      "line": 107
     }
   ],
   "{p0} 的头像": [
     {
       "file": "server/data-source.mjs",
-      "line": 113
+      "line": 119
     }
   ],
   "一次拉取最多下载 256 张图片，请分批维护大型选手池": [
     {
       "file": "server/data-source.mjs",
-      "line": 127
+      "line": 133
     }
   ],
   "配置已切换，本次拉取已取消": [
     {
       "file": "server/data-source.mjs",
-      "line": 129
+      "line": 135
     }
   ],
   "本次图片总大小超过 128 MB": [
     {
       "file": "server/data-source.mjs",
-      "line": 142
+      "line": 148
     }
   ],
   "数据拉取服务已关闭": [
     {
       "file": "server/data-source.mjs",
-      "line": 164
+      "line": 170
     }
   ],
   "已有拉取任务正在进行": [
     {
       "file": "server/data-source.mjs",
-      "line": 165
+      "line": 171
     }
   ],
   "当前无法修改比赛配置，请先登录并确认配置可编辑": [
     {
       "file": "server/data-source.mjs",
-      "line": 167
+      "line": 173
     }
   ],
   "请先填写并保存比赛 JSON 拉取地址": [
     {
       "file": "server/data-source.mjs",
-      "line": 168
+      "line": 174
+    }
+  ],
+  "账号或配置已切换，本次拉取已取消": [
+    {
+      "file": "server/data-source.mjs",
+      "line": 183
+    },
+    {
+      "file": "server/data-source.mjs",
+      "line": 188
+    }
+  ],
+  "当前设备不支持锦标赛管理": [
+    {
+      "file": "server/data-source.mjs",
+      "line": 184
+    }
+  ],
+  "网站返回的锦标赛 ID 与设置不一致": [
+    {
+      "file": "server/data-source.mjs",
+      "line": 185
     }
   ],
   "账号或配置已切换，本次拉取结果已取消": [
     {
       "file": "server/data-source.mjs",
-      "line": 176
+      "line": 197
     },
     {
       "file": "server/data-source.mjs",
-      "line": 178
+      "line": 199
     }
   ],
   "比赛开始，拉取结果已暂缓应用": [
     {
       "file": "server/data-source.mjs",
-      "line": 179
+      "line": 200
     }
   ],
   "第三方服务器请求超时，请检查地址或网络后重试": [
     {
       "file": "server/data-source.mjs",
-      "line": 193
+      "line": 216
     }
   ],
   "拉取已取消": [
     {
       "file": "server/data-source.mjs",
-      "line": 193
+      "line": 216
     }
   ],
   "第三方数据拉取失败": [
     {
       "file": "server/data-source.mjs",
-      "line": 193
+      "line": 216
     }
   ],
   "账号或配置已切换，请重新拉取头像": [
     {
       "file": "server/data-source.mjs",
-      "line": 212
+      "line": 235
     }
   ],
   "击杀事件需要 SteamID64，不能使用昵称匹配": [
@@ -32130,47 +34282,47 @@
   "配置暂不可读取，已保留原文件并禁止覆盖：{p0}": [
     {
       "file": "server/index.mjs",
-      "line": 109
+      "line": 111
     }
   ],
   "需要开启 UI 使用授权": [
     {
       "file": "server/index.mjs",
-      "line": 189
+      "line": 191
     }
   ],
   "无效的本机服务地址": [
     {
       "file": "server/index.mjs",
-      "line": 261
+      "line": 264
     }
   ],
   "仅允许本地控制台操作": [
     {
       "file": "server/index.mjs",
-      "line": 263
+      "line": 266
     }
   ],
   "副机只读，比赛配置由主机同步。": [
     {
       "file": "server/index.mjs",
-      "line": 266
+      "line": 269
     }
   ],
   "导播地图设置无效": [
     {
       "file": "server/index.mjs",
-      "line": 292
+      "line": 295
     },
     {
       "file": "server/index.mjs",
-      "line": 450
+      "line": 453
     }
   ],
   "AI 导播仅对旗舰版开放": [
     {
       "file": "server/index.mjs",
-      "line": 305
+      "line": 308
     },
     {
       "file": "server/observer/director.mjs",
@@ -32180,209 +34332,215 @@
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 310
+      "line": 313
     }
   ],
   "不能导入较新版本的配置；请使用匹配版本，原配置未被修改。": [
     {
       "file": "server/index.mjs",
-      "line": 311
+      "line": 314
     }
   ],
   "无法读取完整配置扩展": [
     {
       "file": "server/index.mjs",
-      "line": 329
+      "line": 332
     }
   ],
   "当前配置为只读": [
     {
       "file": "server/index.mjs",
-      "line": 348
+      "line": 351
     },
     {
       "file": "server/index.mjs",
-      "line": 729
+      "line": 767
     },
     {
       "file": "server/index.mjs",
-      "line": 1092
+      "line": 1134
     }
   ],
   "当前配置为只读，已阻止覆盖原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 357
+      "line": 360
     }
   ],
   "请在本机控制台设置 HUD 输出": [
     {
       "file": "server/index.mjs",
-      "line": 425
+      "line": 428
     }
   ],
   "请先登录并完成授权": [
     {
       "file": "server/index.mjs",
-      "line": 448
+      "line": 451
     }
   ],
   "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64": [
     {
       "file": "server/index.mjs",
-      "line": 499
+      "line": 502
+    }
+  ],
+  "比赛进行中，不能应用另一场比赛配置": [
+    {
+      "file": "server/index.mjs",
+      "line": 574
     }
   ],
   "布局不存在": [
     {
       "file": "server/index.mjs",
-      "line": 580
+      "line": 618
     },
     {
       "file": "server/index.mjs",
-      "line": 590
+      "line": 628
     },
     {
       "file": "server/index.mjs",
-      "line": 614
+      "line": 652
     }
   ],
   "当前配置为只读，无法修改布局": [
     {
       "file": "server/index.mjs",
-      "line": 582
+      "line": 620
     }
   ],
   "请先启用另一套布局，再删除当前启用的布局": [
     {
       "file": "server/index.mjs",
-      "line": 613
+      "line": 651
     }
   ],
   "非法素材路径": [
     {
       "file": "server/index.mjs",
-      "line": 622
+      "line": 660
     }
   ],
   "最多保存 30 套布局": [
     {
       "file": "server/index.mjs",
-      "line": 631
+      "line": 669
     }
   ],
   "导入后将超过 30 套布局，请先删除部分布局": [
     {
       "file": "server/index.mjs",
-      "line": 634
+      "line": 672
     }
   ],
   "当前配置为只读，无法导出完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 647
+      "line": 685
     }
   ],
   "请上传完整配置包文件": [
     {
       "file": "server/index.mjs",
-      "line": 657
+      "line": 695
     }
   ],
   "配置包来自较新版本，请先更新软件；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 666
+      "line": 704
     }
   ],
   "此配置包需要更新版本才能读取；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 668
+      "line": 706
     }
   ],
   "仅支持 PNG、JPEG、WebP 图片": [
     {
       "file": "server/index.mjs",
-      "line": 688
+      "line": 726
     }
   ],
   "图片应小于 1 MB": [
     {
       "file": "server/index.mjs",
-      "line": 691
+      "line": 729
     }
   ],
   "图片文件内容与格式不一致": [
     {
       "file": "server/index.mjs",
-      "line": 701
+      "line": 739
     }
   ],
   "无法读取音频上传": [
     {
       "file": "server/index.mjs",
-      "line": 723
+      "line": 761
     }
   ],
   "无法读取背景图片上传": [
     {
       "file": "server/index.mjs",
-      "line": 730
+      "line": 768
     }
   ],
   "无效的数据源": [
     {
       "file": "server/index.mjs",
-      "line": 768
+      "line": 806
     }
   ],
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 823
+      "line": 861
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 838
+      "line": 876
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 840
+      "line": 878
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 987
+      "line": 1027
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 1013
+      "line": 1053
     }
   ],
   "配置来自较新版本，请先更新客户端。": [
     {
       "file": "server/index.mjs",
-      "line": 1061
+      "line": 1103
     }
   ],
   "当前配置为只读，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 1080
+      "line": 1122
     }
   ],
   "此配置需要更新版本才能读取": [
     {
       "file": "server/index.mjs",
-      "line": 1095
+      "line": 1137
     }
   ],
   "随身控制台已开启": [
@@ -32744,97 +34902,91 @@
   "比赛 JSON 需要 format: \"fluent-match-data\" 和 version: 1": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 32
+      "line": 41
     }
   ],
   "matchId 应为不超过 160 字符的字符串": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 33
+      "line": 42
     }
   ],
   "updatedAt 应为日期时间字符串": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 34
+      "line": 43
     }
   ],
   "players 应为最多 1000 人的数组": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 41
+      "line": 50
     }
   ],
   "players 中的 SteamID64 应为唯一的 17 位数字字符串": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 45
+      "line": 54
     }
   ],
   "veto 应为最多 7 条的地图 BP 对象数组": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 51
+      "line": 60
     }
   ],
   "每条 veto 的 order 都应为 1–7 的唯一整数": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 54
+      "line": 63
     }
   ],
   "比赛 JSON 没有可配置的比赛或选手数据": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 60
-    }
-  ],
-  "新选手 {p0} 缺少 name": [
-    {
-      "file": "server/match-data-import.mjs",
-      "line": 75
+      "line": 69
     }
   ],
   "teams.{p0}.roster 应为 SteamID 字符串数组": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 92
+      "line": 100
     }
   ],
   "teams.{p0}.coachSteamId 无效": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 95
-    }
-  ],
-  "教练 {p0} 尚未在 players 中定义": [
-    {
-      "file": "server/match-data-import.mjs",
-      "line": 98
+      "line": 103
     }
   ],
   "教练 {p0} 的 isCoach 不能为 false": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 99
+      "line": 107
     }
   ],
-  "比赛双方不能绑定同一个战队 ID": [
-    {
-      "file": "server/match-data-import.mjs",
-      "line": 117
-    }
-  ],
-  "同一位选手或教练不能同时加入比赛双方": [
+  "阵容需要有效的 SteamID64 字符串": [
     {
       "file": "server/match-data-import.mjs",
       "line": 118
     }
   ],
+  "比赛双方不能绑定同一个战队 ID": [
+    {
+      "file": "server/match-data-import.mjs",
+      "line": 129
+    }
+  ],
+  "同一位选手或教练不能同时加入比赛双方": [
+    {
+      "file": "server/match-data-import.mjs",
+      "line": 130
+    }
+  ],
   "veto 应为地图 BP 数组": [
     {
       "file": "server/match-data-import.mjs",
-      "line": 120
+      "line": 132
     }
   ],
   "音频输出标识无效": [
@@ -33328,7 +35480,7 @@
   "当前无法重试实时推送": [
     {
       "file": "server/realtime-push.mjs",
-      "line": 155
+      "line": 157
     }
   ],
   "尚无可推送的完赛记录": [
@@ -33368,7 +35520,7 @@
     },
     {
       "file": "server/result-push.mjs",
-      "line": 149
+      "line": 150
     }
   ],
   "完赛服务器返回 HTTP {p0}": [
@@ -33393,6 +35545,132 @@
     {
       "file": "server/result-push.mjs",
       "line": 121
+    }
+  ],
+  "当前无法修改锦标赛，请确认账号和团队空间可编辑": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 80
+    }
+  ],
+  "找不到该锦标赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 84
+    }
+  ],
+  "锦标赛已被其他操作修改，请刷新后重试": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 137
+    }
+  ],
+  "请先卸载当前比赛，再删除它": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 143
+    }
+  ],
+  "当前比赛进行中，赛程编辑不能修改已加载的比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 152
+    }
+  ],
+  "锦标赛数据正在导入，请稍后重试": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 162
+    }
+  ],
+  "锦标赛图片数量过多": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 232
+    }
+  ],
+  "账号、空间或配置已切换，导入已取消": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 245
+    }
+  ],
+  "锦标赛在下载期间已被修改，请重新拉取": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 251
+    }
+  ],
+  "网站删除了当前已加载的比赛，请先卸载该比赛后再同步": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 265
+    }
+  ],
+  "只能加载尚未结束且未取消的比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 288
+    }
+  ],
+  "比赛正在进行，不能切换已加载比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 296
+    }
+  ],
+  "当前系列赛尚未结束，请确认后再切换比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 304
+    }
+  ],
+  "本场双方队伍尚未确定，请先补充队伍或等待上场赛果": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 308
+    }
+  ],
+  "比赛正在进行，不能卸载": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 413
+    }
+  ],
+  "比赛正在进行，不能加载另一场配置": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 425
+    }
+  ],
+  "比赛正在进行，不能手动录入地图赛果": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 468
+    }
+  ],
+  "找不到赛果对应的比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 471
+    }
+  ],
+  "当前比赛进行中，不能手动覆盖赛果": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 540
+    }
+  ],
+  "找不到该场比赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 543
+    }
+  ],
+  "请先卸载当前比赛，再删除锦标赛": [
+    {
+      "file": "server/tournaments.mjs",
+      "line": 602
     }
   ],
   "录音日期无效": [

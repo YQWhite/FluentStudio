@@ -1,0 +1,7 @@
+{
+  "name": "fluent-tournament-source-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node --env-file=.env api.mjs" },
+  "engines": { "node": ">=24" }
+}

@@ -3,6 +3,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { dataSourceDefaults, validateDataSource, expandSourceUrl, readAvatarJson, validateAvatarSource } from '../shared/data-source.mjs';
 import { validateMatchData, buildMatchImport, changedMatchData } from './match-data-import.mjs';
+import { changedTournamentDocument, updateTournamentFeedBaseline } from '../shared/tournaments.mjs';
+import { inspectImageFile } from './file-upload.mjs';
 
 export function createSourceDownloader({ uploadDir, fetchImpl = fetch }) {
   const imageCache = new Map();
@@ -13,7 +15,9 @@ export function createSourceDownloader({ uploadDir, fetchImpl = fetch }) {
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get('location'); await response.body?.cancel();
         if (!location) throw new Error('下载服务器的跳转地址为空');
-        url = new URL(location, url).href; continue;
+        const next = new URL(location, url);
+        if (headers.Authorization && next.origin !== new URL(url).origin) throw new Error('鉴权拉取地址不允许跨域重定向');
+        url = next.href; continue;
       }
       if (response.status === 304) { await response.body?.cancel(); return { response, bytes: null }; }
       if (!response.ok) { await response.body?.cancel(); throw new Error(`第三方服务器返回 HTTP ${response.status}`); }
@@ -29,20 +33,17 @@ export function createSourceDownloader({ uploadDir, fetchImpl = fetch }) {
     }
     throw new Error('第三方服务器跳转次数过多');
   }
-  async function json(url, signal) {
-    const { bytes } = await request(url, { signal, limit: 2 * 1024 ** 2, headers: { Accept: 'application/json' } });
+  async function json(url, signal, limit = 2 * 1024 ** 2, headers = {}) {
+    const { bytes } = await request(url, { signal, limit, headers: { Accept: 'application/json', ...headers } });
     try { return JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, '')); } catch { throw new Error('第三方服务器未返回有效 JSON'); }
   }
   async function image(url, signal) {
     const cached = imageCache.get(url), usable = cached && fs.existsSync(path.join(uploadDir, path.basename(cached.path)));
-    const { bytes, response } = await request(url, { signal, limit: 8 * 1024 ** 2, headers: { Accept: 'image/png,image/jpeg,image/webp',
+    const { bytes, response } = await request(url, { signal, limit: 8 * 1024 ** 2, headers: { Accept: 'image/*',
       ...(usable && cached.etag && { 'If-None-Match': cached.etag }), ...(usable && !cached.etag && cached.modified && { 'If-Modified-Since': cached.modified }) } });
     if (!bytes && usable) return { path: cached.path, bytes: 0 };
     if (!bytes || bytes.length < 12) throw new Error('图片内容为空或无效');
-    const extension = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'png'
-      : bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 ? 'jpg'
-      : bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP' ? 'webp' : null;
-    if (!extension) throw new Error('图片直链需要返回 PNG、JPEG 或 WebP 图片');
+    const { extension } = await inspectImageFile({ size: bytes.length, read: async (offset,length) => bytes.subarray(offset,offset+length) });
     const name = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 24) + '.' + extension;
     fs.mkdirSync(uploadDir, { recursive: true });
     const filename = path.join(uploadDir, name);
@@ -66,12 +67,14 @@ export function createSourceDownloader({ uploadDir, fetchImpl = fetch }) {
   return { json, image, avatar };
 }
 
-export function createDataSource({ directory, uploadDir, getSettings, applySettings, identity = () => 'development', canWrite = () => true, matchActive = () => false, fetchImpl, now = Date.now }) {
+export function createDataSource({ directory, uploadDir, getSettings, applySettings, identity = () => 'development', canWrite = () => true, matchActive = () => false,
+  importTournament, followTournament, beforeMatchApply = () => {}, onMatchLoaded = () => {}, scope = () => '', fetchImpl, now = Date.now }) {
   fs.mkdirSync(directory, { recursive: true });
   const downloader = createSourceDownloader({ uploadDir, fetchImpl });
   let owner, config = { ...dataSourceDefaults }, state, previous, generation = 0, busy = false, controller, closed = false;
   let imageSources = {};
-  const paused = () => config.pauseOnMatchStart && matchActive();
+  let tournamentBaseline = null;
+  const paused = () => config.sourceType === 'match' && config.pauseOnMatchStart && matchActive();
   const emptyState = () => ({ phase: 'idle', error: '', lastAttempt: 0, lastSuccess: 0, nextPullAt: 0, completed: 0, total: 0, summary: null, matchId: '', updatedAt: '', unchanged: false });
   function configFile() { return path.join(directory, crypto.createHash('sha256').update(owner).digest('hex') + '.json'); }
   function reset() { generation++; controller?.abort(); previous = null; state = emptyState(); }
@@ -82,11 +85,14 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
     try { config = validateDataSource(JSON.parse(fs.readFileSync(configFile(), 'utf8'))); } catch {}
     imageSources = {};
     try { imageSources = JSON.parse(fs.readFileSync(configFile() + '.images', 'utf8')); } catch {}
+    tournamentBaseline = null;
+    try { const saved = JSON.parse(fs.readFileSync(configFile()+'.tournament-baseline','utf8')); if (saved.source === JSON.stringify([config.url,config.tournamentId])) tournamentBaseline = saved.document; } catch {}
   }
   function snapshot() { ensureOwner(); return { config: { ...config }, ...state, busy, paused: paused() }; }
   function configure(input) {
     ensureOwner();
     const next = validateDataSource(input);
+    if (next.url !== config.url || next.tournamentId !== config.tournamentId || next.sourceType !== config.sourceType) tournamentBaseline = null;
     const filename = configFile(), temporary = filename + '.tmp';
     fs.writeFileSync(temporary, JSON.stringify(next, null, 2)); fs.renameSync(temporary, filename);
     reset(); config = next;
@@ -166,13 +172,28 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
     if (paused()) return snapshot();
     if (!canWrite()) throw new Error('当前无法修改比赛配置，请先登录并确认配置可编辑');
     if (!config.url) throw new Error('请先填写并保存比赛 JSON 拉取地址');
-    const epoch = generation, taskOwner = owner, source = { ...config }, abort = new AbortController();
+    const epoch = generation, taskOwner = owner, taskScope = String(scope()), source = { ...config }, abort = new AbortController();
     controller = abort; busy = true;
     state = { ...state, phase: 'fetching', error: '', lastAttempt: now(), nextPullAt: 0, completed: 0, total: 0 };
-    const current = () => !closed && generation === epoch && String(identity() || 'signed-out') === taskOwner && canWrite();
+    const current = () => !closed && generation === epoch && String(identity() || 'signed-out') === taskOwner && String(scope()) === taskScope && canWrite();
     try {
-      const context = { now: new Date(now()), timeZone: source.timeZone, matchId: source.matchId };
-      const document = validateMatchData(await downloader.json(expandSourceUrl(source.url, context), abort.signal));
+      const context = { now: new Date(now()), timeZone: source.timeZone, matchId: source.matchId, tournamentId: source.tournamentId };
+      const input = await downloader.json(expandSourceUrl(source.url, context), abort.signal, source.sourceType === 'tournament' ? 8 * 1024 ** 2 : 2 * 1024 ** 2, source.token ? { Authorization: 'Bearer '+source.token } : {});
+      if (source.sourceType === 'tournament') {
+        if (!current()) throw new Error('账号或配置已切换，本次拉取已取消');
+        if (!importTournament) throw new Error('当前设备不支持锦标赛管理');
+        if (source.tournamentId && input?.tournamentId !== source.tournamentId) throw new Error('网站返回的锦标赛 ID 与设置不一致');
+        const document = force ? input : changedTournamentDocument(tournamentBaseline, input);
+        const imported = await importTournament(document, { signal: abort.signal });
+        if (!current()) throw new Error('账号或配置已切换，本次拉取已取消');
+        if (source.followBroadcastMatch && imported.broadcastMatchId) followTournament?.(input.tournamentId, imported.broadcastMatchId);
+        tournamentBaseline = updateTournamentFeedBaseline(tournamentBaseline, input);
+        const temporary = configFile()+'.tournament-baseline.tmp';
+        fs.writeFileSync(temporary,JSON.stringify({source:JSON.stringify([source.url,source.tournamentId]),document:tournamentBaseline}));fs.renameSync(temporary,configFile()+'.tournament-baseline');
+        state = { ...state, phase: 'success', lastSuccess: now(), error: '', matchId: '', tournamentId: imported.tournamentId, summary: null, unchanged: false };
+        return { ...snapshot(), busy: false };
+      }
+      const document = validateMatchData(input);
       if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
       const { result: hydrated, sources } = await hydrate(document, { ...context, matchId: document.matchId || context.matchId }, abort.signal, epoch, source, () => abort.abort());
       if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
@@ -180,8 +201,10 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
       const patch = force ? hydrated : changedMatchData(previous, hydrated);
       const unchanged = !['settings', 'players', 'teams', 'veto'].some(key => Object.hasOwn(patch, key));
       const result = buildMatchImport(getSettings(), patch);
+      beforeMatchApply(document.matchId || source.matchId);
       state.phase = 'applying';
       if (!unchanged) applySettings(result.settings);
+      onMatchLoaded(document.matchId || source.matchId, source.url);
       imageSources = sources;
       const temporary = configFile() + '.images.tmp';
       fs.writeFileSync(temporary, JSON.stringify(imageSources)); fs.renameSync(temporary, configFile() + '.images');

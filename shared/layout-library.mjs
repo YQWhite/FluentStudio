@@ -17,7 +17,7 @@ function safeTree(value, depth = 0) {
 function requireComplete(value, template) {
   if (!object(value)) throw new Error('UI 方案缺少完整配置，请使用完整导出包');
   for (const [key, expected] of Object.entries(template)) {
-    if (key === 'layoutLibrary') continue;
+    if (key === 'layoutLibrary' || key === 'tournaments') continue;
     if (!Object.hasOwn(value, key) || value[key] === undefined) throw new Error('UI 方案缺少完整配置，请使用完整导出包');
     if (Array.isArray(expected)) { if (!Array.isArray(value[key])) throw new Error('UI 方案配置类型无效'); }
     else if (object(expected)) requireComplete(value[key], expected);
@@ -44,7 +44,7 @@ export function upgradeLayoutConfiguration(configuration){
 }
 // 从当前赛事设置中提取布局能携带的部分，保存为可独立启用的快照。
 export function captureLayout(settings) {
-  const configuration = Object.fromEntries(Object.entries(settings).filter(([key]) => key !== 'layoutLibrary' && !['__proto__','prototype','constructor'].includes(key)).map(([key, value]) => [key, copy(value)]));
+  const configuration = Object.fromEntries(Object.entries(settings).filter(([key]) => !['layoutLibrary','tournaments','__proto__','prototype','constructor'].includes(key)).map(([key, value]) => [key, copy(value)]));
   configuration.schemaVersion ??= 2;
   configuration.studio ??= { version: 1, fields: [], values: {} };
   return configuration;
@@ -69,7 +69,7 @@ export function applyLayoutConfiguration(settings, configuration) {
   const next = captureLayout(configuration);
   // Keep the output attached to this machine; the package still records its original selection.
   if (next.output) next.output.displayId = settings.output.displayId;
-  return { ...next, layoutLibrary: settings.layoutLibrary };
+  return { ...next, tournaments: copy(settings.tournaments || defaults.tournaments), layoutLibrary: settings.layoutLibrary };
 }
 export function validateLayoutLibrary(input, validateConfiguration) {
   if (!object(input) || ![1,2].includes(input.version) || !Array.isArray(input.items) || input.items.length > 30) throw new Error('UI 方案列表格式无效或超过 30 套');

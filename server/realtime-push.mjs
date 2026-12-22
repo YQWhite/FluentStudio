@@ -61,9 +61,9 @@ export function createRealtimePush({ directory, identity=()=> 'development', can
     latest=null;nextGsiAt=nextKillAt=0;gsiState={...gsiState,phase:'idle',error:''};killState={...killState,phase:'idle',error:''};captureError='';
     return snapshot();
   }
-  function context(match,settings,matchId,at) {
+  function context(match,settings,matchId,at,tournamentId='') {
     const teams=resolveTeams(settings,match);
-    return {format:'fluent-match-live',version:1,matchId,sessionId,sequence:++sequence,messageId:randomUUID(),capturedAt:iso(at),
+    return {format:'fluent-match-live',version:1,matchId,...(tournamentId&&{tournamentId}),sessionId,sequence:++sequence,messageId:randomUUID(),capturedAt:iso(at),
       competition:{event:settings.event,stage:settings.stage},
       map:{name:match.map,round:match.round,roundIndex:match.roundIndex,phase:match.mapPhase,roundPhase:match.roundState,state:match.phase},
       teams:['A','B'].map(slot=>{const team=teams[slot];return {slot,id:team.poolId||slot,name:team.name,short:team.short,side:team.side,
@@ -83,9 +83,9 @@ export function createRealtimePush({ directory, identity=()=> 'development', can
   async function sendGsi() {
     ensureOwner();if(closed||owner==='signed-out'||!canWrite()||!config.gsi.enabled||gsiAbort||!latest||now()<nextGsiAt)return;
     if(now()-latest.at>15000){gsiState={...gsiState,phase:'stale',error:''};return;}
-    if(!latest.matchId||latest.matchId!==effectiveMatchId()){gsiState={...gsiState,phase:'waiting',error:''};return;}
+    if(!latest.matchId||latest.matchId!==effectiveMatchId()||latest.binding!==bindingSignature()){gsiState={...gsiState,phase:'waiting',error:''};return;}
     const source=structuredClone(config),sample=latest,account=owner,epoch=generation,controller=new AbortController();
-    const payload={...context(sample.match,sample.settings,sample.matchId,sample.at),type:'gsi',intervalSeconds:source.gsi.intervalSeconds,gsi:realtimeGsi(sample.raw)};
+    const payload={...context(sample.match,sample.settings,sample.matchId,sample.at,sample.tournamentId),type:'gsi',intervalSeconds:source.gsi.intervalSeconds,gsi:realtimeGsi(sample.raw)};
     gsiAbort=controller;nextGsiAt=now()+source.gsi.intervalSeconds*1000;gsiState={...gsiState,phase:'sending',error:'',lastAttempt:now()};
     try{await post(source.gsi.url,payload,source,controller);if(current(account,epoch))gsiState={...gsiState,phase:'sent',lastSuccess:now(),sent:gsiState.sent+1};}
     catch(error){if(current(account,epoch))gsiState={...gsiState,phase:'error',error:errorText(error)};}
@@ -134,13 +134,13 @@ export function createRealtimePush({ directory, identity=()=> 'development', can
   }
   function observe(match,settings,raw) {
     ensureOwner();if(closed||owner==='signed-out'||!canWrite()||!config.gsi.enabled)return;
-    latest={match,settings,raw,at:now(),matchId:effectiveMatchId()};
+    latest={match,settings,raw,at:now(),matchId:effectiveMatchId(),binding:bindingSignature(),tournamentId:config.usePulledMatchId?getPulledMatch()?.tournamentId||'':''};
   }
   function event(event,match,settings,source) {
     ensureOwner();if(closed||owner==='signed-out'||!canWrite()||!config.kills.enabled||source!=='hlae')return;
     const matchId=effectiveMatchId();
-    const eventKey=hash(JSON.stringify([match.map,event.id]));if(records.some(r=>r.eventKey===eventKey))return;
-    const base=context(match,settings,matchId,event.time||now()),teams=resolveTeams(settings,match);
+    const eventKey=hash(JSON.stringify([bindingSignature(),matchId,match.map,event.id]));if(records.some(r=>r.eventKey===eventKey))return;
+    const base=context(match,settings,matchId,event.time||now(),config.usePulledMatchId?getPulledMatch()?.tournamentId||'':''),teams=resolveTeams(settings,match);
     const player=p=>{
       if(!p)return null;
       const known=match.players.find(value=>value.id===p.id)?.teamKnown!==false;

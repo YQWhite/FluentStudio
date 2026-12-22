@@ -11,8 +11,10 @@ import { canvasLogicDefaults, validateCanvasLogic, validateCanvasLogicReferences
 import { mediaDefaults, validateMediaSettings } from './media-control.mjs';
 import { programTransitionDefaults, validateProgramScenes } from './program-scenes.mjs';
 import { gsiMatchPhase, tacticalTimeoutCount } from './match-pause.mjs';
+import { tournamentDefaults, validateTournaments } from './tournaments.mjs';
 export const defaults = {
   schemaVersion: 2,
+  tournaments: structuredClone(tournamentDefaults),
   logic: structuredClone(canvasLogicDefaults),
   media: structuredClone(mediaDefaults),
   event: "NEO PREMIER LEAGUE",
@@ -282,6 +284,7 @@ export function validateSettings(patch) {
       typeof merged.broadcast?.pauseSystemAudio !== "boolean")
     throw new Error("暂停音乐输出设置无效");
   if (Object.hasOwn(clean, "canvas")) clean.canvas = validateCanvas(clean.canvas);
+  if (Object.hasOwn(clean, 'tournaments')) clean.tournaments = validateTournaments(clean.tournaments);
   if (Object.hasOwn(clean, "layoutLibrary")) clean.layoutLibrary = validateLayoutLibrary(clean.layoutLibrary, validateSettings);
   if (Object.hasOwn(clean, "studio")) clean.studio = validateStudio(clean.studio);
   if (Object.hasOwn(clean, 'logic')) clean.logic = validateCanvasLogic(clean.logic);

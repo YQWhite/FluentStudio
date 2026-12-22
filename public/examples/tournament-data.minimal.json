@@ -1,0 +1,22 @@
+{
+  "format": "fluent-tournament-data",
+  "version": 1,
+  "tournamentId": "minimal-cup",
+  "teams": [
+    {
+      "id": "a",
+      "name": "Alpha"
+    },
+    {
+      "id": "b",
+      "name": "Bravo"
+    }
+  ],
+  "matches": [
+    {
+      "id": "minimal-match-1",
+      "teamAId": "a",
+      "teamBId": "b"
+    }
+  ]
+}

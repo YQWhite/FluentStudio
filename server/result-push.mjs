@@ -8,7 +8,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 export function createResultPush({ directory, identity = () => 'development', canWrite = () => true,
-  getPulledMatch = () => ({ matchId: '', signature: '' }), fetchImpl = fetch, now = Date.now }) {
+  getPulledMatch = () => ({ matchId: '', signature: '' }), onReport = () => {}, fetchImpl = fetch, now = Date.now }) {
   fs.mkdirSync(directory, { recursive: true });
   const collector = new MatchReportCollector();
   let owner, folder, config, records = [], pulled, abort, busy = false, epoch = 0, closed = false, captureError = '';
@@ -140,6 +140,7 @@ export function createResultPush({ directory, identity = () => 'development', ca
     if (owner === 'signed-out' || !canWrite()) return;
     const report = collector.observe(match, settings, raw, effectiveMatchId(), now());
     if (!report) return;
+    onReport(report);
     if (!report.coverage.sawLiveMap && records.some(r => r.payload.matchId === report.matchId &&
         r.payload.map.name === report.map.name && JSON.stringify(r.payload.map.score) === JSON.stringify(report.map.score))) return;
     const body = JSON.stringify(report);

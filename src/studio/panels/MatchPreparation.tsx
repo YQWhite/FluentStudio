@@ -5,6 +5,7 @@ import MapVetoEditor from "./MapVetoEditor";
 import Graphics from "./Graphics";
 import Library from "./Library";
 import "../../styles/workflow.css";
+import CurrentTournament from '../TournamentStatus';
 
 const sections = [
   { id: "teams", title: "赛制与队伍", detail: "赛事信息 · 阵营 · 本场阵容", open: true },
@@ -16,6 +17,7 @@ const sections = [
 export default function MatchPreparation({ context }: { context: PanelContext }) {
   const panels = useRef<Record<string, HTMLDetailsElement | null>>({});
   return <div className="match-preparation">
+    <CurrentTournament settings={context.settings} onOpen={() => context.setTab('tournament')} readOnly={!!context.status.settingsReadOnly}/>
     <nav className="preparation-jumps" aria-label="比赛准备分区">
       {sections.map((section, index) => <button type="button" key={section.id} onClick={() => {
         const panel = panels.current[section.id];

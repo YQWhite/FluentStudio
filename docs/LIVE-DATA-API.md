@@ -2,6 +2,8 @@
 
 适用于 Fluent Studio 2.12.9。实时状态和完赛结果是不同数据：实时使用 `fluent-match-live`，完赛继续使用 `fluent-match-result`，比赛配置拉取继续使用 `fluent-match-data`。
 
+2.13.0 起可从「锦标赛管理」一键加载比赛。联动 ID 优先使用当前已加载比赛，锦标赛模式附带 `tournamentId`；未使用锦标赛时继续兼容原单场拉取。详见 [锦标赛接口](TOURNAMENT-API.md)。配置字段 `usePulledMatchId` 保留原名以兼容已有设置。
+
 ## 桌面文件
 
 桌面的 `FluentStudio-数据推送示例` 包含三种导播端发送示例和两套独立接收服务：

@@ -1,4 +1,5 @@
 import MediaSettings from '../MediaSettings';
+import CurrentTournament from '../TournamentStatus';
 import {
   Activity,
   ArrowUpRight,
@@ -85,6 +86,7 @@ export default function Overview({ context }: { context: PanelContext }) {
   } = context;
   return (
     <StudioPageSlots section="overview" settings={settings}>
+      <CurrentTournament settings={settings} onOpen={() => setTab('tournament')} readOnly={!!status.settingsReadOnly}/>
       <div className="onair-session">
         <span className="session-label">MATCH SESSION</span>
         <strong>{settings.teams.A.short} <span aria-label="系列赛比分">{settings.teams.A.series} : {settings.teams.B.series}</span> {settings.teams.B.short}</strong>
