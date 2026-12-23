@@ -23,7 +23,7 @@ function requireComplete(value, template) {
     else if (object(expected)) requireComplete(value[key], expected);
   }
 }
-const optionalFocusSettings = ['hideDefaultAvatar', 'hideRosterDefaultAvatars'];
+const optionalFocusSettings = ['hideDefaultAvatar', 'hideRosterDefaultAvatars', 'defaultAvatarCT', 'defaultAvatarT'];
 const optionalBroadcastSettings = ['autoResults','economyCurve','customScenes','transition','overtimePersistent','overtimeIntroSeconds','pauseBrowserAudio','pauseSystemAudio'];
 const optionalPauseSettings = ['splitKinds', 'technical', 'tactical'];
 function configurationTemplate(configuration) {

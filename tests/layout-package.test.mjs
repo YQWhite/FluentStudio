@@ -47,9 +47,10 @@ const manifestZip=(manifest,assets=[])=>zip([{path:'manifest.json',body:JSON.str
 test('legacy complete v2 archives gain automation defaults without losing their settings or canvas',async t=>{
   const{dir}=temporary(t),settings=structuredClone(defaults);settings.schemaVersion=1;delete settings.logic;delete settings.media;delete settings.broadcast.showGG;settings.teams.A.logo='';settings.teams.B.logo='';settings.event='LEGACY FULL UI';settings.canvas.nodes={'focus.name':{frame:{width:130,height:30,overflow:'clip',wrap:false},prefix:'NAME '}};
   const configuration=structuredClone(settings);delete configuration.layoutLibrary;
+  delete configuration.focus.defaultAvatarCT;delete configuration.focus.defaultAvatarT;
   const bytes=manifestZip({format:'fluent-studio-layouts',version:2,layouts:[{id:'layout-old-v2',name:'Old full UI',configuration}],assets:[]});
   const[item]=await importLayoutPackage(bytes,{validateConfiguration:validateSettings,uploadDir:path.join(dir,'uploads')});
-  assert.equal(item.configuration.schemaVersion,2);assert.equal(item.configuration.event,'LEGACY FULL UI');assert.deepEqual(item.configuration.canvas,settings.canvas);assert.deepEqual(item.configuration.logic,defaults.logic);assert.deepEqual(item.configuration.media,defaults.media);assert.equal(item.configuration.broadcast.showGG,false);validateSettings(item.configuration);
+  assert.equal(item.configuration.schemaVersion,2);assert.equal(item.configuration.event,'LEGACY FULL UI');assert.deepEqual(item.configuration.canvas,settings.canvas);assert.deepEqual(item.configuration.logic,defaults.logic);assert.deepEqual(item.configuration.media,defaults.media);assert.equal(item.configuration.broadcast.showGG,false);assert.equal(item.configuration.focus.defaultAvatarCT,'');assert.equal(item.configuration.focus.defaultAvatarT,'');validateSettings(item.configuration);
 });
 
 test('real ZIP export/import restores multiple layouts, custom elements/CSS and SteamID-bound media across data directories',async t=>{

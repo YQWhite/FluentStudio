@@ -5334,7 +5334,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 116
+      "line": 121
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -5352,7 +5352,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 121
+      "line": 126
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -5372,7 +5372,7 @@
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 137
+      "line": 142
     }
   ],
   "撤下公告": [
@@ -18165,30 +18165,56 @@
       "line": 49
     }
   ],
-  "显示选手头像": [
+  "CT 默认半身照": [
+    {
+      "file": "src/studio/panels/BroadcastDesk.tsx",
+      "line": 51
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 196
+    }
+  ],
+  "T 默认半身照": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
       "line": 52
     },
     {
+      "file": "shared/studio-fields.mjs",
+      "line": 197
+    }
+  ],
+  "仅替换未绑定头像选手的默认图，跟随头像显隐开关；清除后恢复内置图片。独立半身立绘仍使用选手档案。": [
+    {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 56
+      "line": 54
+    }
+  ],
+  "显示选手头像": [
+    {
+      "file": "src/studio/panels/BroadcastDesk.tsx",
+      "line": 57
+    },
+    {
+      "file": "src/studio/panels/BroadcastDesk.tsx",
+      "line": 61
     }
   ],
   "在未接入摄像头时显示选手头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 53
+      "line": 58
     }
   ],
   "显示头像背景": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 63
+      "line": 68
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 67
+      "line": 72
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -18198,73 +18224,73 @@
   "仅在选手头像显示时生效。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 64
+      "line": 69
     }
   ],
   "无头像时自动隐藏默认头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 80
+      "line": 85
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 84
+      "line": 89
     }
   ],
   "当前观战选手未绑定头像时，隐藏默认头像、头像背景和半身立绘。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 81
+      "line": 86
     }
   ],
   "同时隐藏侧边栏默认头像": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 91
+      "line": 96
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 95
+      "line": 100
     }
   ],
   "开启上方开关后可选。侧边栏只隐藏未绑定头像选手的默认图。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 92
+      "line": 97
     }
   ],
   "显示选手半身立绘": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 103
+      "line": 108
     },
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 107
+      "line": 112
     }
   ],
   "在信息条上方显示独立的选手立绘，可在选手档案上传透明 PNG。": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 104
+      "line": 109
     }
   ],
   "赛事播报": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 113
+      "line": 118
     }
   ],
   "ON-AIR ANNOUNCEMENT": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 113
+      "line": 118
     }
   ],
   "撤下播报": [
     {
       "file": "src/studio/panels/BroadcastDesk.tsx",
-      "line": 137
+      "line": 142
     }
   ],
   "加时提示": [
@@ -29757,70 +29783,76 @@
       "line": 389
     }
   ],
+  "观战选手默认半身照必须使用本地素材或上传的图片": [
+    {
+      "file": "shared/model.mjs",
+      "line": 393
+    }
+  ],
   "赛事文字过长": [
     {
       "file": "shared/model.mjs",
-      "line": 396
+      "line": 401
     }
   ],
   "地图序列无效": [
     {
       "file": "shared/model.mjs",
-      "line": 414
+      "line": 419
     }
   ],
   "地图比分自动同步开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 416
+      "line": 421
     }
   ],
   "播报文字无效": [
     {
       "file": "shared/model.mjs",
-      "line": 424
+      "line": 429
     }
   ],
   "转播包装配置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 436
+      "line": 441
     }
   ],
   "暂停教练需要选择有效的选手池 SteamID": [
     {
       "file": "shared/model.mjs",
-      "line": 440
+      "line": 445
     }
   ],
   "教练姓名或本地头像路径无效": [
     {
       "file": "shared/model.mjs",
-      "line": 448
+      "line": 453
     }
   ],
   "系列赛胜场应为 0 到 3 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 451
+      "line": 456
     }
   ],
   "品牌文字或赞助图片无效": [
     {
       "file": "shared/model.mjs",
-      "line": 462
+      "line": 467
     }
   ],
   "GG 开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 463
+      "line": 468
     }
   ],
   "连胜与残局布局设置无效，连胜场数应为 2–30 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 466
+      "line": 471
     }
   ],
   "配置嵌套过深": [
@@ -30484,7 +30516,7 @@
     },
     {
       "file": "shared/studio-fields.mjs",
-      "line": 253
+      "line": 255
     }
   ],
   "新控件": [
@@ -30944,37 +30976,37 @@
   "设置取值类型不符": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 228
+      "line": 230
     }
   ],
   "设置文字": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 233
+      "line": 235
     }
   ],
   "设置数字超出允许范围": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 234
+      "line": 236
     }
   ],
   "设置路径必须指向普通配置对象": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 240
+      "line": 242
     }
   ],
   "配置包含原型字段": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 242
+      "line": 244
     }
   ],
   "取值数量超过控件上限": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 249
+      "line": 251
     }
   ],
   "锦标赛数据嵌套过深": [
@@ -35634,43 +35666,43 @@
   "比赛正在进行，不能卸载": [
     {
       "file": "server/tournaments.mjs",
-      "line": 413
+      "line": 414
     }
   ],
   "比赛正在进行，不能加载另一场配置": [
     {
       "file": "server/tournaments.mjs",
-      "line": 425
+      "line": 426
     }
   ],
   "比赛正在进行，不能手动录入地图赛果": [
     {
       "file": "server/tournaments.mjs",
-      "line": 468
+      "line": 469
     }
   ],
   "找不到赛果对应的比赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 471
+      "line": 472
     }
   ],
   "当前比赛进行中，不能手动覆盖赛果": [
     {
       "file": "server/tournaments.mjs",
-      "line": 540
+      "line": 541
     }
   ],
   "找不到该场比赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 543
+      "line": 544
     }
   ],
   "请先卸载当前比赛，再删除锦标赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 602
+      "line": 603
     }
   ],
   "录音日期无效": [

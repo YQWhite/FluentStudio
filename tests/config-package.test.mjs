@@ -48,6 +48,8 @@ function zip(files) {
 function customSettings(asset = '/uploads/player.png') {
   const settings = structuredClone(defaults); settings.schemaVersion = 2; settings.event = 'Studio完整配置赛事'; settings.stage = '决赛';
   settings.broadcast.sponsorLogo = asset;
+  settings.focus.defaultAvatarCT = asset;
+  settings.focus.defaultAvatarT = asset;
   settings.studio = { version: 1, fields: [
     createStudioField('text', { id: 'field_extra_title', label: '自定义标题', defaultValue: '自定义内容' }),
     createStudioField('text', { id: 'field_password', label: '自定义密码字段', defaultValue: '' }),
@@ -103,6 +105,8 @@ test('complete package roundtrip preserves all settings, layout library and medi
   assert.equal(current.layoutLibrary.items[0].configuration.studio.values.field_password, 'broadcast-room-password');
   assert.equal(current.layoutLibrary.items[0].configuration.studio.values.field_token, 'producer-token-as-ui-data');
   assert.equal(current.players['76561198000000001'].avatar, '/uploads/players/player.png');
+  assert.equal(current.focus.defaultAvatarCT, '/uploads/players/player.png');
+  assert.equal(current.layoutLibrary.items[0].configuration.focus.defaultAvatarT, '/uploads/players/player.png');
   assert.equal(current.output.displayId, 'destination-monitor');
   assert.equal(current.library.players[0].cameraUrl, 'https://example.test/uploads/remote.mp3');
   assert.equal(current.library.players[1].cameraUrl, '');

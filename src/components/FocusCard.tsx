@@ -33,7 +33,7 @@ export function FocusCard({ replay = false, player, embedded = false, cameraActi
             players={embedded ? (p ? [p] : []) : m.players}
             observed={cameraActive ? p?.id || '' : ''}
             settings={s}
-            avatar={who?.avatar || "/assets/logos/player_CT_default.png"}
+          avatar={who?.avatar || s.focus?.defaultAvatarCT || "/assets/logos/player_CT_default.png"}
             showAvatar={s.focus?.showAvatar !== false && !hideImages}
             showAvatarBackground={s.focus?.showAvatarBackground !== false}
           />

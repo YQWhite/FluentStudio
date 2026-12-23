@@ -163,6 +163,8 @@ test('existing workspace members share avatar and results settings and restore p
     const legacy=serverA.getDefaultUserConfiguration();
     delete legacy.focus.hideDefaultAvatar;
     delete legacy.focus.hideRosterDefaultAvatars;
+    delete legacy.focus.defaultAvatarCT;
+    delete legacy.focus.defaultAvatarT;
     delete legacy.broadcast.economyCurve;
     legacy.event='Older shared config';
     const {info:{code}}=backend.createSpace('space-a',legacy);
@@ -175,10 +177,13 @@ test('existing workspace members share avatar and results settings and restore p
     assert.equal(serverB.getSettings().event,'Older shared config');
     assert.equal(serverB.getSettings().focus.hideDefaultAvatar,false);
     assert.equal(serverB.getSettings().focus.hideRosterDefaultAvatars,false);
+    assert.equal(serverB.getSettings().focus.defaultAvatarCT,'');
+    const defaultImage = fs.readFileSync('public/assets/logos/player_CT_default.png');
+    fs.writeFileSync(path.join(memberA,'uploads/default-player.png'),defaultImage);
 
     const response=await fetch(`http://127.0.0.1:${serverA.port}/api/settings`,{
       method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({
-        focus:{hideDefaultAvatar:true,hideRosterDefaultAvatars:true},
+        focus:{hideDefaultAvatar:true,hideRosterDefaultAvatars:true,defaultAvatarCT:'/uploads/default-player.png',defaultAvatarT:'/uploads/default-player.png'},
         broadcast:{economyCurve:true,autoResults:true,transition:{style:'fade',durationMs:900}},
       }),
     });
@@ -187,6 +192,7 @@ test('existing workspace members share avatar and results settings and restore p
     assert.equal(backend.spaceSettings('space-a').focus.hideRosterDefaultAvatars,true);
     assert.equal((await b.context.invoke('workspace-sync-now')).phase,'synced');
     assert.deepEqual(serverB.getSettings().focus,serverA.getSettings().focus);
+    assert.deepEqual(fs.readFileSync(path.join(memberB,'uploads/default-player.png')),defaultImage);
     assert.equal(serverB.getSettings().focus.hideDefaultAvatar,true);
     assert.equal(serverB.getSettings().broadcast.economyCurve,true);
     assert.equal(serverB.getSettings().broadcast.autoResults,true);

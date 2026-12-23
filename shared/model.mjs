@@ -21,7 +21,7 @@ export const defaults = {
   stage: "PLAYOFFS · BEST OF 3",
   matchRules: { ...matchRuleDefaults },
   mapScoreSync: true,
-  focus: { showAvatar: true, showAvatarBackground: true, showPortrait: true, hideDefaultAvatar: false, hideRosterDefaultAvatars: false },
+  focus: { showAvatar: true, showAvatarBackground: true, showPortrait: true, hideDefaultAvatar: false, hideRosterDefaultAvatars: false, defaultAvatarCT: '', defaultAvatarT: '' },
   canvas: structuredClone(canvasDefaults),
   layoutLibrary: structuredClone(emptyLayoutLibrary),
   studio: structuredClone(studioDefaults),
@@ -387,6 +387,11 @@ export function validateSettings(patch) {
     throw new Error("特效开关无效");
   if (!merged.focus || ["showAvatar", "showAvatarBackground", "showPortrait", "hideDefaultAvatar", "hideRosterDefaultAvatars"].some((key) => typeof merged.focus[key] !== "boolean"))
     throw new Error("观战选手显示开关无效");
+  for (const key of ['defaultAvatarCT', 'defaultAvatarT']) {
+    const value = merged.focus[key];
+    if (typeof value !== 'string' || value.length >= 2000 || (value && !/^\/(assets|uploads)\/[\w./% -]+$/.test(value)) || value.includes('..'))
+      throw new Error('观战选手默认半身照必须使用本地素材或上传的图片');
+  }
   if (
     typeof merged.event !== "string" ||
     merged.event.length > 100 ||

@@ -28,7 +28,7 @@ test('live settings save independent switches and custom cadence without losing 
   await page.getByRole('button',{name:'保存实时推送设置',exact:true}).click();await page.getByText('实时推送设置已保存。',{exact:true}).waitFor();
   assert.equal(saved[0].gsi.intervalSeconds,5);assert.equal(saved[0].gsi.enabled,true);assert.equal(saved[0].kills.enabled,false);assert.equal(saved[0].usePulledMatchId,true);
   await page.getByRole('switch',{name:'推送击杀数据',exact:true}).click();await page.getByLabel('击杀数据推送地址',{exact:true}).fill('https://example.org/{matchId}/kills');
-  await page.getByRole('switch',{name:'实时推送沿用拉取接口的比赛 ID',exact:true}).click();await page.getByLabel('实时推送比赛 ID',{exact:true}).fill('manual-live-match');
+  await page.getByRole('switch',{name:'实时推送沿用当前已加载比赛的 ID',exact:true}).click();await page.getByLabel('实时推送比赛 ID',{exact:true}).fill('manual-live-match');
   await page.getByRole('button',{name:'保存并重试击杀',exact:true}).click();await page.getByText('实时推送设置已保存，待发击杀已安排重试。',{exact:true}).waitFor();
   assert.equal(saved[1].kills.enabled,true);assert.equal(saved[1].matchId,'manual-live-match');assert.equal(saved[1].gsi.intervalSeconds,5);assert.deepEqual(retries,['POST']);
   assert.equal(await page.getByLabel('实时推送鉴权令牌',{exact:true}).getAttribute('type'),'password');assert.deepEqual(errors,[]);

@@ -31,7 +31,7 @@ test('results settings save an outbound endpoint, select a report, push and expo
   });
   await page.goto(`http://127.0.0.1:${server.address().port}`);
   const address=page.getByLabel('完赛数据推送地址',{exact:true});await address.fill('https://stats.example.org/api/matches/{matchId}/results');
-  await page.getByRole('switch',{name:'沿用拉取接口的比赛 ID',exact:true}).click();
+  await page.getByRole('switch',{name:'沿用当前已加载比赛的 ID',exact:true}).click();
   await page.getByLabel('完赛推送比赛 ID',{exact:true}).fill('manual-match');
   await page.getByLabel('完赛推送鉴权令牌',{exact:true}).fill('fixture-secret-token');
   await page.waitForTimeout(2100);

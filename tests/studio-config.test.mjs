@@ -12,10 +12,15 @@ test('existing settings acquire the canvas and focus defaults without altering t
   const loaded = merge(defaults, validateSettings(legacy));
   assert.equal(loaded.event, 'Saved event');
   assert.equal(loaded.output.width, 3840);
-  assert.deepEqual(loaded.focus, { showAvatar: true, showAvatarBackground: true, showPortrait: true, hideDefaultAvatar: false, hideRosterDefaultAvatars: false });
+  assert.deepEqual(loaded.focus, { showAvatar: true, showAvatarBackground: true, showPortrait: true, hideDefaultAvatar: false, hideRosterDefaultAvatars: false, defaultAvatarCT: '', defaultAvatarT: '' });
   assert.deepEqual(loaded.canvas, canvasDefaults);
   for (const key of Object.keys(loaded.focus)) assert.throws(() => validateSettings({ focus: { [key]: 'false' } }), /观战/);
   assert.deepEqual(validateSettings({ focus: { showAvatar: false } }).focus, { showAvatar: false });
+  for (const key of ['defaultAvatarCT', 'defaultAvatarT']) {
+    assert.equal(validateSettings({focus:{[key]:'/uploads/cropped.png'}}).focus[key], '/uploads/cropped.png');
+    for (const value of [false, null, 'https://example.test/image.png', '/uploads/../settings.json'])
+      assert.throws(()=>validateSettings({focus:{[key]:value}}), /观战/);
+  }
 });
 
 test('canvas document replacement removes old nested offsets, text and groups, then survives a restart', async () => {

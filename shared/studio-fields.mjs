@@ -136,7 +136,7 @@ const team = { name: string, short: string, logo: image, color: string, roster: 
 const teamSetting = { ...team, side: string, series: number };
 const schema = {
   event: string, stage: string, matchRules: { bestOf: number, autoSides: boolean, regulationHalf: number, overtimeHalf: number }, mapScoreSync: boolean,
-  focus: { showAvatar: boolean, showAvatarBackground: boolean, showPortrait: boolean, hideDefaultAvatar: boolean, hideRosterDefaultAvatars: boolean },
+  focus: { showAvatar: boolean, showAvatarBackground: boolean, showPortrait: boolean, hideDefaultAvatar: boolean, hideRosterDefaultAvatars: boolean, defaultAvatarCT: image, defaultAvatarT: image },
   sponsors: { enabled: boolean, interval: number, items: [{ name: string, image }] },
   teams: { A: teamSetting, B: teamSetting }, visible: { scoreboard: boolean, rosters: boolean, radar: boolean, focus: boolean, series: boolean, announcement: boolean, killfeed: boolean },
   radar: { fps: number, effects: boolean, quality: string, size: number, opacity: number }, output: { width: number, height: number, safeArea: number },
@@ -193,7 +193,9 @@ function metadata(parts, value) {
   const entry = { path, label: labels[path] || parts.map(part => wordLabels[part] || (/^\d{1,6}$/.test(part) ? `第 ${Number(part)+1} 项` : part)).join(' / '), type: typeof value === 'boolean' ? 'toggle' : typeof value === 'number' ? 'number' : 'text', value, section, readOnly: false };
   const mediaLabels={'broadcast.showGG':'比赛结束显示 GG','media.enabled':'音频总开关','media.volume':'总音量','media.fadeInMs':'音乐淡入时长（毫秒）','media.fadeOutMs':'音乐淡出时长（毫秒）','media.pause.fadeInMs':'暂停音乐淡入时长（毫秒）','media.pause.fadeOutMs':'暂停音乐淡出时长（毫秒）','media.pause.enabled':'暂停音乐','media.pause.splitKinds':'技术暂停与战术暂停使用不同音乐','media.pause.splitSides':'暂停音乐按阵营区分','media.pause.resume':'暂停音乐继续上次进度','media.roundWin.enabled':'回合胜利音乐','media.roundWin.splitMatchWin':'区分普通胜利与比赛结束胜利'};
   if(mediaLabels[path])entry.label=mediaLabels[path];
-  if (['logo','avatar','portrait','image','sponsorLogo'].includes(last)) entry.type = 'image';
+  if (last === 'defaultAvatarCT') entry.label = 'CT 默认半身照';
+  if (last === 'defaultAvatarT') entry.label = 'T 默认半身照';
+  if (['logo','avatar','portrait','image','sponsorLogo','defaultAvatarCT','defaultAvatarT'].includes(last)) entry.type = 'image';
   else if (['color','ctColor','tColor'].includes(last)) entry.type = 'color';
   else if (['brandText','subtitle'].includes(last)) entry.type = 'textarea';
   const choices = path === 'matchRules.bestOf' ? [1,3,5] : path === 'radar.fps' ? [15,30,60] : path === 'radar.quality' ? ['balanced','low'] : path === 'broadcast.scene' ? ['game','veto','lineup','break'] : path === 'broadcast.motion' ? ['full','reduced','off'] : path === 'output.width' ? [1920,2560,3840] : path === 'output.height' ? [1080,1440,2160] : last === 'side' ? ['CT','T'] : root === 'veto' && last === 'state' ? ['complete','live','next'] : root === 'veto' && last === 'pickerKey' ? ['A','B','decider'] : null;

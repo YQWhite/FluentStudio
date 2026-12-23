@@ -5407,6 +5407,10 @@
     "四种赛制图示例": "Four-format diagram example",
     "两个项目独立启用、独立配置地址；与完赛结果分开推送，默认沿用当前已加载比赛的 ID。": "Enable and configure each channel independently. Live data is separate from final results and uses the currently loaded match ID by default.",
     "沿用当前已加载比赛的 ID": "Use the currently loaded match ID",
-    "实时推送沿用当前已加载比赛的 ID": "Use the currently loaded match ID for live updates"
+    "实时推送沿用当前已加载比赛的 ID": "Use the currently loaded match ID for live updates",
+    "CT 默认半身照": "CT 預設半身照",
+    "T 默认半身照": "T 預設半身照",
+    "仅替换未绑定头像选手的默认图，跟随头像显隐开关；清除后恢复内置图片。独立半身立绘仍使用选手档案。": "僅替換未綁定頭像選手的預設圖，跟隨頭像顯隱開關；清除後恢復內建圖片。獨立半身立繪仍使用選手檔案。",
+    "观战选手默认半身照必须使用本地素材或上传的图片": "觀戰選手預設半身照必須使用本機素材或上傳的圖片"
   }
 }

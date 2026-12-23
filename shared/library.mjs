@@ -130,7 +130,7 @@ export function resolveIdentity(settings, player) {
     name: override?.name || entry?.name || player.name,
     cameraUrl: entry?.cameraEnabled === false ? "" : entry?.cameraUrl || "",
     portrait: entry?.portrait || "",
-    avatar: avatar || `/assets/logos/player_${player.team}_default.png`,
+    avatar: avatar || settings.focus?.[player.team === 'T' ? 'defaultAvatarT' : 'defaultAvatarCT'] || `/assets/logos/player_${player.team}_default.png`,
     hasAvatar: Boolean(avatar),
   };
 }

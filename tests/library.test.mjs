@@ -50,6 +50,23 @@ test("SteamID64 stays a string, duplicate nicknames remain independent, duplicat
     "MATCH ALIAS",
   );
 });
+test('side defaults replace only fallback images and remain classified as defaults', () => {
+  const settings = merge(defaults, {focus:{defaultAvatarCT:'/uploads/ct.png',defaultAvatarT:'/uploads/t.png'}});
+  const live = {id:idA,name:'Live',team:'CT'};
+  assert.equal(resolveIdentity(settings, live).avatar, '/uploads/ct.png');
+  assert.equal(resolveIdentity(settings, {...live,team:'T'}).avatar, '/uploads/t.png');
+  assert.equal(resolveIdentity(settings, live).hasAvatar, false);
+  assert.equal(resolveIdentity(settings, live).portrait, '');
+  settings.library.players = [{...player(idA),avatar:'/uploads/profile.png',portrait:'/uploads/portrait.png'}];
+  assert.equal(resolveIdentity(settings, live).avatar, '/uploads/profile.png');
+  assert.equal(resolveIdentity(settings, live).portrait, '/uploads/portrait.png');
+  assert.equal(resolveIdentity(settings, live).hasAvatar, true);
+  settings.players[idA] = {avatar:'/uploads/match.png'};
+  assert.equal(resolveIdentity(settings, live).avatar, '/uploads/match.png');
+  settings.focus.defaultAvatarT = '';
+  assert.equal(resolveIdentity(settings, {id:idB,name:'Other',team:'T'}).avatar, '/assets/logos/player_T_default.png');
+});
+
 test("GSI reimport keeps curated identity and roster links use IDs", () => {
   const library = {
     players: [player(idA, "Curated")],

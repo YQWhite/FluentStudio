@@ -156,7 +156,7 @@ export interface Settings {
     groups: { id: string; name: string; nodes: string[] }[];
     elements: CustomCanvasElement[];
   };
-  focus: { showAvatar: boolean; showAvatarBackground: boolean; showPortrait: boolean; hideDefaultAvatar: boolean; hideRosterDefaultAvatars: boolean };
+  focus: { showAvatar: boolean; showAvatarBackground: boolean; showPortrait: boolean; hideDefaultAvatar: boolean; hideRosterDefaultAvatars: boolean; defaultAvatarCT: string; defaultAvatarT: string };
   event: string;
   stage: string;
   mapScoreSync: boolean;

@@ -47,6 +47,11 @@ export default function BroadcastDesk({context}: {context:PanelContext}) {
  </Card>
       <BattleLayoutSettings settings={settings} save={save}/>
       <Card title="当前观战选手" kicker="PLAYER FOCUS">
+        <div className="form-grid">
+          <AssetField label="CT 默认半身照" value={settings.focus.defaultAvatarCT} onSave={defaultAvatarCT=>save({focus:{defaultAvatarCT}})}/>
+          <AssetField label="T 默认半身照" value={settings.focus.defaultAvatarT} onSave={defaultAvatarT=>save({focus:{defaultAvatarT}})}/>
+        </div>
+        <p className="muted">仅替换未绑定头像选手的默认图，跟随头像显隐开关；清除后恢复内置图片。独立半身立绘仍使用选手档案。</p>
         <div className="focus-setting">
           <div>
             <strong>显示选手头像</strong>
