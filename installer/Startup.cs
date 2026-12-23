@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace FluentStudioInstaller
 {
-    // The entry point deliberately has no WPF types: catch assembly-loader failures outside the UI method.
+    // Keep the entry point independent of UI types so loader failures still reach diagnostics.
     internal static class Bootstrap
     {
         [STAThread]

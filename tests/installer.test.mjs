@@ -30,13 +30,13 @@ test('native installer builds, validates, installs atomically and uninstalls onl
     function install(filename=setup,target=app,extra=[]){return run(filename,['/silent','/dir',target,'/no-launch','/no-registry','/no-shortcuts','/test-root',directory,'/log',path.join(directory,'error.log'),...extra]);}
     function uiSmoke(extra=[]){return run(setup,['/silent','/ui-smoke','/dir',path.join(directory,'ui-never-installed'),'/test-root',directory,...extra]);}
     await t.test('bootstrap metadata targets .NET Framework 4.8 rather than the build host framework',async()=>{
-      const result=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$assembly=[Reflection.Assembly]::ReflectionOnlyLoadFrom('${setup}');$target=[Reflection.CustomAttributeData]::GetCustomAttributes($assembly) | Where-Object {$_.AttributeType.FullName -eq 'System.Runtime.Versioning.TargetFrameworkAttribute'};if($target.ConstructorArguments[0].Value -ne '.NETFramework,Version=v4.8'){throw 'Wrong target framework'};if($assembly.EntryPoint.DeclaringType.FullName -ne 'FluentStudioInstaller.Bootstrap'){throw 'UI dependencies remain in the entry point'};if($assembly.GetManifestResourceNames() -notcontains 'FluentStudioInstaller.Icon'){throw 'Embedded icon is missing'};if($assembly.GetReferencedAssemblies().Name -contains 'System.Drawing'){throw 'Shell/GDI+ icon dependency is still present'}`]);
+      const result=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$assembly=[Reflection.Assembly]::ReflectionOnlyLoadFrom('${setup}');$target=[Reflection.CustomAttributeData]::GetCustomAttributes($assembly) | Where-Object {$_.AttributeType.FullName -eq 'System.Runtime.Versioning.TargetFrameworkAttribute'};if($target.ConstructorArguments[0].Value -ne '.NETFramework,Version=v4.8'){throw 'Wrong target framework'};if($assembly.EntryPoint.DeclaringType.FullName -ne 'FluentStudioInstaller.Bootstrap'){throw 'UI dependencies remain in the entry point'};if($assembly.GetManifestResourceNames() -notcontains 'FluentStudioInstaller.Icon'){throw 'Embedded icon is missing'};foreach($name in @('PresentationCore','PresentationFramework','WindowsBase','System.Xaml')){if($assembly.GetReferencedAssemblies().Name -contains $name){throw ('WPF dependency remains: '+$name)}}`]);
       assert.equal(result.code,0,result.output);
     });
-    await t.test('hidden window startup uses software rendering and writes automatic diagnostics without installing',async()=>{
+    await t.test('native startup exercises keyboard and accessibility without loading WPF or installing files',async()=>{
       const before=new Set(fs.readdirSync(directory));const result=await uiSmoke();assert.equal(result.code,0,result.output);
       const filename=fs.readdirSync(directory).find(name=>!before.has(name)&&/^setup-.*\.log$/.test(name));assert.ok(filename);
-      const log=fs.readFileSync(path.join(directory,filename),'utf8');assert.match(log,/target=\.NETFramework,Version=v4\.8/);assert.match(log,/\[render-mode\] SoftwareOnly/);assert.match(log,/\[ui-loaded\]/);assert.match(log,/\[process-exit\] code=0/);
+      const log=fs.readFileSync(path.join(directory,filename),'utf8');assert.match(log,/target=\.NETFramework,Version=v4\.8/);assert.match(log,/\[render-mode\] NativeControls/);assert.match(log,/\[ui-loaded\]/);assert.match(log,/\[accessibility-probe\] native-controls-ready/);assert.match(log,/\[ui-dependencies\] WPF-loaded=0/);assert.match(log,/\[process-exit\] code=0/);
       assert.equal(fs.existsSync(path.join(directory,'ui-never-installed')),false);
     });
     await t.test('an unwritable requested log path falls back without crashing the installer',async()=>{
@@ -47,7 +47,7 @@ test('native installer builds, validates, installs atomically and uninstalls onl
       const log=path.join(directory,phase+'-startup.log'),previous=process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP;let result;
       process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP=phase;
       try{result=await uiSmoke(['/log',log]);}finally{if(previous===undefined)delete process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP;else process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP=previous;}
-      assert.equal(result.code,1,result.output);const detail=fs.readFileSync(log,'utf8');assert.match(detail,phase==='loader'?/\[bootstrap-error\].*FileNotFoundException/:/\[dispatcher-error\].*InvalidOperationException/);
+      assert.equal(result.code,1,result.output);const detail=fs.readFileSync(log,'utf8');assert.match(detail,phase==='loader'?/\[bootstrap-error\].*FileNotFoundException/:/\[ui-thread-error\].*InvalidOperationException/);
       assert.equal(fs.existsSync(path.join(directory,'ui-never-installed')),false);
     });
     await t.test('offline silent install preserves unrelated profile data and writes Unicode names',async()=>{
@@ -57,9 +57,16 @@ test('native installer builds, validates, installs atomically and uninstalls onl
       assert.equal(fs.readFileSync(path.join(app,'config-package.ico'),'utf8'),base['config-package.ico']);
       assert.deepEqual(JSON.parse(fs.readFileSync(path.join(app,'.fluent-install-history.json'),'utf8')),{previousVersion:null,currentVersion:'2.5.1'});
     });
-    await t.test('native WPF layout renders without creating or showing a window',async()=>{
-      const png=path.join(directory,'installer-preview.png');const result=await run(setup,['/silent','/render-test',png,'/test-root',directory,'/log',path.join(directory,'render-error.log')]);assert.equal(result.code,0,result.output+(fs.existsSync(path.join(directory,'render-error.log'))?fs.readFileSync(path.join(directory,'render-error.log'),'utf8'):''));assert.ok(fs.statSync(png).size>1000);
+    await t.test('native controls render offscreen to a preview',async()=>{
+      const png=path.join(directory,'installer-preview.png');const result=await run(setup,['/silent','/render-test',png,'/dir',path.join(directory,'render-never-installed'),'/test-root',directory,'/log',path.join(directory,'render-error.log')]);assert.equal(result.code,0,result.output+(fs.existsSync(path.join(directory,'render-error.log'))?fs.readFileSync(path.join(directory,'render-error.log'),'utf8'):''));assert.ok(fs.statSync(png).size>1000);
       if(process.env.FLUENT_INSTALLER_PREVIEW){const output=path.resolve(process.env.FLUENT_INSTALLER_PREVIEW);assert.ok(output.startsWith(path.join(root,'.local')+path.sep));fs.copyFileSync(png,output);}
+    });
+    await t.test('the install button completes asynchronous extraction with responsive native UI',async()=>{
+      const target=path.join(directory,'ui-install'),log=path.join(directory,'ui-install.log');
+      const result=await run(setup,['/silent','/ui-install-smoke','/dir',target,'/test-root',directory,'/log',log]);
+      assert.equal(result.code,0,result.output+(fs.existsSync(log)?fs.readFileSync(log,'utf8'):''));
+      const detail=fs.readFileSync(log,'utf8');assert.match(detail,/\[install-start\]/);assert.match(detail,/\[install-complete\] success/);assert.match(detail,/\[ui-dependencies\] WPF-loaded=0/);
+      assert.equal(fs.readFileSync(path.join(target,'resources/app.asar'),'utf8'),base['resources/app.asar']);
     });
     await t.test('a failed replacement restores the original directory atomically',async()=>{
       process.env.FLUENT_INSTALLER_TEST_FAIL_COMMIT='1';let result;try{result=await install();}finally{delete process.env.FLUENT_INSTALLER_TEST_FAIL_COMMIT;}assert.equal(result.code,1);assert.equal(fs.readFileSync(path.join(app,'resources/app.asar'),'utf8'),base['resources/app.asar']);assert.ok(fs.existsSync(path.join(app,'Uninstall Fluent Studio.exe')));
@@ -99,7 +106,7 @@ test('native installer builds, validates, installs atomically and uninstalls onl
       const replaySource=path.join(directory,'replay.zip'),replaySetup=path.join(directory,'ReplaySetup.exe'),replayLog=path.join(directory,'replay-startup.log');
       fs.writeFileSync(replaySource,zip({'Fluent Studio Replay.exe':'replay-fixture','resources/app.asar':'replay-protected-fixture'}));
       const built=await run(process.execPath,['scripts/build-installer.mjs','--channel','replay','--input',replaySource,'--output',replaySetup,'--version','2.5.1']);assert.equal(built.code,0,built.output);
-      const started=await run(replaySetup,['/silent','/ui-smoke','/dir',path.join(directory,'replay-never-installed'),'/test-root',directory,'/log',replayLog]);assert.equal(started.code,0,started.output);assert.match(fs.readFileSync(replayLog,'utf8'),/\[ui-loaded\]/);assert.equal(fs.existsSync(path.join(directory,'replay-never-installed')),false);
+      const started=await run(replaySetup,['/silent','/ui-smoke','/dir',path.join(directory,'replay-never-installed'),'/test-root',directory,'/log',replayLog]);assert.equal(started.code,0,started.output);assert.match(fs.readFileSync(replayLog,'utf8'),/\[ui-loaded\]/);assert.match(fs.readFileSync(replayLog,'utf8'),/\[ui-dependencies\] WPF-loaded=0/);assert.equal(fs.existsSync(path.join(directory,'replay-never-installed')),false);
     });
   }finally{
     if(processFixture){processFixture.kill();await pause(200);}

@@ -10,9 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
+using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace FluentStudioInstaller
@@ -271,63 +269,16 @@ namespace FluentStudioInstaller
 #else
                 Options options = Options.Parse(args);
                 StartupReport.Write("options-ready", "silent=" + options.Silent);
-                if (!options.Silent || !String.IsNullOrEmpty(Common.Argument(args, "/render-test")) || Common.Has(args, "/ui-smoke"))
-                {
-                    RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
-                    StartupReport.Write("render-mode", Convert.ToString(RenderOptions.ProcessRenderMode));
-                }
-                string render = Common.Argument(args, "/render-test");
-                if (!String.IsNullOrEmpty(render))
-                {
-                    Common.ValidateTarget(Path.Combine(options.TestRoot ?? "", "render-target"), options.TestRoot);
-                    if (String.IsNullOrEmpty(options.TestRoot) || !Common.Within(options.TestRoot, render)) throw new InvalidOperationException("渲染测试必须使用隔离临时目录。");
-                    SetupWindow preview = new SetupWindow(options);
-                    FrameworkElement element = (FrameworkElement)preview.Content;
-                    element.Measure(new Size(632, 552)); element.Arrange(new Rect(0, 0, 632, 552)); element.UpdateLayout();
-                    System.Windows.Media.Imaging.RenderTargetBitmap bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(700, 630, 96, 96, PixelFormats.Pbgra32);
-                    DrawingVisual background = new DrawingVisual();
-                    using (DrawingContext drawing = background.RenderOpen()) { drawing.DrawRectangle(new SolidColorBrush(System.Windows.Media.Color.FromRgb(23, 28, 33)), null, new Rect(0, 0, 700, 630)); drawing.PushTransform(new TranslateTransform(34, 26)); drawing.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, 632, 552)); }
-                    bitmap.Render(background);
-                    System.Windows.Media.Imaging.PngBitmapEncoder encoder = new System.Windows.Media.Imaging.PngBitmapEncoder(); encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
-                    using (FileStream output = File.Create(render)) encoder.Save(output);
-                    preview.Close();
-                    return 0;
-                }
-                if (options.Silent && !Common.Has(args, "/ui-smoke"))
+                if (options.Silent && !Common.Has(args, "/ui-smoke") && !Common.Has(args, "/ui-install-smoke") && String.IsNullOrEmpty(Common.Argument(args, "/render-test")))
                 {
                     Installation result = Engine.Install(options, (progress, message) => { }, CancellationToken.None);
                     if (options.Launch) Engine.Launch(result);
                     return 0;
                 }
-                Application application = new Application();
-                application.DispatcherUnhandledException += delegate(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs eventArgs)
-                {
-                    StartupReport.Fail(eventArgs.Exception, args, "dispatcher-error");
-                    eventArgs.Handled = true;
-                    application.Shutdown(1);
-                };
-                SetupWindow window = new SetupWindow(options);
-                if (Common.Has(args, "/ui-smoke"))
-                {
-                    if (!StartupReport.IsIsolatedTest(args)) throw new InvalidOperationException("界面启动测试需要隔离临时目录与静默模式。");
-                    Common.ValidateTarget(Path.Combine(options.TestRoot, "ui-smoke-target"), options.TestRoot);
-                    window.ShowInTaskbar = false; window.ShowActivated = false; window.WindowState = WindowState.Minimized;
-                    window.Loaded += delegate
-                    {
-                        window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(delegate
-                        {
-                            if (Environment.GetEnvironmentVariable("FLUENT_INSTALLER_TEST_FAIL_STARTUP") == "dispatcher") throw new InvalidOperationException("Installer dispatcher failure fixture");
-                            window.Close();
-                        }));
-                    };
-                }
-                return application.Run(window);
+                return NativeInstallerUi.Run(options, args);
 #endif
             }
-            catch (Exception error)
-            {
-                return StartupReport.Fail(error, args, "setup-error");
-            }
+            catch (Exception error) { return StartupReport.Fail(error, args, "setup-error"); }
         }
     }
 
@@ -524,162 +475,6 @@ namespace FluentStudioInstaller
             }
         }
     }
-    internal sealed class SetupWindow : Window
-    {
-        private readonly Options options;
-        private readonly TextBox folder;
-        private readonly CheckBox desktop, menu, launch;
-        private readonly ProgressBar progress;
-        private readonly TextBlock status;
-        private readonly Button install, close, browse;
-        private CancellationTokenSource cancellation = new CancellationTokenSource();
-        private bool busy;
-        private Installation installation;
-        private static Brush Color(string value) { return (Brush)new BrushConverter().ConvertFromString(value); }
-        private static TextBlock Text(string value, double size, string color) { return new TextBlock { Text = value, FontSize = size, Foreground = Color(color), TextWrapping = TextWrapping.Wrap }; }
-        private static Button Button(string value, bool accent)
-        {
-            Button result = new Button { Content = value, MinHeight = 40, MinWidth = 94, Padding = new Thickness(18, 9, 18, 9), Cursor = System.Windows.Input.Cursors.Hand, Background = Color(accent ? "#D5FF25" : "#30373E"), Foreground = Color(accent ? "#131710" : "#E7EBEF"), BorderThickness = new Thickness(0), FontWeight = FontWeights.SemiBold };
-            FrameworkElementFactory border = new FrameworkElementFactory(typeof(Border));
-            border.Name = "ButtonSurface";
-            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(7));
-            border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
-            FrameworkElementFactory content = new FrameworkElementFactory(typeof(ContentPresenter));
-            content.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            border.AppendChild(content);
-            ControlTemplate template = new ControlTemplate(typeof(Button)) { VisualTree = border };
-            Trigger hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, Color(accent ? "#E2FF66" : "#414C56"), "ButtonSurface"));
-            template.Triggers.Add(hover);
-            Trigger pressed = new Trigger { Property = System.Windows.Controls.Button.IsPressedProperty, Value = true };
-            pressed.Setters.Add(new Setter(Border.BackgroundProperty, Color(accent ? "#BDDE24" : "#242B32"), "ButtonSurface"));
-            template.Triggers.Add(pressed);
-            Trigger disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-            disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45));
-            disabled.Setters.Add(new Setter(FrameworkElement.CursorProperty, System.Windows.Input.Cursors.Arrow));
-            template.Triggers.Add(disabled);
-            Trigger focused = new Trigger { Property = UIElement.IsKeyboardFocusedProperty, Value = true };
-            focused.Setters.Add(new Setter(Border.BorderThicknessProperty, new Thickness(2), "ButtonSurface"));
-            focused.Setters.Add(new Setter(Border.BorderBrushProperty, Color("#FFFFFF"), "ButtonSurface"));
-            template.Triggers.Add(focused);
-            result.Template = template;
-            return result;
-        }
-        internal SetupWindow(Options options)
-        {
-            this.options = options;
-            Title = "安装 " + Common.Product;
-            Width = 700; Height = 630; MinWidth = 640; MinHeight = 610;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            ResizeMode = ResizeMode.CanMinimize;
-            Background = Color("#171C21"); Foreground = Color("#F1F4F6"); FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"); FontSize = 14;
-            SourceInitialized += delegate
-            {
-                StartupReport.Write("window-handle-created", "initializing-window");
-                try
-                {
-                    IntPtr handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-                    int dark = 1, rounded = 2, build = Environment.OSVersion.Version.Build;
-                    if (build >= 22000)
-                    {
-                        DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-                        DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int));
-                    }
-                }
-                catch (Exception error) { StartupReport.Write("window-decoration-fallback", error.Message); }
-            };
-            try
-            {
-                using (Stream icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("FluentStudioInstaller.Icon"))
-                    if (icon != null)
-                    {
-                        System.Windows.Media.Imaging.BitmapFrame image = System.Windows.Media.Imaging.BitmapFrame.Create(icon, System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
-                        image.Freeze(); Icon = image;
-                    }
-            }
-            catch (Exception error) { StartupReport.Write("window-icon-fallback", error.Message); }
-            Loaded += delegate { StartupReport.Write("ui-loaded", "window-created"); };
-            ContentRendered += delegate { StartupReport.Write("ui-content-rendered", "first-frame-ready"); };
-            Grid root = new Grid { Margin = new Thickness(34, 26, 34, 28) };
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            StackPanel header = new StackPanel();
-            DockPanel brand = new DockPanel { Margin = new Thickness(0, 0, 0, 22) };
-            Border mark = new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(10), Background = Color("#D5FF25"), Child = new TextBlock { Text = "N", FontSize = 28, FontWeight = FontWeights.Black, Foreground = Color("#171C21"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, Margin = new Thickness(0, 0, 14, 0) };
-            brand.Children.Add(mark);
-            StackPanel branding = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            branding.Children.Add(Text(Common.Product.ToUpperInvariant(), 18, "#F4F7F9"));
-            branding.Children.Add(Text(Common.Version + Common.VersionSuffix, 12, "#9AA6B0"));
-            brand.Children.Add(branding); header.Children.Add(brand);
-            header.Children.Add(Text("为下一场转播做好准备", 27, "#F4F7F9"));
-            TextBlock subtitle = Text("安装到当前用户，无需管理员权限。账号与赛事配置将保留。", 14, "#A8B3BC"); subtitle.Margin = new Thickness(0, 10, 0, 24); header.Children.Add(subtitle);
-            root.Children.Add(header);
-            Border card = new Border { Background = Color("#222930"), CornerRadius = new CornerRadius(12), Padding = new Thickness(22), BorderBrush = Color("#364049"), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Top };
-            Grid.SetRow(card, 1);
-            StackPanel body = new StackPanel(); body.Children.Add(Text("安装位置", 14, "#EFF2F4"));
-            DockPanel folderRow = new DockPanel { Margin = new Thickness(0, 10, 0, 16) };
-            browse = Button("浏览…", false); browse.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(browse, Dock.Right); folderRow.Children.Add(browse);
-            folder = new TextBox { Text = options.Directory, Background = Color("#171D22"), Foreground = Color("#EDF1F3"), BorderBrush = Color("#44515B"), Padding = new Thickness(10), VerticalContentAlignment = VerticalAlignment.Center, MinHeight = 40 }; folderRow.Children.Add(folder); body.Children.Add(folderRow);
-            desktop = new CheckBox { Content = "创建桌面快捷方式", Foreground = Color("#E2E8EC"), IsChecked = options.Desktop, Margin = new Thickness(0, 0, 0, 10) };
-            menu = new CheckBox { Content = "添加到开始菜单", Foreground = Color("#E2E8EC"), IsChecked = options.StartMenu, Margin = new Thickness(0, 0, 0, 10) };
-            launch = new CheckBox { Content = "完成后启动 " + Common.Product, Foreground = Color("#E2E8EC"), IsChecked = options.Launch };
-            body.Children.Add(desktop); body.Children.Add(menu); body.Children.Add(launch); card.Child = body; root.Children.Add(card);
-            StackPanel footer = new StackPanel(); Grid.SetRow(footer, 2);
-            status = Text("离线安装包已就绪", 13, "#A8B3BC"); status.Margin = new Thickness(0, 18, 0, 10); footer.Children.Add(status);
-            progress = new ProgressBar { Minimum = 0, Maximum = 100, Height = 5, Background = Color("#303A43"), Foreground = Color("#D5FF25"), BorderThickness = new Thickness(0), Margin = new Thickness(0, 0, 0, 22) }; footer.Children.Add(progress);
-            StackPanel actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            close = Button("取消", false); close.Margin = new Thickness(0, 0, 10, 0); install = Button("开始安装", true); actions.Children.Add(close); actions.Children.Add(install); footer.Children.Add(actions); root.Children.Add(footer); Content = root;
-            browse.Click += delegate
-            {
-                try
-                {
-                    string selected = FolderPicker.Pick(new System.Windows.Interop.WindowInteropHelper(this).Handle, folder.Text);
-                    if (selected != null) folder.Text = selected;
-                }
-                catch
-                {
-                    using (System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog { Description = "选择 " + Common.Product + " 安装文件夹", SelectedPath = folder.Text, ShowNewFolderButton = true })
-                        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) folder.Text = dialog.SelectedPath;
-                }
-            };
-            close.Click += delegate { if (busy) { cancellation.Cancel(); status.Text = "正在取消安装…"; } else Close(); };
-            // 同一按钮先执行后台安装，成功后才用于完成并可选启动。失败重试时会创建新的取消令牌。
-            install.Click += async delegate
-            {
-                if (installation != null)
-                {
-                    try { if (launch.IsChecked == true) Engine.Launch(installation); Close(); } catch (Exception error) { StartupReport.Write("launch-error", error.ToString()); status.Text = error.Message; }
-                    return;
-                }
-                options.Directory = folder.Text; options.Desktop = desktop.IsChecked == true; options.StartMenu = menu.IsChecked == true; options.Launch = false;
-                StartupReport.Write("install-start", "user-confirmed");
-                busy = true; install.IsEnabled = folder.IsEnabled = browse.IsEnabled = desktop.IsEnabled = menu.IsEnabled = false;
-                try
-                {
-                    installation = await Task.Run(() => Engine.Install(options, (value, message) => Dispatcher.Invoke(new Action(() => { progress.Value = value; status.Text = message; })), cancellation.Token));
-                    StartupReport.Write("install-complete", "success");
-                    status.Text = Common.Product + " 已安装，可以开始使用。"; install.Content = "完成"; close.Content = "关闭"; install.IsEnabled = true;
-                }
-                catch (OperationCanceledException) { StartupReport.Write("install-cancelled", "original-installation-preserved"); status.Text = "已取消，原有程序保持完整。"; close.Content = "关闭"; }
-                catch (Exception error) { StartupReport.Write("install-error", error.ToString()); status.Text = error.Message; close.Content = "关闭"; }
-                finally
-                {
-                    busy = false;
-                    if (installation == null)
-                    {
-                        install.IsEnabled = folder.IsEnabled = browse.IsEnabled = desktop.IsEnabled = menu.IsEnabled = true;
-                        install.Content = "重试安装";
-                        cancellation.Dispose(); cancellation = new CancellationTokenSource();
-                    }
-                }
-            };
-            Closing += delegate(object sender, System.ComponentModel.CancelEventArgs args) { if (busy) { args.Cancel = true; cancellation.Cancel(); status.Text = "正在取消安装…"; } };
-        }
-        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-    }
     internal static class FolderPicker
     {
         [System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")]
@@ -761,7 +556,7 @@ namespace FluentStudioInstaller
             Common.ValidateTarget(directory, testRoot);
             Common.EnsureStopped(directory);
             string title = "卸载 " + Common.Product;
-            if (!Common.Has(args, "/silent") && MessageBox.Show(title + "？账号、赛事配置与上传素材将保留。", title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return 0;
+            if (!Common.Has(args, "/silent") && MessageBox.Show(title + "？账号、赛事配置与上传素材将保留。", title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 0;
             string manifestPath = Path.Combine(directory, Common.ManifestFile);
             if (!File.Exists(manifestPath)) throw new InvalidOperationException("安装清单不存在，为保护其他文件，已停止卸载。");
             Dictionary<string, object> manifest = Common.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(manifestPath, Encoding.UTF8));

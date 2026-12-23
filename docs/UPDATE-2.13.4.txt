@@ -1,0 +1,6 @@
+Fluent Studio 2.13.4
+
+- 针对启动日志确认的 WPF 辅助功能初始化异常，安装界面改用 Windows 原生控件，移除 PresentationCore、PresentationFramework 与 WindowsBase 依赖。
+- 保留键盘操作、辅助功能名称、安装目录选择、快捷方式选项、进度显示与启动诊断日志。
+- 安装、升级回滚及卸载继续保留账号、赛事配置和用户素材；不修改系统 .NET 文件或禁用辅助功能。
+- 主端与 Replay 共用安装器，因此两端分别发布修正版；该用户的 Windows 10 19042.804 环境仍需复测。

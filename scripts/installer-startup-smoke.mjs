@@ -35,9 +35,10 @@ try {
     const detail = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : 'No startup log was created';
     fs.writeFileSync(path.join(output, `${variant}-${version}-startup.log`), detail);
     assert.equal(code, 0, detail);
-    assert.match(detail, /\[window-handle-created\]/); assert.match(detail, /\[ui-loaded\]/); assert.match(detail, /\[render-mode\] SoftwareOnly/);
+    assert.match(detail, /\[window-handle-created\]/); assert.match(detail, /\[ui-loaded\]/); assert.match(detail, /\[render-mode\] NativeControls/);
+    assert.match(detail, /\[accessibility-probe\] native-controls-ready/); assert.match(detail, /\[ui-dependencies\] WPF-loaded=0/);
     assert.equal(fs.existsSync(target), false, 'Startup smoke must never install application files');
-    console.log(JSON.stringify({ ok: true, channel: variant, version, softwareRendering: true, windowCreated: true, installedFiles: false }));
+    console.log(JSON.stringify({ ok: true, channel: variant, version, nativeControls: true, wpfLoaded: false, accessibilityChecked: true, windowCreated: true, installedFiles: false }));
   }
 } finally {
   assert.equal(path.dirname(directory), path.resolve(os.tmpdir())); assert.ok(path.basename(directory).startsWith('fluent-installer-test-release-'));
