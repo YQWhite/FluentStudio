@@ -28,6 +28,28 @@ test('native installer builds, validates, installs atomically and uninstalls onl
       const disk=JSON.parse(fs.readFileSync(setup+'.json','utf8'));assert.equal(disk.packageFormat,'installer');assert.equal(disk.size,exe.length);
     });
     function install(filename=setup,target=app,extra=[]){return run(filename,['/silent','/dir',target,'/no-launch','/no-registry','/no-shortcuts','/test-root',directory,'/log',path.join(directory,'error.log'),...extra]);}
+    function uiSmoke(extra=[]){return run(setup,['/silent','/ui-smoke','/dir',path.join(directory,'ui-never-installed'),'/test-root',directory,...extra]);}
+    await t.test('bootstrap metadata targets .NET Framework 4.8 rather than the build host framework',async()=>{
+      const result=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$assembly=[Reflection.Assembly]::ReflectionOnlyLoadFrom('${setup}');$target=[Reflection.CustomAttributeData]::GetCustomAttributes($assembly) | Where-Object {$_.AttributeType.FullName -eq 'System.Runtime.Versioning.TargetFrameworkAttribute'};if($target.ConstructorArguments[0].Value -ne '.NETFramework,Version=v4.8'){throw 'Wrong target framework'};if($assembly.EntryPoint.DeclaringType.FullName -ne 'FluentStudioInstaller.Bootstrap'){throw 'UI dependencies remain in the entry point'};if($assembly.GetManifestResourceNames() -notcontains 'FluentStudioInstaller.Icon'){throw 'Embedded icon is missing'};if($assembly.GetReferencedAssemblies().Name -contains 'System.Drawing'){throw 'Shell/GDI+ icon dependency is still present'}`]);
+      assert.equal(result.code,0,result.output);
+    });
+    await t.test('hidden window startup uses software rendering and writes automatic diagnostics without installing',async()=>{
+      const before=new Set(fs.readdirSync(directory));const result=await uiSmoke();assert.equal(result.code,0,result.output);
+      const filename=fs.readdirSync(directory).find(name=>!before.has(name)&&/^setup-.*\.log$/.test(name));assert.ok(filename);
+      const log=fs.readFileSync(path.join(directory,filename),'utf8');assert.match(log,/target=\.NETFramework,Version=v4\.8/);assert.match(log,/\[render-mode\] SoftwareOnly/);assert.match(log,/\[ui-loaded\]/);assert.match(log,/\[process-exit\] code=0/);
+      assert.equal(fs.existsSync(path.join(directory,'ui-never-installed')),false);
+    });
+    await t.test('an unwritable requested log path falls back without crashing the installer',async()=>{
+      const before=new Set(fs.readdirSync(directory));const result=await uiSmoke(['/log',directory]);assert.equal(result.code,0,result.output);
+      const filename=fs.readdirSync(directory).find(name=>!before.has(name)&&/^setup-.*\.log$/.test(name));assert.ok(filename);assert.match(fs.readFileSync(path.join(directory,filename),'utf8'),/\[ui-loaded\]/);
+    });
+    for(const phase of ['loader','dispatcher'])await t.test(`${phase} startup failures return an error and leave an actionable log`,async()=>{
+      const log=path.join(directory,phase+'-startup.log'),previous=process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP;let result;
+      process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP=phase;
+      try{result=await uiSmoke(['/log',log]);}finally{if(previous===undefined)delete process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP;else process.env.FLUENT_INSTALLER_TEST_FAIL_STARTUP=previous;}
+      assert.equal(result.code,1,result.output);const detail=fs.readFileSync(log,'utf8');assert.match(detail,phase==='loader'?/\[bootstrap-error\].*FileNotFoundException/:/\[dispatcher-error\].*InvalidOperationException/);
+      assert.equal(fs.existsSync(path.join(directory,'ui-never-installed')),false);
+    });
     await t.test('offline silent install preserves unrelated profile data and writes Unicode names',async()=>{
       const profile=path.join(directory,'profile');fs.mkdirSync(profile);fs.writeFileSync(path.join(profile,'account.bin'),'preserve-profile');
       const result=await install();assert.equal(result.code,0,result.output+(fs.existsSync(path.join(directory,'error.log'))?fs.readFileSync(path.join(directory,'error.log'),'utf8'):''));
@@ -72,6 +94,12 @@ test('native installer builds, validates, installs atomically and uninstalls onl
       assert.equal(fs.existsSync(path.join(app,'resources/app.asar')),false);assert.equal(fs.existsSync(path.join(app,'Uninstall Fluent Studio.exe')),false);assert.equal(fs.readFileSync(unrelated,'utf8'),'leave-user-file');assert.equal(fs.readFileSync(path.join(directory,'profile/account.bin'),'utf8'),'preserve-profile');assert.equal(fs.existsSync(path.join(directory,'Fluent Studio.lnk')),false);
       assert.equal(fs.existsSync(path.join(app,'config-package.ico')),false);
       const removed=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`if(Test-Path -LiteralPath 'HKCU:\\Software\\ShamiroCloud\\FluentStudioInstallerTests\\${path.basename(directory)}'){throw 'Test registration retained'}`]);assert.equal(removed.code,0,removed.output);
+    });
+    await t.test('the independent Replay package also builds and starts with the shared compatible bootstrap',async()=>{
+      const replaySource=path.join(directory,'replay.zip'),replaySetup=path.join(directory,'ReplaySetup.exe'),replayLog=path.join(directory,'replay-startup.log');
+      fs.writeFileSync(replaySource,zip({'Fluent Studio Replay.exe':'replay-fixture','resources/app.asar':'replay-protected-fixture'}));
+      const built=await run(process.execPath,['scripts/build-installer.mjs','--channel','replay','--input',replaySource,'--output',replaySetup,'--version','2.5.1']);assert.equal(built.code,0,built.output);
+      const started=await run(replaySetup,['/silent','/ui-smoke','/dir',path.join(directory,'replay-never-installed'),'/test-root',directory,'/log',replayLog]);assert.equal(started.code,0,started.output);assert.match(fs.readFileSync(replayLog,'utf8'),/\[ui-loaded\]/);assert.equal(fs.existsSync(path.join(directory,'replay-never-installed')),false);
     });
   }finally{
     if(processFixture){processFixture.kill();await pause(200);}

@@ -261,8 +261,8 @@ namespace FluentStudioInstaller
 
     internal static class Program
     {
-        [STAThread]
-        public static int Main(string[] args)
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        internal static int Run(string[] args)
         {
             try
             {
@@ -270,6 +270,12 @@ namespace FluentStudioInstaller
                 return Uninstaller.Run(args);
 #else
                 Options options = Options.Parse(args);
+                StartupReport.Write("options-ready", "silent=" + options.Silent);
+                if (!options.Silent || !String.IsNullOrEmpty(Common.Argument(args, "/render-test")) || Common.Has(args, "/ui-smoke"))
+                {
+                    RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+                    StartupReport.Write("render-mode", Convert.ToString(RenderOptions.ProcessRenderMode));
+                }
                 string render = Common.Argument(args, "/render-test");
                 if (!String.IsNullOrEmpty(render))
                 {
@@ -287,23 +293,40 @@ namespace FluentStudioInstaller
                     preview.Close();
                     return 0;
                 }
-                if (options.Silent)
+                if (options.Silent && !Common.Has(args, "/ui-smoke"))
                 {
                     Installation result = Engine.Install(options, (progress, message) => { }, CancellationToken.None);
                     if (options.Launch) Engine.Launch(result);
                     return 0;
                 }
                 Application application = new Application();
-                application.Run(new SetupWindow(options));
-                return 0;
+                application.DispatcherUnhandledException += delegate(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs eventArgs)
+                {
+                    StartupReport.Fail(eventArgs.Exception, args, "dispatcher-error");
+                    eventArgs.Handled = true;
+                    application.Shutdown(1);
+                };
+                SetupWindow window = new SetupWindow(options);
+                if (Common.Has(args, "/ui-smoke"))
+                {
+                    if (!StartupReport.IsIsolatedTest(args)) throw new InvalidOperationException("界面启动测试需要隔离临时目录与静默模式。");
+                    Common.ValidateTarget(Path.Combine(options.TestRoot, "ui-smoke-target"), options.TestRoot);
+                    window.ShowInTaskbar = false; window.ShowActivated = false; window.WindowState = WindowState.Minimized;
+                    window.Loaded += delegate
+                    {
+                        window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(delegate
+                        {
+                            if (Environment.GetEnvironmentVariable("FLUENT_INSTALLER_TEST_FAIL_STARTUP") == "dispatcher") throw new InvalidOperationException("Installer dispatcher failure fixture");
+                            window.Close();
+                        }));
+                    };
+                }
+                return application.Run(window);
 #endif
             }
             catch (Exception error)
             {
-                string log = Common.Argument(args, "/log");
-                if (!String.IsNullOrEmpty(log)) File.WriteAllText(log, error.ToString(), Encoding.UTF8);
-                if (!Common.Has(args, "/silent")) MessageBox.Show(error.Message, Common.Product, MessageBoxButton.OK, MessageBoxImage.Error);
-                return 1;
+                return StartupReport.Fail(error, args, "setup-error");
             }
         }
     }
@@ -553,19 +576,31 @@ namespace FluentStudioInstaller
             Background = Color("#171C21"); Foreground = Color("#F1F4F6"); FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"); FontSize = 14;
             SourceInitialized += delegate
             {
+                StartupReport.Write("window-handle-created", "initializing-window");
                 try
                 {
                     IntPtr handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-                    int dark = 1, rounded = 2;
-                    DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-                    DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int));
+                    int dark = 1, rounded = 2, build = Environment.OSVersion.Version.Build;
+                    if (build >= 22000)
+                    {
+                        DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
+                        DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int));
+                    }
                 }
-                catch { }
+                catch (Exception error) { StartupReport.Write("window-decoration-fallback", error.Message); }
             };
-            using (System.Drawing.Icon icon = System.Drawing.Icon.ExtractAssociatedIcon(Common.Self))
+            try
             {
-                Icon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+                using (Stream icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("FluentStudioInstaller.Icon"))
+                    if (icon != null)
+                    {
+                        System.Windows.Media.Imaging.BitmapFrame image = System.Windows.Media.Imaging.BitmapFrame.Create(icon, System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                        image.Freeze(); Icon = image;
+                    }
             }
+            catch (Exception error) { StartupReport.Write("window-icon-fallback", error.Message); }
+            Loaded += delegate { StartupReport.Write("ui-loaded", "window-created"); };
+            ContentRendered += delegate { StartupReport.Write("ui-content-rendered", "first-frame-ready"); };
             Grid root = new Grid { Margin = new Thickness(34, 26, 34, 28) };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -615,18 +650,20 @@ namespace FluentStudioInstaller
             {
                 if (installation != null)
                 {
-                    try { if (launch.IsChecked == true) Engine.Launch(installation); Close(); } catch (Exception error) { status.Text = error.Message; }
+                    try { if (launch.IsChecked == true) Engine.Launch(installation); Close(); } catch (Exception error) { StartupReport.Write("launch-error", error.ToString()); status.Text = error.Message; }
                     return;
                 }
                 options.Directory = folder.Text; options.Desktop = desktop.IsChecked == true; options.StartMenu = menu.IsChecked == true; options.Launch = false;
+                StartupReport.Write("install-start", "user-confirmed");
                 busy = true; install.IsEnabled = folder.IsEnabled = browse.IsEnabled = desktop.IsEnabled = menu.IsEnabled = false;
                 try
                 {
                     installation = await Task.Run(() => Engine.Install(options, (value, message) => Dispatcher.Invoke(new Action(() => { progress.Value = value; status.Text = message; })), cancellation.Token));
+                    StartupReport.Write("install-complete", "success");
                     status.Text = Common.Product + " 已安装，可以开始使用。"; install.Content = "完成"; close.Content = "关闭"; install.IsEnabled = true;
                 }
-                catch (OperationCanceledException) { status.Text = "已取消，原有程序保持完整。"; close.Content = "关闭"; }
-                catch (Exception error) { status.Text = error.Message; close.Content = "关闭"; }
+                catch (OperationCanceledException) { StartupReport.Write("install-cancelled", "original-installation-preserved"); status.Text = "已取消，原有程序保持完整。"; close.Content = "关闭"; }
+                catch (Exception error) { StartupReport.Write("install-error", error.ToString()); status.Text = error.Message; close.Content = "关闭"; }
                 finally
                 {
                     busy = false;

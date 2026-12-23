@@ -27,8 +27,7 @@ $taskInput=[IO.Path]::GetFullPath($InputZip)
 $taskOutput=[IO.Path]::GetFullPath($Destination)
 if(-not(Test-Path -LiteralPath $taskInput -PathType Leaf)){throw 'Internal protected archive is missing.'}
 if(Test-Path -LiteralPath $taskOutput){throw 'Installer already exists. Use a new version or a different test destination.'}
-$taskCompiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$taskFramework=Split-Path -Parent $taskCompiler
+$taskProject=Join-Path $taskRoot 'installer\FluentStudioSetup.csproj'
 $taskWork=Join-Path ([IO.Path]::GetTempPath()) ('fluent-installer-build-'+[Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($taskWork)|Out-Null
 try {
@@ -55,18 +54,24 @@ using System.Reflection;
   <application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings><dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware><dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness></windowsSettings></application>
 </assembly>
 "@,[Text.Encoding]::UTF8)
-    $taskSource=Join-Path $taskRoot 'installer\FluentStudioSetup.cs'
     $taskUninstaller=Join-Path $taskWork $taskUninstallerName
     $taskStub=Join-Path $taskWork 'SetupStub.exe'
-    $taskRefs=@('System.dll','System.Core.dll','System.Xaml.dll','System.Windows.Forms.dll','System.Drawing.dll','System.Web.Extensions.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll') | ForEach-Object { '/reference:'+(Join-Path $taskFramework $_) }
-    $taskRefs+=@('WindowsBase.dll','PresentationCore.dll','PresentationFramework.dll')|ForEach-Object{'/reference:'+(Join-Path $taskFramework ('WPF\'+$_))}
-    $taskCommon=@('/nologo','/target:winexe','/platform:anycpu','/optimize+','/utf8output',('/win32manifest:'+$taskManifest),('/win32icon:'+(Join-Path $taskRoot 'public\icon.ico')))+$taskRefs
-    $taskUninstallerDefines=if($taskReplay){'/define:UNINSTALLER,REPLAY'}else{'/define:UNINSTALLER'}
-    & $taskCompiler @taskCommon $taskUninstallerDefines ('/out:'+$taskUninstaller) $taskSource $taskAssembly
-    if($LASTEXITCODE -ne 0){throw 'Uninstaller compilation failed.'}
-    if($taskReplay){$taskCommon+='/define:REPLAY'}
-    & $taskCompiler @taskCommon ('/out:'+$taskStub) $taskSource $taskAssembly
-    if($LASTEXITCODE -ne 0){throw 'Installer compilation failed.'}
+    # Pin reference APIs to .NET 4.8, independently of the runtime installed on the build host.
+    function Build-InstallerExecutable([string]$Target,[bool]$Uninstall) {
+        $taskAssemblyName=[IO.Path]::GetFileNameWithoutExtension($Target)
+        $taskCompileRoot=Join-Path $taskWork ('compile-'+[Guid]::NewGuid().ToString('N'))
+        $taskObjectRoot=(Join-Path $taskCompileRoot 'obj')+[IO.Path]::DirectorySeparatorChar
+        $taskCompileArgs=@('build',$taskProject,'--configuration','Release','--output',(Join-Path $taskCompileRoot 'bin'),'--nologo',
+            ('-p:InstallerAssemblyInfo='+$taskAssembly),('-p:ApplicationManifest='+$taskManifest),
+            ('-p:AssemblyName='+$taskAssemblyName),('-p:BaseIntermediateOutputPath='+$taskObjectRoot),
+            ('-p:MSBuildProjectExtensionsPath='+$taskObjectRoot),('-p:InstallerUninstall='+$Uninstall.ToString().ToLowerInvariant()),
+            ('-p:InstallerReplay='+$taskReplay.ToString().ToLowerInvariant()),'-p:UseSharedCompilation=false')
+        & dotnet @taskCompileArgs
+        if($LASTEXITCODE -ne 0){throw 'The .NET 4.8 installer compilation failed.'}
+        [IO.File]::Copy((Join-Path (Join-Path $taskCompileRoot 'bin') ($taskAssemblyName+'.exe')),$Target)
+    }
+    Build-InstallerExecutable $taskUninstaller $true
+    Build-InstallerExecutable $taskStub $false
     $taskInner=Join-Path $taskWork 'payload.zip'
     [IO.File]::Copy($taskInput,$taskInner)
     $taskArchive=[IO.Compression.ZipFile]::Open($taskInner,[IO.Compression.ZipArchiveMode]::Update)

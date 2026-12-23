@@ -58,3 +58,17 @@ foreach ($taskBase in ($taskDeltas.Keys | Sort-Object)) {
 }
 Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"cd /opt/fluentstudio/api && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --channel '$Channel' --notes-file '$taskRemote/notes.txt' --policy '$Policy'$taskDeltaArgs && rm -f $taskCleanup && rmdir '$taskRemote'")
 Write-Output ($Channel+' client '+$taskVersion+' published through the backend to S3.')
+if ($Channel -eq 'lts') {
+    # Keep the desktop delivery file current after a successful publication.
+    $taskPrimary=Join-Path (Split-Path -Parent $taskRoot) 'Fluent Studio Setup.exe'
+    $taskPrimaryTemp=$taskPrimary+'.publishing-'+[Guid]::NewGuid().ToString('N')
+    $taskPrimaryMetadata=Get-Content -LiteralPath ($taskInstaller+'.json') -Raw | ConvertFrom-Json
+    $taskPrimaryMetadata.file=[IO.Path]::GetFileName($taskPrimary)
+    try {
+        [IO.File]::Copy($taskInstaller,$taskPrimaryTemp)
+        if ([IO.File]::Exists($taskPrimary)) { [IO.File]::Replace($taskPrimaryTemp,$taskPrimary,$null) }
+        else { [IO.File]::Move($taskPrimaryTemp,$taskPrimary) }
+        [IO.File]::WriteAllText($taskPrimary+'.json',($taskPrimaryMetadata|ConvertTo-Json -Depth 4)+[Environment]::NewLine,[Text.UTF8Encoding]::new($false))
+        Write-Output ('Desktop installer refreshed: '+$taskVersion)
+    } finally { if ([IO.File]::Exists($taskPrimaryTemp)) { [IO.File]::Delete($taskPrimaryTemp) } }
+}
