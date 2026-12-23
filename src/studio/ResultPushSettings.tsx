@@ -57,7 +57,7 @@ function ResultPushForm({ readOnly }: { readOnly: boolean }) {
   }
   const phase = report?.phase === 'sent' ? '推送成功' : report?.phase === 'sending' ? '正在推送…'
     : report?.phase === 'error' ? '推送失败，可重试' : report ? '完赛数据已保存，等待推送' : '等待真实比赛完赛';
-  return <Card title="推送完赛数据" kicker="MATCH RESULTS API" className="data-source-card">
+  return <Card title="推送完赛数据" kicker="MATCH RESULTS API" className="data-source-card result-push-card">
     <div className="ds-intro"><Send size={25}/><div><p>按队伍整理选手总数据、逐回合统计和已采集的击杀明细，通过比赛 ID 推送到你的服务器。</p>
       <small>仅采集真实 GSI；中途接入或缺失的指标会标记不完整，不会用估算值补齐。</small></div></div>
     <fieldset disabled={disabled} className="ds-fields">

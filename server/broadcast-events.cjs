@@ -9,6 +9,7 @@ function broadcastToken(gsiToken) {
 function receiveBroadcastEvents(server, gsiToken, onEvent) {
   const token = Buffer.from(broadcastToken(gsiToken));
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
+  let lastEventAt = 0;
   function upgrade(request, socket, head) {
     if (!request.url?.startsWith('/broadcast-events')) return;
     let endpoint;
@@ -34,17 +35,20 @@ function receiveBroadcastEvents(server, gsiToken, onEvent) {
         try {
           const event = JSON.parse(bytes);
           if (!['player_death', 'player_chat'].includes(event?.type) || typeof event.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(event.id)) return;
+          lastEventAt = now;
           onEvent(event);
         } catch { /* An invalid or stale event is ignored. */ }
       });
     });
   }
   server.on('upgrade', upgrade);
-  return () => {
+  const close = () => {
     server.off('upgrade', upgrade);
     for (const peer of sockets.clients) peer.terminate();
     sockets.close();
   };
+  close.snapshot = () => ({ connected: [...sockets.clients].some(peer => peer.readyState === 1), lastEventAt });
+  return close;
 }
 
 module.exports = { broadcastToken, receiveBroadcastEvents };

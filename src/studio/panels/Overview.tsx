@@ -1,5 +1,6 @@
 import MediaSettings from '../MediaSettings';
 import CurrentTournament from '../TournamentStatus';
+import PreflightCheck from '../PreflightCheck';
 import {
   Activity,
   ArrowUpRight,
@@ -93,6 +94,7 @@ export default function Overview({ context }: { context: PanelContext }) {
         <small>BO{settings.matchRules.bestOf} · {settings.event} · {settings.stage}</small>
         <button type="button" className="button secondary" onClick={() => setTab("match")}>比赛准备 <ArrowUpRight size={13}/></button>
       </div>
+      <PreflightCheck context={context}/>
       <div className="overview-grid">
         <section className="card monitor-card">
           <div className="monitor-heading">

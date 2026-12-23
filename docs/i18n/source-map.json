@@ -2159,6 +2159,10 @@
     {
       "file": "src/components/ClientNotifications.tsx",
       "line": 123
+    },
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 217
     }
   ],
   "检查更新": [
@@ -3902,7 +3906,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 309
+      "line": 311
     },
     {
       "file": "server/lan-game.mjs",
@@ -4228,7 +4232,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 34
+      "line": 35
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4308,7 +4312,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 32
+      "line": 33
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4342,7 +4346,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 33
+      "line": 34
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4372,7 +4376,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 35
+      "line": 36
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4402,7 +4406,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 36
+      "line": 37
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -4436,7 +4440,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 37
+      "line": 38
     },
     {
       "file": "src/studio/panels/RadarSettings.tsx",
@@ -5886,7 +5890,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "断开此设备": [
@@ -9652,7 +9656,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 311
+      "line": 313
     },
     {
       "file": "shared/canvas-logic.mjs",
@@ -18324,7 +18328,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 317
+      "line": 319
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -18342,7 +18346,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 310
+      "line": 312
     }
   ],
   "回合结束": [
@@ -19183,6 +19187,14 @@
     {
       "file": "src/studio/panels/ConnectionSettings.tsx",
       "line": 25
+    },
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 147
+    },
+    {
+      "file": "shared/preflight.mjs",
+      "line": 139
     }
   ],
   "未连接": [
@@ -20164,7 +20176,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 93
+      "line": 94
     },
     {
       "file": "src/studio/panels/Tournaments.tsx",
@@ -20762,7 +20774,7 @@
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 249
+      "line": 251
     }
   ],
   "1920 × 1080 · Full HD": [
@@ -20926,77 +20938,77 @@
   "三连胜流动背景 · 正常布局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "A 队 1v3 · 观战独存选手": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "A 队 1v3 · 观战对手": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 39
+      "line": 40
     }
   ],
   "1v1 · 仍在观战阵亡选手 C": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "1v1 · 观战存活选手 A": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "1v1 · 观战存活选手 B": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "1v1 · 自由视角": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 40
+      "line": 41
     }
   ],
   "B 队 1v3 · 右侧独存卡片": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 41
+      "line": 42
     }
   ],
   "回合结束 · 恢复常规布局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 41
+      "line": 42
     }
   ],
   "下一回合准备 · 恢复侧栏": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 41
+      "line": 42
     }
   ],
   "MATCH SESSION": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 91
+      "line": 92
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 271
+      "line": 273
     }
   ],
   "系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 92
+      "line": 93
     },
     {
       "file": "src/studio/panels/Tournaments.tsx",
@@ -21006,209 +21018,213 @@
   "比赛准备 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 94
+      "line": 95
     }
   ],
   "节目画面": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 110
+      "line": 112
     }
   ],
   "展开预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "节目预览": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "HUD 输出已关闭": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "自动导播仍按内部开关运行；开启 HUD 输出后恢复画面。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "登录后启用 UI": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "点击顶部「启用 UI」开启节目画面，停用期间不计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "请先登录账号，节目预览与输出将在手动启用后开启。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "登录 / 注册": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 127
+      "line": 129
     }
   ],
   "模拟数据源": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 133
+      "line": 135
     }
   ],
   "CS2 · GSI 已连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 135
+      "line": 137
     }
   ],
   "等待 CS2 · GSI 输入": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 136
+      "line": 138
     }
   ],
   "透明输出 ": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 140
+      "line": 142
     }
   ],
   " FPS RADAR": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 140
+      "line": 142
     }
   ],
   "QUICK CONTROLS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 147
+      "line": 149
     }
   ],
   "转播控制": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 148
+      "line": 150
     }
   ],
   "HUD 输出": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 152
+      "line": 154
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 152
+      "line": 154
+    },
+    {
+      "file": "shared/preflight.mjs",
+      "line": 186
     }
   ],
   "关闭后停止所有 HUD、预览和打点画面渲染，自动导播按自身开关继续运行。此开关不改变账户启用状态与计时。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 152
+      "line": 154
     }
   ],
   "实时数据": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 159
+      "line": 161
     }
   ],
   "模拟对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 166
+      "line": 168
     }
   ],
   "画面图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 170
+      "line": 172
     }
   ],
   "复制 OBS 捕获地址": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 198
+      "line": 200
     }
   ],
   "MAP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 206
+      "line": 208
     }
   ],
   "换图与地图 BP": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 206
+      "line": 208
     }
   ],
   "配置禁选顺序、操作队伍与系列赛比分": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 206
+      "line": 208
     }
   ],
   "{p0} 系列赛胜场": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 208
+      "line": 210
     }
   ],
   "交换开局 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 209
+      "line": 211
     }
   ],
   "交换当前 CT / T": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 209
+      "line": 211
     }
   ],
   "数据连接": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 217
+      "line": 219
     }
   ],
   "内置场景 · 10 Hz": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 227
+      "line": 229
     }
   ],
   "雷达渲染": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 234
+      "line": 236
     }
   ],
   "当前 {p0} FPS": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 238
+      "line": 240
     }
   ],
   "比赛小地图": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 239
+      "line": 241
     },
     {
       "file": "shared/canvas-layout.mjs",
@@ -21218,107 +21234,107 @@
   "{p0} × {p1} · 16:9": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 257
+      "line": 259
     }
   ],
   "活动捕获客户端": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 262
+      "line": 264
     }
   ],
   "包含控制台、预览及 OBS 图层": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 264
+      "line": 266
     }
   ],
   "编辑赛事": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 273
+      "line": 275
     }
   ],
   "SCENE TEST": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 300
+      "line": 302
     }
   ],
   "开播前，先演练。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 303
+      "line": 305
     }
   ],
   "无需启动游戏，检查下包、暂停和烟火密集场景。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 304
+      "line": 306
     }
   ],
   "正常对局": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 307
+      "line": 309
     }
   ],
   "下包与烟雾状态": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 308
+      "line": 310
     }
   ],
   "40 组烟火": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 312
+      "line": 314
     }
   ],
   "30 秒动效演练": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 313
+      "line": 315
     }
   ],
   "加时赛": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 314
+      "line": 316
     }
   ],
   "回合胜利": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 315
+      "line": 317
     }
   ],
   "拆弹动效": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 316
+      "line": 318
     }
   ],
   "连胜与残局布局示例": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 318
+      "line": 320
     },
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 341
+      "line": 343
     }
   ],
   "每 5 秒依次演示连胜、左右两队 1vN、1v1、观战阵亡选手、切换双方存活选手、自由视角和回合恢复。": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 342
+      "line": 344
     }
   ],
   "启用三项并演示（3 连胜）": [
     {
       "file": "src/studio/panels/Overview.tsx",
-      "line": 348
+      "line": 350
     }
   ],
   "BUILT FOR BROADCAST": [
@@ -24281,6 +24297,192 @@
     {
       "file": "src/studio/PlayerCameraSettings.tsx",
       "line": 82
+    }
+  ],
+  "图片、字体与音频素材": [
+    {
+      "file": "src/studio/preflight-probes.ts",
+      "line": 146
+    }
+  ],
+  "部分素材无法加载或检查超时，请查看素材明细。": [
+    {
+      "file": "src/studio/preflight-probes.ts",
+      "line": 149
+    }
+  ],
+  "素材数量较多，本次仅检查前 256 项，请分批核对其余素材。": [
+    {
+      "file": "src/studio/preflight-probes.ts",
+      "line": 151
+    }
+  ],
+  "本场配置引用的图片与字体可加载，音频文件可访问；未播放任何音频。": [
+    {
+      "file": "src/studio/preflight-probes.ts",
+      "line": 152
+    }
+  ],
+  "无法读取开播检查接口，请确认本地服务正常并已完成客户端更新。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 150
+    }
+  ],
+  "桌面环境": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 167
+    }
+  ],
+  "桌面环境检查暂不可用，请在软件设置手动核对。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 169
+    }
+  ],
+  "开播一键检查": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 200
+    }
+  ],
+  "PREFLIGHT": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 200
+    }
+  ],
+  "汇总游戏连接、当前比赛、播出开关、素材与网站推送状态，帮助确认开播准备。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 204
+    }
+  ],
+  "重新检查": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 217
+    }
+  ],
+  "开始检查": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 217
+    }
+  ],
+  "检查范围": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 221
+    }
+  ],
+  "已开启的功能自动纳入检查，也可指定 OBS 与回放为本场必需项。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 222
+    }
+  ],
+  "本场使用 OBS WebSocket 控制": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 224
+    },
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 226
+    }
+  ],
+  "本场使用击杀回放": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 235
+    }
+  ],
+  "检查不会切换场景、启动游戏、启用 UI、修改配置或发送测试比赛数据。OBS 浏览器源是否已加入节目画面，仍需在 OBS 中确认。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 243
+    }
+  ],
+  "有阻断项，请先处理": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 255
+    }
+  ],
+  "有提醒，开播前请确认": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 257
+    }
+  ],
+  "本次检查已通过": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 258
+    }
+  ],
+  "已通过 {p0} 项 · 需确认 {p1} 项 · 需处理 {p2} 项 · 未使用 {p3} 项": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 260
+    }
+  ],
+  "检查时间：{p0}": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 261
+    }
+  ],
+  "配置或连接状态已变化，或结果已超过一分钟，请重新检查。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 265
+    }
+  ],
+  "只看需处理与需确认项": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 275
+    }
+  ],
+  "复制检查报告": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 297
+    }
+  ],
+  "处理{p0}": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 325
+    }
+  ],
+  "前往处理": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 328
+    },
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 352
+    }
+  ],
+  "没有需处理或需确认的项目，可取消筛选查看全部结果。": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 337
+    }
+  ],
+  "无法加载的素材：{p0} 项": [
+    {
+      "file": "src/studio/PreflightCheck.tsx",
+      "line": 342
     }
   ],
   "未开启": [
@@ -29630,7 +29832,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 519
+      "line": 520
     }
   ],
   "Approximate Rating": [
@@ -29867,6 +30069,414 @@
     {
       "file": "server/config-package.mjs",
       "line": 95
+    }
+  ],
+  "已通过": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 4
+    }
+  ],
+  "需确认": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 5
+    }
+  ],
+  "需处理": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 6
+    }
+  ],
+  "未使用": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 7
+    }
+  ],
+  "已读取本机服务状态。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 139
+    }
+  ],
+  "账户与 UI 授权": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 142
+    }
+  ],
+  "当前可以输出节目画面。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 145
+    }
+  ],
+  "UI 尚未启用或授权不可用，请检查顶部账户状态。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 147
+    }
+  ],
+  "请先登录账号，再手动启用 UI。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 148
+    }
+  ],
+  "配置兼容性": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 153
+    }
+  ],
+  "当前配置受只读保护，请到软件设置检查版本或配置问题。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 156
+    }
+  ],
+  "当前配置可以正常读取。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 157
+    }
+  ],
+  "实战数据模式": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 161
+    }
+  ],
+  "当前使用实时 GSI。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 164
+    }
+  ],
+  "当前使用模拟数据，开播前请切换到实时数据。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 165
+    }
+  ],
+  "游戏 GSI 连接": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 170
+    }
+  ],
+  "最近 6 秒内已收到真实游戏数据。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 173
+    }
+  ],
+  "未收到新鲜的真实 GSI，请启动游戏、进入观战并检查 GSI 配置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 174
+    }
+  ],
+  "观战选手数据": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 178
+    }
+  ],
+  "已收到观战选手列表。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 181
+    }
+  ],
+  "尚未收到完整选手列表，请进入 OB / GOTV 观战。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 182
+    }
+  ],
+  "HUD 输出开关已开启。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 189
+    }
+  ],
+  "HUD 输出已关闭；若本场只使用自动导播，可以保留此设置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 190
+    }
+  ],
+  "当前播出场景": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 195
+    }
+  ],
+  "当前为比赛 HUD 场景。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 198
+    }
+  ],
+  "当前为其他播出场景，请在开赛时切换到比赛 HUD。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 199
+    }
+  ],
+  "当前比赛标识": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 204
+    }
+  ],
+  "当前比赛 ID：{p0}": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 207
+    }
+  ],
+  "尚未加载比赛 ID；仅本地播出可继续，网站推送需要有效的比赛 ID。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 208
+    }
+  ],
+  "游戏击杀事件连接": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 215
+    }
+  ],
+  "游戏事件通道已连接，等待击杀属于正常状态。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 218
+    }
+  ],
+  "已启用击杀相关功能，但游戏事件通道未连接；请检查 HLAE 与广播配置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 220
+    }
+  ],
+  "未启用需要击杀事件的功能。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 221
+    }
+  ],
+  "自动导播连接": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 226
+    }
+  ],
+  "自动导播已开启，HLAE 已连接。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 230
+    }
+  ],
+  "自动导播已开启，但 HLAE 未连接。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 231
+    }
+  ],
+  "自动导播与自动运镜未开启。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 232
+    }
+  ],
+  "网站比赛配置拉取": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 237
+    }
+  ],
+  "未开启自动拉取；已手动加载的数据可继续使用。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 246
+    }
+  ],
+  "最近一次拉取失败，请到软件设置查看错误；本次检查不会主动拉取。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 248
+    }
+  ],
+  "已有成功拉取记录；本次检查未访问网站接口。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 250
+    }
+  ],
+  "尚无成功拉取记录，请先手动拉取并核对比赛。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 251
+    }
+  ],
+  "完赛数据推送": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 256
+    }
+  ],
+  "实时 GSI 推送": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 273
+    }
+  ],
+  "击杀数据推送": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 282
+    }
+  ],
+  "此项推送未开启。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 301
+    }
+  ],
+  "已开启推送，但地址或比赛 ID 缺失。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 303
+    }
+  ],
+  "推送比赛 ID 与当前已加载比赛不同，请核对，避免数据串场。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 305
+    }
+  ],
+  "存在采集或投递失败记录，请到软件设置查看并处理。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 307
+    }
+  ],
+  "当前比赛已有成功投递记录；本次检查未发送测试数据。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 309
+    }
+  ],
+  "配置已就绪，尚无可确认的成功投递记录；本次检查未发送测试数据。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 310
+    }
+  ],
+  "CS2 广播配置": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 333
+    }
+  ],
+  "请在桌面客户端检查游戏安装目录与广播配置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 336
+    }
+  ],
+  "已找到安装完成的 GSI 与广播配置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 338
+    }
+  ],
+  "游戏配置尚未确认，请到软件设置重新扫描并安装配置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 339
+    }
+  ],
+  "OBS WebSocket 控制": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 345
+    }
+  ],
+  "本场未要求 OBS WebSocket 控制；浏览器源捕获不依赖此连接。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 354
+    }
+  ],
+  "无法读取 OBS 状态，请在桌面客户端的击杀回放页检查。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 356
+    }
+  ],
+  "本机 OBS WebSocket 已连接。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 358
+    }
+  ],
+  "本机 OBS WebSocket 未连接，请检查 OBS 与击杀回放设置。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 359
+    }
+  ],
+  "击杀回放链路": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 375
+    }
+  ],
+  "本场未使用击杀回放。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 386
+    }
+  ],
+  "无法确认回放链路，请在桌面客户端检查。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 388
+    }
+  ],
+  "服务器判定两端不兼容，请按回放页提示更新。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 390
+    }
+  ],
+  "OBS 组件安装后需要重启 OBS。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 392
+    }
+  ],
+  "回放链路尚未就绪，请检查配对、配置同步、OBS 与副机录制状态。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 394
+    }
+  ],
+  "回放链路已就绪，服务器兼容性确认仍在等待。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 396
+    }
+  ],
+  "配对、配置同步、本机 OBS 与副机均已就绪。": [
+    {
+      "file": "shared/preflight.mjs",
+      "line": 397
     }
   ],
   "比赛 HUD": [
@@ -31226,7 +31836,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 559
+      "line": 560
     }
   ],
   "晋级更正会影响已开赛的下游比赛，请先处理下游比赛": [
@@ -33632,7 +34242,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 189
+      "line": 190
     }
   ],
   "账号状态已改变，请重新打开画布": [
@@ -34314,47 +34924,47 @@
   "配置暂不可读取，已保留原文件并禁止覆盖：{p0}": [
     {
       "file": "server/index.mjs",
-      "line": 111
+      "line": 112
     }
   ],
   "需要开启 UI 使用授权": [
     {
       "file": "server/index.mjs",
-      "line": 191
+      "line": 192
     }
   ],
   "无效的本机服务地址": [
     {
       "file": "server/index.mjs",
-      "line": 264
+      "line": 265
     }
   ],
   "仅允许本地控制台操作": [
     {
       "file": "server/index.mjs",
-      "line": 266
+      "line": 267
     }
   ],
   "副机只读，比赛配置由主机同步。": [
     {
       "file": "server/index.mjs",
-      "line": 269
+      "line": 270
     }
   ],
   "导播地图设置无效": [
     {
       "file": "server/index.mjs",
-      "line": 295
+      "line": 296
     },
     {
       "file": "server/index.mjs",
-      "line": 453
+      "line": 454
     }
   ],
   "AI 导播仅对旗舰版开放": [
     {
       "file": "server/index.mjs",
-      "line": 308
+      "line": 309
     },
     {
       "file": "server/observer/director.mjs",
@@ -34364,215 +34974,215 @@
   "配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 313
+      "line": 314
     }
   ],
   "不能导入较新版本的配置；请使用匹配版本，原配置未被修改。": [
     {
       "file": "server/index.mjs",
-      "line": 314
+      "line": 315
     }
   ],
   "无法读取完整配置扩展": [
     {
       "file": "server/index.mjs",
-      "line": 332
+      "line": 333
     }
   ],
   "当前配置为只读": [
     {
       "file": "server/index.mjs",
-      "line": 351
+      "line": 352
     },
     {
       "file": "server/index.mjs",
-      "line": 767
+      "line": 777
     },
     {
       "file": "server/index.mjs",
-      "line": 1134
+      "line": 1144
     }
   ],
   "当前配置为只读，已阻止覆盖原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 360
+      "line": 361
     }
   ],
   "请在本机控制台设置 HUD 输出": [
     {
       "file": "server/index.mjs",
-      "line": 428
+      "line": 429
     }
   ],
   "请先登录并完成授权": [
     {
       "file": "server/index.mjs",
-      "line": 451
+      "line": 452
     }
   ],
   "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64": [
     {
       "file": "server/index.mjs",
-      "line": 502
+      "line": 503
     }
   ],
   "比赛进行中，不能应用另一场比赛配置": [
     {
       "file": "server/index.mjs",
-      "line": 574
+      "line": 575
     }
   ],
   "布局不存在": [
     {
       "file": "server/index.mjs",
-      "line": 618
+      "line": 619
     },
     {
       "file": "server/index.mjs",
-      "line": 628
+      "line": 638
     },
     {
       "file": "server/index.mjs",
-      "line": 652
+      "line": 662
     }
   ],
   "当前配置为只读，无法修改布局": [
     {
       "file": "server/index.mjs",
-      "line": 620
+      "line": 630
     }
   ],
   "请先启用另一套布局，再删除当前启用的布局": [
     {
       "file": "server/index.mjs",
-      "line": 651
+      "line": 661
     }
   ],
   "非法素材路径": [
     {
       "file": "server/index.mjs",
-      "line": 660
+      "line": 670
     }
   ],
   "最多保存 30 套布局": [
     {
       "file": "server/index.mjs",
-      "line": 669
+      "line": 679
     }
   ],
   "导入后将超过 30 套布局，请先删除部分布局": [
     {
       "file": "server/index.mjs",
-      "line": 672
+      "line": 682
     }
   ],
   "当前配置为只读，无法导出完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 685
+      "line": 695
     }
   ],
   "请上传完整配置包文件": [
     {
       "file": "server/index.mjs",
-      "line": 695
+      "line": 705
     }
   ],
   "配置包来自较新版本，请先更新软件；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 704
+      "line": 714
     }
   ],
   "此配置包需要更新版本才能读取；当前配置未修改。": [
     {
       "file": "server/index.mjs",
-      "line": 706
+      "line": 716
     }
   ],
   "仅支持 PNG、JPEG、WebP 图片": [
     {
       "file": "server/index.mjs",
-      "line": 726
+      "line": 736
     }
   ],
   "图片应小于 1 MB": [
     {
       "file": "server/index.mjs",
-      "line": 729
+      "line": 739
     }
   ],
   "图片文件内容与格式不一致": [
     {
       "file": "server/index.mjs",
-      "line": 739
+      "line": 749
     }
   ],
   "无法读取音频上传": [
     {
       "file": "server/index.mjs",
-      "line": 761
+      "line": 771
     }
   ],
   "无法读取背景图片上传": [
     {
       "file": "server/index.mjs",
-      "line": 768
+      "line": 778
     }
   ],
   "无效的数据源": [
     {
       "file": "server/index.mjs",
-      "line": 806
+      "line": 816
     }
   ],
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 861
+      "line": 871
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 876
+      "line": 886
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 878
+      "line": 888
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 1027
+      "line": 1037
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 1053
+      "line": 1063
     }
   ],
   "配置来自较新版本，请先更新客户端。": [
     {
       "file": "server/index.mjs",
-      "line": 1103
+      "line": 1113
     }
   ],
   "当前配置为只读，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 1122
+      "line": 1132
     }
   ],
   "此配置需要更新版本才能读取": [
     {
       "file": "server/index.mjs",
-      "line": 1137
+      "line": 1147
     }
   ],
   "随身控制台已开启": [

@@ -1835,6 +1835,15 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
   ensureAccess();
   return {
     ingestGsi, readPocketStatus, applyPocketSwitch, readConfiguration,
+    readPreflightStatus() {
+      if (!canAccess()) return null;
+      if (activeIdentity !== currentKey() || appliedConfiguration !== getConfiguration()) {
+        const configuration = getConfigurationOwner() === accountIdentity() ? getConfiguration() : null;
+        return { enabled: !!(configuration?.strategy?.autoSwitchEnabled || configuration?.cinematicEnabled), connected: false };
+      }
+      const switches = resolveSwitchesState();
+      return { enabled: switches.autoSwitchEnabled || switches.cinematicEnabled, connected: hlaeBridge.state.connected };
+    },
     close() { clearInterval(timer); hlaeBridge.close(); demoTrainer.close?.(); },
   };
 }

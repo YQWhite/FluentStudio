@@ -51,6 +51,7 @@ import { createResultPush } from './result-push.mjs';
 import { createRealtimePush } from './realtime-push.mjs';
 import { createTournamentManager } from './tournaments.mjs';
 import { createHudOutput } from './hud-output.mjs';
+import { buildPreflight } from '../shared/preflight.mjs';
 import {
   validateLibrary,
   importPlayers,
@@ -617,6 +618,15 @@ export async function startServer({
   const layoutList = () => currentLayoutLibrary(settings);
   const layoutItem = id => { const item = layoutList().items.find(item => item.id === id); if (!item) throw new Error('布局不存在'); return item; };
   const storeLayouts = library => { validateLayoutLibrary(library, validateSettings); persist({ ...settings, layoutLibrary: library }); return layoutList(); };
+  app.get('/api/preflight', (_req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store').json(buildPreflight({ settings, match: frame, status: status(),
+        hudEnabled: hudOutput.snapshot().enabled, authorized: !accountBridge || accountBridge.isAllowed(),
+        signedIn: !accountBridge || !!accountBridge.snapshot()?.user, events: closeBroadcastEvents.snapshot(),
+        observer: observer?.readPreflightStatus(), source: dataSource?.snapshot(), result: resultPush?.snapshot(),
+        realtime: realtimePush?.snapshot(), hasAllPlayers: Object.keys(rawGsi.allplayers || {}).length > 0, matchId: getPushMatch().matchId }));
+    } catch (error) { next(error); }
+  });
   const layoutAction = handler => async (req, res) => { try { if (settingsReadOnly) throw new Error('当前配置为只读，无法修改布局'); res.json(await handler(req)); } catch (error) { res.status(400).json({ error: error.message }); } };
   app.get('/api/layouts', (_req, res) => res.json(layoutList()));
   app.post('/api/layouts', layoutAction(req => {
