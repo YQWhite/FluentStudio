@@ -64,9 +64,12 @@ if ($Channel -eq 'lts') {
     $taskPrimaryTemp=$taskPrimary+'.publishing-'+[Guid]::NewGuid().ToString('N')
     $taskPrimaryMetadata=Get-Content -LiteralPath ($taskInstaller+'.json') -Raw | ConvertFrom-Json
     $taskPrimaryMetadata.file=[IO.Path]::GetFileName($taskPrimary)
+    $taskPrimaryBackupRoot=Join-Path $taskRoot '.local'
+    [IO.Directory]::CreateDirectory($taskPrimaryBackupRoot)|Out-Null
+    $taskPrimaryBackup=Join-Path $taskPrimaryBackupRoot ('primary-installer-backup-'+[Guid]::NewGuid().ToString('N')+'.exe')
     try {
         [IO.File]::Copy($taskInstaller,$taskPrimaryTemp)
-        if ([IO.File]::Exists($taskPrimary)) { [IO.File]::Replace($taskPrimaryTemp,$taskPrimary,$null) }
+        if ([IO.File]::Exists($taskPrimary)) { [IO.File]::Replace($taskPrimaryTemp,$taskPrimary,$taskPrimaryBackup) }
         else { [IO.File]::Move($taskPrimaryTemp,$taskPrimary) }
         [IO.File]::WriteAllText($taskPrimary+'.json',($taskPrimaryMetadata|ConvertTo-Json -Depth 4)+[Environment]::NewLine,[Text.UTF8Encoding]::new($false))
         Write-Output ('Desktop installer refreshed: '+$taskVersion)
