@@ -5,7 +5,6 @@ import syncFs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { defaults } from '../shared/model.mjs';
 import { resultPushDefaults, validateResultPush, resultPushUrl } from '../shared/result-push.mjs';
@@ -13,6 +12,7 @@ import { MatchReportCollector } from '../server/match-report.mjs';
 import { createResultPush } from '../server/result-push.mjs';
 import { createTournamentManager } from '../server/tournaments.mjs';
 import { startServer } from '../server/index.mjs';
+import { listenLoopback } from '../server/listen-loopback.mjs';
 import { createReceiver } from '../examples/result-receiver/receiver.mjs';
 
 const A = '76561198000000001', B = '76561198000000002';
@@ -218,7 +218,7 @@ test('the documented SQLite receiver stores grouped player stats, is idempotent 
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'fluent-result-receiver-'));
   const token='fixture-token-with-at-least-24-characters';
   const receiver=createReceiver({token,dataDir:directory});
-  const server=receiver.app.listen(0,'127.0.0.1'); await once(server,'listening');
+  const server=http.createServer(receiver.app); await listenLoopback(server,0);
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));receiver.close();await fs.rm(directory,{recursive:true,force:true,maxRetries:20,retryDelay:100});});
   const report=collect(new MatchReportCollector());
   const endpoint=`http://127.0.0.1:${server.address().port}/api/matches/${report.matchId}/results`;
@@ -295,7 +295,7 @@ test('real GSI completion produces a downloadable grouped result and pushes it t
     assert.equal(payload.matchId, 'api-match'); assert.equal(payload.teams[0].players[0].steamId, A);
     res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({ ok:true, matchId:payload.matchId, reportId:payload.reportId }));
   });
-  remote.listen(0,'127.0.0.1'); await once(remote,'listening');
+  await listenLoopback(remote,0);
   const service = await startServer({ dataDir: directory, port: 0 });
   t.after(async () => { await service.close(); await new Promise(resolve=>remote.close(resolve)); await fs.rm(directory,{recursive:true,force:true,maxRetries:20,retryDelay:100}); });
   const base='http://127.0.0.1:'+service.port;

@@ -17,34 +17,42 @@ test(
     const directory = await fs.mkdtemp(
       path.join(os.tmpdir(), "fluent-preflight-browser-"),
     );
+    let service, browser;
+    const stage = value => console.log(`[preflight-browser] ${value}`);
     t.after(async () => {
-      assert.equal(path.dirname(directory), path.resolve(os.tmpdir()));
-      assert.ok(
-        path.basename(directory).startsWith("fluent-preflight-browser-"),
-      );
-      await fs.rm(directory, {
-        recursive: true,
-        force: true,
-        maxRetries: 20,
-        retryDelay: 100,
-      });
+      stage('closing browser');
+      try { await browser?.close(); }
+      finally {
+        stage('closing service');
+        try { await service?.close(); }
+        finally {
+          stage('removing fixture');
+          assert.equal(path.dirname(directory), path.resolve(os.tmpdir()));
+          assert.ok(path.basename(directory).startsWith("fluent-preflight-browser-"));
+          await fs.rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+        }
+      }
+      stage('closed');
     });
     const distDir = path.join(directory, "dist");
+    stage('building UI');
     await build({
       configFile: path.resolve("vite.config.ts"),
       logLevel: "error",
       build: { outDir: distDir, sourcemap: false },
     });
-    const service = await startServer({
+    stage('starting service');
+    service = await startServer({
       port: 0,
       dataDir: path.join(directory, "data"),
       distDir,
     });
-    t.after(() => service.close());
+    stage('disabling voice recognition');
     await service.listenIn.command({
       action: "preferences",
       recognition: false,
     });
+    stage('preparing browser fixture');
     const base = `http://127.0.0.1:${service.port}`;
     const call = async (route, body, method = body ? "POST" : "GET") => {
       const response = await fetch(base + route, {
@@ -72,11 +80,11 @@ test(
       },
       "PATCH",
     );
-    const browser = await chromium.launch({
+    browser = await chromium.launch({
       headless: true,
       args: ["--no-proxy-server"],
     });
-    t.after(() => browser.close());
+    stage('opening overview');
     const page = await browser.newPage({
         locale: "zh-CN",
         viewport: { width: 1500, height: 1100 },
@@ -267,5 +275,6 @@ test(
       .locator('.preflight-card [data-check-id="local"].fail')
       .waitFor();
     assert.deepEqual(errors, []);
+    stage('assertions passed');
   },
 );

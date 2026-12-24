@@ -67,9 +67,9 @@ export async function verifyProtection() {
 
 async function smoke() {
   const server = await import("node:net");
-  const port = 3199;
+  const port = args.includes('--replay') ? 3209 : 3199;
   const probe = server.createServer();
-  await new Promise((resolve, reject) => probe.once("error", () => reject(new Error("Port 3199 is occupied. Close the currently running Fluent client before packaged smoke verification."))).listen(port, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => probe.once("error", () => reject(new Error(`Port ${port} is occupied. Close the currently running Fluent client before packaged smoke verification.`))).listen(port, "127.0.0.1", resolve));
   await new Promise((resolve) => probe.close(resolve));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-packaged-smoke-'));
   const environment = { ...process.env, APPDATA: profile, LOCALAPPDATA: profile };
@@ -118,7 +118,8 @@ async function smoke() {
     const privateState = await fetch(`http://127.0.0.1:${port}/api/state`);
     assert.ok([401, 402, 403].includes(privateState.status), "Live game state must remain locked while usage is off");
     const mutation = await fetch(`http://127.0.0.1:${port}/api/mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"mode":"demo"}' });
-    assert.equal(mutation.status, 200, "Configuration actions remain available while output is off");
+    assert.equal(mutation.status, args.includes('--replay') ? 403 : 200,
+      args.includes('--replay') ? 'Replay must reject main-client game mutations' : 'Configuration actions remain available while output is off');
     const overlay = await fetch(`http://127.0.0.1:${port}/overlay`);
     const overlayText = await overlay.text();
     assert.equal(overlay.status, 200);
@@ -130,21 +131,32 @@ async function smoke() {
       const browser = await chromium.launch({ headless: true });
       try {
         const page = await browser.newPage({ viewport: { width: 1480, height: 1000 } });
+        const chinese = JSON.parse(fs.readFileSync(path.join(root, 'public/locales/zh-CN.json'), 'utf8')).messages;
+        const label = text => chinese[text] || text;
         const errors = [];
         const requested = [];
         page.on("pageerror", (error) => errors.push(error.message));
         page.on("request", (request) => requested.push(new URL(request.url()).pathname));
         await page.goto(`http://127.0.0.1:${port}/`);
-        await page.locator(".studio-shell").waitFor();
-        const toggle = page.getByRole("switch", { name: "启用 UI", exact: true });
+        await page.locator('.studio-shell, [data-language-gate="true"]').first().waitFor();
+        if (await page.locator('[data-language-gate="true"]').isVisible()) {
+          await page.getByRole('button', { name: '简体中文', exact: true }).click();
+          await page.locator('[data-language-confirm="true"]').click();
+        }
+        await page.locator(".studio-shell").waitFor().catch(async error => {
+          throw new Error(`${error.message}\nBrowser errors: ${JSON.stringify(errors)}\nPage: ${(await page.locator('body').innerText()).slice(0, 1800)}`);
+        });
+        const toggle = page.getByRole("switch", { name: label("启用 UI"), exact: true });
         await toggle.waitFor();
         assert.equal(await toggle.getAttribute("aria-checked"), "false", "Resident Studio must start with usage disabled");
         assert.equal(await page.locator("iframe").count(), 0, "Disabled Studio must not create a preview iframe");
         const navigation = page.locator(".sidebar nav");
         for (const name of ['导播总览', '比赛准备', '自定义', '原生小地图', '输出与捕获', '连接与设置'])
-          assert.equal(await navigation.getByRole('button', { name: new RegExp(name) }).isEnabled(), true, name);
-        assert.equal(await navigation.getByRole("button", { name: /画布编辑/ }).isDisabled(), true, "Logged-out canvas remains role-locked");
-        assert.equal(await navigation.getByRole("button", { name: /团队空间/ }).isDisabled(), true, "Logged-out workspace remains role-locked");
+          assert.equal(await navigation.getByRole('button', { name: label(name), exact: true }).isEnabled({ timeout: 3000 }).catch(async error => {
+            throw new Error(`${error.message}\nNavigation: ${JSON.stringify(await navigation.locator('button').evaluateAll(nodes => nodes.map(node => ({ label: node.getAttribute('aria-label'), text: node.textContent }))))}`);
+          }), true, name);
+        assert.equal(await navigation.getByRole("button", { name: label('画布编辑'), exact: true }).isDisabled(), true, "Logged-out canvas remains role-locked");
+        assert.equal(await navigation.getByRole("button", { name: label('团队空间'), exact: true }).isDisabled(), true, "Logged-out workspace remains role-locked");
         const shell = await page.locator(".studio-shell").elementHandle();
         const identity = page.locator(".account-identity");
         await identity.waitFor();
@@ -152,7 +164,7 @@ async function smoke() {
         await identity.click();
         await page.getByRole("dialog").waitFor();
         assert.equal(await shell.evaluate((node) => node.isConnected && node === document.querySelector(".studio-shell")), true, "Opening the account dialog must keep the same Studio mounted");
-        await page.getByRole("button", { name: "关闭账号窗口", exact: true }).click();
+        await page.getByRole("button", { name: label("关闭账号窗口"), exact: true }).click();
         const graphPath = path.join(root, "build-online", "cloud-ui", "management-graph.json");
         if (fs.existsSync(graphPath)) {
           const graph = JSON.parse(fs.readFileSync(graphPath, "utf8"));

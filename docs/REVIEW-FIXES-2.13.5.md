@@ -1,13 +1,13 @@
 # 2.13.5 代码审阅整改记录
 
-本次依据桌面《FluentStudio-代码审阅报告.md》整改，审阅基线为 `a50ef534b65fef2e724b46449e3cd6e13cb3986a`；目标组件版本为主端 2.13.5、Replay 2.12.5、云端 2.9.1。本文件记录源码中的行为变化、回归入口和实测边界；不代表这些修改已经部署到线上，也不代表 GitHub Actions 或两端安装包的最终构建已经通过。
+本次依据桌面《FluentStudio-代码审阅报告.md》整改，审阅基线为 `a50ef534b65fef2e724b46449e3cd6e13cb3986a`；组件版本为主端 2.13.5、Replay 2.12.5、云端 2.9.1。功能修复提交 `350d5ae` 已推送；本机两端保护构建、安装包完整性及启动探针通过，主端、三个服务及部署资料的本地交付副本已更新。GitHub Actions 仍在复核，本次尚未发布线上更新。
 
 ## 功能与数据完整性
 
 | 条目 | 修改后的行为 | 主要实现与回归入口 |
 |---|---|---|
 | R01 账号工作文件归属 | 本地副本以账号、空间和切换代次共同标识。个人同步关闭时仍先处理归属；A 的文件先保存到 A 的副本，B 加载自己的副本或默认值。无法确认归属的旧数据进入隔离备份，由用户明确导入。建空间、恢复和切换串行执行并复核归属。上传在读请求体前取得写入凭据，分块接收、异步检查和最终落盘再次核对；临时上传置于不会随工作副本交换的独立目录，过期请求不能写入或清理新账号素材。 | `electron/local-work-copy.cjs`、`workspace-context.cjs`、`cloud-sync.cjs`；`server/local-write-guard.mjs`、`file-upload.mjs`；`tests/workspace-lifecycle.test.mjs`、`cloud-sync.test.mjs`、`local-upload-scope.test.mjs` |
-| R02 交付依赖和服务协议 | 三个服务包及随包 CLI 从入口解析生产模块依赖，静态资源明确声明。输出先进入全新暂存目录，生成包含文件摘要、组件版本、提交和 API 能力的清单，再验证相对依赖。干净目录安装生产依赖后运行服务和 CLI 探针；API 探针实际调用桌面启动及结算。凭据、数据库、测试和 `node_modules` 不进入交付包。 | `scripts/delivery-core.mjs`、`verify-delivery.mjs`、`delivery-probe.mjs`、`export-delivery.mjs`；`tests/delivery.test.mjs` |
+| R02 交付依赖和服务协议 | 三个服务包及随包 CLI 从入口解析生产模块依赖，静态资源明确声明。输出先进入全新暂存目录，生成包含文件摘要、组件版本、提交和 API 能力的清单，再验证相对依赖。干净目录安装生产依赖后运行服务和 CLI 探针；API 探针实际调用桌面启动及结算。凭据、数据库、测试和 `node_modules` 不进入交付包。云端升级脚本也改用共用组件复制工具，避免继续沿用遗漏新模块的旧白名单。 | `scripts/delivery-core.mjs`、`verify-delivery.mjs`、`delivery-probe.mjs`、`export-delivery.mjs`、`cloud/deploy/copy-components.mjs`、`upgrade-cloud.sh`；`tests/delivery.test.mjs` |
 | R03 锦标赛新建覆盖 | 新建从空表单开始，提交显式 `create` 模式并要求 ID 不存在；编辑提交 `update`、原 ID 和修订值。重名新建及过期编辑均拒绝，不能用空白表单覆盖旧赛程。 | `server/tournaments.mjs`、`src/studio/panels/Tournaments.tsx`；`tests/tournaments.test.mjs`、`scripts/tournaments-smoke.mjs` |
 | R04 画布跨副本覆盖 | 服务端为工作副本和每套布局签发独立标识，默认布局同样有真实修订号。保存原子检查账号、空间、切换代次和布局修订；冲突保留 409 及错误码。旧稿可下载，回到原归属后可另存为新的非活动布局，恢复稿不会直接改变播出。 | `server/work-copy-context.mjs`、`server/index.mjs`、`CanvasEditor.tsx`；`tests/layout-work-copy.test.mjs`、`scripts/canvas-consistency-smoke.mjs` |
 | R05 保存响应覆盖后续编辑 | 一次保存记录提交快照和编辑版本。成功响应只推进已保存基线；保存期间产生的新改动、选择和后续撤销记录继续保留，仍显示未保存。旧副本保存的迟到响应不能替换当前副本。 | `shared/canvas-editor-state.mjs`、`CanvasEditor.tsx`；`tests/layout-work-copy.test.mjs`、`scripts/canvas-consistency-smoke.mjs` |
@@ -24,7 +24,7 @@
 | R16 编辑器双模拟时钟 | 编辑器一次接管比赛、状态和 GSI，同一帧批量通知。接管后屏蔽对应远端流，服务端不再向编辑器发送竞争模拟帧。HUD 关闭或连接重建期间保留编辑器和本地时钟；正式输出继续跟随直播数据。 | `server/index.mjs`、`src/state/store.ts`、`Overlay.tsx`、`Studio.tsx`；`tests/account-bridge.test.mjs`、`scripts/canvas-consistency-smoke.mjs` |
 | R17 临时混音重启残留 | 临时混音按账号分目录，持久记录创建、过期及播放占用。启动、定期维护、换号和退出时处理已结束任务；清理仅作用于记录中的自有临时文件，不根据 UUID 名称猜测永久录音可删。 | `server/listen-in-temporary.mjs`、`listen-in.mjs`；`tests/listen-in.test.mjs` |
 | R18 推送末次写盘卡忙 | 请求和 busy 状态在 finally 中释放。远端已确认但本地待落盘时先重试本地保存，避免立即重发；需要重发仍沿用 reportId 和幂等键，界面区分该状态。 | `server/result-push.mjs`、`src/studio/ResultPushSettings.tsx`；`tests/result-push.test.mjs` |
-| R19 交付部分替换 | 所需客户端、更新包、安装器及服务先在暂存区生成并验证，再交换正式目录。旧交付及失败候选保留，事务日志记录本地替换和发布阶段；可捕获失败执行本地回滚。服务验证在发布前执行，第二步发布失败明确记录可能部分远端成功，不提示全部完成。 | `scripts/artifact-promotion.mjs`、`protect.mjs`、`delivery-core.mjs`、`create-update-package.mjs`、`build-online.ps1`；`tests/delivery.test.mjs` |
+| R19 交付部分替换 | 所需客户端、更新包、安装器及服务先在暂存区生成并验证，再交换正式目录。源、目标、备份和日志禁止重叠。每次重命名前持久记录意图和文件身份，每次构建保存独立日志，未恢复事务会阻止后续构建覆盖。可捕获失败执行本地回滚；进程中断可用专用 CLI 核对日志并恢复旧交付，失败候选保留。服务验证在发布前执行，第二步发布失败明确记录可能部分远端成功，不提示全部完成。 | `scripts/artifact-promotion.mjs`、`recover-artifact-promotion.mjs`、`protect.mjs`、`delivery-core.mjs`、`create-update-package.mjs`、`build-online.ps1`；`tests/delivery.test.mjs`，8 项含 4 个重命名边界的进程强制退出恢复 |
 
 ## 性能与长时间运行
 
@@ -53,13 +53,24 @@
 
 ## 验证范围与明确限制
 
-- 已有分模块验证包含云端全套 94 项、配置提交及 Studio 配置 14 项、三个交付包的干净生产依赖安装及加载探针、归档新旧四向互读和保护字节码中的 worker 往返。浏览器探针覆盖画布慢保存、跨作用域恢复、技术暂停、HUD 开关、重连和 DOM 清理。最终整库重跑、两端安装包构建及 GitHub 状态应以对应最终日志为准；本文件不将阶段性通过合并表述为全部验收完成。
+- 根业务整库一次完整运行共 661 项，660 项通过、1 项跳过、0 项失败；随后指定新构建的原生 Replay Worker，补跑被跳过的 OBS 联动测试通过。云端全套 94 项通过，TypeScript 检查及 5,588 条语言消息检查通过。2.9.1 三个交付包均完成干净生产依赖安装、服务加载和 CLI 探针，API 桌面启动与结算均返回 200。
+- 分模块验证还包含配置提交及 Studio 配置 14 项、交付事务 8 项、归档新旧四向互读和保护字节码中的 worker 往返。浏览器探针覆盖画布慢保存、跨作用域恢复、技术暂停、HUD 开关、重连和 DOM 清理。实际主端打包界面通过语言选择、配置导航、付费权限锁、账户弹窗保留同一工作台以及停用输出时不加载 HUD 的检查；Replay 启动探针单独验证 3209 端口及拒绝主端游戏写操作。
+- GitHub 初次验证停在开播检查浏览器测试附近，已修正该测试的清理顺序为关闭浏览器、关闭服务、最后删除临时目录，并增加阶段日志；CI 拆分语言、根业务、云端及干净交付检查，分别设置超时。不得据本地结果将尚未完成的 CI 声明为通过。
+
+本机安装包构建记录（两端均以顺序执行的完整保护流程生成）：
+
+| 组件 | 文件 | 大小（字节） | SHA-256 |
+|---|---|---:|---|
+| 主端 2.13.5 | `build-online/releases/Fluent-Studio-2.13.5-win32-x64-Setup.exe` | 236542516 | `1ac85d09d7203aed070e90071dcdbe7cda33f6a4027f99157f816e42cd17ea20` |
+| Replay 2.12.5 | `build-replay/releases/Fluent-Studio-Replay-2.12.5-win32-x64-Setup.exe` | 315814133 | `f6c26e1194504dd4cb41395908fa379f21d708e77a72d9976398aae25638f1bf` |
+
+两份安装包的元数据大小和摘要均与实际文件一致；构建事务日志均已进入 `complete`，旧交付副本保留在 `.local/build-backups`。这里的记录是本地构建结果，不是线上发布记录。
 - 配置序列化和磁盘写入目前仍在服务线程同步执行。F01 缩减重复验证和复制，尚未实现独立、有序的异步持久化队列；大配置保存仍可能阻塞，应保留并发 GSI 基准作为后续依据。
 - 布局包保留 32 MiB、完整配置包保留 64 MiB 单素材兼容上限，并继续检查整包预算。40 MiB WAV 可在本地上传和使用，但布局包导出会清楚拒绝，不裁剪、不静默遗漏；完整备份中任何超限素材也不能被无提示排除。此轮没有推出大素材新归档格式。
 - 导入 API 仍持有收到的压缩包 Buffer，逐项解压减少的是展开后同时驻留的素材；不能把它描述为全程零拷贝或所有内存常数化。
 - F06 已拆出完赛战报的实时传输；`director:tick` 和 HLAE 兼容快照仍保留原有路径字段，本轮缓存其派生计算，没有另建路径传输协议。
 - OBS 当前输出无法确认时仍需导播人工核实直播画面。恢复按钮提供明确操作，不自动假定 OBS 断线意味着直播已经恢复。
-- 发布事务可以恢复可捕获的本地错误，并记录可能部分成功的远端发布。远端两个独立发布动作不是分布式原子事务；日志不能撤销已经激活的远端版本。进程或机器突然断电后的处理也应依据保存的日志、备份和候选产物核对，不能等同于已验证自动崩溃恢复。
+- 发布事务可以回滚可捕获的本地错误，也已验证四个重命名边界强制退出后的显式恢复。恢复入口为 `node scripts/recover-artifact-promotion.mjs --root <交付根目录> --journal <事务日志>`；它只恢复本地产物。遇到文件身份或位置含糊时保留现场并拒绝猜测覆盖。远端两个独立发布动作不是分布式原子事务，恢复日志不能撤销已经激活的远端版本，重试发布前仍须核对线上状态；这些进程退出用例也不等同于实际断电和磁盘故障验证。
 - 本轮未据本机 Win11 结果宣称实际 Win10 现场验证通过，也未重新修改受固定摘要约束的观察模型实验基线。
 
 ## 结构和后续维护
