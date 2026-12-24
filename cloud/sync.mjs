@@ -60,7 +60,7 @@ export function syncPath(value) {
 }
 // 按 Windows 路径规则拒绝仅大小写不同的重复项，并生成固定顺序的文件清单。
 export function syncFiles(input) {
-  if (!Array.isArray(input) || input.length < 1 || input.length > SYNC_LIMITS.files) throw bad('同步文件数量需要为 1–1000');
+  if (!Array.isArray(input) || input.length < 1 || input.length > SYNC_LIMITS.files) throw bad('同步文件数量需要为 1–1000',400,'sync_file_count');
   const seen = new Set(); let total = 0;
   const files = input.map((file) => {
     if (!ownKeys(file, ['path', 'sha256', 'size'])) throw bad('同步文件信息无效');
@@ -104,6 +104,8 @@ export async function prepareSync(db, auth, input, storage, now = Date.now()) {
     const pref = enabled(db, auth, now);
     if (pref.revision !== input.baseRevision) throw conflict();
     db.prepare('DELETE FROM cloud_sync_pending WHERE expires_at<=?').run(now);
+    // A retry from the same device/session supersedes its abandoned attempt.
+    db.prepare('DELETE FROM cloud_sync_pending WHERE user_id=? AND session_hash=? AND device_id=?').run(auth.userId,auth.sessionHash,deviceId);
     if (db.prepare('SELECT COUNT(*) AS n FROM cloud_sync_pending WHERE user_id=?').get(auth.userId).n >= 5) throw bad('待完成的同步过多，请稍后重试', 429, 'sync_pending_limit');
     db.prepare('INSERT INTO cloud_sync_pending(id,user_id,session_hash,base_revision,generation,device_id,client_version,files,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)').run(uploadId, auth.userId, auth.sessionHash, input.baseRevision, pref.generation, deviceId, clientVersion, JSON.stringify(files), now, expiresAt);
   });
@@ -198,6 +200,16 @@ export function syncRoutes(app, { db, storage, archiveEnabled = false }) {
   app.get('/v1/sync/snapshot', limiter(60, 60000), async (req, res) => res.json(await syncSnapshot(db, req.auth, storage)));
   app.post('/v1/sync/prepare', limiter(20, 60000), async (req, res) => res.json(await prepareSync(db, req.auth, req.body, storage)));
   app.post('/v1/sync/commit', limiter(30, 60000), async (req, res) => res.json(await commitSync(db, req.auth, req.body, storage)));
+  app.post('/v1/sync/cancel', (req,res)=>res.json(cancelSync(db,req.auth,req.body)));
+}
+
+export function cancelSync(db,auth,input,workspace=false) {
+  authenticated(db,auth);
+  if(!ownKeys(input,['uploadId'])||typeof input.uploadId!=='string'||!/^[a-f0-9-]{36}$/.test(input.uploadId))throw bad('同步上传标识无效');
+  const table=workspace?'workspace_sync_pending':'cloud_sync_pending';
+  // Session and account are both required; membership may already have been revoked.
+  db.prepare(`DELETE FROM ${table} WHERE id=? AND user_id=? AND session_hash=?`).run(input.uploadId,auth.userId,auth.sessionHash);
+  return {cancelled:true};
 }
 
 function workspaceSyncState(row) {
@@ -228,6 +240,7 @@ export async function prepareWorkspaceSync(db, auth, input, storage, now = Date.
     const workspace = activeWorkspace(db, auth, now);
     if (workspace.sync_revision !== input.baseRevision) throw conflict();
     db.prepare('DELETE FROM workspace_sync_pending WHERE expires_at<=?').run(now);
+    db.prepare('DELETE FROM workspace_sync_pending WHERE workspace_id=? AND user_id=? AND session_hash=? AND device_id=?').run(workspace.id,auth.userId,auth.sessionHash,deviceId);
     if (db.prepare('SELECT COUNT(*) AS n FROM workspace_sync_pending WHERE workspace_id=? AND user_id=?').get(workspace.id, auth.userId).n >= 5) throw bad('待完成的空间同步过多，请稍后重试', 429, 'workspace_sync_pending_limit');
     db.prepare(`INSERT INTO workspace_sync_pending(id,workspace_id,user_id,session_hash,base_revision,generation,device_id,client_version,files,created_at,expires_at)
       VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(uploadId, workspace.id, auth.userId, auth.sessionHash, workspace.sync_revision, workspace.sync_generation, deviceId, clientVersion, JSON.stringify(files), now, expiresAt);
@@ -305,4 +318,5 @@ export function workspaceSyncRoutes(app, { db, storage }) {
   app.get('/v1/workspace/sync/snapshot', limiter(60, 60000), async (req, res) => res.json(await workspaceSyncSnapshot(db, req.auth, storage)));
   app.post('/v1/workspace/sync/prepare', limiter(20, 60000), async (req, res) => res.json(await prepareWorkspaceSync(db, req.auth, req.body, storage)));
   app.post('/v1/workspace/sync/commit', limiter(30, 60000), async (req, res) => res.json(await commitWorkspaceSync(db, req.auth, req.body, storage)));
+  app.post('/v1/workspace/sync/cancel', (req,res)=>res.json(cancelSync(db,req.auth,req.body,true)));
 }

@@ -1,6 +1,7 @@
 """Bounded per-person speech capture. Never connects to an audio output device."""
 from collections import deque
 from pathlib import Path
+import json
 import queue
 import threading
 import time
@@ -40,6 +41,14 @@ class SpeechCapture:
         result["end"] = result["start"] + state["frames"] * 20
         result["peaks"] = state["peaks"]
         if state["frames"] >= 8:
+            # Write metadata before notifying the host, so interrupted shutdown
+            # or a failed index write can be recovered without guessing WAVs.
+            pending = self.directory / "pending-recordings"
+            pending.mkdir(exist_ok=True)
+            target = pending / (result["id"] + ".json")
+            temporary = target.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"version": 1, "recording": result}), encoding="utf-8")
+            temporary.replace(target)
             self.send({"event": "recording", "recording": result})
         else:
             (self.directory / (result["id"] + ".wav")).unlink(missing_ok=True)

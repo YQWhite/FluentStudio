@@ -22,7 +22,7 @@ test('workspace manual sync is allowed through preload and dispatched by the des
   assert.deepEqual(calls,[['desktop','workspace-sync-now',undefined]]);
   const main=fs.readFileSync(path.join(root,'electron/main.cjs'),'utf8');
   assert.match(main,/case ['"]workspace-sync-now['"]:/);
-  assert.match(main,/return workspaceContext\.invoke\(action,payload\)/);
+  assert.match(main,/await workspaceContext\.invoke\(action,payload\)/);
 });
 
 test('preload still rejects desktop actions outside its explicit allowlist',async()=>{

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import syncFs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
@@ -10,6 +11,7 @@ import { defaults } from '../shared/model.mjs';
 import { resultPushDefaults, validateResultPush, resultPushUrl } from '../shared/result-push.mjs';
 import { MatchReportCollector } from '../server/match-report.mjs';
 import { createResultPush } from '../server/result-push.mjs';
+import { createTournamentManager } from '../server/tournaments.mjs';
 import { startServer } from '../server/index.mjs';
 import { createReceiver } from '../examples/result-receiver/receiver.mjs';
 
@@ -55,6 +57,73 @@ function collect(engine, settings = config(), id = 'match-1') {
   }
   return last;
 }
+test('local BO3 archival is independent of automatic delivery and outbound IDs', async t => {
+  for (const enabled of [false, true]) for (const idMode of ['loaded', 'manual', 'empty']) {
+    await t.test(`${enabled ? 'automatic' : 'disabled'} / ${idMode}`, async t => {
+      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'fluent-results-binding-'));
+      let settings = config(); const delivered = [];
+      const manager = createTournamentManager({ directory: path.join(directory, 'tournaments'), uploadDir: directory,
+        getSettings: () => settings, applySettings: value => { settings = value; } });
+      const service = createResultPush({ directory: path.join(directory, 'results'), now: () => 10000,
+        getPulledMatch: () => manager.binding(), onReport: (report, binding) => manager.onReport(report, binding),
+        fetchImpl: async (_url, options) => { const payload = JSON.parse(options.body); delivered.push(payload);
+          return Response.json({ ok: true, matchId: payload.matchId, reportId: payload.reportId }); } });
+      t.after(async () => { manager.close(); service.close(); await fs.rm(directory, { recursive: true, force: true }); });
+      const next = { ...resultPushDefaults, enabled, url: 'https://example.org/{matchId}', usePulledMatchId: idMode === 'loaded',
+        matchId: idMode === 'manual' ? 'provider-901' : '' };
+      if (enabled && idMode === 'empty') { assert.throws(() => service.configure(next), /有效的比赛 ID/); return; }
+      manager.save({ id: 'cup', teams: [{ id: 'a', roster: [A] }, { id: 'b', roster: [B] }, { id: 'c' }], matches: [
+        { id: 'semi-1', teamAId: 'a', teamBId: 'b', bestOf: 3 },
+        { id: 'final', sourceA: { matchId: 'semi-1', outcome: 'winner' }, teamBId: 'c' } ] });
+      manager.load('cup', 'semi-1'); service.configure(next);
+      for (const map of ['de_mirage', 'de_nuke']) {
+        collect({ observe(m, s, r) { service.observe({ ...m, map }, s, r); }, event() {} }, settings);
+        const final = sample(2, 'over', { kills: 2, deaths: 2, final: true, swap: true });
+        service.observe({ ...final.frame, map }, settings, final.raw);
+      }
+      const cup = settings.tournaments.items[0];
+      assert.equal(cup.matches[0].mapResults.length, 2);
+      assert.equal(cup.matches[0].scoreA, 2); assert.equal(cup.matches[0].status, 'finished');
+      assert.equal(cup.matches[1].teamAId, 'a'); assert.equal(service.snapshot().reports.length, 2);
+      assert.equal(delivered.length, 0, 'capturing never waits for external delivery');
+      if (idMode === 'empty') {
+        await assert.rejects(service.send(), /比赛 ID/);
+        service.configure({ ...next, matchId: 'later-provider-id' });
+      }
+      for (const report of service.snapshot().reports) await service.send(report.reportId);
+      assert.deepEqual(delivered.map(r => r.matchId), Array(2).fill(idMode === 'loaded' ? 'semi-1' : idMode === 'manual' ? 'provider-901' : 'later-provider-id'));
+      assert.equal(JSON.stringify(delivered).includes('loaded-match'), false, 'private local bindings never leave the queue');
+      assert.equal(settings.tournaments.items[0].matches[0].mapResults.length, 2, 'delivery and retries do not archive again');
+    });
+  }
+});
+test('a final receipt save failure releases the queue and retries local persistence before delivery', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'fluent-results-final-save-'));
+  const calls = [];
+  const service = createResultPush({ directory, now: () => 10000, fetchImpl: async (_url, options) => {
+    const payload = JSON.parse(options.body); calls.push({ payload, key: options.headers['Idempotency-Key'] });
+    return Response.json({ ok: true, matchId: payload.matchId, reportId: payload.reportId }); } });
+  t.after(async () => { service.close(); await fs.rm(directory, { recursive: true, force: true }); });
+  service.configure({ ...resultPushDefaults, url: 'https://example.org/results', usePulledMatchId: false, matchId: 'fixture' });
+  collect({ observe: (m, s, r) => service.observe(m, s, r), event() {} });
+  const id = service.snapshot().reports[0].reportId, rename = syncFs.renameSync; let writes = 0;
+  const mock = t.mock.method(syncFs, 'renameSync', (from, to) => {
+    if (to.endsWith(id + '.json') && ++writes === 2) throw new Error('simulated disk lock');
+    return rename(from, to);
+  });
+  await assert.rejects(service.send(id), /simulated disk lock/);
+  let state = service.snapshot();
+  assert.equal(state.busy, false); assert.equal(state.reports[0].phase, 'sent');
+  assert.equal(state.reports[0].persistencePending, true); assert.match(state.reports[0].error, /远端已接收/);
+  collect({ observe: (m, s, r) => service.observe({ ...m, map: 'de_nuke' }, s, r), event() {} });
+  const next = service.snapshot().reports[0].reportId;
+  assert.notEqual(next, id); await service.send(next);
+  assert.equal(calls.length, 2, 'a later report can still be sent');
+  await service.send(id);
+  assert.equal(calls.length, 2, 'an acknowledged report only repairs its local receipt');
+  assert.equal(service.snapshot().reports.find(r => r.reportId === id).persistencePending, false);
+  assert.equal(calls[0].key, id); mock.mock.restore();
+});
 
 test('post-match reports group stable teams across side swaps and preserve exact and observed player data', () => {
   const report = collect(new MatchReportCollector());
@@ -135,8 +204,13 @@ test('a newly pulled fixture ID never relabels the map that is still playing', (
   const engine = new MatchReportCollector(), settings = config();
   for (const phase of ['freezetime','live','over']) {
     const x=sample(1,phase,{kills:phase==='over'?1:0,deaths:phase==='over'?1:0,final:phase==='over'});
-    const result=engine.observe(x.frame,settings,x.raw,phase==='freezetime'?'current-fixture':'next-fixture');
-    if(result) assert.equal(result.matchId,'current-fixture');
+    const binding = { tournamentId: 'cup', matchId: phase === 'freezetime' ? 'local-current' : 'local-next', signature: phase };
+    const result=engine.observe(x.frame,settings,x.raw,phase==='freezetime'?'current-fixture':'next-fixture', x.frame.receivedAt, binding);
+    if(result) {
+      assert.equal(result.matchId,'current-fixture');
+      assert.deepEqual(engine.binding(), { tournamentId: 'cup', matchId: 'local-current', signature: 'freezetime' });
+      assert.equal(Object.hasOwn(result, 'localBinding'), false);
+    }
   }
 });
 

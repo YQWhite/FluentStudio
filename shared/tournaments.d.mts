@@ -67,6 +67,8 @@ export interface TournamentMatch {
   scoreA: number;
   scoreB: number;
   winnerId: string;
+  resultMode: "score" | "adjudication";
+  resultReason: string;
   veto: Record<string, any>[];
   mapResults: TournamentMapResult[];
   resultUpdatedAt: string;

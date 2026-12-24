@@ -9,6 +9,7 @@ import { defaults } from '../shared/model.mjs';
 import { dataSourceDefaults, expandSourceUrl, validateDataSource, readAvatarJson } from '../shared/data-source.mjs';
 import { buildMatchImport, changedMatchData, validateMatchData } from '../server/match-data-import.mjs';
 import { createDataSource } from '../server/data-source.mjs';
+import { mergeTournamentDocument, validateTournaments } from '../shared/tournaments.mjs';
 import { startServer } from '../server/index.mjs';
 
 const id = index => '76561198000000' + String(index).padStart(3, '0');
@@ -19,6 +20,71 @@ const document = () => ({ format: 'fluent-match-data', version: 1, matchId: 'mat
   teams: { A: { id: 'team-feed-a', name: 'ALPHA', short: 'ALP', side: 'CT', series: 1, roster: [1, 2, 3, 4, 5].map(id), coachSteamId: id(6) },
     B: { id: 'team-feed-b', name: 'BRAVO', short: 'BRV', side: 'T', series: 0, roster: [7, 8, 9, 10, 11].map(id), coachSteamId: id(12) } },
   veto: [{ map: 'Ancient', pickerKey: 'A', state: 'live', score: '8 : 7' }, { map: 'Mirage', pickerKey: 'B' }, { map: 'Nuke', pickerKey: 'decider' }] });
+
+test('feed baselines are scoped by account, workspace and source and preserve local edits on return and restart', async t => {
+  for (const sourceType of ['match', 'tournament']) await t.test(sourceType, async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-source-scopes-'));
+    let owner = 'a', workspace = ''; const settings = new Map();
+    const key = () => JSON.stringify([owner, workspace]);
+    const getSettings = () => { if (!settings.has(key())) settings.set(key(), structuredClone(defaults)); return settings.get(key()); };
+    const feed = sourceType === 'match' ? document() : { format: 'fluent-tournament-data', version: 1, tournamentId: 'cup', name: 'Provider Cup',
+      teams: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }], matches: [{ id: 'm', teamAId: 'a', teamBId: 'b' }] };
+    if (sourceType === 'match') feed.players[0].avatar = 'https://example.org/a.png';
+    const make = () => createDataSource({ directory, uploadDir: path.join(directory, 'uploads'), identity: () => owner, scope: () => workspace,
+      now: () => 10000, getSettings, applySettings: value => settings.set(key(), value),
+      importTournament: async input => {
+        const current = getSettings(), prior = current.tournaments.items.find(row => row.id === input.tournamentId);
+        const cup = mergeTournamentDocument(prior, input);
+        current.tournaments = validateTournaments({ version: 1, items: [cup] });
+        return { tournamentId: cup.id };
+      }, fetchImpl: async url => url.endsWith('.png') ? new Response(png) : Response.json(feed) });
+    let source = make();
+    t.after(() => { source.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+    for (owner of ['a', 'b']) {
+      workspace = ''; source.snapshot();
+      source.configure({ ...dataSourceDefaults, enabled: true, sourceType, tournamentId: sourceType === 'tournament' ? 'cup' : '', url: 'https://example.org/feed' });
+      for (workspace of ['', 'team']) {
+        const state = await source.pull({ force: false });
+        assert.equal(state.phase, 'success', state.error);
+        const current = getSettings();
+        if (sourceType === 'match') { assert.equal(current.library.players.length, 12); assert.match(current.library.players[0].avatar, /^\/uploads\//);
+          current.library.players[0].avatar = `/assets/local-${owner}-${workspace}.png`; current.event = `Manual ${owner}/${workspace}`; current.veto[0].score = '12 : 11'; }
+        else { assert.equal(current.tournaments.items[0].teams.length, 2); assert.equal(current.tournaments.items[0].matches.length, 1); current.tournaments.items[0].name = `Manual ${owner}/${workspace}`; }
+      }
+    }
+    source.close(); source = make();
+    for (owner of ['a', 'b']) for (workspace of ['', 'team']) {
+      const state = await source.pull({ force: false }); assert.equal(state.phase, 'success', state.error);
+      const current = getSettings();
+      assert.equal(sourceType === 'match' ? current.event : current.tournaments.items[0].name, `Manual ${owner}/${workspace}`);
+      if (sourceType === 'match') { assert.equal(current.veto[0].score, '12 : 11'); assert.equal(current.library.players[0].avatar, `/assets/local-${owner}-${workspace}.png`); }
+    }
+    // A different endpoint needs its own full baseline even if its fields happen to be identical.
+    source.configure({ ...source.snapshot().config, url: 'https://other.example.org/feed' });
+    assert.equal((await source.pull({ force: false })).phase, 'success');
+    assert.equal(sourceType === 'match' ? getSettings().event : getSettings().tournaments.items[0].name,
+      sourceType === 'match' ? feed.settings.event : feed.name);
+    // Explicit same-scope restores invalidate the baseline; the next automatic pull is complete.
+    source.invalidate(); settings.set(key(), structuredClone(defaults));
+    assert.equal((await source.pull({ force: false })).phase, 'success');
+    assert.equal(sourceType === 'match' ? getSettings().library.players.length : getSettings().tournaments.items[0].matches.length, sourceType === 'match' ? 12 : 1);
+  });
+});
+test('switching workspace during a feed request discards both match and tournament results', async t => {
+  for (const sourceType of ['match', 'tournament']) await t.test(sourceType, async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-source-scope-flight-'));
+    let workspace = '', entered, release, writes = 0;
+    const started = new Promise(resolve => { entered = resolve; }), gate = new Promise(resolve => { release = resolve; });
+    const source = createDataSource({ directory, uploadDir: directory, scope: () => workspace, getSettings: () => structuredClone(defaults),
+      applySettings: () => writes++, importTournament: () => { writes++; return {}; },
+      fetchImpl: async () => { entered(); await gate; return Response.json(sourceType === 'match' ? document() : { format: 'fluent-tournament-data', version: 1, tournamentId: 'cup' }); } });
+    t.after(() => { source.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+    source.configure({ ...dataSourceDefaults, sourceType, url: 'https://example.org/feed' });
+    const pending = source.pull({ force: false }); await started; workspace = 'team'; source.snapshot(); release(); await pending;
+    assert.equal(writes, 0); assert.equal(source.snapshot().busy, false);
+    assert.equal(source.snapshot().lastSuccess, 0);
+  });
+});
 
 test('request placeholders respect the chosen timezone, encode variables and reject unknown/unsafe templates', () => {
   const context = { now: new Date('2026-12-13T23:04:05.123Z'), timeZone: 'Asia/Shanghai', matchId: '决赛 & 1', steamId: id(1) };

@@ -3,6 +3,7 @@ const fsp = fs.promises;
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { portableSettings, sanitize } = require('../shared/portable-configuration.mjs');
+const { createLocalWorkCopy } = require('./local-work-copy.cjs');
 
 const MAX_SETTINGS = 16 * 1024 * 1024, MAX_FILES = 1000;
 const ASSET = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ico|ttf|otf|woff2?|wav|mp3|ogg|flac|m4a)$/i;
@@ -57,7 +58,7 @@ function atomicJson(filename, value) {
   finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
 }
 
-function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, readSettings, applySettings, defaultSettings, onState = () => {}, fetchImpl = fetch, intervalMilliseconds = 2000, now = Date.now, routePrefix = '/v1/sync', metadataFilename = 'cloud-sync-state.json', assetUrlPrefix}) {
+function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, readSettings, applySettings, defaultSettings, onState = () => {}, fetchImpl = fetch, intervalMilliseconds = 2000, pollMilliseconds = 8000, localScanMilliseconds = 60000, now = Date.now, routePrefix = '/v1/sync', metadataFilename = 'cloud-sync-state.json', assetUrlPrefix, onScopeChange}) {
   fs.mkdirSync(dataDir, {recursive:true});
   const metadataPath = path.join(dataDir,metadataFilename);
   let metadata = {schemaVersion:1,deviceId:crypto.randomUUID(),workspaceUserId:null,accounts:{}};
@@ -65,17 +66,19 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     const saved = JSON.parse(fs.readFileSync(metadataPath,'utf8'));
     if (saved.schemaVersion === 1 && typeof saved.deviceId === 'string' && saved.accounts && typeof saved.accounts === 'object') metadata = saved;
   } catch {}
-  let accountId = null, generation = 0, controller = null, running = null, preferenceFlight = null, timer = null, closed = false, paused = false, closing = null, nextPoll = 0, metadataError = null;
+  let accountId = null, generation = 0, controller = null, running = null, preferenceFlight = null, timer = null, closed = false, paused = false, closing = null, nextPoll = 0, nextLocalScan = 0, localDirty = true, metadataError = null;
+  const ownership = routePrefix === '/v1/sync' ? createLocalWorkCopy({dataDir,readSettings,applySettings,defaultSettings,now,onScopeChange}) : null;
+  const diagnostics = {stateRequests:0,localScans:0,assetStats:0,assetReads:0,assetBytesRead:0};
   let state = {phase:'idle',enabled:false,prompt:false,decidedAt:null,revision:0,lastSyncedAt:null,progress:0,error:'',conflict:null};
   const cache = new Map();
-  const getState = () => structuredClone(state);
+  const getState = () => ({...structuredClone(state),...(ownership && {localRecovery:ownership.getScope().quarantines})});
   const notify = patch => { state = {...state,...patch}; try { onState(getState()); } catch {} };
   const user = () => getAccount()?.user?.id || null;
   function identity() {
     const next = user();
     if (next !== accountId) {
       generation++; controller?.abort(); accountId = next; nextPoll = 0; cache.clear();
-      if(next && !metadata.workspaceUserId){metadata.workspaceUserId=next;try{save();metadataError=null;}catch(error){metadataError=error;}}
+      localDirty=true;nextLocalScan=0;
       notify({phase:next?'checking':'idle',enabled:false,prompt:false,decidedAt:null,revision:0,lastSyncedAt:next?metadata.accounts[next]?.lastSyncedAt || null:null,progress:0,error:'',conflict:null});
     }
     return accountId;
@@ -87,6 +90,7 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
   function save() { atomicJson(metadataPath, metadata); }
   // 从便携配置和素材清单计算本地指纹，配置序列化和清单排序保持稳定以便跨轮比较。
   async function localFiles() {
+    diagnostics.localScans++;
     const bytes = Buffer.from(JSON.stringify(cleanConfiguration(portableSettings(sanitize(await readSettings())))) + '\n');
     const files = [{path:'settings.json',size:bytes.length,sha256:hash(bytes)}];
     async function scan(directory, relative) {
@@ -96,9 +100,9 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
         const filename = path.join(directory,entry.name), name = relative + '/' + entry.name;
         if (entry.isDirectory()) { await scan(filename,name); continue; }
         if (!entry.isFile() || !ASSET.test(entry.name)) continue;
-        safeFile(name); const stat = await fsp.stat(filename);
-        const old = cache.get(name); let sha256 = old?.size === stat.size && old?.mtime === stat.mtimeMs ? old.sha256 : null;
-        if (!sha256) { const digest = crypto.createHash('sha256'); for await(const chunk of fs.createReadStream(filename))digest.update(chunk); sha256 = digest.digest('hex'); cache.set(name,{size:stat.size,mtime:stat.mtimeMs,sha256}); }
+        safeFile(name); diagnostics.assetStats++; const stat = await fsp.stat(filename);
+        const old = cache.get(name); let sha256 = old?.size === stat.size && old?.mtime === stat.mtimeMs && old?.ctime===stat.ctimeMs && old?.ino===stat.ino ? old.sha256 : null;
+        if (!sha256) { diagnostics.assetReads++; const digest = crypto.createHash('sha256'); for await(const chunk of fs.createReadStream(filename)){diagnostics.assetBytesRead+=chunk.length;digest.update(chunk);} sha256 = digest.digest('hex'); cache.set(name,{size:stat.size,mtime:stat.mtimeMs,ctime:stat.ctimeMs,ino:stat.ino,sha256}); }
         files.push({path:name,size:stat.size,sha256});
       }
     }
@@ -107,6 +111,7 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
   }
   async function api(route, body, method, id, epoch, signal) {
     assertActive(id,epoch,signal);
+    if(route==='/state'&&method==='GET')diagnostics.stateRequests++;
     const result = await cloudRequest(routePrefix + route,body,method,signal);
     assertActive(id,epoch,signal); return result;
   }
@@ -119,6 +124,8 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     notify({phase:'uploading',progress:0,error:'',conflict:null});
     const prepared = await api('/prepare',{baseRevision:remote.revision,clientVersion,deviceId:metadata.deviceId,files:local.files},'POST',id,epoch,signal);
     if (typeof prepared.uploadId !== 'string' || !Array.isArray(prepared.uploads) || prepared.baseRevision !== remote.revision) throw new Error('云同步上传会话无效');
+    let committedSession=false;
+    try {
     const expected = new Map(local.files.map(file=>[file.path,file])); let sent = 0;
     for (const item of prepared.uploads) {
       assertActive(id,epoch,signal); const file = expected.get(item.path);
@@ -150,8 +157,13 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     // Existing immutable S3 objects may be omitted from uploads by the server.
     const current = await localFiles(); if(current.fingerprint!==local.fingerprint)throw new Error('同步期间本地配置已改变，请重试');
     const committed = await api('/commit',{uploadId:prepared.uploadId},'POST',id,epoch,signal); accept(committed);
+    committedSession=true;
     metadata.workspaceUserId=id;metadata.accounts[id]={revision:committed.revision,lastHash:local.fingerprint,lastSyncedAt:now()};save();
     notify({phase:'synced',progress:1,lastSyncedAt:metadata.accounts[id].lastSyncedAt,error:'',conflict:null});
+    } finally {
+      // Cancel in the original authenticated scope. Never cancel through a new account.
+      if(!committedSession && user()===id)await cloudRequest(routePrefix+'/cancel',{uploadId:prepared.uploadId},'POST').catch(()=>{});
+    }
   }
   // 先下载到临时目录并校验整份快照，替换前再比较本地指纹，保留下载期间产生的编辑。
   async function restore(snapshot, id, epoch, signal, initialHash) {
@@ -216,16 +228,19 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     try{await applyRestored(await defaultSettings(),temporary,id,epoch,signal);metadata.workspaceUserId=id;save();}finally{await fsp.rm(temporary,{recursive:true,force:true}).catch(()=>{});}
   }
   // 以该账号上次同步的修订号和本地指纹为基线，自动同步遇到双端修改时交由用户选择。
-  async function run(mode='auto') {
+  async function run(mode='auto',scheduled=false) {
     const id=identity();if(!id || closed || paused)return getState();
     if(metadataError){try{save();metadataError=null;}catch(error){notify({phase:'error',error:'无法保存本地同步状态，请检查配置目录写入权限',enabled:false});return getState();}}
     if(running)return running;
     const epoch=generation;controller=new AbortController();const signal=controller.signal;
     running=(async()=>{
       try{
-        const remote=await api('/state',undefined,'GET',id,epoch,signal);nextPoll=now()+8000;accept(remote);
+        if(ownership){const owned=await ownership.ensurePersonal(id,()=>assertActive(id,epoch,signal));if(owned.replaced&&!owned.restoredFromCopy)delete metadata.accounts[id];metadata.workspaceUserId=id;}
+        const remote=await api('/state',undefined,'GET',id,epoch,signal);nextPoll=now()+pollMilliseconds;accept(remote);
         if(!remote.enabled){notify({phase:remote.decidedAt==null?'prompt':'disabled',progress:0,error:'',conflict:null});return getState();}
+        if(scheduled&&!localDirty&&now()<nextLocalScan&&remote.revision===metadata.accounts[id]?.revision){notify({phase:'synced',error:'',conflict:null});return getState();}
         let local=await localFiles();assertActive(id,epoch,signal);
+        localDirty=false;nextLocalScan=now()+localScanMilliseconds;
         const saved=metadata.accounts[id],foreign=metadata.workspaceUserId && metadata.workspaceUserId!==id;
         if(remote.revision>0 && (mode==='cloud' || !saved || foreign)){
           const snapshot=await api('/snapshot',undefined,'GET',id,epoch,signal);await restore(snapshot,id,epoch,signal,local.fingerprint);
@@ -239,7 +254,7 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
           }else if(dirty || mode==='local')await upload(remote,local,id,epoch,signal);
           else notify({phase:'synced',progress:1,error:'',conflict:null});
         }
-      }catch(error){if(error.name!=='AbortError' && epoch===generation && user()===id){if(error.status===409){notify({phase:'conflict',error:'云端配置已更新，请重新选择保留本地或云端',conflict:{localChanged:true,remoteRevision:state.revision}});}else notify({phase:'error',error:error.message || '云同步失败，请稍后重试',progress:0});}}
+      }catch(error){if(error.name!=='AbortError' && epoch===generation && user()===id){localDirty=true;if(error.status===409 && (!error.code||error.code==='sync_conflict')){notify({phase:'conflict',error:'云端配置已更新，请重新选择保留本地或云端',conflict:{localChanged:true,remoteRevision:state.revision}});}else notify({phase:'error',error:error.message || '云同步失败，请稍后重试',progress:0,conflict:null});}}
       return getState();
     })().finally(()=>{running=null;controller=null;});return running;
   }
@@ -250,10 +265,11 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     generation++;controller?.abort();const epoch=generation;
     notify({enabled,prompt:false,phase:enabled?'checking':'disabled',error:'',conflict:null,progress:0});
     let response;
-    try { response=await cloudRequest('/v1/sync/state',{enabled},'PATCH'); }
+    try { response=await cloudRequest(routePrefix+'/state',{enabled},'PATCH'); }
     catch(error){if(user()===id && generation===epoch)notify({...previous,phase:previous.prompt?'prompt':'error',error:error.message || '无法保存云同步设置，请重试'});throw error;}
     if(user()!==id || generation!==epoch)return getState();accept(response);nextPoll=0;
     if(running)await running;
+    if(!enabled&&ownership){const owned=await ownership.ensurePersonal(id,()=>assertActive(id,epoch));if(owned.replaced&&!owned.restoredFromCopy)delete metadata.accounts[id];metadata.workspaceUserId=id;}
     if(enabled)return run();return getState();
   }
   function start() {
@@ -262,17 +278,18 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
       if(paused || closed)return;
       const before=accountId;identity();
       if(accountId && running && !preferenceFlight && now()>=nextPoll){
-        const id=accountId,epoch=generation;nextPoll=now()+8000;
-        preferenceFlight=cloudRequest('/v1/sync/state',undefined,'GET',controller?.signal).then(remote=>{
+        const id=accountId,epoch=generation;nextPoll=now()+pollMilliseconds;diagnostics.stateRequests++;
+        preferenceFlight=cloudRequest(routePrefix+'/state',undefined,'GET',controller?.signal).then(remote=>{
           if(closed || generation!==epoch || user()!==id)return;
           if(!remote.enabled){generation++;controller?.abort();accept(remote);notify({phase:remote.decidedAt==null?'prompt':'disabled',error:'',progress:0,conflict:null});}
-        }).catch(()=>{}).finally(()=>{preferenceFlight=null;});
+        }).catch(error=>{if(error.status===403&&generation===epoch&&user()===id){generation++;controller?.abort();notify({phase:'disabled',enabled:false,error:error.message||'同步权限已停用',progress:0,conflict:null});}}).finally(()=>{preferenceFlight=null;});
       }
-      if(accountId && !running && (before!==accountId || state.enabled || now()>=nextPoll))void run();
+      if(accountId && !running && (before!==accountId || now()>=nextPoll))void run('auto',true);
     },intervalMilliseconds);timer.unref?.();
   }
   async function settle(){paused=true;generation++;controller?.abort();await Promise.allSettled([running,preferenceFlight].filter(Boolean));return getState();}
-  function resume(){if(closed)return;paused=false;nextPoll=0;void run();}
+  function resume(){if(closed||!paused)return;paused=false;nextPoll=0;void run();}
+  function markDirty(){localDirty=true;nextPoll=Math.min(nextPoll,now()+intervalMilliseconds);}
   // Declare who owns the configuration currently on disk. The workspace context swaps
   // personal and workspace files under a paused engine; without this the next automatic
   // run would treat the swapped files as local edits of the previous owner and upload them.
@@ -282,7 +299,7 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
     if(typeof owner!=='string'||!owner)throw new Error('同步身份无效');
     if(!paused&&running)throw new Error('同步进行中，不能切换本地配置归属');
     metadata.workspaceUserId=owner;if(!keepBaseline)delete metadata.accounts[owner];
-    save();cache.clear();
+    save();cache.clear();localDirty=true;nextLocalScan=0;
   }
   async function pause(){paused=true;generation++;controller?.abort();await Promise.allSettled([running,preferenceFlight].filter(Boolean));return getState();}
   function close(){if(closing)return closing;closed=true;if(timer)clearInterval(timer);timer=null;closing=settle();return closing;}
@@ -290,6 +307,6 @@ function createCloudSync({dataDir, clientVersion, getAccount, cloudRequest, read
   // edits made after an in-flight automatic run started, so wait for it and run a fresh pass.
   // A restore reports 'synced' before its temp cleanup finishes, which used to return the old run.
   const syncNow=async()=>{if(running)await running.catch(()=>{});return run();};
-  return {getState,start,close,settle,pause,resume,adoptLocal,isPaused:()=>paused,setEnabled,accountChanged:()=>identity(),syncNow,useCloud:async()=>{if(running)await running;return run('cloud');},useLocal:async()=>{if(running)await running;return run('local');}};
+  return {getState,start,close,settle,pause,resume,markDirty,getDiagnostics:()=>({...diagnostics,running:!!running}),ownership,adoptLocal,isPaused:()=>paused,setEnabled,accountChanged:()=>identity(),syncNow,useCloud:async()=>{if(running)await running;return run('cloud');},useLocal:async()=>{if(running)await running;return run('local');}};
 }
 module.exports={createCloudSync,cleanConfiguration,safeFile,validateFiles,directUrl};

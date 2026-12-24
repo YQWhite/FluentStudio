@@ -9,6 +9,7 @@ import { io } from 'socket.io-client';
 import { defaults } from '../shared/model.mjs';
 import { createListenIn, mixRecordings, wav } from '../server/listen-in.mjs';
 import { mixInWorker } from '../server/listen-in-render.mjs';
+import { createTemporaryAudioStore } from '../server/listen-in-temporary.mjs';
 import { startServer } from '../server/index.mjs';
 
 const signal = (value, seconds = 1) => {
@@ -17,6 +18,71 @@ const signal = (value, seconds = 1) => {
   return pcm;
 };
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'listen-in-test-'));
+
+test('preview cleanup survives restart, protects active playback, and leaves retained source WAVs intact', async t => {
+  const directory = folder(); t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  let clock = Date.now();
+  const source = crypto.randomUUID() + '.wav'; fs.writeFileSync(path.join(directory, source), 'source');
+  let store = createTemporaryAudioStore(directory, () => clock);
+  const preview = crypto.randomUUID() + '.wav', active = crypto.randomUUID() + '.wav';
+  for (const file of [preview, active]) { fs.writeFileSync(path.join(store.directory, file), 'mix'); store.add(file); }
+  store.playing(active); clock += 11 * 60000;
+  store.prune(active);
+  assert.equal(store.file(preview), undefined); assert.ok(store.file(active));
+  store = createTemporaryAudioStore(directory, () => clock);
+  assert.equal(store.file(active), undefined, 'Playback occupancy ends when the application restarts.');
+  assert.equal(fs.readFileSync(path.join(directory, source), 'utf8'), 'source');
+});
+
+test('closing after an external fixture directory cleanup is safe and does not recreate the directory', () => {
+  const directory = folder();
+  const engine = createListenIn({ directory, settings: () => structuredClone(defaults), match: () => ({ players: [], score: {} }) });
+  fs.rmSync(directory, { recursive: true, force: true });
+  assert.doesNotThrow(() => engine.close());
+  assert.equal(fs.existsSync(directory), false);
+});
+
+test('startup cleans expired mixes for prior accounts, and switching releases previews without deleting source recordings', async t => {
+  const directory = folder(); let owner = 'first', clock = Date.now(), engine;
+  const make = () => createListenIn({ directory, identity: () => owner, now: () => clock,
+    settings: () => structuredClone(defaults), match: () => ({ players: [], score: {} }) });
+  t.after(() => { engine?.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  engine = make(); const first = engine.directory();
+  await engine.command({ action: 'preferences', retentionMinutes: 0 });
+  const source = crypto.randomUUID(), start = clock - 1000;
+  fs.writeFileSync(path.join(first, source + '.wav'), wav(signal(1)));
+  engine.add({ id: source, start, end: start + 1000, steamId: 'player', teamId: 'A' });
+  const preview = await engine.command({ action: 'preview', teamId: 'A', start, end: start + 500 });
+  const rendered = engine.audio(preview.url.split('/').at(-1));
+  assert.equal(path.dirname(rendered), path.join(first, 'temporary-audio'));
+  owner = 'second'; engine.state();
+  assert.equal(fs.existsSync(rendered), false); assert.ok(fs.existsSync(path.join(first, source + '.wav')));
+  engine.close();
+  // Leave an explicitly generated mix behind as an interrupted old process would.
+  const temporary = createTemporaryAudioStore(first, () => clock), stale = crypto.randomUUID() + '.wav';
+  fs.writeFileSync(path.join(temporary.directory, stale), 'mix'); temporary.add(stale);
+  clock += 11 * 60000; engine = make();
+  assert.equal(fs.existsSync(path.join(temporary.directory, stale)), false);
+  assert.ok(fs.existsSync(path.join(first, source + '.wav')));
+  assert.equal(engine.state().clips.length, 0);
+});
+
+test('finalized sidecar recovery retries interrupted indexing and deduplicates repeated callbacks', t => {
+  const directory = folder(); let engine;
+  const make = () => createListenIn({ directory, settings: () => structuredClone(defaults), match: () => ({ players: [], score: {} }) });
+  t.after(() => { engine?.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  engine = make(); const root = engine.directory(); engine.close();
+  const id = crypto.randomUUID(), start = Date.now() - 1000;
+  const recording = { id, start, end: start + 300, bot: 'A', uid: 'speaker', steamId: 'player', teamId: 'A' };
+  fs.writeFileSync(path.join(root, id + '.wav'), wav(signal(1, .3)));
+  fs.mkdirSync(path.join(root, 'pending-recordings'), { recursive: true });
+  const pending = path.join(root, 'pending-recordings', id + '.json');
+  fs.writeFileSync(pending, JSON.stringify({ version: 1, recording }));
+  engine = make(); engine.add(recording); engine.add(recording);
+  assert.equal(engine.state().clips.filter(clip => clip.id === id).length, 1);
+  assert.equal(fs.existsSync(pending), false);
+  assert.equal(fs.readFileSync(path.join(root, 'segments', new Date(start).toISOString().slice(0, 10) + '.jsonl'), 'utf8').trim().split('\n').length, 1);
+});
 
 test('mix aligns overlapping players and silence, respects the selected edges and prevents clipping', async t => {
   const directory = folder(); t.after(() => fs.rmSync(directory, { recursive: true, force: true }));

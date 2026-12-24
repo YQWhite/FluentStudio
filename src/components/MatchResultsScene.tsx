@@ -5,6 +5,8 @@ import { resolveTeams } from "../../shared/match-rules.mjs";
 import type { Match, Settings, Team } from "../types";
 import { MapVetoBackdrop } from "./MapVetoBackdrop";
 import "../styles/match-results-scene.css";
+import { useFinishedMaps } from '../state/store';
+import { resolveFinishedMap } from '../../shared/finished-map-cache.mjs';
 
 type Slot = keyof Settings["teams"];
 type ResultsPayload = NonNullable<Match["results"]>;
@@ -277,7 +279,8 @@ function RoundHistory({ rounds, count, half, overtime, teams }: { rounds: RoundR
 
 // 有完赛快照时一起恢复该地图的数据和当时的展示配置，避免下一张地图的设置进入上一场战报。
 export function MatchResultsScene({ settings: currentSettings, match: currentMatch }: { settings: Settings; match: Match }) {
-  const report = currentMatch.finishedMap;
+  const reports = useFinishedMaps();
+  const report = resolveFinishedMap(currentMatch, reports) as Match['finishedMap'];
   const match = report ? { ...currentMatch, ...report, mapSeries: report.mapSeries } : currentMatch;
   const settings = report ? { ...currentSettings, ...report.presentation } : currentSettings;
   const { teams, matchRules } = settings;

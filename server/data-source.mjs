@@ -71,31 +71,54 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
   importTournament, followTournament, beforeMatchApply = () => {}, onMatchLoaded = () => {}, scope = () => '', fetchImpl, now = Date.now }) {
   fs.mkdirSync(directory, { recursive: true });
   const downloader = createSourceDownloader({ uploadDir, fetchImpl });
-  let owner, config = { ...dataSourceDefaults }, state, previous, generation = 0, busy = false, controller, closed = false;
+  let owner, activeScope, scopeRevision = '', baselineKey, config = { ...dataSourceDefaults }, state, previous, generation = 0, busy = false, controller, closed = false;
   let imageSources = {};
   let tournamentBaseline = null;
   const paused = () => config.sourceType === 'match' && config.pauseOnMatchStart && matchActive();
   const emptyState = () => ({ phase: 'idle', error: '', lastAttempt: 0, lastSuccess: 0, nextPullAt: 0, completed: 0, total: 0, summary: null, matchId: '', updatedAt: '', unchanged: false });
   function configFile() { return path.join(directory, crypto.createHash('sha256').update(owner).digest('hex') + '.json'); }
-  function reset() { generation++; controller?.abort(); previous = null; state = emptyState(); }
+  function scopeRevisionFile() { return configFile() + '.scope-' + crypto.createHash('sha256').update(activeScope).digest('hex') + '.revision'; }
+  function reset() { generation++; controller?.abort(); previous = null; imageSources = {}; tournamentBaseline = null; state = emptyState(); }
+  function baselineFile() { return configFile() + '.baseline-' + crypto.createHash('sha256').update(baselineKey).digest('hex') + '.json'; }
+  function sourceKey(tournamentId = config.tournamentId) { return JSON.stringify([owner, activeScope, scopeRevision, config.sourceType, config.url, config.matchId, tournamentId]); }
+  function loadBaseline(key = sourceKey()) {
+    baselineKey = key;
+    previous = null; imageSources = {}; tournamentBaseline = null;
+    try {
+      const saved = JSON.parse(fs.readFileSync(baselineFile(), 'utf8'));
+      if (saved.source === baselineKey) {
+        previous = saved.previous || null; imageSources = saved.imageSources || {}; tournamentBaseline = saved.tournamentBaseline || null;
+      }
+    } catch {}
+  }
+  function saveBaseline() {
+    const filename = baselineFile(), temporary = filename + '.' + crypto.randomUUID() + '.tmp';
+    try {
+      fs.writeFileSync(temporary, JSON.stringify({ source: baselineKey, previous, imageSources, tournamentBaseline }), { flag: 'wx', mode: 0o600 });
+      fs.renameSync(temporary, filename);
+    } finally { fs.rmSync(temporary, { force: true }); }
+  }
   function ensureOwner() {
     const next = String(identity() || 'signed-out');
-    if (next === owner) return;
-    owner = next; reset(); config = { ...dataSourceDefaults };
-    try { config = validateDataSource(JSON.parse(fs.readFileSync(configFile(), 'utf8'))); } catch {}
-    imageSources = {};
-    try { imageSources = JSON.parse(fs.readFileSync(configFile() + '.images', 'utf8')); } catch {}
-    tournamentBaseline = null;
-    try { const saved = JSON.parse(fs.readFileSync(configFile()+'.tournament-baseline','utf8')); if (saved.source === JSON.stringify([config.url,config.tournamentId])) tournamentBaseline = saved.document; } catch {}
+    const nextScope = String(scope() || '');
+    if (next === owner && nextScope === activeScope) return;
+    const changedOwner = next !== owner;
+    owner = next; activeScope = nextScope; reset();
+    scopeRevision = '';
+    try { scopeRevision = fs.readFileSync(scopeRevisionFile(), 'utf8'); } catch {}
+    if (changedOwner) {
+      config = { ...dataSourceDefaults };
+      try { config = validateDataSource(JSON.parse(fs.readFileSync(configFile(), 'utf8'))); } catch {}
+    }
+    loadBaseline();
   }
   function snapshot() { ensureOwner(); return { config: { ...config }, ...state, busy, paused: paused() }; }
   function configure(input) {
     ensureOwner();
     const next = validateDataSource(input);
-    if (next.url !== config.url || next.tournamentId !== config.tournamentId || next.sourceType !== config.sourceType) tournamentBaseline = null;
     const filename = configFile(), temporary = filename + '.tmp';
     fs.writeFileSync(temporary, JSON.stringify(next, null, 2)); fs.renameSync(temporary, filename);
-    reset(); config = next;
+    reset(); config = next; loadBaseline();
     return snapshot();
   }
   async function hydrate(document, context, signal, epoch, source, abortTask) {
@@ -183,18 +206,22 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
         if (!current()) throw new Error('账号或配置已切换，本次拉取已取消');
         if (!importTournament) throw new Error('当前设备不支持锦标赛管理');
         if (source.tournamentId && input?.tournamentId !== source.tournamentId) throw new Error('网站返回的锦标赛 ID 与设置不一致');
-        const document = force ? input : changedTournamentDocument(tournamentBaseline, input);
+        const key = sourceKey(typeof input?.tournamentId === 'string' ? input.tournamentId : source.tournamentId);
+        if (key !== baselineKey) loadBaseline(key);
+        // A restored configuration may no longer contain the previously imported event.
+        const exists = getSettings().tournaments?.items?.some(row => row.id === input?.tournamentId);
+        const document = force || !exists ? input : changedTournamentDocument(tournamentBaseline, input);
         const imported = await importTournament(document, { signal: abort.signal });
         if (!current()) throw new Error('账号或配置已切换，本次拉取已取消');
         if (source.followBroadcastMatch && imported.broadcastMatchId) followTournament?.(input.tournamentId, imported.broadcastMatchId);
         tournamentBaseline = updateTournamentFeedBaseline(tournamentBaseline, input);
-        const temporary = configFile()+'.tournament-baseline.tmp';
-        fs.writeFileSync(temporary,JSON.stringify({source:JSON.stringify([source.url,source.tournamentId]),document:tournamentBaseline}));fs.renameSync(temporary,configFile()+'.tournament-baseline');
+        saveBaseline();
         state = { ...state, phase: 'success', lastSuccess: now(), error: '', matchId: '', tournamentId: imported.tournamentId, summary: null, unchanged: false };
         return { ...snapshot(), busy: false };
       }
       const document = validateMatchData(input);
       if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
+      if (previous?.matchId !== document.matchId) { previous = null; imageSources = {}; }
       const { result: hydrated, sources } = await hydrate(document, { ...context, matchId: document.matchId || context.matchId }, abort.signal, epoch, source, () => abort.abort());
       if (!current()) throw new Error('账号或配置已切换，本次拉取结果已取消');
       if (paused()) throw new Error('比赛开始，拉取结果已暂缓应用');
@@ -206,9 +233,8 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
       if (!unchanged) applySettings(result.settings);
       onMatchLoaded(document.matchId || source.matchId, source.url);
       imageSources = sources;
-      const temporary = configFile() + '.images.tmp';
-      fs.writeFileSync(temporary, JSON.stringify(imageSources)); fs.renameSync(temporary, configFile() + '.images');
       previous = hydrated;
+      saveBaseline();
       state = { ...state, phase: 'success', lastSuccess: now(), error: '', unchanged,
         matchId: document.matchId || '', updatedAt: document.updatedAt || '', summary: { ...result.summary, images: state.completed } };
     } catch (error) {
@@ -229,13 +255,20 @@ export function createDataSource({ directory, uploadDir, getSettings, applySetti
   return { snapshot, configure, pull,
     async avatar(input) {
       ensureOwner();
-      const source = { ...config }, taskOwner = owner, epoch = generation;
+      const source = { ...config }, taskOwner = owner, taskScope = activeScope, epoch = generation;
       const result = await downloader.avatar({ url: input.url, field: input.field ?? 'avatar',
         context: { timeZone: source.timeZone, matchId: source.matchId, steamId: input.steamId || '' } });
-      if (epoch !== generation || String(identity() || 'signed-out') !== taskOwner || !canWrite()) throw new Error('账号或配置已切换，请重新拉取头像');
+      if (epoch !== generation || String(identity() || 'signed-out') !== taskOwner || String(scope() || '') !== taskScope || !canWrite()) throw new Error('账号或配置已切换，请重新拉取头像');
       return result;
     },
     suspend() { ensureOwner(); configure({ ...config, enabled: false }); },
+    invalidate() {
+      ensureOwner();
+      const revision = crypto.randomUUID(), filename = scopeRevisionFile(), temporary = filename + '.' + revision + '.tmp';
+      try { fs.writeFileSync(temporary, revision, { flag: 'wx', mode: 0o600 }); fs.renameSync(temporary, filename); }
+      finally { fs.rmSync(temporary, { force: true }); }
+      scopeRevision = revision; reset(); loadBaseline();
+    },
     close() { closed = true; clearInterval(timer); reset(); },
   };
 }

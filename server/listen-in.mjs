@@ -6,6 +6,7 @@ import { voiceTeams } from '../shared/voice.mjs';
 import { resolveTeams } from '../shared/match-rules.mjs';
 import { createVoiceTranscriber } from './voice-transcriber.mjs';
 import { createRecordingStore } from './voice-recordings.mjs';
+import { createTemporaryAudioStore, pruneTemporaryAudioAccounts } from './listen-in-temporary.mjs';
 
 const RATE = 48000, MAX_DURATION = 180, DEFAULT_RETENTION = 120;
 const validId = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
@@ -57,12 +58,13 @@ export function createListenIn({ directory, identity = () => 'development', sett
   directory = path.resolve(directory);
   fs.mkdirSync(directory, { recursive: true });
   const emptyRecognition = () => ({ phase: 'off', progress: 0, error: '', component: '', downloadedBytes: 0, totalBytes: 0 });
-  let owner, root, store, clips = [], preferences, recognition = emptyRecognition();
-  let program = null, hideTimer, revision = 0, lastPrune = 0, rendering = false;
+  let owner, root, store, temporaryAudio, clips = [], preferences, recognition = emptyRecognition();
+  const rootFor = account => path.join(directory, crypto.createHash('sha256').update(String(account || 'signed-out')).digest('hex').slice(0, 32));
+  let program = null, hideTimer, revision = 0, lastPrune = 0, rendering = false, contextGeneration = 0, closed = false;
   const lease = createMediaLease();
   const transcriber = createVoiceTranscriber({ directory: path.join(directory, 'recognizer'),
     onState: event => recognized(event), onResult: (event, expectedOwner) => recognized(event, expectedOwner) });
-  function stop() { clearTimeout(hideTimer); program = null; lease.clear?.(); publish(null); }
+  function stop() { clearTimeout(hideTimer); program = null; temporaryAudio?.prune(); lease.clear?.(); publish(null); }
   function save() {
     const temporary = path.join(root, 'index.tmp');
     fs.writeFileSync(temporary, JSON.stringify({ version: 2, preferences }));
@@ -72,12 +74,14 @@ export function createListenIn({ directory, identity = () => 'development', sett
   function sync() {
     const next = identity();
     if (next === owner && root) return;
+    contextGeneration++;
     transcriber.close();
+    temporaryAudio?.clear();
     stop(); owner = next;
-    temporaryAudio.clear();
-    root = path.join(directory, crypto.createHash('sha256').update(String(next || 'signed-out')).digest('hex').slice(0, 32));
+    root = rootFor(next);
     fs.mkdirSync(root, { recursive: true });
     store = createRecordingStore(root);
+    temporaryAudio = createTemporaryAudioStore(root, now);
     clips = []; preferences = { recognition: null, label: 'DURING HALFTIME', retentionMinutes: DEFAULT_RETENTION };
     recognition = emptyRecognition();
     try {
@@ -91,6 +95,16 @@ export function createListenIn({ directory, identity = () => 'development', sett
         }
       }
     } catch {}
+    // Only explicit finalized metadata can recover unindexed files.
+    try {
+      for (const name of fs.readdirSync(path.join(root, 'pending-recordings'))) {
+        if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
+        try {
+          const { recording } = JSON.parse(fs.readFileSync(path.join(root, 'pending-recordings', name), 'utf8'));
+          if (recording?.steamId && recording?.teamId) add(recording, owner);
+        } catch { /* Keep failed entries for the next recovery attempt. */ }
+      }
+    } catch (issue) { if (issue.code !== 'ENOENT') throw issue; }
     store.prune(preferences.retentionMinutes ? now() - preferences.retentionMinutes * 60000 : -Infinity);
     clips = store.recent();
     revision++; lastPrune = 0;
@@ -105,15 +119,8 @@ export function createListenIn({ directory, identity = () => 'development', sett
     const cutoff = preferences.retentionMinutes ? now() - preferences.retentionMinutes * 60000 : -Infinity;
     store.prune(cutoff);
     clips = clips.filter(clip => clip.end >= cutoff).slice(-3000);
-    for (const entry of temporaryAudio) {
-      if (entry === program?.file) continue;
-      const filename = path.join(root, entry);
-      // Old retained clips may be outside the current page; only disposable
-      // preview renders use this cleanup list.
-      if (!fs.existsSync(filename) || fs.statSync(filename).mtimeMs < now() - 10 * 60000) { fs.rmSync(filename, { force: true }); temporaryAudio.delete(entry); }
-    }
+    temporaryAudio.prune(program?.file);
   }
-  const temporaryAudio = new Set();
   function state({ day, before, beforeId } = {}) {
     sync(); prune();
     if (before !== undefined && !Number.isFinite(before)) throw fail('录音分页位置无效');
@@ -131,16 +138,27 @@ export function createListenIn({ directory, identity = () => 'development', sett
   }
   function add(recording, expectedOwner = identity()) {
     sync();
-    if (expectedOwner !== owner || !owner || !validId(recording.id) || !Number.isFinite(recording.start) || !Number.isFinite(recording.end) ||
-        recording.end <= recording.start || recording.end - recording.start > 16000 || !fs.existsSync(path.join(root, recording.id + '.wav'))) return;
-    if (clips.some(clip => clip.id === recording.id)) return;
+    const target = rootFor(expectedOwner), active = expectedOwner === owner;
+    if (!expectedOwner || !recording || !validId(recording.id) || !Number.isFinite(recording.start) || !Number.isFinite(recording.end) ||
+        recording.end <= recording.start || recording.end - recording.start > 16000 || !fs.existsSync(path.join(target, recording.id + '.wav'))) return false;
+    const targetStore = active ? store : createRecordingStore(target);
+    const acknowledge = () => fs.rmSync(path.join(target, 'pending-recordings', recording.id + '.json'), { force: true });
+    if (targetStore.find(recording.id, recording.start)) { acknowledge(); return true; }
     const { id, start, end, bot, uid, steamId, teamId, name, isCoach } = recording;
+    let recognitionEnabled = preferences.recognition;
+    if (!active) {
+      try { recognitionEnabled = JSON.parse(fs.readFileSync(path.join(target, 'index.json'), 'utf8')).preferences?.recognition; }
+      catch { recognitionEnabled = false; }
+    }
     const peaks = Array.isArray(recording.peaks) ? recording.peaks.slice(0, 200).map(value => Math.min(1, Math.max(0, Number(value) || 0))) : [];
     const clip = { id, start, end, bot, uid, steamId, teamId, name, isCoach: !!isCoach, peaks, text: '',
-      recognition: preferences.recognition ? 'queued' : 'off' };
-    store.write(clip); clips.push(clip);
+      recognition: recognitionEnabled ? 'queued' : 'off' };
+    targetStore.write(clip); acknowledge();
+    if (!active) return true;
+    clips.push(clip);
     clips.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)); clips = clips.slice(-3000); prune(); revision++;
     if (preferences.recognition) transcriber.enqueue({ id, start, directory: root, owner });
+    return true;
   }
   function recognized(event, expectedOwner = identity()) {
     sync(); if (expectedOwner !== owner) return;
@@ -173,17 +191,21 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (rendering) throw fail('正在合成音轨，请稍候');
     rendering = true;
     try {
-      const epoch = owner, target = root;
+      const epoch = contextGeneration, target = root, temporary = temporaryAudio;
       const { mixInWorker } = await import('./listen-in-render.mjs');
       const result = await mixInWorker(selected.map(clip => ({ ...clip, file: path.join(target, clip.id + '.wav') })), start, end);
-      sync(); if (epoch !== owner) throw fail('账号已切换');
+      sync(); if (epoch !== contextGeneration || closed) throw fail('账号已切换');
       const file = crypto.randomUUID() + '.wav';
-      await fs.promises.writeFile(path.join(target, file), result.audio);
-      temporaryAudio.add(file);
+      const destination = path.join(temporary.directory, file);
+      await fs.promises.writeFile(destination, result.audio);
+      sync();
+      if (epoch !== contextGeneration || closed) { await fs.promises.rm(destination, { force: true }); throw fail('账号已切换'); }
+      temporary.add(file);
       return { url: '/api/listenin/audio/' + file, file, duration: result.duration, peaks: result.peaks };
     } finally { rendering = false; }
   }
   async function command(input) {
+    if (closed) throw fail('账号已切换');
     sync(); if (!owner) throw fail('请先登录 Fluent Studio');
     if (input.action === 'history') return state({ day: input.day, before: input.before, beforeId: input.beforeId });
     if (input.action === 'preferences') {
@@ -215,6 +237,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
       program = { id: crypto.randomUUID(), file: result.file, startAt, endAt: startAt + result.duration * 1000,
         sourceStart: Number(input.start), sourceEnd: Number(input.end),
         duration: result.duration, peaks: result.peaks, team, label, outputError: '' };
+      temporaryAudio.playing(result.file);
       publish(publicProgram());
       hideTimer = setTimeout(stop, result.duration * 1000 + 1050);
     } else if (input.action === 'stop') stop();
@@ -226,15 +249,16 @@ export function createListenIn({ directory, identity = () => 'development', sett
   function audio(filename) {
     sync();
     if (!/^[a-f0-9-]{36}\.wav$/.test(filename)) throw fail('音频标识无效');
-    const file = path.join(root, filename);
+    const file = temporaryAudio.file(filename) || path.join(root, filename);
     if (!fs.existsSync(file)) throw Object.assign(new Error('录音已过期'), { status: 404 });
     return file;
   }
   const maintenance = setInterval(() => { sync(); prune(); if (program && !canOutput()) stop(); }, 1000);
   maintenance.unref();
+  pruneTemporaryAudioAccounts(directory, now);
   sync();
   return { state, command, add, recognized, audio, program: publicProgram,
     directory: () => { sync(); return root; }, enabled: () => { sync(); return preferences.recognition === true; },
     claim(input) { return lease.claim(input.clientId, input.output); },
-    close() { clearInterval(maintenance); stop(); transcriber.close(); } };
+    close() { closed = true; contextGeneration++; clearInterval(maintenance); stop(); temporaryAudio?.clear(); transcriber.close(); } };
 }

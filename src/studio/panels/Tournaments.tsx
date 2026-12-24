@@ -213,19 +213,28 @@ export default function Tournaments({ context }: { context: PanelContext }) {
       "比赛配置已加载，实时状态、击杀与完赛数据跟随本场比赛 ID。",
     );
   }
-  const save = (value: Tournament, base: Tournament) =>
+  const save = (
+    value: Tournament,
+    base: Tournament,
+    mode: "create" | "update" = "update",
+  ) =>
     api(`tournaments/${encodeURIComponent(value.id)}`, "PUT", {
       tournament: value,
       expectedUpdatedAt: base.updatedAt,
+      mode,
+      originalId: base.id,
     });
   function open(
     kind: Dialog["kind"],
     value: Record<string, any>,
     original?: string,
   ) {
-    const base = tournament
-      ? copy(tournament)
-      : validateTournament({ id: value.id });
+    const base =
+      kind === "event" && !original
+        ? validateTournament({ id: value.id })
+        : tournament
+          ? copy(tournament)
+          : validateTournament({ id: value.id });
     setError("");
     setDialog({ kind, value: copy(value), base, original });
   }
@@ -246,14 +255,22 @@ export default function Tournaments({ context }: { context: PanelContext }) {
             "POST",
             value,
           );
-      else if (kind === "result")
+      else if (kind === "result") {
+        if (
+          value.resultMode === "adjudication" &&
+          value.status === "finished" &&
+          !window.confirm(
+            `确认以弃权或判罚指定 ${teamName(value.winnerId)} 获胜？\n裁决原因：${value.resultReason || "未填写"}`,
+          )
+        )
+          return;
         action = () =>
           api(
             `tournaments/${encodeURIComponent(base.id)}/result`,
             "POST",
             value,
           );
-      else if (kind === "map")
+      } else if (kind === "map")
         action = () =>
           api(
             `tournaments/${encodeURIComponent(base.id)}/map-result`,
@@ -294,7 +311,8 @@ export default function Tournaments({ context }: { context: PanelContext }) {
           else next[collection] = [...list, row] as any;
           next = validateTournament(next);
         }
-        action = () => save(next, base);
+        action = () =>
+          save(next, base, kind === "event" && !original ? "create" : "update");
       }
       if (await perform(action, "已保存")) setDialog(null);
     } catch (issue) {
@@ -1324,6 +1342,8 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     scoreA: match.scoreA,
                     scoreB: match.scoreB,
                     winnerId: match.winnerId,
+                    resultMode: "score",
+                    resultReason: match.resultReason || "",
                     status: "finished",
                   })
                 }
@@ -2036,29 +2056,61 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   {dialog.kind === "result" && (
                     <>
                       <label className="field">
-                        获胜队伍
+                        判定方式
                         <select
-                          aria-label="系列赛获胜队伍"
-                          value={dialog.value.winnerId}
+                          aria-label="系列赛判定方式"
+                          value={dialog.value.resultMode}
                           onChange={(event) =>
-                            edit({ winnerId: event.target.value })
+                            edit({ resultMode: event.target.value })
                           }
                         >
-                          <option value="">按比分判断 / 平局</option>
-                          {(() => {
-                            const row = dialog.base.matches.find(
-                              (row) => row.id === dialog.value.matchId,
-                            );
-                            return row
-                              ? [row.teamAId, row.teamBId].map((id) => (
-                                  <option key={id} value={id}>
-                                    {teamName(id)}
-                                  </option>
-                                ))
-                              : [];
-                          })()}
+                          <option value="score">按比分判断</option>
+                          <option value="adjudication">
+                            弃权 / 判罚指定胜者
+                          </option>
                         </select>
                       </label>
+                      {dialog.value.resultMode === "adjudication" && (
+                        <>
+                          <label className="field">
+                            获胜队伍
+                            <select
+                              aria-label="系列赛获胜队伍"
+                              required={dialog.value.status === "finished"}
+                              value={dialog.value.winnerId}
+                              onChange={(event) =>
+                                edit({ winnerId: event.target.value })
+                              }
+                            >
+                              <option value="">请选择获胜队伍</option>
+                              {(() => {
+                                const row = dialog.base.matches.find(
+                                  (row) => row.id === dialog.value.matchId,
+                                );
+                                return row
+                                  ? [row.teamAId, row.teamBId].map((id) => (
+                                      <option key={id} value={id}>
+                                        {teamName(id)}
+                                      </option>
+                                    ))
+                                  : [];
+                              })()}
+                            </select>
+                          </label>
+                          <label className="field">
+                            裁决原因
+                            <textarea
+                              aria-label="系列赛裁决原因"
+                              required={dialog.value.status === "finished"}
+                              maxLength={2000}
+                              value={dialog.value.resultReason}
+                              onChange={(event) =>
+                                edit({ resultReason: event.target.value })
+                              }
+                            />
+                          </label>
+                        </>
+                      )}
                       <label className="field">
                         结果状态
                         <select

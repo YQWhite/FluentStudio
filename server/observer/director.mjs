@@ -9,6 +9,7 @@ import { isFirearmWeapon, isRealEnemyHurt, isUtilityDamageWeapon } from "./model
 import mapsMeta from "../../shared/maps.json" with { type: "json" };
 import campathTools from "../../shared/fluentcampath.cjs";
 import { attachDefaultCameraCleanup } from './default-camera-cleanup.mjs';
+import { createRecorderCache } from './recorder-cache.mjs';
 
 const { createFluentCampath, parseFluentCampath } = campathTools;
 const CAMPACKS_LIBRARY_VERSION = "campacks-80-20261216";
@@ -327,23 +328,6 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
     return latestHlaeFrame?.map || latestGsiFrame?.map || lastGsiMap || "de_dust2";
   }
 
-  function computePathStats(waypoints, durationSec) {
-    const pts = Array.isArray(waypoints) ? waypoints : [];
-    let len = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const dx = Number(pts[i].x || 0) - Number(pts[i - 1].x || 0);
-      const dy = Number(pts[i].y || 0) - Number(pts[i - 1].y || 0);
-      const dz = Number(pts[i].z || 0) - Number(pts[i - 1].z || 0);
-      len += Math.hypot(dx, dy, dz);
-    }
-    const pathLength = Math.round(len);
-    const dur = Math.max(0.3, Number(durationSec || 5.5));
-    return {
-      pathLength,
-      estimatedSpeed: pts.length >= 2 ? Math.round(pathLength / dur) : 0,
-    };
-  }
-
   function cycleListValue(list, currentVal, dir = 1) {
     if (!list || list.length === 0) return currentVal;
     const idx = list.indexOf(currentVal);
@@ -633,56 +617,19 @@ export function attachObserverEngine({ app, io: sockets, server, rootDir, resour
     },
   });
 
+  const recorderCache = createRecorderCache();
   function buildRecorderPayload() {
     const menu = hlaeBridge.state.recorderMenu;
-    const liveMap = resolveCurrentRecorderMap();
-    let targetZone = menu.targetZoneId
-      ? cinematicPredictor.cinematics.find((c) => c.id === menu.targetZoneId) || null
-      : null;
-    if (targetZone && liveConnected && targetZone.map !== liveMap) {
-      menu.targetZoneId = "";
-      targetZone = null;
-    } else if (menu.targetZoneId && !targetZone) {
-      menu.targetZoneId = "";
-    }
-    const effectiveMap = targetZone && !liveConnected ? targetZone.map : liveMap;
-    const zonesOnMap = cinematicPredictor.cinematics.filter((c) => c.map === effectiveMap);
-    const waypoints = Array.isArray(hlaeBridge.waypoints) ? [...hlaeBridge.waypoints] : [];
-    const { pathLength, estimatedSpeed } = computePathStats(waypoints, menu.durationSec);
-    const targetZoneCameras = targetZone
-      ? (targetZone.cameras || []).map((c) => ({
-          id: c.id,
-          name: c.name,
-          weight: Number(c.weight ?? 50),
-          durationSec: Number(c.camera?.durationSec ?? 5.2),
-          lookAtMode: c.camera?.lookAtMode || "blend",
-          waypointsCount: Array.isArray(c.waypoints) ? c.waypoints.length : 0,
-          stopOnPlayerExit: Boolean(c.stopOnPlayerExit),
-        }))
-      : [];
+    const derived = recorderCache.derive({
+      cinematics: cinematicPredictor.cinematics, revision: cinematicPredictor.configurationRevision,
+      waypoints: hlaeBridge.waypoints, menu, liveMap: resolveCurrentRecorderMap(), liveConnected,
+    });
     return {
       recordingMode: Boolean(hlaeBridge.state.recordingMode),
       pathRecActive: Boolean(hlaeBridge.state.pathRecActive),
-      waypointsCount: waypoints.length,
-      waypoints,
-      pathLength,
-      estimatedSpeed,
-      map: effectiveMap,
+      ...derived,
       view: hlaeBridge.state.lastView || null,
       lastNotice: hlaeBridge.state.lastNotice || null,
-      menu: {
-        ...menu,
-        targetZoneId: targetZone ? targetZone.id : "",
-        targetZoneName: targetZone ? targetZone.name : "",
-        targetZoneCameras,
-        nextCameraIndex: targetZone ? targetZoneCameras.length + 1 : 1,
-        availableZones: zonesOnMap.map((z) => ({
-          id: z.id,
-          name: z.name,
-          cameraCount: z.cameras?.length || 0,
-          triggerType: z.trigger?.type || "zone_entry",
-        })),
-      },
     };
   }
 

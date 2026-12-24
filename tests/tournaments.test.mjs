@@ -86,6 +86,84 @@ function manager(t, options = {}) {
   t.after(() => service.close());
   return { service, settings: () => settings, directory };
 }
+test("creating events is isolated from the selected event and update IDs and revisions are enforced", (t) => {
+  const m = manager(t, { now: () => 1000 });
+  m.service.save(fixture());
+  const first = structuredClone(m.settings().tournaments.items[0]);
+  m.service.save({ id: "cup-two", name: "Second" }, first.updatedAt, { mode: "create" });
+  assert.deepEqual(m.settings().tournaments.items[0], first);
+  assert.deepEqual(m.settings().tournaments.items[1].matches, []);
+  assert.throws(() => m.service.save({ id: first.id }, first.updatedAt, { mode: "create" }), /已存在/);
+  assert.deepEqual(m.settings().tournaments.items[0], first);
+  assert.throws(() => m.service.save({ ...first, id: "renamed" }, first.updatedAt, { mode: "update", originalId: first.id }), /ID 不可更改/);
+  m.service.save({ ...first, name: "Edited" }, first.updatedAt, { mode: "update", originalId: first.id });
+  assert.throws(() => m.service.save(first, first.updatedAt, { mode: "update", originalId: first.id }), /已被其他操作修改/);
+  // Even legacy events with an empty timestamp cannot be overwritten through creation.
+  m.settings().tournaments = validateTournaments({ version: 1, items: [{ id: "legacy" }] });
+  const legacy = structuredClone(m.settings().tournaments);
+  assert.throws(() => m.service.save({ id: "legacy" }, "", { mode: "create" }), /已存在/);
+  assert.deepEqual(m.settings().tournaments, legacy);
+});
+test("score corrections recalculate advancement; explicit adjudications need a winner and reason", (t) => {
+  const m = manager(t);
+  m.service.save(fixture());
+  m.service.manualResult("cup-one", { matchId: "semi-1", scoreA: 2, scoreB: 1 });
+  m.service.manualResult("cup-one", { matchId: "semi-1", scoreA: 1, scoreB: 2, winnerId: "a" });
+  let cup = m.settings().tournaments.items[0];
+  assert.equal(cup.matches[0].winnerId, "b");
+  assert.equal(cup.matches[2].teamAId, "b");
+  assert.equal(tournamentStandings(cup).find(row => row.teamId === "b").points, 3);
+  m.service.manualResult("cup-one", { matchId: "semi-1", scoreA: 1, scoreB: 1, winnerId: "b" });
+  assert.equal(m.settings().tournaments.items[0].matches[0].winnerId, "");
+  const adjudication = { matchId: "semi-1", scoreA: 0, scoreB: 2, winnerId: "a", resultMode: "adjudication" };
+  assert.throws(() => m.service.manualResult("cup-one", adjudication), /裁决原因/);
+  m.service.manualResult("cup-one", { ...adjudication, resultReason: "B 队弃权" });
+  cup = m.settings().tournaments.items[0];
+  assert.equal(cup.matches[0].winnerId, "a");
+  assert.equal(cup.matches[0].resultReason, "B 队弃权");
+  assert.equal(cup.matches[2].teamAId, "a");
+  m.service.manualResult("cup-one", { matchId: "semi-2", scoreA: 2, scoreB: 0 });
+  m.service.manualResult("cup-one", { matchId: "final", scoreA: 0, scoreB: 0, status: "live" });
+  const before = structuredClone(m.settings().tournaments);
+  assert.throws(() => m.service.manualResult("cup-one", { matchId: "semi-1", scoreA: 0, scoreB: 2 }), /下游/);
+  assert.deepEqual(m.settings().tournaments, before);
+});
+test("late results retain their captured binding and cannot attach to a reloaded fixture or another scope", (t) => {
+  let scope = "personal";
+  const m = manager(t, { scope: () => scope, now: () => 1000 });
+  m.service.save(fixture());
+  m.service.load("cup-one", "semi-1");
+  const captured = m.service.binding();
+  const report = { reportId: "late-map", matchId: "provider-id", generatedAt: new Date().toISOString(), competition: {},
+    map: { name: "Mirage", score: { A: 13, B: 8 } }, teams: [] };
+  m.service.load("cup-one", "semi-1", { reload: true });
+  m.service.onReport(report, captured);
+  assert.equal(m.settings().tournaments.items[0].matches[0].mapResults.length, 0);
+  assert.match(m.service.snapshot().warnings[0], /绑定已切换/);
+  const reloaded = m.service.binding();
+  scope = "team";
+  m.service.onReport(report, reloaded);
+  assert.equal(m.settings().tournaments.items[0].matches[0].mapResults.length, 0);
+  scope = "personal";
+  m.service.onReport(report, reloaded);
+  assert.equal(m.settings().tournaments.items[0].matches[0].mapResults.length, 1);
+  assert.equal(report.matchId, "provider-id");
+});
+test("status polling reuses a validated tournament revision and refreshes after settings replacement", (t) => {
+  const m = manager(t);
+  m.service.save(fixture()); m.service.load("cup-one", "semi-1");
+  let reads = 0;
+  const replaced = structuredClone(m.settings().tournaments);
+  Object.defineProperty(replaced.items[0], "name", { enumerable: true, get() { reads++; return "Replacement"; } });
+  m.settings().tournaments = replaced;
+  m.service.snapshot(); const initial = reads;
+  assert.ok(initial > 0);
+  for (let i = 0; i < 100; i++) m.service.snapshot();
+  assert.equal(reads, initial, "polling must not revalidate or serialize the collection");
+  m.settings().tournaments = structuredClone(replaced);
+  for (const match of m.settings().tournaments.items[0].matches.slice(1)) match.status = "cancelled";
+  assert.equal(m.service.snapshot().next, null);
+});
 test("minimal tournament documents omit every optional block and merge later blocks by identity", () => {
   let value = mergeTournamentDocument(null, {
     format: "fluent-tournament-data",

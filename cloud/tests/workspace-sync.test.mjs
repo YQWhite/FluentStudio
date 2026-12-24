@@ -71,6 +71,30 @@ async function prepare(h, user, files, baseRevision) {
   return result.data.uploadId;
 }
 
+test('workspace prepare accepts large metadata up to 1000 files while ordinary requests keep their byte limit',async t=>{
+  const h=await fixture(t),owner=h.user('flagship'),member=h.user();h.installWorkspace(owner,member);
+  const files=Array.from({length:1000},(_,i)=>({path:i?'uploads/'+i+'-'+('a'.repeat(75))+'.png':'settings.json',size:1,sha256:'a'.repeat(64)}));
+  const payload=files=>({baseRevision:0,deviceId:'large-manifest-device',clientVersion:'2.8.1',files});
+  assert.ok(Buffer.byteLength(JSON.stringify(payload(files.slice(0,601))))>65536);
+  const large=await h.request(owner,'/v1/workspace/sync/prepare',payload(files.slice(0,601)));assert.equal(large.status,200);assert.equal(large.data.uploads.length,601);
+  assert.equal((await h.request(owner,'/v1/workspace/sync/prepare',payload(files))).status,200);
+  const tooMany=await h.request(owner,'/v1/workspace/sync/prepare',payload([...files,{path:'uploads/1001.png',size:1,sha256:'a'.repeat(64)}]));
+  assert.equal(tooMany.status,400);assert.equal(tooMany.data.code,'sync_file_count');
+  const normal=await h.request(owner,'/v1/me',{nickname:'x'.repeat(70000)},'PATCH');assert.equal(normal.status,413);assert.equal(normal.data.code,'request_body_too_large');
+  const tooLarge=await h.request(owner,'/v1/workspace/sync/prepare',{padding:'x'.repeat(1024*1024)});assert.equal(tooLarge.status,413);assert.equal(tooLarge.data.code,'request_body_too_large');
+});
+
+test('workspace retries supersede abandoned device sessions and cancellation remains possible after membership loss',async t=>{
+  const h=await fixture(t),owner=h.user('flagship'),member=h.user();h.installWorkspace(owner,member);
+  let latest;
+  for(let i=0;i<7;i++)latest=await prepare(h,owner,filesFor('retry'),0);
+  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM workspace_sync_pending').get().n,1);
+  await h.request(member,'/v1/workspace/sync/cancel',{uploadId:latest});assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM workspace_sync_pending').get().n,1);
+  h.db.prepare('DELETE FROM workspace_members WHERE user_id=?').run(owner.id);
+  assert.equal((await h.request(owner,'/v1/workspace/sync/cancel',{uploadId:latest})).status,200);
+  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM workspace_sync_pending').get().n,0);
+});
+
 test('workspace sync uses its own direct-S3 namespace and every member reads the same committed snapshot', async t => {
   const h = await fixture(t), owner = h.user('flagship'), member = h.user('professional'), workspaceId = h.installWorkspace(owner, member);
   const initial = await h.request(owner, '/v1/workspace/sync/state');

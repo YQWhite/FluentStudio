@@ -4,10 +4,12 @@ import type { Settings } from '../types';
 import { api } from '../state/store';
 import '../styles/canvas-layouts.css';
 
+export interface WorkCopy { token: string; userId: string | null; workspaceId: string | null; generation: string | number | null; switching: boolean }
 export interface LayoutCollection {
+  workCopy?: WorkCopy;
   version: number;
   activeId: string;
-  items: { id: string; name: string; configuration: Partial<Settings>; createdAt: number; updatedAt: number }[];
+  items: { id: string; name: string; configuration: Partial<Settings>; createdAt: number; updatedAt: number; revision?: string }[];
 }
 interface Props {
   library: LayoutCollection;
@@ -45,7 +47,7 @@ export default function CanvasLayouts({ library, editingId, dirty, busy, onLibra
     event.preventDefault();
     if (!newName.trim()) return;
     await perform(async () => {
-      const result = await api<LayoutCollection & { createdId?: string }>('layouts', 'POST', { name: newName.trim(), sourceId: editingId });
+      const result = await api<LayoutCollection & { createdId?: string }>('layouts', 'POST', { name: newName.trim(), sourceId: editingId, expectedWorkCopy: library.workCopy?.token });
       onLibrary(result); setNewName('');
       const id = result.createdId || result.items.at(-1)?.id;
       if (id) onEdit(id);
@@ -54,14 +56,14 @@ export default function CanvasLayouts({ library, editingId, dirty, busy, onLibra
   }
   async function renameCurrent(event: FormEvent) {
     event.preventDefault(); if (!editing || !rename.trim()) return;
-    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}/save`, 'POST', { name: rename.trim() })); tell('布局名称已更新。'); });
+    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}/save`, 'POST', { name: rename.trim(), expectedWorkCopy: library.workCopy?.token, expectedRevision: editing?.revision })); tell('布局名称已更新。'); });
   }
   async function activate() {
-    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}/activate`, 'POST', {})); tell('已启用此布局，节目画面已同步。'); });
+    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}/activate`, 'POST', { expectedWorkCopy: library.workCopy?.token, expectedRevision: editing?.revision })); tell('已启用此布局，节目画面已同步。'); });
   }
   async function remove() {
     if (!editing || editingId === library.activeId || library.items.length <= 1 || !window.confirm(`删除布局“${editing.name}”？此操作不会影响当前启用的布局。`)) return;
-    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}`, 'DELETE')); tell('布局已删除。'); });
+    await perform(async () => { onLibrary(await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}`, 'DELETE', { expectedWorkCopy: library.workCopy?.token, expectedRevision: editing?.revision })); tell('布局已删除。'); });
   }
   async function exportSelected() {
     await perform(async () => {

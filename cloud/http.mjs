@@ -24,7 +24,7 @@ export function httpApp(cfg, admin = false) {
   const workspaceSettingsJson = express.json({ limit: cfg.workspaceSettingsBodyLimit || '1mb' });
   app.use((req, res, next) => {
     const parser = /^\/v1\/diagnostics\/?$/.test(req.path) ? diagnosticsJson
-      : /^\/v1\/sync\/prepare\/?$/.test(req.path) ? syncJson
+      : /^\/v1\/(?:workspace\/)?sync\/prepare\/?$/.test(req.path) ? syncJson
       : /^(?:\/v1|\/portal-api)\/workspace\/settings\/?$/.test(req.path) ? workspaceSettingsJson
         : /^(?:\/v1|\/portal-api)\/workspace\/create\/?$/.test(req.path) ? workspaceJson : normalJson;
     parser(req, res, next);
@@ -43,6 +43,7 @@ export const limiter = (limit, windowMs = 15 * 60 * 1000) => rateLimit({
 });
 export function errorHandler(error, _req, res, _next) {
   if (res.headersSent) return;
+  if(error.type === 'entity.too.large')return res.status(413).json({error:'请求 JSON 字节数超过此接口上限；同步清单字节数与文件数量分别受限',code:'request_body_too_large'});
   const status = error.status || (error.code === 'SQLITE_CONSTRAINT_UNIQUE' ? 409 : 500);
   if (status >= 500) console.error('Fluent API error:', error.stack || error.message);
   res.status(status).json({ error: status >= 500 ? '服务暂时不可用，请稍后再试' : error.message, ...(error.code ? { code: error.code } : {}) });

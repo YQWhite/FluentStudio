@@ -153,10 +153,10 @@ test('HTTP export carries every configured pause track, inactive-layout audio an
   assert.equal(patched.status, 200);
   const layout = await jsonRequest(src, '/api/layouts', { name: '备用转播' });
   assert.equal(layout.status, 200);
-  const { items, activeId } = await layout.json();
+  const { items, activeId, workCopy } = await layout.json();
   const inactive = items.find(item => item.id !== activeId);
   const inactiveMedia = { ...media, pause: { ...media.pause, technical: asset('inactive') } };
-  const saved = await jsonRequest(src, '/api/layouts/' + inactive.id + '/save', { configuration: { media: inactiveMedia } });
+  const saved = await jsonRequest(src, '/api/layouts/' + inactive.id + '/save', { configuration: { media: inactiveMedia }, expectedWorkCopy: workCopy.token, expectedRevision: inactive.revision });
   assert.equal(saved.status, 200);
   const targetConfig = await jsonRequest(dst, '/api/settings', { output: { displayId: 'this-screen' } }, 'PATCH');
   assert.equal(targetConfig.status, 200);

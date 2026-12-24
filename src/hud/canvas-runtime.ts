@@ -112,9 +112,32 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
         element.style.setProperty('color', 'transparent', 'important');
       }
     }
+    // Scene transitions replace React nodes without remounting this effect. Restore and
+    // release detached nodes immediately, so all iterable collections contain active DOM.
+    function releaseDetached() {
+      const inactive = (element: HTMLElement) => !stage!.contains(element);
+      for (const element of touched) if (inactive(element)) {
+        for (const name of ['data-canvas-prefix', 'data-canvas-suffix', 'data-canvas-custom', 'data-canvas-rendered', 'data-canvas-relative', 'data-canvas-transformable', 'data-canvas-priority', 'data-canvas-effective-z', 'data-canvas-asset']) element.removeAttribute(name);
+        element.style.removeProperty('--canvas-anchor-x'); element.style.removeProperty('--canvas-anchor-y'); touched.delete(element);
+      }
+      for (const element of unclip) if (inactive(element)) { element.removeAttribute('data-canvas-unclip'); unclip.delete(element); }
+      for (const [collection, property] of [[originalInk, 'color'], [originalDisplay, 'display'], [originalPriority, 'z-index'], [logicDisplays, 'display'], [pendingScales, 'scale']] as const) {
+        for (const [element, original] of collection) if (inactive(element)) {
+          if (original.value) element.style.setProperty(property, original.value, original.priority); else element.style.removeProperty(property);
+          collection.delete(element);
+        }
+      }
+      for (const [image, tracked] of replacementImages) if (inactive(image)) {
+        if (image.getAttribute('src') === tracked.replacement) { if (tracked.original === null) image.removeAttribute('src'); else image.setAttribute('src', tracked.original); }
+        if (!image.hasAttribute('srcset') && tracked.originalSrcset !== null) image.setAttribute('srcset', tracked.originalSrcset);
+        replacementImages.delete(image);
+      }
+      for (const image of hiddenImages.keys()) if (inactive(image)) imageVisibility(image, false);
+    }
     // 用当前状态计算画布规则并应用到本帧 DOM。后续数据更新与 DOM 变化合并到下一绘制帧执行。
     function apply() {
       pending = 0;
+      releaseDetached();
       const measureLayout = layoutDirty;
       layoutDirty = false;
       const logicContext = createCanvasLogicContext({ settings: settingsStore.get(), match: matchStore.get(), gsi: gsiStore.get(), status: statusStore.get(), connected: connectionStore.get(), layer: new URLSearchParams(location.search).get('layer') || 'all' });

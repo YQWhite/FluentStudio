@@ -10,6 +10,8 @@ import { prepareReplayFfmpeg } from "./prepare-replay-ffmpeg.mjs";
 import { prepareEasyTier } from "./prepare-easytier.mjs";
 import { nativeI18nPlugin } from './i18n-plugin.mjs';
 import { clientVersion, clientUiVersion } from './client-version.mjs';
+import { prepareDelivery } from './delivery-core.mjs';
+import { promoteArtifacts } from './artifact-promotion.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -134,6 +136,7 @@ async function main() {
   await run(process.execPath, ["--test", path.join(root, "scripts", "protect-native.test.mjs")]);
   await run(process.execPath, [path.join(root, "scripts", "updater-bytecode-probe.mjs")]);
   await run(process.execPath, [path.join(root, "scripts", "cloud-sync-bytecode-probe.mjs")]);
+  await run(process.execPath, [path.join(root, "scripts", "archive-bytecode-probe.mjs")]);
   const { buildUpdateLauncher } = await import("./build-update-launcher.mjs");
   const updateLauncher = await buildUpdateLauncher({ directory: path.join(buildRoot, "update-launcher") });
   const dist = path.join(buildRoot, "ui-dist");
@@ -267,6 +270,8 @@ async function main() {
     legalComments: "none",
   });
   const temporaryCode = path.join(buildRoot, "compiled-main.cjs");
+  const archiveWorker = await esbuild({ absWorkingDir: root, entryPoints: ['server/archive-worker.mjs'], bundle: true, write: false,
+    platform: 'node', format: 'cjs', target: 'node24', minify: true, legalComments: 'none' });
   await esbuild({
     absWorkingDir: root,
     entryPoints: [path.join(root, "electron", "main.cjs")],
@@ -284,7 +289,7 @@ async function main() {
     // becomes undefined inside a bundled CJS/bytecode module.
     alias: { "css-tree": require.resolve("css-tree") },
     plugins: [nativeI18nPlugin()],
-    define: { __FLUENT_PROTECTED__: "true", __FLUENT_REPLAY__: JSON.stringify(replayBuild), __FLUENT_LOCAL_UI__: JSON.stringify(localUiMetadata), __FLUENT_RELEASE_NOTES__: JSON.stringify(fs.readFileSync(path.join(root, "docs", replayBuild ? `UPDATE-REPLAY-${version}.txt` : `UPDATE-${version}.txt`), "utf8")), __FLUENT_UPDATE_HELPER__: JSON.stringify(fs.readFileSync(path.join(root, "scripts", "update-helper.ps1"), "utf8")), __FLUENT_UPDATE_LAUNCHER__: JSON.stringify(updateLauncher.base64), __FLUENT_OBSERVER_TRAINER__: observerWorker ? JSON.stringify(observerWorker.outputFiles[0].text) : "undefined", "process.env.NODE_ENV": '"production"' },
+    define: { __FLUENT_PROTECTED__: "true", __FLUENT_REPLAY__: JSON.stringify(replayBuild), __FLUENT_LOCAL_UI__: JSON.stringify(localUiMetadata), __FLUENT_RELEASE_NOTES__: JSON.stringify(fs.readFileSync(path.join(root, "docs", replayBuild ? `UPDATE-REPLAY-${version}.txt` : `UPDATE-${version}.txt`), "utf8")), __FLUENT_UPDATE_HELPER__: JSON.stringify(fs.readFileSync(path.join(root, "scripts", "update-helper.ps1"), "utf8")), __FLUENT_UPDATE_LAUNCHER__: JSON.stringify(updateLauncher.base64), __FLUENT_OBSERVER_TRAINER__: observerWorker ? JSON.stringify(observerWorker.outputFiles[0].text) : "undefined", __FLUENT_ARCHIVE_WORKER__: JSON.stringify(archiveWorker.outputFiles[0].text), "process.env.NODE_ENV": '"production"' },
     logLevel: "warning",
   });
   const electronPath = require("electron");
@@ -369,27 +374,13 @@ async function main() {
   await run(process.execPath, [path.join(root, "scripts", "verify-protection.mjs"), "--client", unpacked, ...(replayBuild ? ["--replay"] : [])]);
   if (replayBuild) {
     fs.copyFileSync(path.join(root, "docs", "副机击杀回放.md"), path.join(unpacked, "副机击杀回放.md"));
-    log(`副机独立应用：${path.join(unpacked, productName + '.exe')}`);
-    await run(process.execPath, [path.join(root, "scripts", "create-update-package.mjs"), "--client", unpacked, "--channel", "replay"]);
-    await run(process.execPath, [path.join(root, "scripts", "build-installer.mjs"), "--channel", "replay",
-      "--output", path.join(buildRoot, "releases", `Fluent-Studio-Replay-${version}-win32-x64-Setup.exe`)]);
-    return;
   }
   const releaseOnly = args.has("--release-only");
-  const clientOutput = releaseOnly ? unpacked : path.join(outputRoot, "客户端");
-  const previous = path.join(outputRoot, "客户端.previous");
+  const clientOutput = unpacked;
   const backups = path.join(root, ".local", "build-backups");
-  const backupStamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
-  if (!releaseOnly) {
-    requireInside(clientOutput, outputRoot);
-    requireInside(previous, outputRoot);
-    requireInside(backups, root);
-    fs.mkdirSync(backups, { recursive: true });
-    if (fs.existsSync(previous)) fs.renameSync(previous, path.join(backups, `legacy-previous-${backupStamp}`));
-    if (fs.existsSync(clientOutput)) fs.renameSync(clientOutput, path.join(backups, `client-before-${version}-${backupStamp}`));
-    fs.cpSync(unpacked, clientOutput, { recursive: true });
-  }
-  fs.writeFileSync(path.join(clientOutput, "使用说明.txt"), [
+  const candidate = path.join(buildRoot, 'release-candidates', version + '-' + crypto.randomUUID());
+  fs.mkdirSync(candidate, { recursive: true });
+  if (!replayBuild) fs.writeFileSync(path.join(clientOutput, "使用说明.txt"), [
     `Fluent Studio ${version}`,
     "启动 Fluent Studio.exe。整个客户端目录必须一起保留。",
     "1. 点击左上角账号区域登录或注册。注册需填写邮箱并完成验证码验证。",
@@ -409,18 +400,41 @@ async function main() {
     "15. 导播总览的「背景音乐与音效」可设置暂停/胜利音乐、阵营分轨、续播和淡入淡出，画布「音频」可加入GSI播放规则。预览不会自动播音；OBS请开启浏览器源音频控制，浏览器提示时点击「启用音频」。",
     "16. 「连接与设置」的「程序配置包」可导出或导入 .fluentconfig 完整配置（设置、全部布局与上传素材，不含账号凭据和 GSI 密钥）；导入前会保留本机备份，在团队空间中导入会同步给全部成员。",
   ].join("\r\n"), "utf8");
-  log(`客户端已输出：${clientOutput}`);
-  if (!releaseOnly) log(`已有客户端备份保留在：${backups}`);
-  log(`云端发布包：${bundlePath}`);
-  log("构建完成。API 和管理员后台分别部署；更新 UI 后还需要发布云端 UI 包。");
-  await run(process.execPath, [path.join(root, "scripts", "create-update-package.mjs"), "--client", clientOutput]);
-  const installerArgs = [path.join(root, "scripts", "build-installer.mjs")];
-  if (releaseOnly) installerArgs.push("--output", path.join(buildRoot, "releases", `Fluent-Studio-${version}-win32-x64-Setup.exe`));
-  await run(process.execPath, installerArgs);
-  if (args.has("--publish")) {
-    await run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(root, "scripts", "protect-publish.ps1")]);
-    await run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(root, "scripts", "publish-client-release.ps1")]);
+  const basename = `${productName.replaceAll(' ', '-')}-${version}-win32-x64`;
+  const archive = path.join(candidate, basename + '.zip'), installer = path.join(candidate, basename + '-Setup.exe');
+  await run(process.execPath, [path.join(root, 'scripts/create-update-package.mjs'), '--client', clientOutput, '--channel', replayBuild ? 'replay' : 'lts', '--output', archive]);
+  await run(process.execPath, [path.join(root, 'scripts/build-installer.mjs'), '--channel', replayBuild ? 'replay' : 'lts', '--input', archive, '--output', installer]);
+  const entries = [archive, archive + '.json', installer, installer + '.json'].map(filename => ({ stage: filename, target: path.join(buildRoot, 'releases', path.basename(filename)), immutable: true }));
+  let delivery;
+  if ((!releaseOnly || args.has('--publish')) && !replayBuild) {
+    delivery = await prepareDelivery({ root, outputRoot });
+    await run(process.execPath, [path.join(root, 'scripts/verify-delivery.mjs'), '--directory', delivery.stage, '--install-production']);
   }
+  if (!releaseOnly && !replayBuild) {
+    const client = path.join(candidate, 'client'); fs.cpSync(clientOutput, client, { recursive: true });
+    entries.push({ stage: client, target: path.join(outputRoot, '客户端') }, ...delivery.entries);
+    const primary = path.join(candidate, 'Fluent Studio Setup.exe'); fs.copyFileSync(installer, primary);
+    const metadata = JSON.parse(fs.readFileSync(installer + '.json', 'utf8'));
+    fs.writeFileSync(primary + '.json', JSON.stringify({ ...metadata, file: path.basename(primary) }, null, 2) + '\n');
+    entries.push({ stage: primary, target: path.join(outputRoot, path.basename(primary)) }, { stage: primary + '.json', target: path.join(outputRoot, path.basename(primary) + '.json') });
+  }
+  const promotion = promoteArtifacts(entries, { root: outputRoot, backupRoot: backups, journalPath: path.join(buildRoot, 'build-status.json') });
+  try {
+    if (args.has('--publish')) {
+      promotion.record('publishing-ui');
+      await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'scripts/protect-publish.ps1')]);
+      promotion.record('ui-published'); promotion.record('publishing-installer');
+      await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'scripts/publish-client-release.ps1')]);
+      promotion.record('installer-published');
+    }
+    promotion.complete();
+  } catch (error) {
+    promotion.record('publication-failed', { error: error.message, remoteState: 'Check remote active version before retry; UI may already be published.' });
+    promotion.rollback(error.message); throw error;
+  }
+  log(`构建与本地交付验证完成，恢复记录：${promotion.journalPath}`);
+  log(`已有交付备份保留在：${backups}`);
+  log(`云端发布包：${bundlePath}`);
 }
 
 main().catch((error) => {

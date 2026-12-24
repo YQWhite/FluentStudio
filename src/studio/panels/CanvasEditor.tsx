@@ -8,7 +8,7 @@ import CanvasCssEditor from "../CanvasCssEditor";
 import CanvasTextFrameProperties from '../CanvasTextFrameProperties';
 import CanvasLogicEditor from '../CanvasLogicEditor';
 import MediaSettings from '../MediaSettings';
-import CanvasLayouts, { type LayoutCollection } from '../CanvasLayouts';
+import CanvasLayouts, { type LayoutCollection, type WorkCopy } from '../CanvasLayouts';
 import StudioFieldsEditor, { studioSectionNames, type StudioElementSource } from '../StudioFieldsEditor';
 import StudioToolPanel, { useStudioToolMode } from '../StudioToolPanel';
 import CanvasLayersTree from '../CanvasLayersTree';
@@ -25,7 +25,8 @@ import { getCanvasDefaultZ } from '../../../shared/canvas-layout.mjs';
 import { validateCanvasLogicReferences } from '../../../shared/canvas-logic.mjs';
 import { merge, validateSettings } from '../../../shared/model.mjs';
 import type { Settings } from '../../types';
-import { api } from "../../state/store";
+import { api, ApiError } from "../../state/store";
+import { recordCanvasHistory, canvasSaveDisposition, sameWorkCopyOwner } from "../../../shared/canvas-editor-state.mjs";
 import type { PanelContext } from "../types";
 import "../../styles/canvas-editor.css";
 
@@ -51,11 +52,16 @@ function union(items: Rect[]): Rect {
 const stockPreviewScenes = [['game', '比赛'], ['overtime', '加时提示'], ['veto', '地图 BP'], ['results', '赛后结算'], ['pause', '战术暂停'], ['technical', '技术暂停'], ['round', '回合结束'], ['announcement', '公告'], ['lineup', '阵容'], ['break', '待机']];
 
 export default function CanvasEditor({ context }: { context: PanelContext }) {
-  const initial = canonical(context.settings.canvas);
+  const initial = useMemo(() => canonical(context.settings.canvas), []);
   const saved = useRef(initial), current = useRef(initial);
   const [draft, setDraft] = useState(initial);
   const [layouts, setLayouts] = useState<LayoutCollection>(() => currentLayoutLibrary(context.settings) as LayoutCollection);
   const [editingId, setEditingId] = useState(() => currentLayoutLibrary(context.settings).activeId as string);
+  const source = useRef<{ workCopy: WorkCopy; revision: string; id: string } | null>(null);
+  const [sourceReady, setSourceReady] = useState(false);
+  const [conflict, setConflict] = useState('');
+  const editVersion = useRef(0);
+  const collectionRequest = useRef(0);
   const [showLayouts, setShowLayouts] = useState(false);
   const [showFields, setShowFields] = useState(false);
   const [showLogic,setShowLogic]=useState(false);
@@ -79,8 +85,10 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   const [savedConfiguration, setSavedConfiguration] = useState(editConfiguration);
   const savedConfigurationRef = useRef(savedConfiguration); savedConfigurationRef.current = savedConfiguration;
   const configurationRef = useRef(editConfiguration); configurationRef.current = editConfiguration;
-  const editorSettings = { ...merge(context.settings, editConfiguration), studio: editConfiguration.studio || context.settings.studio, media:editConfiguration.media||context.settings.media,logic:editConfiguration.logic||context.settings.logic, canvas: draft } as Settings;
-  const canvasCatalog = getCanvasCatalog(draft), canvasNodeMap = getCanvasNodeMap(draft);
+  const editorSettings = useMemo(() => ({ ...merge(context.settings, editConfiguration), studio: editConfiguration.studio || context.settings.studio, media:editConfiguration.media||context.settings.media,logic:editConfiguration.logic||context.settings.logic, canvas: draft }) as Settings, [context.settings, editConfiguration, draft]);
+  const canvasCatalog = useMemo(() => getCanvasCatalog(draft), [draft]);
+  const canvasNodeMap = useMemo(() => Object.fromEntries(canvasCatalog.map(entry => [entry.id, entry])), [canvasCatalog]);
+  const catalogRef = useRef({ catalog: canvasCatalog, nodes: canvasNodeMap }); catalogRef.current = { catalog: canvasCatalog, nodes: canvasNodeMap };
   const canvasSelectionRoots = (ids: string[]) => selectRoots(ids, current.current);
   const [selection, setSelection] = useState<string[]>(['scoreboard']);
   const selectionRef = useRef(selection); selectionRef.current = selection;
@@ -117,12 +125,17 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   const panel = useRef<HTMLElement>(null);
   const panelDrag = useRef<{ pointer: number; x: number; y: number; left: number; top: number } | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const recoveryInput = useRef<HTMLInputElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const history = useRef<{ past: HistoryEntry[]; future: HistoryEntry[] }>({ past: [], future: [] });
   const drag = useRef<{ pointer: number; x: number; y: number; base: CanvasConfig; ids: string[]; box: Rect; metrics: Record<string, Measured> } | null>(null);
   const resizing = useRef<{ pointer: number; id: string; corner: string; base: CanvasConfig; box: Measured; start: { x: number; y: number }; opposite: { x: number; y: number }; textFrame?: import('../../../shared/canvas-text-frame.mjs').CanvasTextFrame } | null>(null);
   const configurationDirty = useMemo(() => configurationSignature(editConfiguration) !== configurationSignature(savedConfiguration), [editConfiguration, savedConfiguration]);
-  const dirty = signature(draft) !== signature(saved.current) || configurationDirty;
+  const draftSignature = useMemo(() => signature(draft), [draft]);
+  const savedCanvasSignature = useMemo(() => signature(saved.current), [savedConfiguration]);
+  const dirty = draftSignature !== savedCanvasSignature || configurationDirty;
+  const dirtyRef = useRef(dirty); dirtyRef.current = dirty;
+  const editingIdRef = useRef(editingId); editingIdRef.current = editingId;
   const selected = selection.length === 1 ? canvasNodeMap[selection[0]] : null;
   const value = selected ? draft.nodes[selected.id] || {} : {};
   const selectedElement = selected ? draft.elements.find((element) => element.id === selected.id) : null;
@@ -203,7 +216,8 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   function replace(next: CanvasConfig, record = true) {
     const normalized = canonical(next);
     if (signature(normalized) === signature(current.current)) return;
-    if (record) { history.current.past.push({ canvas: clone(current.current), configuration: configurationRef.current }); history.current.past = history.current.past.slice(-80); history.current.future = []; }
+    if (record) recordCanvasHistory(history.current, { canvas: clone(current.current), configuration: configurationRef.current });
+    editVersion.current++;
     const nextMap = getCanvasNodeMap(normalized);
     const nextSelection = selectionRef.current.filter(id => nextMap[id]);
     if (nextSelection.length !== selectionRef.current.length) { selectionRef.current = nextSelection; setSelection(nextSelection); }
@@ -219,11 +233,12 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   }
   function undo() {
     const previous = history.current.past.pop(); if (!previous) return;
-    history.current.future.push({ canvas: clone(current.current), configuration: configurationRef.current }); configurationRef.current = previous.configuration; setEditConfiguration(previous.configuration); replace(previous.canvas, false);
+    history.current.future.push({ canvas: clone(current.current), configuration: configurationRef.current }); editVersion.current++; configurationRef.current = previous.configuration; setEditConfiguration(previous.configuration); replace(previous.canvas, false);
   }
   function redo() {
     const next = history.current.future.pop(); if (!next) return;
-    history.current.past.push({ canvas: clone(current.current), configuration: configurationRef.current }); configurationRef.current = next.configuration; setEditConfiguration(next.configuration); replace(next.canvas, false);
+    recordCanvasHistory(history.current, { canvas: clone(current.current), configuration: configurationRef.current }, false);
+    editVersion.current++; configurationRef.current = next.configuration; setEditConfiguration(next.configuration); replace(next.canvas, false);
   }
   // 绑定已有设置的控件以实际设置值为比较基线，避免编辑控件定义时写回旧值。
   function editStudio(input: unknown) {
@@ -239,8 +254,8 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
       const next = applyStudioValues({ ...editorSettings, studio }, values);
       const { layoutLibrary: ignored, ...configuration } = next;
       if (configurationSignature(configuration) === configurationSignature(configurationRef.current)) return;
-      history.current.past.push({ canvas: clone(current.current), configuration: configurationRef.current }); history.current.past = history.current.past.slice(-80); history.current.future = [];
-      configurationRef.current = configuration; setEditConfiguration(configuration); setMessage('');
+      recordCanvasHistory(history.current, { canvas: clone(current.current), configuration: configurationRef.current });
+      editVersion.current++; configurationRef.current = configuration; setEditConfiguration(configuration); setMessage('');
     } catch (issue) { setMessage(issue instanceof Error ? issue.message : '设置控件无效'); }
   }
   // 控件、联动和媒体使用整块替换，以便删除条目后旧数据不会被合并回来。
@@ -254,10 +269,8 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
       validateSettings(candidate);
       const { layoutLibrary: ignored, canvas: ignoredCanvas, ...configuration } = candidate;
       if (configurationSignature(configuration) === configurationSignature(configurationRef.current)) return;
-      history.current.past.push({ canvas: clone(current.current), configuration: configurationRef.current });
-      history.current.past = history.current.past.slice(-80);
-      history.current.future = [];
-      configurationRef.current = configuration;
+      recordCanvasHistory(history.current, { canvas: clone(current.current), configuration: configurationRef.current });
+      editVersion.current++; configurationRef.current = configuration;
       setEditConfiguration(configuration);
       setMessage('联动规则和媒体设置已加入草稿，保存 UI 后生效。');
     } catch (issue) {
@@ -369,25 +382,27 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   }
   // 把 iframe 中的屏幕测量值换算到 1920 宽的逻辑画布，相对父层的位置更新也使用同一套测量值。
   const measure = useCallback(() => {
-    const canvasCatalog = getCanvasCatalog(current.current), canvasNodeMap = getCanvasNodeMap(current.current);
+    const { catalog: canvasCatalog, nodes: canvasNodeMap } = catalogRef.current;
     const document = frame.current?.contentDocument, stage = document?.querySelector<HTMLElement>('.overlay-stage');
     if (!stage) return;
     const bounds = stage.getBoundingClientRect(), scale = bounds.width / 1920;
     if (scale <= 0) return;
     const result: Record<string, Measured> = {};
+    const parentRects = new Map<Element, DOMRect>([[stage, bounds]]);
     for (const entry of canvasCatalog) {
       const element = stage.querySelector<HTMLElement>(entry.selector);
       if (!element) continue;
       const rect = element.getBoundingClientRect();
       const parent = entry.parent ? stage.querySelector<HTMLElement>(canvasNodeMap[entry.parent].selector) : stage;
-      const parentBox = parent?.getBoundingClientRect() || bounds;
+      if (parent && !parentRects.has(parent)) parentRects.set(parent, parent.getBoundingClientRect());
+      const parentBox = parent ? parentRects.get(parent)! : bounds;
       const style = document!.defaultView!.getComputedStyle(element);
       result[entry.id] = { id: entry.id, x: (rect.left - bounds.left) / scale, y: (rect.top - bounds.top) / scale, width: rect.width / scale, height: rect.height / scale,
         parent: { x: (parentBox.left - bounds.left) / scale, y: (parentBox.top - bounds.top) / scale, width: parentBox.width / scale || 1920, height: parentBox.height / scale || 1080 },
         available: rect.width > 0 && rect.height > 0 && style.display !== 'none' && !element.closest('[hidden]'),
       };
     }
-    boxesRef.current = result; setBoxes(result);
+    if (JSON.stringify(boxesRef.current) !== JSON.stringify(result)) { boxesRef.current = result; setBoxes(result); }
   }, []);
   function sendDraft() {
     frame.current?.contentWindow?.postMessage({ type: 'fluent-canvas-draft', canvas: current.current, configuration: configurationRef.current, scene }, location.origin);
@@ -399,38 +414,91 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(next); };
   }, [draft, scene, measure]);
   useEffect(() => {
-    // 等预览 iframe 发出就绪消息后再推送当前草稿，单独用定时测量跟进布局变化。
     const handler = (event: MessageEvent) => {
       if (event.origin === location.origin && event.source === frame.current?.contentWindow && event.data?.type === 'fluent-canvas-ready') { setReady(true); sendDraft(); }
     };
     window.addEventListener('message', handler);
-    const timer = setInterval(measure, 120);
-    return () => { clearInterval(timer); window.removeEventListener('message', handler); };
-  }, [scene, measure]);
+    return () => window.removeEventListener('message', handler);
+  }, [scene]);
+  useEffect(() => {
+    if (!ready) return;
+    const document = frame.current?.contentDocument, stage = document?.querySelector<HTMLElement>('.overlay-stage');
+    if (!stage || !document) return;
+    let pending = 0;
+    const schedule = () => {
+      if (pending) return;
+      pending = requestAnimationFrame(() => {
+        pending = 0; measure();
+        // Only moving geometry needs a continuous measurement loop.
+        if (stage.getAnimations({ subtree: true }).some(animation => animation.playState === 'running')) schedule();
+      });
+    };
+    const resize = new ResizeObserver(schedule); resize.observe(stage);
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(stage, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    stage.addEventListener('load', schedule, true); stage.addEventListener('animationstart', schedule, true); stage.addEventListener('transitionrun', schedule, true);
+    document.fonts.addEventListener('loadingdone', schedule); window.addEventListener('resize', schedule);
+    schedule();
+    return () => { cancelAnimationFrame(pending); resize.disconnect(); mutations.disconnect(); stage.removeEventListener('load', schedule, true); stage.removeEventListener('animationstart', schedule, true); stage.removeEventListener('transitionrun', schedule, true); document.fonts.removeEventListener('loadingdone', schedule); window.removeEventListener('resize', schedule); };
+  }, [ready, measure]);
   useEffect(() => { dirtyEvent(dirty); }, [dirty]);
   useEffect(() => () => { dirtyEvent(false); }, []);
   useEffect(() => {
-    if (dirty) return;
-    const next = currentLayoutLibrary(context.settings) as LayoutCollection;
-    setLayouts(next);
-    const item = next.items.find(item => item.id === editingId) || next.items.find(item => item.id === next.activeId)!;
-    setEditingId(item.id);
-    configurationRef.current = item.configuration; setEditConfiguration(item.configuration); setSavedConfiguration(item.configuration);
-    const incoming = canonical(item.configuration.canvas);
-    if (signature(incoming) !== signature(saved.current)) { saved.current = incoming; replace(incoming, false); history.current = { past: [], future: [] }; }
-  }, [context.settings.layoutLibrary, context.settings.canvas]);
+    const changed = (event: Event) => {
+      if (!source.current || source.current.workCopy.token === (event as CustomEvent<{token: string}>).detail?.token) return;
+      if (dirtyRef.current || busyRef.current) setConflict('工作副本已更换。当前草稿已保留，请回到原工作副本另存，或下载恢复草稿。');
+      // Refresh even when switching back to identical default settings.
+      const request = ++collectionRequest.current;
+      void api<LayoutCollection>('layouts').then(next => {
+        if (request !== collectionRequest.current) return;
+        layoutsRef.current = next; setLayouts(next);
+        if (!dirtyRef.current && !busyRef.current && !next.workCopy?.switching) adoptLayout(next, next.activeId);
+      }).catch(error => setMessage(error instanceof Error ? error.message : '无法刷新工作副本'));
+    };
+    window.addEventListener('fluent-work-copy-invalidated', changed);
+    return () => window.removeEventListener('fluent-work-copy-invalidated', changed);
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    const request = ++collectionRequest.current;
+    void api<LayoutCollection>('layouts').then(next => {
+      if (cancelled || request !== collectionRequest.current) return;
+      layoutsRef.current = next; setLayouts(next);
+      const item = next.items.find(item => item.id === editingIdRef.current) || next.items.find(item => item.id === next.activeId)!;
+      if (!next.workCopy || !item?.revision) return;
+      const origin = source.current;
+      if (dirtyRef.current || busyRef.current) {
+        if (!origin) {
+          if (signature(canonical(item.configuration.canvas)) === signature(saved.current) && configurationSignature(item.configuration) === configurationSignature(savedConfigurationRef.current)) {
+            source.current = { workCopy: next.workCopy, revision: item.revision, id: item.id }; setSourceReady(true);
+          } else setConflict('打开期间工作副本已更新。草稿已保留，请下载或重新加载。');
+        } else if (!busyRef.current && (origin.workCopy.token !== next.workCopy.token || origin.revision !== item.revision || origin.id !== item.id)) setConflict('工作副本或布局已更新。草稿已保留，可回到原工作副本另存。');
+        return;
+      }
+      adoptLayout(next, item.id);
+    }).catch(error => { if (!cancelled) setMessage(error instanceof Error ? error.message : '无法读取布局版本'); });
+    return () => { cancelled = true; };
+  }, [context.settings]);
+  function adoptLayout(collection: LayoutCollection, id: string) {
+    const item = collection.items.find(item => item.id === id); if (!item) return;
+    const incoming = canonical(item.configuration.canvas); collectionRequest.current++;
+    saved.current = incoming; current.current = incoming; setDraft(incoming); setEditingId(id); editingIdRef.current = id;
+    configurationRef.current = item.configuration; setEditConfiguration(item.configuration); savedConfigurationRef.current = item.configuration; setSavedConfiguration(item.configuration);
+    layoutsRef.current = collection; setLayouts(collection);
+    source.current = collection.workCopy && item.revision ? { workCopy: collection.workCopy, revision: item.revision, id } : null;
+    setSourceReady(!!source.current); setConflict(''); editVersion.current++;
+    history.current = { past: [], future: [] }; setSelection([]); selectionRef.current = []; setBoxes({}); boxesRef.current = {}; setMenu(null); setCssNode(null);
+  }
   // 切换编辑方案前先处理未保存草稿。选择、测量和撤销历史都按方案重置。
   function editLayout(id: string, collection = layoutsRef.current) {
-    const item = collection.items.find(item => item.id === id); if (!item || id === editingId) return;
-    if (!discard(collection)) return;
-    const incoming = canonical(item.configuration.canvas);
-    saved.current = incoming; current.current = incoming; setDraft(incoming); setEditingId(id); setSelection([]); selectionRef.current = []; setBoxes({}); boxesRef.current = {}; history.current = { past: [], future: [] }; setMenu(null); setCssNode(null); setMessage('');
-    configurationRef.current = item.configuration; setEditConfiguration(item.configuration); setSavedConfiguration(item.configuration);
+    if (busyRef.current || id === editingIdRef.current || !collection.items.some(item => item.id === id)) return;
+    if (dirtyRef.current && !window.confirm('放弃尚未保存的画布修改？')) return;
+    adoptLayout(collection, id); setMessage('');
   }
   function receiveLayouts(next: LayoutCollection) {
-    layoutsRef.current = next;
-    setLayouts(next);
-    if (!next.items.some(item => item.id === editingId)) editLayout(next.activeId, next);
+    layoutsRef.current = next; setLayouts(next);
+    const id = next.items.some(item => item.id === editingIdRef.current) ? editingIdRef.current : next.activeId;
+    if (!dirtyRef.current && !busyRef.current) adoptLayout(next, id);
   }
   useEffect(()=>{const open=(event:Event)=>{const next=(event as CustomEvent<LayoutCollection&{importedIds?:string[]}>).detail;if(!next?.items)return;receiveLayouts(next);const id=next.importedIds?.at(-1);if(id)editLayout(id,next);setShowLayouts(true);setShowFields(false);setMessage('已导入完整 UI。正在编辑导入的方案；启用后才切换正式输出。');};window.addEventListener('fluent-open-ui-scheme',open);window.dispatchEvent(new Event('fluent-canvas-ready'));return()=>window.removeEventListener('fluent-open-ui-scheme',open);},[]);
   useEffect(() => {
@@ -543,11 +611,11 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   function endDrag(event: React.PointerEvent<HTMLDivElement>) {
     const resizingNow = resizing.current;
     if (resizingNow?.pointer === event.pointerId) {
-      if (signature(resizingNow.base) !== signature(current.current)) { history.current.past.push({ canvas: resizingNow.base, configuration: configurationRef.current }); history.current.future = []; }
+      if (signature(resizingNow.base) !== signature(current.current)) { recordCanvasHistory(history.current, { canvas: resizingNow.base, configuration: configurationRef.current }); setDraft(clone(current.current)); }
       resizing.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); return;
     }
     const moving = drag.current; if (!moving || moving.pointer !== event.pointerId) return;
-    if (signature(moving.base) !== signature(current.current)) { history.current.past.push({ canvas: moving.base, configuration: configurationRef.current }); history.current.future = []; }
+    if (signature(moving.base) !== signature(current.current)) { recordCanvasHistory(history.current, { canvas: moving.base, configuration: configurationRef.current }); setDraft(clone(current.current)); }
     drag.current = null; setGuides({ x: null, y: null });
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   }
@@ -580,30 +648,90 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
     catch (issue) { setMessage(issue instanceof Error ? issue.message : '无法调整图层顺序。'); }
   }
   // 保存当前编辑方案，服务端确认后再更新保存基线。正式输出始终跟随已启用的方案。
+  function acceptSave(next: LayoutCollection, id: string, submittedVersion: number) {
+    const stored = next.items.find(item => item.id === id); if (!stored || !next.workCopy || !stored.revision) throw new Error('保存响应缺少布局版本');
+    collectionRequest.current++; source.current = { workCopy: next.workCopy, revision: stored.revision, id }; setSourceReady(true);
+    saved.current = canonical(stored.configuration.canvas); savedConfigurationRef.current = stored.configuration; setSavedConfiguration(stored.configuration);
+    layoutsRef.current = next; setLayouts(next); setEditingId(id); editingIdRef.current = id; setConflict('');
+    const disposition = canvasSaveDisposition(submittedVersion, editVersion.current);
+    if (disposition.replaceDraft) { current.current = saved.current; setDraft(saved.current); configurationRef.current = stored.configuration; setEditConfiguration(stored.configuration); }
+    if (disposition.clearHistory) history.current = { past: [], future: [] };
+    setMessage(disposition.replaceDraft ? (next.activeId === id ? '画布布局已保存，所有输出同步生效。' : '布局已保存；正式输出继续使用当前启用的布局。') : '提交的版本已保存；保存期间的新修改仍在草稿中，请再次保存。');
+  }
+  async function verifyResponseContext(next: LayoutCollection) {
+    const latest = await api<LayoutCollection>('layouts');
+    if (latest.workCopy?.token !== next.workCopy?.token || latest.workCopy?.switching) {
+      layoutsRef.current = latest; setLayouts(latest);
+      throw new ApiError('保存响应返回时工作副本已切换。当前草稿已保留，请确认原工作副本中的保存结果。', 409, 'WORK_COPY_CONFLICT');
+    }
+  }
   async function save() {
-    setBusy(true); setMessage(''); const pending = clone(current.current);
+    const origin = source.current; if (!origin || busyRef.current) return;
+    busyRef.current = true; setBusy(true); setMessage('');
+    const pending = clone(current.current), submittedVersion = editVersion.current;
+    const changes = configurationChanges(savedConfigurationRef.current, configurationRef.current);
     try {
-      const changes = configurationChanges(savedConfigurationRef.current, configurationRef.current);
-      const next = await api<LayoutCollection>(`layouts/${encodeURIComponent(editingId)}/save`, 'POST', { canvas: pending, configuration: changes });
-      const stored = next.items.find(item => item.id === editingId)!.configuration;
-      configurationRef.current = stored; setEditConfiguration(stored); setSavedConfiguration(stored);
-      setLayouts(next); saved.current = pending; current.current = pending; setDraft(pending); history.current = { past: [], future: [] }; dirtyEvent(false); setMessage(next.activeId === editingId ? '画布布局已保存，所有输出同步生效。' : '布局已保存；正式输出继续使用当前启用的布局。');
-    } catch (error) { setMessage(error instanceof Error ? error.message : '保存失败'); }
-    finally { setBusy(false); }
+      const next = await api<LayoutCollection>(`layouts/${encodeURIComponent(origin.id)}/save`, 'POST', { canvas: pending, configuration: changes, expectedWorkCopy: origin.workCopy.token, expectedRevision: origin.revision });
+      await verifyResponseContext(next);
+      if (source.current !== origin || (layoutsRef.current.workCopy && layoutsRef.current.workCopy.token !== next.workCopy?.token)) { setConflict('保存响应返回时工作副本已切换。当前草稿已保留，请确认原工作副本中的保存结果。'); return; }
+      acceptSave(next, origin.id, submittedVersion);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) setConflict(error.message);
+      setMessage(error instanceof Error ? error.message : '保存失败');
+    } finally { busyRef.current = false; setBusy(false); }
+  }
+  function downloadDraft() {
+    const bytes = JSON.stringify({ format: 'fluent-canvas-draft', version: 1, source: source.current, layoutName: layouts.items.find(item => item.id === editingId)?.name, configuration: { ...configurationRef.current, canvas: current.current } }, null, 2);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/json' })), link = document.createElement('a');
+    link.href = url; link.download = 'FluentStudio-画布恢复草稿.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function recoverAsNew() {
+    const origin = source.current; if (!origin || busyRef.current) return;
+    busyRef.current = true; setBusy(true); const submittedVersion = editVersion.current;
+    const configuration = structuredClone({ ...configurationRef.current, canvas: current.current });
+    try {
+      const latest = await api<LayoutCollection>('layouts');
+      if (!sameWorkCopyOwner(origin.workCopy, latest.workCopy)) throw new Error('请先回到草稿原来的账号和工作空间后另存；也可下载恢复草稿。');
+      const next = await api<LayoutCollection & { createdId: string }>('layouts', 'POST', { name: ((layouts.items.find(item => item.id === editingId)?.name || 'UI') + ' · 恢复草稿').slice(0, 60), recoveryConfiguration: configuration, sourceScope: origin.workCopy, expectedWorkCopy: latest.workCopy?.token });
+      await verifyResponseContext(next);
+      acceptSave(next, next.createdId, submittedVersion);
+    } catch (error) { if (error instanceof ApiError && error.status === 409) setConflict(error.message); setMessage(error instanceof Error ? error.message : '另存失败'); }
+    finally { busyRef.current = false; setBusy(false); }
+  }
+  async function importRecovery(file?: File) {
+    if (!file || busyRef.current) return;
+    if (dirtyRef.current && !window.confirm('导入恢复草稿会打开一个新布局。请先下载当前需要保留的草稿。继续？')) return;
+    busyRef.current = true; setBusy(true);
+    const submittedVersion = editVersion.current;
+    try {
+      if (file.size > 16 * 1024 * 1024) throw new Error('恢复草稿不能超过 16 MB');
+      const draft = JSON.parse(await file.text());
+      if (draft.format !== 'fluent-canvas-draft' || draft.version !== 1 || !draft.source?.workCopy || !draft.configuration?.canvas) throw new Error('请选择完整的画布恢复草稿 JSON');
+      const latest = await api<LayoutCollection>('layouts');
+      if (!sameWorkCopyOwner(draft.source.workCopy, latest.workCopy)) throw new Error('请切换到恢复草稿原来的账号和工作空间后导入。');
+      const next = await api<LayoutCollection & { createdId: string }>('layouts', 'POST', { name: ((draft.layoutName || 'UI') + ' · 恢复草稿').slice(0, 60), recoveryConfiguration: draft.configuration, sourceScope: draft.source.workCopy, expectedWorkCopy: latest.workCopy?.token });
+      await verifyResponseContext(next);
+      if (submittedVersion === editVersion.current) adoptLayout(next, next.createdId);
+      else { layoutsRef.current = next; setLayouts(next); }
+      setMessage('恢复草稿已另存为新布局，正式输出保持当前布局。');
+    } catch (error) { if (error instanceof ApiError && error.status === 409) setConflict(error.message); setMessage(error instanceof Error ? error.message : '无法导入恢复草稿'); }
+    finally { busyRef.current = false; setBusy(false); if (recoveryInput.current) recoveryInput.current.value = ''; }
+  }
+  async function reloadCurrent() {
+    if (busyRef.current || dirtyRef.current && !window.confirm('重新加载会放弃当前草稿，请先下载需要保留的内容。继续？')) return;
+    const version = editVersion.current;
+    try { const latest = await api<LayoutCollection>('layouts'); if (version !== editVersion.current) return; adoptLayout(latest, latest.activeId); setMessage('已重新加载当前工作副本。'); }
+    catch (error) { setMessage(error instanceof Error ? error.message : '重新加载失败'); }
   }
   function discard(collection?: unknown) {
-    if (dirty && !window.confirm('放弃尚未保存的画布修改？')) return false;
-    const latest = collection && typeof collection==='object' && Array.isArray((collection as LayoutCollection).items) ? collection as LayoutCollection : currentLayoutLibrary(context.settings) as LayoutCollection;
-    const item = latest.items.find(item => item.id === editingId);
-    const configuration = item?.configuration || savedConfigurationRef.current;
-    const incoming = canonical(configuration.canvas);
-    setLayouts(latest); layoutsRef.current = latest;
-    saved.current = incoming; savedConfigurationRef.current = configuration; setSavedConfiguration(configuration);
-    history.current = { past: [], future: [] }; current.current = clone(incoming); setDraft(current.current); configurationRef.current = configuration; setEditConfiguration(configuration); dirtyEvent(false); return true;
+    if (busyRef.current || dirtyRef.current && !window.confirm('放弃尚未保存的画布修改？')) return false;
+    const latest = collection && typeof collection === 'object' && Array.isArray((collection as LayoutCollection).items) ? collection as LayoutCollection : layoutsRef.current;
+    adoptLayout(latest, latest.items.some(item => item.id === editingIdRef.current) ? editingIdRef.current : latest.activeId);
+    dirtyEvent(false); return true;
   }
   function resetAll() {
     if (!window.confirm('恢复默认 UI 布局？将移除新增元素、所有主界面自定义控件与绑定，恢复默认图层。保存后才影响正式输出，可撤销。')) return;
-    history.current.past.push({canvas:clone(current.current),configuration:configurationRef.current});history.current.future=[];
+    recordCanvasHistory(history.current,{canvas:clone(current.current),configuration:configurationRef.current});editVersion.current++;
     const media=structuredClone(editorSettings.media);media.rules=[];delete media.pause.when;delete media.roundWin.when;
     const configuration={...configurationRef.current,studio:structuredClone(studioDefaults),logic:{version:1 as const,conditions:[]},media};configurationRef.current=configuration;setEditConfiguration(configuration);
     replace(canonical(canvasDefaults),false);setSelection([]);setMessage('已恢复默认图层并清除自定义控件；可撤销，保存 UI 后正式生效。');
@@ -612,9 +740,9 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   function beginCurve(event:React.PointerEvent<HTMLButtonElement>,key:string){if(!selected||canvasLocked(draft,selected.id)||!boxes[selected.id])return;event.stopPropagation();event.preventDefault();curveDrag.current={id:selected.id,key,base:clone(current.current),box:boxes[selected.id],pointer:event.pointerId};event.currentTarget.setPointerCapture(event.pointerId);}
   function beginFrameResize(event:React.PointerEvent<HTMLButtonElement>){if(!selected||!value.frame||!boxes[selected.id]||canvasLocked(draft,selected.id))return;event.preventDefault();event.stopPropagation();const box=boxes[selected.id];frameDrag.current={id:selected.id,base:clone(current.current),start:logicalPoint(event),width:value.frame.width,height:value.frame.height,ratioX:box.width/value.frame.width,ratioY:box.height/value.frame.height,pointer:event.pointerId};event.currentTarget.setPointerCapture(event.pointerId);}
   function moveFrameResize(event:React.PointerEvent<HTMLButtonElement>){const moving=frameDrag.current;if(!moving||moving.pointer!==event.pointerId)return;event.stopPropagation();const point=logicalPoint(event),next=clone(current.current),frame=next.nodes[moving.id]?.frame;if(!frame)return;next.nodes[moving.id].frame={...frame,width:Math.round(Math.max(1,Math.min(3840,moving.width+(point.x-moving.start.x)/moving.ratioX))*100)/100,height:Math.round(Math.max(1,Math.min(2160,moving.height+(point.y-moving.start.y)/moving.ratioY))*100)/100};replace(next,false);}
-  function endFrameResize(event:React.PointerEvent<HTMLButtonElement>){const moving=frameDrag.current;if(!moving)return;event.stopPropagation();frameDrag.current=null;if(signature(moving.base)!==signature(current.current)){history.current.past.push({canvas:moving.base,configuration:configurationRef.current});history.current.future=[];setDraft(clone(current.current));}if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
+  function endFrameResize(event:React.PointerEvent<HTMLButtonElement>){const moving=frameDrag.current;if(!moving)return;event.stopPropagation();frameDrag.current=null;if(signature(moving.base)!==signature(current.current)){recordCanvasHistory(history.current,{canvas:moving.base,configuration:configurationRef.current});setDraft(clone(current.current));}if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
   function moveCurve(event:React.PointerEvent<HTMLButtonElement>){const moving=curveDrag.current;if(!moving||moving.pointer!==event.pointerId)return;event.stopPropagation();const point=logicalPoint(event),next=clone(current.current),element=next.elements.find(item=>item.id===moving.id);if(!element?.shape)return;element.shape={...element.shape,[moving.key+'X']:Math.round(Math.max(0,Math.min(100,(point.x-moving.box.x)/moving.box.width*100))*100)/100,[moving.key+'Y']:Math.round(Math.max(0,Math.min(100,(point.y-moving.box.y)/moving.box.height*100))*100)/100};replace(next,false);}
-  function endCurve(event:React.PointerEvent<HTMLButtonElement>){const moving=curveDrag.current;if(!moving)return;event.stopPropagation();curveDrag.current=null;if(signature(moving.base)!==signature(current.current)){history.current.past.push({canvas:moving.base,configuration:configurationRef.current});history.current.future=[];setDraft(clone(current.current));}if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
+  function endCurve(event:React.PointerEvent<HTMLButtonElement>){const moving=curveDrag.current;if(!moving)return;event.stopPropagation();curveDrag.current=null;if(signature(moving.base)!==signature(current.current)){recordCanvasHistory(history.current,{canvas:moving.base,configuration:configurationRef.current});setDraft(clone(current.current));}if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
   // 绘制点先求逻辑画布包围框，再把多边形顶点存成框内百分比，便于后续缩放。
   function finishShape(points:{x:number;y:number}[],type=activeToolRef.current){
     if(!type||!isCanvasShapeType(type)||points.length<2)return;
@@ -633,7 +761,9 @@ export default function CanvasEditor({ context }: { context: PanelContext }) {
   useEffect(()=>{const key=(event:KeyboardEvent)=>{if(!activeToolRef.current||(event.target as HTMLElement).closest('input,textarea,select,[contenteditable=true]'))return;if(event.key==='Escape'){event.preventDefault();setActiveTool(null);setDrawing(null);setPolygonPoints([]);}if(event.key==='Enter'&&activeToolRef.current==='polygon'){event.preventDefault();finishShape(polygonRef.current);}if(event.key==='Backspace'&&activeToolRef.current==='polygon'){event.preventDefault();setPolygonPoints(points=>points.slice(0,-1));}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);});
   function toggleExpanded(id: string) { setExpanded((previous) => { const next = new Set(previous); next.has(id) ? next.delete(id) : next.add(id); return next; }); }
   return <section className="canvas-editor" aria-label="画布布局编辑器">
-    <header className="canvas-toolbar"><div><b>画布设计</b><small>{dirty?'未保存的设计':'已保存'}</small></div><span className="canvas-layout-current">{layouts.items.find(item=>item.id===editingId)?.name}</span><button type="button" onClick={()=>{setShowLayouts(!showLayouts);setShowFields(false);setShowLogic(false);setShowMedia(false);}}>UI 方案</button><button type="button" onClick={()=>{setShowFields(!showFields);setShowLayouts(false);setShowLogic(false);setShowMedia(false);}}>主界面控件</button><button type="button" onClick={()=>{setShowLogic(!showLogic);setShowMedia(false);setShowFields(false);setShowLayouts(false);}}>联动规则</button><button type="button" onClick={()=>{setShowMedia(!showMedia);setShowLogic(false);setShowFields(false);setShowLayouts(false);}}>音频</button><select aria-label="预览场景" value={scene} onChange={event=>setScene(event.target.value)}>{scenes.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select><label className="canvas-snap"><input type="checkbox" checked={snap} onChange={event=>setSnap(event.target.checked)}/>吸附</label><button type="button" aria-label="撤销" disabled={!history.current.past.length} onClick={undo}><Undo2 size={15}/></button><button type="button" aria-label="重做" disabled={!history.current.future.length} onClick={redo}><Redo2 size={15}/></button><span className="canvas-toolbar-spacer"/><button type="button" onClick={()=>void fullscreen()}>全屏</button><button type="button" disabled={busy} onClick={resetAll}><RotateCcw size={13}/>恢复默认</button><button type="button" disabled={!dirty||busy} onClick={discard}>取消修改</button><button type="button" className="canvas-save" disabled={!dirty||busy} onClick={()=>void save()}><Save size={13}/>{busy?'保存中…':'保存 UI'}</button><button type="button" aria-label="关闭画布编辑器" onClick={()=>{if(discard())context.setTab('overview');}}><X size={18}/></button></header>
+    <header className="canvas-toolbar"><div><b>画布设计</b><small>{dirty?'未保存的设计':'已保存'}</small></div><span className="canvas-layout-current">{layouts.items.find(item=>item.id===editingId)?.name}</span><button type="button" onClick={()=>{setShowLayouts(!showLayouts);setShowFields(false);setShowLogic(false);setShowMedia(false);}}>UI 方案</button><button type="button" onClick={()=>{setShowFields(!showFields);setShowLayouts(false);setShowLogic(false);setShowMedia(false);}}>主界面控件</button><button type="button" onClick={()=>{setShowLogic(!showLogic);setShowMedia(false);setShowFields(false);setShowLayouts(false);}}>联动规则</button><button type="button" onClick={()=>{setShowMedia(!showMedia);setShowLogic(false);setShowFields(false);setShowLayouts(false);}}>音频</button><select aria-label="预览场景" value={scene} onChange={event=>setScene(event.target.value)}>{scenes.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select><label className="canvas-snap"><input type="checkbox" checked={snap} onChange={event=>setSnap(event.target.checked)}/>吸附</label><button type="button" aria-label="撤销" disabled={!history.current.past.length} onClick={undo}><Undo2 size={15}/></button><button type="button" aria-label="重做" disabled={!history.current.future.length} onClick={redo}><Redo2 size={15}/></button><button type="button" disabled={busy} onClick={()=>recoveryInput.current?.click()}>导入恢复草稿</button><span className="canvas-toolbar-spacer"/><button type="button" onClick={()=>void fullscreen()}>全屏</button><button type="button" disabled={busy} onClick={resetAll}><RotateCcw size={13}/>恢复默认</button><button type="button" disabled={!dirty||busy} onClick={discard}>取消修改</button><button type="button" className="canvas-save" disabled={!dirty||busy||!sourceReady||!!conflict} onClick={()=>void save()}><Save size={13}/>{busy?'保存中…':'保存 UI'}</button><button type="button" aria-label="关闭画布编辑器" onClick={()=>{if(discard())context.setTab('overview');}}><X size={18}/></button></header>
+    <input ref={recoveryInput} type="file" accept=".json,application/json" aria-label="选择画布恢复草稿" hidden onChange={event=>void importRecovery(event.target.files?.[0])}/>
+    {conflict && <div role="alert" className="canvas-conflict"><p>{conflict}</p><button type="button" onClick={downloadDraft}>下载恢复草稿</button><button type="button" disabled={busy||!sourceReady} onClick={()=>void recoverAsNew()}>在原工作副本另存</button><button type="button" disabled={busy} onClick={()=>void reloadCurrent()}>重新加载当前工作副本</button></div>}
     <div className="canvas-toolbar canvas-scene-tools">
       <button type="button" aria-expanded={manageScenes} onClick={()=>setManageScenes(!manageScenes)}>场景管理</button>
       {manageScenes && <form onSubmit={event=>{event.preventDefault();editScene('add');}}>

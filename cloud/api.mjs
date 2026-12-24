@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.mjs';
+import { serviceInfo } from './service-info.mjs';
 import { openDb, tx, audit } from './db.mjs';
 import { httpApp, limiter, errorHandler } from './http.mjs';
 import { createMailer } from './mail.mjs';
@@ -29,7 +30,7 @@ export function createApi(options = {}) {
   const storage = options.releaseStorage || releaseStorage();
   const userStorage = options.syncStorage || syncStorage();
   const app = httpApp({ ...cfg, syncBodyLimit: '1mb', diagnosticsBodyLimit: '700kb' });
-  app.get('/healthz', (_req, res) => res.json({ ok: true, service: 'fluent-api', version: '2.5.6' }));
+  app.get('/healthz', (_req, res) => res.json(serviceInfo('fluent-api')));
   app.use('/v1', limiter(240, 60000));
   app.use('/v1/auth', limiter(40));
   app.use(['/v1/auth/register', '/v1/auth/resend', '/v1/auth/forgot'], limiter(10, 3600000));

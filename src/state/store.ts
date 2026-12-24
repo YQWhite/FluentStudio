@@ -5,7 +5,20 @@ import type { KillEvent, Match, Settings, Status } from "../types";
 import { resolveTeams } from "../hud/identity";
 import type { ListenProgram } from '../listen-in/types';
 import type { ChatProgram } from '../listen-in/chat-types';
+import { receiveFinishedMap } from '../../shared/finished-map-cache.mjs';
 
+let transactionDepth = 0;
+const pendingListeners = new Set<() => void>();
+function transaction(update: () => void) {
+  transactionDepth++;
+  try { update(); }
+  finally {
+    if (--transactionDepth === 0) {
+      const listeners = [...pendingListeners]; pendingListeners.clear();
+      listeners.forEach(listener => listener());
+    }
+  }
+}
 function atom<T>(initial: T) {
   let value = initial;
   const listeners = new Set<() => void>();
@@ -13,7 +26,7 @@ function atom<T>(initial: T) {
     get: () => value,
     set: (next: T) => {
       value = next;
-      listeners.forEach((fn) => fn());
+      listeners.forEach((fn) => { if (transactionDepth) pendingListeners.add(fn); else fn(); });
     },
     subscribe: (fn: () => void) => {
       listeners.add(fn);
@@ -26,6 +39,8 @@ function atom<T>(initial: T) {
 export const settingsStore = atom<Settings>(defaults as Settings);
 export const matchStore = atom<Match>(emptyMatch() as Match);
 export const gsiStore = atom<Record<string, unknown>>({});
+export const finishedMapStore = atom<Map<string, NonNullable<Match['finishedMap']>>>(new Map());
+export const useFinishedMaps = () => useSyncExternalStore(finishedMapStore.subscribe, finishedMapStore.get);
 export const useGsi = () => useSyncExternalStore(gsiStore.subscribe, gsiStore.get);
 export type VoiceActivity = Record<string, { speaking: boolean; team: 'A' | 'B'; level: number }>;
 export const voiceStore = atom<VoiceActivity>({});
@@ -41,6 +56,7 @@ function receiveMatch(match: Match) {
   // Position-only packets never rerender React HUD or control panels.
   const signature = JSON.stringify({
     ...match,
+    finishedMap: undefined,
     clockAt: 0,
     receivedAt: 0,
     grenades: [],
@@ -82,11 +98,14 @@ function withEditorSettings(settings: Settings) {
   return next;
 }
 // This override exists only inside the editor's same-origin preview iframe.
-export function setEditorPreview(next: { settings?: Partial<Settings> | null; match?: Match; status?: Partial<Status> }) {
+export function setEditorPreview(next: { settings?: Partial<Settings> | null; match?: Match; status?: Partial<Status>; gsi?: Record<string, unknown> }) {
   if (location.pathname !== "/preview" || new URLSearchParams(location.search).get("editor") !== "1") return;
+  transaction(() => {
   if (next.settings !== undefined) { editorSettings = next.settings; settingsStore.set(withEditorSettings(liveSettings)); }
-  if (next.match) { editorMatch = true; receiveMatch(next.match); }
+  if (next.match) { editorMatch = true; receiveMatch(next.match); connectionStore.set(true); }
+  if (next.gsi) gsiStore.set(next.gsi);
   if (next.status) statusStore.set({ ...statusStore.get(), ...next.status });
+  });
 }
 const eventsStore = atom<KillEvent[]>([]);
 export const useEvents = () =>
@@ -114,10 +133,12 @@ export function submitDiagnosticSample(sample: Record<string, number | string | 
 export function connect({ control = false, editor = false, stateOnly = false }: { control?: boolean; editor?: boolean; stateOnly?: boolean } = {}) {
   if (socket) return;
   socket = io({ transports: ["websocket", "polling"], auth: { scope: stateOnly ? 'hud-state' : control ? "control" : editor ? "editor" : "output" } });
-  socket.on('hud-output', (state: { enabled: boolean }) => hudOutputStore.set(state?.enabled === true));
+  socket.on('hud-output', (state: { enabled: boolean }) => hudOutputStore.set(editor || state?.enabled === true));
   if (control) socket.on('client-background', (value: string | null) => clientBackgroundStore.set(typeof value === 'string' && (!value || /^\/uploads\/[a-f0-9]{24,64}\.[a-z0-9]+$/i.test(value)) ? value : null));
   socket.on("settings", (settings: Settings) => { liveSettings = settings; settingsStore.set(withEditorSettings(settings)); });
-  socket.on("gsi", (raw: Record<string, unknown>) => gsiStore.set(raw));
+  if (control) socket.on('work-copy-invalidated', (detail: { token: string }) => window.dispatchEvent(new CustomEvent('fluent-work-copy-invalidated', { detail })));
+  socket.on("gsi", (raw: Record<string, unknown>) => { if (!editorMatch) gsiStore.set(raw); });
+  socket.on('finished-map', snapshot => { if (!editorMatch) finishedMapStore.set(receiveFinishedMap(finishedMapStore.get(), snapshot)); });
   socket.on('voice', (activity: VoiceActivity) => voiceStore.set(activity));
   socket.on('listenin', (program: ListenProgram | null) => listenInStore.set(program));
   socket.on('chat-display', (program: ChatProgram | null) => chatDisplayStore.set(program));
@@ -127,17 +148,17 @@ export function connect({ control = false, editor = false, stateOnly = false }: 
   socket.on("events", eventsStore.set);
   if (!control && !editor) socket.on("diagnostics:active", (active: boolean) => diagnosticsActive.set(active === true));
   socket.on("authorization", ({ allowed }: { allowed: boolean }) => {
-    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]); voiceStore.set({}); listenInStore.set(null); chatDisplayStore.set(null); }
+    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); finishedMapStore.set(new Map()); eventsStore.set([]); voiceStore.set({}); listenInStore.set(null); chatDisplayStore.set(null); }
   });
   socket.on("connect", () => connectionStore.set(true));
   socket.on("disconnect", () => {
-    hudOutputStore.set(false);
+    // The editor's local simulation must stay mounted across live-output disconnects.
+    if (!editor) hudOutputStore.set(false);
     voiceStore.set({});
     listenInStore.set(null);
     chatDisplayStore.set(null);
     diagnosticsActive.set(false);
-    connectionStore.set(false);
-    statusStore.set({ ...statusStore.get(), connected: false });
+    if (!editorMatch) { connectionStore.set(false); statusStore.set({ ...statusStore.get(), connected: false }); }
   });
 }
 export function disconnect() {
@@ -148,7 +169,10 @@ export function disconnect() {
   socket?.disconnect(); socket = undefined;
   connectionStore.set(false);
   diagnosticsActive.set(false);
-  receiveMatch(emptyMatch() as Match); gsiStore.set({}); eventsStore.set([]);
+  receiveMatch(emptyMatch() as Match); gsiStore.set({}); finishedMapStore.set(new Map()); eventsStore.set([]);
+}
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public code?: string) { super(message); this.name = 'ApiError'; }
 }
 export async function api<T = unknown>(
   url: string,
@@ -161,7 +185,7 @@ export async function api<T = unknown>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "请求失败");
+  if (!response.ok) throw new ApiError(data.error || "请求失败", response.status, data.code);
   return data as T;
 }
 export async function patchSettings(patch: unknown) {

@@ -1,3 +1,4 @@
+import { withLayoutSaveGuard } from './helpers/layout-save.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -104,7 +105,7 @@ test('missing assets, wrong digest, mismatched media and unsafe SVG/external fil
 
 test('HTTP multi-layout save/activate/export/import keeps one active UI and restores its complete match configuration',async t=>{
   const{dir,services}=temporary(t),a=await startServer({port:0,dataDir:path.join(dir,'a'),distDir:path.join(dir,'dist-a')}),b=await startServer({port:0,dataDir:path.join(dir,'b'),distDir:path.join(dir,'dist-b')});services.push(a,b);
-  const request=async(service,route,body,method=body===undefined?'GET':'POST')=>{const r=await fetch('http://127.0.0.1:'+service.port+route,{method,headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});return{status:r.status,data:await r.json()};};
+  const request=async(service,route,body,method=body===undefined?'GET':'POST')=>{body=await withLayoutSaveGuard('http://127.0.0.1:'+service.port,route,body);const r=await fetch('http://127.0.0.1:'+service.port+route,{method,headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});return{status:r.status,data:await r.json()};};
   const baseline=(await request(a,'/api/layouts')).data,initial=baseline.activeId;
   const created=(await request(a,'/api/layouts',{name:'第二套'})).data,second=created.createdId;assert.notEqual(second,initial);assert.equal(created.activeId,initial);
   assert.equal((await request(a,'/api/layouts/'+second+'/save',{canvas:{version:1,nodes:{scoreboard:{x:.31}},groups:[],elements:[]}})).status,200);

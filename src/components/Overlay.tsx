@@ -111,8 +111,7 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
           mapPhase: 'live', phase: 'freezetime', roundState: 'freezetime',
           countdown: Math.min(5, current.broadcast.overtimeIntroSeconds), score: { CT: half, T: half } });
       }
-      setEditorPreview({ match: simulated });
-      gsiStore.set(gsiFromMatch(simulated));
+      setEditorPreview({ match: simulated, gsi: gsiFromMatch(simulated), status: { connected: true, mode: 'demo' } });
     }
     function change(event: MessageEvent) {
       if (event.origin !== location.origin || event.source !== window.parent) return;

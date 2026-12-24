@@ -82,6 +82,104 @@ try {
     .getByRole("combobox", { name: "选择锦标赛" })
     .selectOption(fixture.tournamentId);
   const tabs = page.getByRole("navigation", { name: "锦标赛分区" });
+  const originalCup = (await request("/api/settings")).tournaments.items[0];
+  await page.getByRole("button", { name: "新建锦标赛", exact: true }).click();
+  let newCupForm = page.getByRole("dialog", { name: "编辑锦标赛" });
+  await newCupForm
+    .getByRole("textbox", { name: "锦标赛 ID", exact: true })
+    .fill("ui-new-cup");
+  await newCupForm.getByRole("button", { name: "保存", exact: true }).click();
+  await newCupForm.waitFor({ state: "detached" });
+  let created = (await request("/api/settings")).tournaments.items;
+  assert.deepEqual(
+    created.find((row) => row.id === originalCup.id),
+    originalCup,
+  );
+  assert.deepEqual(created.find((row) => row.id === "ui-new-cup").matches, []);
+  await page.getByRole("button", { name: "新建锦标赛", exact: true }).click();
+  newCupForm = page.getByRole("dialog", { name: "编辑锦标赛" });
+  await newCupForm
+    .getByRole("textbox", { name: "锦标赛 ID", exact: true })
+    .fill(originalCup.id);
+  await newCupForm.getByRole("button", { name: "保存", exact: true }).click();
+  await newCupForm.getByRole("alert").filter({ hasText: "已存在" }).waitFor();
+  assert.deepEqual(
+    (await request("/api/settings")).tournaments.items.find(
+      (row) => row.id === originalCup.id,
+    ),
+    originalCup,
+  );
+  await newCupForm.getByRole("button", { name: "取消", exact: true }).click();
+  await request("/api/tournaments/import", {
+    format: "fluent-tournament-data",
+    version: 1,
+    tournamentId: "ui-new-cup",
+    teams: [
+      { id: "a", name: "Correction A" },
+      { id: "b", name: "Correction B" },
+    ],
+    matches: [
+      {
+        id: "correction",
+        name: "Correction match",
+        teamAId: "a",
+        teamBId: "b",
+      },
+    ],
+  });
+  await page
+    .getByRole("combobox", { name: "选择锦标赛" })
+    .selectOption("ui-new-cup");
+  await tabs.getByRole("button", { name: "赛程", exact: true }).click();
+  await page
+    .locator(".tournament-table tbody tr")
+    .filter({ hasText: "Correction match" })
+    .locator("td")
+    .first()
+    .click();
+  const enterResult = async (a, b, adjudication = false) => {
+    await page
+      .getByRole("button", { name: "录入系列赛结果", exact: true })
+      .click();
+    const resultForm = page.getByRole("dialog", { name: "录入系列赛结果" });
+    assert.equal(
+      await resultForm
+        .getByRole("combobox", { name: "系列赛判定方式" })
+        .inputValue(),
+      "score",
+    );
+    await resultForm
+      .getByRole("spinbutton", { name: "赛果 A 队比分" })
+      .fill(String(a));
+    await resultForm
+      .getByRole("spinbutton", { name: "赛果 B 队比分" })
+      .fill(String(b));
+    if (adjudication) {
+      await resultForm
+        .getByRole("combobox", { name: "系列赛判定方式" })
+        .selectOption("adjudication");
+      await resultForm
+        .getByRole("combobox", { name: "系列赛获胜队伍" })
+        .selectOption("a");
+      await resultForm
+        .getByRole("textbox", { name: "系列赛裁决原因" })
+        .fill("B 队弃权测试");
+    }
+    await resultForm.getByRole("button", { name: "保存", exact: true }).click();
+    await resultForm.waitFor({ state: "detached" });
+    return (await request("/api/settings")).tournaments.items.find(
+      (row) => row.id === "ui-new-cup",
+    ).matches[0];
+  };
+  assert.equal((await enterResult(2, 1)).winnerId, "a");
+  assert.equal((await enterResult(1, 2)).winnerId, "b");
+  const adjudicated = await enterResult(1, 2, true);
+  assert.equal(adjudicated.winnerId, "a");
+  assert.equal(adjudicated.resultReason, "B 队弃权测试");
+  await request("/api/tournaments/ui-new-cup", undefined, "DELETE");
+  await page
+    .getByRole("combobox", { name: "选择锦标赛" })
+    .selectOption(fixture.tournamentId);
   await tabs.getByRole("button", { name: "赛程", exact: true }).click();
   const semi = page
     .locator(".tournament-table tbody tr")
@@ -308,26 +406,30 @@ try {
     tournamentId: "gsi-cup",
   });
   await request("/api/tournaments/gsi-cup/load", { matchId: "demo-semi-1" });
+  const pushConfig = await request("/api/result-push");
+  await request(
+    "/api/result-push",
+    { ...pushConfig.config, usePulledMatchId: false, matchId: "provider-901" },
+    "PUT",
+  );
   await request("/api/mode", { mode: "live" });
   const config = await (await fetch(target + "/api/gsi-config")).text(),
     token = /"token" "([a-f0-9]+)"/.exec(config)[1];
   const allplayers = Object.fromEntries(
-    fixture.teams
-      .slice(0, 2)
-      .flatMap((team, index) =>
-        team.roster.map((steamid, slot) => [
+    fixture.teams.slice(0, 2).flatMap((team, index) =>
+      team.roster.map((steamid, slot) => [
+        steamid,
+        {
           steamid,
-          {
-            steamid,
-            name: team.short + " " + slot,
-            team: index ? "T" : "CT",
-            observer_slot: index * 5 + slot,
-            state: { health: 100, armor: 100, money: 800 },
-            match_stats: { kills: 0, deaths: 0, assists: 0 },
-            weapons: {},
-          },
-        ]),
-      ),
+          name: team.short + " " + slot,
+          team: index ? "T" : "CT",
+          observer_slot: index * 5 + slot,
+          state: { health: 100, armor: 100, money: 800 },
+          match_stats: { kills: 0, deaths: 0, assists: 0 },
+          weapons: {},
+        },
+      ]),
+    ),
   );
   const send = async (map, phase, scoreA, scoreB) =>
     request("/gsi", {
@@ -373,11 +475,14 @@ try {
     "/api/result-push/reports/" + reports.reports[0].reportId,
   );
   assert.equal(report.tournamentId, "gsi-cup");
-  assert.equal(report.matchId, "demo-semi-1");
+  assert.equal(report.matchId, "provider-901");
   assert.deepEqual(errors, []);
   const result = {
     ok: true,
     oneClickLoad: true,
+    consecutiveCreateAndCollision: true,
+    scoreCorrectionAndAdjudication: true,
+    externalIdIndependentArchive: true,
     browsingDoesNotSwitch: true,
     editMatch: true,
     minimalJson: true,

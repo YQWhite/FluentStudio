@@ -86,6 +86,7 @@ function client(dataDir,backend,{userId='account-a',initial=conf('Personal origi
     defaultSettings:()=>service.getDefaultUserConfiguration(),
   }:{readSettings:()=>settings,applySettings,defaultSettings:async()=>conf('Fresh defaults')};
   const options={dataDir,clientVersion:'2.8.7',getAccount,cloudRequest,...settingsAccess,fetchImpl:backend.fetch};
+  if(!fs.existsSync(path.join(dataDir,'local-work-copy.json')))fs.writeFileSync(path.join(dataDir,'local-work-copy.json'),JSON.stringify({schemaVersion:1,known:true,userId,workspaceId:null,generation:0}));
   const personal=createCloudSync({...options,intervalMilliseconds:20});
   const context=createWorkspaceContext({...options,personalSync:personal});
   return{context,personal,account,
@@ -344,4 +345,30 @@ test('offline start while in a workspace keeps personal sync paused',async()=>fi
   if(f.personal.isPaused)assert.equal(f.personal.isPaused(),true);
   assert.equal(f.settings.event,'Team config');
   await f.close();
+}));
+
+test('account ownership is isolated before creating a workspace with disabled, undecided, or enabled personal sync',async()=>fixture(async directory=>{
+  for(const preference of ['disabled','undecided','enabled']){
+    const dataDir=path.join(directory,preference),backend=cloud();
+    backend.personal.set('account-a',{enabled:false,decidedAt:1,revision:0,files:[]});
+    backend.personal.set('account-b',{enabled:preference==='enabled',decidedAt:preference==='undecided'?null:1,revision:0,files:[]});
+    let f=client(dataDir,backend,{initial:conf('Account A private '+preference)});
+    fs.writeFileSync(path.join(dataDir,'uploads/a-private.png'),'A private asset');
+    try {
+      await f.start();await f.signOut();await f.signIn('account-b');
+      assert.equal(f.settings.event,'Fresh defaults',preference);
+      assert.equal(fs.existsSync(path.join(dataDir,'uploads/a-private.png')),false);
+      await f.context.invoke('workspace-create',{name:'B workspace',code:'123456'});
+      const workspaceId=f.context.getState().workspace.id;
+      assert.equal(backend.spaceSettings(workspaceId).event,'Fresh defaults');
+      assert.equal(backend.spaces.get(workspaceId).sync.files.some(file=>file.path==='uploads/a-private.png'),false);
+      assert.doesNotMatch(fs.readFileSync(path.join(dataDir,'workspace-local-backups/account-b/settings.json'),'utf8'),/Account A private/);
+      await f.context.invoke('workspace-leave');await f.close();
+      f=client(dataDir,backend,{userId:'account-b'});await f.start();
+      assert.equal(f.settings.event,'Fresh defaults');
+      await f.signOut();await f.signIn('account-a');
+      assert.equal(f.settings.event,'Account A private '+preference);
+      assert.equal(fs.readFileSync(path.join(dataDir,'uploads/a-private.png'),'utf8'),'A private asset');
+    } finally {await f.close();}
+  }
 }));

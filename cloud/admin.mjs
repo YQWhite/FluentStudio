@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { config } from './config.mjs';
+import { serviceInfo } from './service-info.mjs';
 import { openDb, tx, audit } from './db.mjs';
 import { httpApp, limiter, errorHandler } from './http.mjs';
 import { createMailer } from './mail.mjs';
@@ -16,6 +17,8 @@ import { releaseStorage } from './release-storage.mjs';
 import { keyedHash } from './crypto.mjs';
 import { syncStorage } from './sync-storage.mjs';
 import { initDiagnostics, diagnosticsAdminRoutes } from './diagnostics.mjs';
+import { initDesktopUsage } from './desktop-usage.mjs';
+import { usageSummary, usageEntries, userAuthorizations } from './admin-usage.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 function pagination(req) {
@@ -92,10 +95,11 @@ export function createAdmin(options = {}) {
   const mailer = createMailer(db, options.mail || {});
   initClientContent(db); initClientGifts(db);
   initDiagnostics(db);
+  initDesktopUsage(db);
   const storage = options.releaseStorage || releaseStorage();
   const diagnosticsStorage = options.diagnosticsStorage || syncStorage();
   const app = httpApp(cfg, true);
-  app.get('/healthz', (_req, res) => res.json({ ok: true, service: 'fluent-admin', version: '2.5.7' }));
+  app.get('/healthz', (_req, res) => res.json(serviceInfo('fluent-admin')));
   app.use('/api', limiter(240, 60000));
   app.use('/api', (req, res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get('Origin') !== cfg.adminOrigin)
@@ -115,10 +119,10 @@ export function createAdmin(options = {}) {
     tx(db, () => { for (const lease of db.prepare('SELECT * FROM leases WHERE stopped_at IS NULL').all()) settleLease(db, lease, now); });
     res.json({
       users: db.prepare('SELECT COUNT(*) AS n FROM users WHERE ' + (cfg.logtoUser ? 'sso_merged_into IS NULL' : '1=1')).get().n,
-      active: db.prepare('SELECT COUNT(*) AS n FROM leases WHERE stopped_at IS NULL').get().n,
+      active: db.prepare('SELECT COUNT(*) AS n FROM leases WHERE stopped_at IS NULL AND expires_at>?').get(now).n,
       cdksUnused: db.prepare('SELECT COUNT(*) AS n FROM cdk WHERE revoked=0 AND redeemed_by IS NULL AND (expires_at IS NULL OR expires_at>?)').get(now).n,
       mailPending: db.prepare('SELECT COUNT(*) AS n FROM mail_queue WHERE sent_at IS NULL').get().n,
-      usedSeconds: Math.floor(db.prepare('SELECT COALESCE(SUM(used_ms),0) AS n FROM leases').get().n / 1000),
+      ...usageSummary(db, now),
       tiers: db.prepare('SELECT tier,COUNT(*) AS n FROM users GROUP BY tier').all(), policy: policy(db),
       smtpConfigured: mailer.configured,
     });
@@ -134,7 +138,7 @@ export function createAdmin(options = {}) {
     const rows = db.prepare(`SELECT * FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`).all(search, search, search, limit, offset);
     const users = tx(db, () => rows.map((row) => {
       const { user, lease } = settleUser(db, row.id);
-      return { ...publicUser(user), creditSeconds: user.credit_ms / 1000, cycleUsedSeconds: user.cycle_used_ms / 1000, cycleAnchor: user.cycle_anchor_ms, active: !!lease, createdAt: user.created_at };
+      return { ...publicUser(user), creditSeconds: user.credit_ms / 1000, cycleUsedSeconds: user.cycle_used_ms / 1000, cycleAnchor: user.cycle_anchor_ms, active: !!lease, ...userAuthorizations(db, user.id), createdAt: user.created_at };
     }));
     res.json({ users, total: db.prepare(`SELECT COUNT(*) AS n FROM users ${where}`).get(search, search, search).n, limit, offset });
   });
@@ -211,9 +215,7 @@ export function createAdmin(options = {}) {
     tx(db, () => { for (const lease of db.prepare('SELECT * FROM leases WHERE stopped_at IS NULL').all()) settleLease(db, lease, Date.now()); });
     const { limit, offset } = pagination(req);
     const userId = String(req.query.userId || '');
-    const where = userId ? 'WHERE leases.user_id=?' : '';
-    const args = userId ? [userId] : [];
-    res.json({ entries: db.prepare(`SELECT leases.id,leases.user_id AS userId,users.login_id AS loginId,users.nickname,leases.device_id AS deviceId,leases.started_at AS startedAt,leases.expires_at AS expiresAt,leases.stopped_at AS stoppedAt,leases.used_ms/1000.0 AS usedSeconds FROM leases JOIN users ON users.id=leases.user_id ${where} ORDER BY leases.started_at DESC LIMIT ? OFFSET ?`).all(...args, limit, offset), total: db.prepare(`SELECT COUNT(*) AS n FROM leases ${where}`).get(...args).n, limit, offset });
+    res.json(usageEntries(db, { userId, source: String(req.query.source || ''), state: String(req.query.state || ''), limit, offset }));
   });
   app.get('/api/mail', (req, res) => {
     const { limit, offset } = pagination(req);

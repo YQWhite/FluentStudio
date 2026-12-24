@@ -1,3 +1,4 @@
+import { withLayoutSaveGuard } from './helpers/layout-save.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,6 +24,7 @@ async function fixture(t,initial){
   let service=await startServer({port:0,dataDir,distDir:path.join(dataDir,'dist')});
   t.after(async()=>{await service?.close();fs.rmSync(dataDir,{recursive:true,force:true});});
   async function call(route,body,method=body===undefined?'GET':'POST',raw=false){
+    if(!raw)body=await withLayoutSaveGuard(`http://127.0.0.1:${service.port}`,route,body);
     const response=await fetch(`http://127.0.0.1:${service.port}${route}`,{method,headers:{'Content-Type':raw?'application/octet-stream':'application/json'},...(body===undefined?{}:{body:raw?body:typeof body==='string'?body:JSON.stringify(body)})});
     const bytes=Buffer.from(await response.arrayBuffer()),isJson=response.headers.get('Content-Type')?.includes('application/json');
     return{response,data:isJson?JSON.parse(bytes.toString()):null,bytes};

@@ -24,6 +24,7 @@ function setup(dataDir,{joined=false,personalConflict=false,backend}={}){
   const writeSettings=()=>fs.writeFileSync(path.join(dataDir,'settings.json'),JSON.stringify(settings)+'\n');writeSettings();
   fs.writeFileSync(path.join(dataDir,'uploads','personal.png'),'personal-image');
   const user={id:'account-a',tier:'flagship'};const shared=backend||{workspace:joined?{id:'space-a',code:'SPACE123456',name:'Shared Studio',avatar:null,role:'member',owner:false,passwordEnabled:false,syncEnabled:true,syncReady:true,members:[]}:null,memberships:new Map(),objects:new Map(),revision:0,remoteFiles:[],pending:new Map(),personalRemote:{schemaVersion:2,event:'Personal cloud',canvas:{nodes:{personal:true}}}};shared.memberships||=new Map();if(joined&&shared.workspace)shared.memberships.set(user.id,shared.workspace);let workspace=shared.workspace,revision=shared.revision,remoteFiles=shared.remoteFiles,personalRemote=shared.personalRemote;const objects=shared.objects,pending=shared.pending;let failPut=false;
+  if(!fs.existsSync(path.join(dataDir,'local-work-copy.json')))fs.writeFileSync(path.join(dataDir,'local-work-copy.json'),JSON.stringify({schemaVersion:1,known:true,userId:user.id,workspaceId:null,generation:0}));
   const syncState=()=>({enabled:true,decidedAt:1,revision,updatedAt:revision?Date.now():null,deviceId:null,clientVersion:'2.8.1',fileCount:remoteFiles.length,totalBytes:remoteFiles.reduce((n,f)=>n+f.size,0)});
   const keyFor=file=>`workspaces/space-a/config-sync/v1/assets/${file.sha256}/${path.posix.basename(file.path)}`;
   const directUrl=file=>`https://cn-nb2.rains3.com/fluentstudio/${keyFor(file)}?fixture=ok`;
@@ -126,4 +127,23 @@ test('switching accounts preserves the old member workspace context and restores
   f.backend.stateDelay=40;const pending=f.context.refresh();await delay(2);f.setAccount('account-b');await f.context.accountChanged();await pending;assert.equal(f.context.getState().active,false);assert.equal(f.settings.event,'Fresh defaults');const afterSwitch=JSON.parse(fs.readFileSync(path.join(dataDir,'workspace-context.json'),'utf8'));assert.equal(afterSwitch.accounts['account-a'].restoreWorkspaceOnLogin,true,JSON.stringify(afterSwitch));assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir,'workspace-local-cache','account-a','settings.json'),'utf8')).event,'Account A workspace edit');
   f.setAccount('account-a');await f.context.accountChanged();assert.equal(f.context.getState().active,true);assert.equal(f.settings.event,'Account A workspace edit',JSON.stringify({state:f.context.getState(),settings:f.settings,metadata:JSON.parse(fs.readFileSync(path.join(dataDir,'workspace-context.json'),'utf8'))}));
   assert.equal(fs.readFileSync(path.join(dataDir,'workspace-local-backups','account-a','settings.json'),'utf8').includes('Personal tournament'),true);await f.context.close();
+}));
+
+test('a failed sync can leave through an explicit local backup and recover only in its original account and workspace',async()=>fixture(async dataDir=>{
+  const f=setup(dataDir,{joined:true});await f.context.start();await waitFor(()=>f.context.getState().sync?.phase==='synced','joined');
+  try {
+    f.settings={schemaVersion:2,event:'Unsynced recoverable edit',canvas:{nodes:{private:true}}};f.failPut=true;
+    await assert.rejects(f.context.invoke('workspace-leave'),/保留本地备份/);
+    assert.equal(f.context.getState().active,true);
+    await f.context.invoke('workspace-leave',{localBackup:true});assert.equal(f.context.getState().active,false);
+    const backup=f.context.getState().localBackup;assert.equal(backup.userId,'account-a');assert.equal(backup.workspaceId,'space-a');
+    assert.match(fs.readFileSync(path.join(backup.path,'settings.json'),'utf8'),/Unsynced recoverable edit/);
+    await assert.rejects(f.context.invoke('workspace-restore-backup'),/同一工作空间/);
+    f.failPut=false;await f.context.invoke('workspace-join',{code:'SPACE123456'});
+    assert.equal(f.settings.event,'Shared first config');
+    await f.context.invoke('workspace-restore-backup');assert.equal(f.settings.event,'Unsynced recoverable edit');
+    await f.context.workspaceSync.syncNow();assert.equal(f.context.getState().sync.phase,'synced');
+    f.setAccount('account-b');await f.context.accountChanged();
+    assert.equal(f.context.getState().localBackup,null);await assert.rejects(f.context.invoke('workspace-restore-backup'),/同一工作空间/);
+  } finally {await f.context.close();}
 }));

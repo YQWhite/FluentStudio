@@ -1,7 +1,9 @@
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.mjs';
+import { serviceInfo } from './service-info.mjs';
 import { openDb, tx } from './db.mjs';
 import { httpApp, limiter, errorHandler } from './http.mjs';
 import { randomToken, sha256, keyedHash, encrypt, decrypt, timingEqual } from './crypto.mjs';
@@ -25,7 +27,7 @@ const pick = (body, fields) => Object.fromEntries(fields.filter((field) => Objec
 
 export function createSite(options = {}) {
   const cfg = config(options.config || {}), db = options.db || openDb(cfg.dataDir);
-  const siteDir = path.resolve(options.siteDir || process.env.FLUENT_SITE_DIR || path.join(here, '../site/public'));
+  const siteDir = path.resolve(options.siteDir || process.env.FLUENT_SITE_DIR || (fs.existsSync(path.join(here, 'public')) ? path.join(here, 'public') : path.join(here, '../site/public')));
   const upstream = new URL(options.apiBase || process.env.FLUENT_SITE_API_BASE || 'http://127.0.0.1:32100');
   if (!['http:', 'https:'].includes(upstream.protocol) || upstream.username || upstream.password || upstream.pathname !== '/' || upstream.search || upstream.hash) throw new Error('Invalid website API upstream');
   // Production communication is local. A configurable URL is deployment configuration, never request input.
@@ -52,7 +54,7 @@ export function createSite(options = {}) {
     ],
     cspMediaSources: [promoStorageOrigin(videoEndpoint)],
   }, true);
-  app.get('/healthz', (_req, res) => res.json({ ok: true, service: 'fluent-site', version: '2.5.6' }));
+  app.get('/healthz', (_req, res) => res.json(serviceInfo('fluent-site')));
   app.use('/portal-api', limiter(180, 60000));
 
   function idFromCookie(req) {
@@ -124,7 +126,7 @@ export function createSite(options = {}) {
   app.get('/portal-api/plans', async (req, res) => res.json((await proxy('/v1/plans', { clientIp: req.ip })).data));
   app.get('/portal-api/film',async(req,res)=>{const target=await promoVideoRedirect({cfg,storage:videoStorage,endpoint:videoEndpoint,bucket:options.promoBucket||process.env.FLUENT_S3_BUCKET||'fluentstudio',method:req.method});res.redirect(302,target.url);});
   app.get('/portal-api/status', async (req, res) => {
-    await proxy('/healthz', { clientIp: req.ip }); res.json({ ok: true, service: 'fluent-site', version: '2.5.6' });
+    await proxy('/healthz', { clientIp: req.ip }); res.json(serviceInfo('fluent-site'));
   });
   app.get('/portal-api/releases/latest', async (req, res) => {
     const result = await proxy('/v1/client/releases/latest?platform=win32&arch=x64&channel=lts', { clientIp: req.ip });

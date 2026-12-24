@@ -18,11 +18,21 @@ export function createResultPush({ directory, identity = () => 'development', ca
     finally { fs.rmSync(temporary, { force: true }); }
   }
   function saveRecord(record) { atomic(path.join(folder, record.payload.reportId+'.json'), record); }
+  function finishSave(record) {
+    record.persistencePending = false; record.persistenceError = '';
+    try { saveRecord(record); }
+    catch (error) {
+      record.persistencePending = true;
+      record.persistenceError = (record.phase === 'sent' ? '远端已接收，本地回执待保存：' : '本地推送状态待保存：') + error.message;
+      throw error;
+    }
+  }
   function cancel() {
     epoch++; abort?.abort(); abort = null; busy = false;
     for (const record of records) if (record.phase === 'sending') {
       record.phase = 'error'; record.error = '推送已中断，联网后将继续补传';
-      record.requested = config.retryOnFailure; record.nextRetryAt = record.requested ? now() + 5000 : 0; saveRecord(record);
+      record.requested = config.retryOnFailure; record.nextRetryAt = record.requested ? now() + 5000 : 0;
+      try { finishSave(record); } catch {}
     }
   }
   function ensureOwner() {
@@ -44,9 +54,8 @@ export function createResultPush({ directory, identity = () => 'development', ca
     }
     records.sort((a, b) => b.createdAt - a.createdAt);
   }
-  function effectiveMatchId() {
+  function effectiveMatchId(source = getPulledMatch() || {}) {
     if (!config.usePulledMatchId) return config.matchId.trim();
-    const source = getPulledMatch() || {};
     const signature = hash(String(source.signature || ''));
     if (source.matchId && typeof source.matchId === 'string' && source.matchId.length <= 160) {
       if (pulled?.signature !== signature || pulled?.matchId !== source.matchId) {
@@ -66,7 +75,7 @@ export function createResultPush({ directory, identity = () => 'development', ca
     return { owner, config: { ...config }, effectiveMatchId: effectiveMatchId(), busy, captureError,
       reports: records.slice(0, 30).map(r => ({ reportId: r.payload.reportId, matchId: r.payload.matchId,
         map: r.payload.map.name, score: r.payload.map.score, players: r.payload.teams.reduce((n,t) => n+t.players.length,0),
-        phase: r.phase, error: r.error, attempts: r.attempts, deliveredAt: r.deliveredAt || 0,
+        phase: r.phase, error: r.persistenceError || r.error, persistencePending: r.persistencePending === true, attempts: r.attempts, deliveredAt: r.deliveredAt || 0,
         createdAt: r.createdAt, nextRetryAt: r.nextRetryAt || 0, complete: r.payload.coverage.completeMap })) };
   }
   function configure(input) {
@@ -88,8 +97,9 @@ export function createResultPush({ directory, identity = () => 'development', ca
     ensureOwner();
     if (!canWrite() || owner === 'signed-out') throw new Error('请登录后推送完赛数据');
     if (busy) throw new Error('已有完赛数据正在推送');
-    if (!config.url) throw new Error('请先保存完赛推送地址');
     const record = find(reportId);
+    if (record.persistencePending && record.phase === 'sent') { finishSave(record); return snapshot(); }
+    if (!config.url) throw new Error('请先保存完赛推送地址');
     if (!record.payload.matchId) {
       const id = effectiveMatchId();
       if (!id) throw new Error('请先设置或拉取有效的比赛 ID');
@@ -98,9 +108,11 @@ export function createResultPush({ directory, identity = () => 'development', ca
     const source = { ...config }, account = owner, generation = epoch, controller = new AbortController();
     const payload = record.payload, body = JSON.stringify(payload);
     if (Buffer.byteLength(body) > MAX_BYTES) throw new Error('完赛数据超过 8 MiB，无法推送');
+    const beforeSend = structuredClone(record);
     if (!automatic) { record.attempts = 0; record.automatic = false; }
     record.attempts++; record.phase = 'sending'; record.error = ''; record.requested = true; record.nextRetryAt = 0;
-    saveRecord(record); busy = true; abort = controller;
+    try { finishSave(record); } catch (error) { Object.assign(record, beforeSend); throw error; }
+    busy = true; abort = controller;
     const current = () => !closed && epoch === generation && String(identity() || 'signed-out') === account;
     try {
       const response = await fetchImpl(resultPushUrl(source.url, payload.matchId), { method: 'POST', redirect: 'manual',
@@ -130,28 +142,30 @@ export function createResultPush({ directory, identity = () => 'development', ca
         ? now() + (record.attempts <= 5 ? Math.min(60000, 2000*2**(record.attempts-1)) : 300000) : 0;
       record.requested = record.nextRetryAt > 0;
     } finally {
-      if (current()) saveRecord(record);
-      if (abort === controller) { abort = null; busy = false; }
+      try { if (current()) finishSave(record); }
+      finally { if (abort === controller) { abort = null; busy = false; } }
     }
     return snapshot();
   }
   function observe(match, settings, raw) {
     ensureOwner();
     if (owner === 'signed-out' || !canWrite()) return;
-    const report = collector.observe(match, settings, raw, effectiveMatchId(), now());
+    const source = getPulledMatch() || {};
+    const report = collector.observe(match, settings, raw, effectiveMatchId(source), now(), source);
     if (!report) return;
-    onReport(report);
+    const localBinding = collector.binding();
+    onReport(report, localBinding);
     if (!report.coverage.sawLiveMap && records.some(r => r.payload.matchId === report.matchId &&
         r.payload.map.name === report.map.name && JSON.stringify(r.payload.map.score) === JSON.stringify(report.map.score))) return;
     const body = JSON.stringify(report);
     const oversized = Buffer.byteLength(body) > MAX_BYTES;
     const requested = !oversized && config.enabled && !!config.url && !!report.matchId;
-    const record = { payload: report, phase: oversized ? 'error' : 'ready', createdAt: now(), attempts: 0,
+    const record = { payload: report, localBinding, phase: oversized ? 'error' : 'ready', createdAt: now(), attempts: 0,
       error: oversized ? '完赛数据超过 8 MiB，无法推送' : '', automatic: true,
       requested, nextRetryAt: requested ? now() + 1000 : 0 };
     records.unshift(record); saveRecord(record);
     // Never prune queued/error records. Keep the most recent 30 successful/unsent archives.
-    const disposable = records.filter(r => !r.requested && !['sending', 'error'].includes(r.phase)).slice(30);
+    const disposable = records.filter(r => !r.requested && !r.persistencePending && !['sending', 'error'].includes(r.phase)).slice(30);
     for (const old of disposable) {
       fs.rmSync(path.join(folder, old.payload.reportId+'.json'), { force: true });
       records = records.filter(r => r !== old);
@@ -161,6 +175,7 @@ export function createResultPush({ directory, identity = () => 'development', ca
   const timer = setInterval(() => {
     ensureOwner();
     if (closed || busy || !canWrite() || owner === 'signed-out') return;
+    for (const pending of records.filter(r => r.persistencePending)) { try { finishSave(pending); } catch {} }
     const record = records.find(r => r.requested && (!r.automatic || config.enabled) && r.nextRetryAt <= now());
     if (record) void send(record.payload.reportId, { automatic: true }).catch(() => {});
   }, 1000); timer.unref?.();

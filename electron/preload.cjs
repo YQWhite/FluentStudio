@@ -57,6 +57,8 @@ const actions = new Set([
   "workspace-disband",
   "workspace-use-cloud",
   "workspace-use-local",
+  "local-work-copy-import",
+  "workspace-restore-backup",
   "config-export",
   "config-import",
   "config-import-pending",

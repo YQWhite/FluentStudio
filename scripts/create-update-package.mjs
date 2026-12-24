@@ -10,8 +10,8 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const args = process.argv.slice(2);
 const options = Object.fromEntries(Array.from({ length: Math.floor(args.length / 2) }, (_, index) => args.slice(index * 2, index * 2 + 2)));
 const channel = options['--channel'] || 'lts';
-if (args.length % 2 || Object.keys(options).some(name => !['--client', '--channel'].includes(name)) || !['lts', 'replay'].includes(channel))
-  throw new Error('Usage: create-update-package.mjs [--client <protected directory>] [--channel lts|replay]');
+if (args.length % 2 || Object.keys(options).some(name => !['--client', '--channel', '--output'].includes(name)) || !['lts', 'replay'].includes(channel))
+  throw new Error('Usage: create-update-package.mjs [--client <protected directory>] [--channel lts|replay] [--output <archive>]');
 const replay = channel === 'replay';
 pkg.version = clientVersion(root, channel);
 const productName = replay ? 'Fluent Studio Replay' : 'Fluent Studio';
@@ -19,7 +19,7 @@ const client = options['--client'] ? path.resolve(options['--client']) : replay 
 const asar = await import('@electron/asar');
 const info = JSON.parse(asar.extractFile(path.join(client, 'resources/app.asar'), 'package.json').toString());
 if (info.version !== pkg.version || info.productName !== productName) throw new Error('Protected client does not match the channel or source version. Build first.');
-const output = path.join(root, replay ? 'build-replay/releases' : 'build-online/releases', `${productName.replaceAll(' ', '-')}-${pkg.version}-win32-x64.zip`);
+const output = options['--output'] ? path.resolve(options['--output']) : path.join(root, replay ? 'build-replay/releases' : 'build-online/releases', `${productName.replaceAll(' ', '-')}-${pkg.version}-win32-x64.zip`);
 // 等 PowerShell 关闭归档并成功退出，再检查 ZIP 根目录结构并计算发布摘要。
 await new Promise((resolve, reject) => {
   const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root,'scripts/create-update-package.ps1'), '-ClientDirectory',client,'-Destination',output,'-ExeName',productName + '.exe'], { windowsHide: true, stdio:'inherit' });

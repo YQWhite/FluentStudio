@@ -11,6 +11,7 @@ import { build } from 'esbuild';
 import { defaults, merge, validateSettings } from '../shared/model.mjs';
 import { timeoutCoach, voiceActivity, voiceTeams } from '../shared/voice.mjs';
 import { createVoiceController } from '../electron/voice-controller.cjs';
+import { createVoiceWorker, VOICE_SHUTDOWN_BUDGET_MS } from '../electron/voice-worker.cjs';
 import { createCredentialCollector, loginNotice } from '../electron/oopz-login.cjs';
 import { createListenIn } from '../server/listen-in.mjs';
 import { startServer } from '../server/index.mjs';
@@ -23,6 +24,72 @@ const settings = () => merge(defaults, { teams: { A: { poolId: 'team-a', roster:
 const track = (uid, changes = {}) => ({ uid, rtc: '1001', name: uid, inChannel: true, connected: true, published: true, micMuted: false, speaking: true, volume: .3, ...changes });
 const bot = (id, teamId, steamId, uid = id) => ({ id, teamId, channel: { id: 'room-' + id }, phase: 'connected', updatedAt: Date.now(),
   bindings: [{ uid, channel: 'room-' + id, steamId, teamId }], members: [track(uid)] });
+
+test('voice worker drains final stdout, rejects new commands during close and bounds a stalled shutdown', async () => {
+  const recordings = [];
+  const worker = createVoiceWorker({ binary: process.execPath, args: ['-e',
+    `process.stdin.resume(); process.stdin.on('end', () => { process.stdout.write(JSON.stringify({event:'recording',recording:{id:'final'}})+'\\n'); });`],
+    onRecording: clip => recordings.push(clip) });
+  const closing = worker.close();
+  await assert.rejects(worker.call('ping'), /启动/);
+  assert.equal(worker.close(), closing);
+  await closing;
+  assert.deepEqual(recordings, [{ id: 'final' }]);
+  const stalled = createVoiceWorker({ binary: process.execPath, args: ['-e', 'process.stdin.resume(); setInterval(() => {}, 1000);'], shutdownBudgetMs: 40 });
+  const started = Date.now(); await stalled.close();
+  assert.ok(Date.now() - started < 3000);
+  assert.equal(VOICE_SHUTDOWN_BUDGET_MS, 12000);
+});
+
+test('shutdown and account switch index the draining worker final recording exactly once for its original owner', async t => {
+  for (const mode of ['quit', 'switch']) await t.test(mode, async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-final-voice-'));
+    let owner = 'owner-a', stale, snapshot, final, oldDirectory, callbacks = 0;
+    const config = settings();
+    const makeListen = () => createListenIn({ directory: path.join(directory, 'listen-in'), identity: () => owner,
+      settings: () => config, match: () => ({ players: [], score: { CT: 0, T: 0 } }) });
+    let listen = makeListen();
+    const controller = createVoiceController({ directory, identity: () => owner, settings: () => config,
+      loginWithCode: async () => ({ person_uid: 'person' }), runtimeRecordings: () => listen.directory(),
+      onRecording: async (clip, account) => { callbacks++; await sleep(20); listen.add(clip, account); },
+      runtime: { state: () => ({ phase: 'ready' }), install: async () => {}, cancel() {}, binary: () => 'fake', assets: () => 'fake' },
+      workerFactory({ env, onSnapshot, onRecording }) {
+        stale = onRecording; snapshot = onSnapshot; oldDirectory = env.FLUENT_VOICE_RECORDINGS;
+        return { async call(action) {
+          if (action === 'login') return { credentials: {}, account: { uid: 'person', name: 'Bot' } };
+          return {};
+        }, async close() {
+          await sleep(10);
+          final = { id: crypto.randomUUID(), bot: 'A', uid: 'speaker', channel: 'room-A', start: Date.now() - 200, end: Date.now() };
+          fs.writeFileSync(path.join(oldDirectory, final.id + '.wav'), Buffer.from([1, 2]));
+          onRecording(final); onRecording(final);
+        } };
+      } });
+    t.after(async () => { await controller.close(); listen.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+    await controller.invoke('login-sms', { id: 'A' });
+    await controller.invoke('join', { id: 'A', teamId: 'team-a', area: { id: 'area' }, channel: { id: 'room-A' } });
+    snapshot({ A: { state: 'connected', tracks: [track('speaker')] } });
+    await controller.invoke('binding', { id: 'A', uid: 'speaker', teamId: 'team-a', steamId: playerA });
+    if (mode === 'switch') { owner = 'owner-b'; await controller.invoke('status'); assert.equal(listen.state().clips.length, 0); }
+    else { const close = controller.close(); await assert.rejects(controller.invoke('join', { id: 'A' }), /退出/); await close; }
+    const delivered = callbacks;
+    stale({ ...final, id: crypto.randomUUID() });
+    assert.equal(callbacks, delivered, 'Events arriving after the worker closes cannot attach to a new session.');
+    owner = 'owner-a'; listen.close(); listen = makeListen();
+    const saved = listen.state().clips.filter(clip => clip.id === final.id);
+    assert.equal(saved.length, 1); assert.equal(saved[0].steamId, playerA);
+    assert.equal(fs.existsSync(path.join(oldDirectory, 'pending-recordings', final.id + '.json')), false);
+    const interrupted = { ...final, id: crypto.randomUUID() };
+    fs.writeFileSync(path.join(oldDirectory, interrupted.id + '.wav'), Buffer.from([1, 2]));
+    fs.writeFileSync(path.join(oldDirectory, 'pending-recordings', interrupted.id + '.json'), JSON.stringify({ version: 1, recording: interrupted }));
+    const recovery = createVoiceController({ directory, identity: () => owner, settings: () => config,
+      runtimeRecordings: () => listen.directory(), onRecording: (clip, account) => listen.add(clip, account),
+      runtime: { state: () => ({ phase: 'ready' }), cancel() {} } });
+    await recovery.invoke('status'); await recovery.close();
+    assert.equal(listen.state().clips.filter(clip => clip.id === interrupted.id && clip.steamId === playerA).length, 1,
+      'Native metadata left by a hard shutdown is recovered through the saved owner bindings without launching a worker.');
+  });
+});
 
 test('voice runtime bundles with local ZIP support and no optional S3 transport dependencies', async () => {
   const result = await build({ entryPoints: ['electron/voice-controller.cjs'], bundle: true, write: false,

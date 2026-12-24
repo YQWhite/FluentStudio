@@ -1,3 +1,5 @@
+import { withLayoutSaveGuard } from './helpers/layout-save.mjs';
+import { manifestZip } from './helpers/manifest-zip.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +37,7 @@ function layout(configuration,id='layout-studio-full'){return{id,name:'完整 UI
 async function manifest(bytes){const archive=await openZip({size:async()=>bytes.length,stream:(start,length)=>Readable.from([bytes.subarray(start,length?start+length:undefined)])});return JSON.parse((await archive.files.find(file=>file.path==='manifest.json').buffer()).toString());}
 function rewrite(value,mapping){if(typeof value==='string')for(const[before,after]of mapping)value=value.split(before).join(after);else if(Array.isArray(value))return value.map(entry=>rewrite(entry,mapping));else if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,entry])=>[key,rewrite(entry,mapping)]));return value;}
 function legacyZip(configuration){const name=Buffer.from('manifest.json'),body=Buffer.from(JSON.stringify({format:'fluent-studio-layouts',version:1,layouts:[layout(configuration,'layout-legacy-import')],assets:[]}));let crc=-1;for(const byte of body){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^(0xedb88320&-(crc&1));}crc=(crc^-1)>>>0;const local=Buffer.alloc(30),record=Buffer.alloc(46),end=Buffer.alloc(22);local.writeUInt32LE(0x04034b50);local.writeUInt16LE(20,4);local.writeUInt32LE(crc,14);local.writeUInt32LE(body.length,18);local.writeUInt32LE(body.length,22);local.writeUInt16LE(name.length,26);record.writeUInt32LE(0x02014b50);record.writeUInt16LE(20,4);record.writeUInt16LE(20,6);record.writeUInt32LE(crc,16);record.writeUInt32LE(body.length,20);record.writeUInt32LE(body.length,24);record.writeUInt16LE(name.length,28);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(1,8);end.writeUInt16LE(1,10);end.writeUInt32LE(record.length+name.length,12);end.writeUInt32LE(local.length+name.length+body.length,16);return Buffer.concat([local,name,body,record,name,end]);}
-const request=async(service,route,body,method=body===undefined?'GET':'POST')=>{const response=await fetch('http://127.0.0.1:'+service.port+route,{method,headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});return{status:response.status,data:await response.json()};};
+const request=async(service,route,body,method=body===undefined?'GET':'POST')=>{body=await withLayoutSaveGuard('http://127.0.0.1:'+service.port,route,body);const response=await fetch('http://127.0.0.1:'+service.port+route,{method,headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});return{status:response.status,data:await response.json()};};
 
 test('v2 real HTTP/ZIP transfer snapshots all settings, field defaults/values/proxies and bound media while activation keeps the local monitor',async t=>{
   const{directory,services}=await temporary(t),{settings,assets}=fixture(),source=path.join(directory,'source'),destination=path.join(directory,'destination');fs.mkdirSync(path.join(source,'uploads'),{recursive:true});
@@ -75,7 +77,12 @@ test('a real legacy v1 ZIP imports over current settings and activates its appea
 
 test('every known full-settings section is required by a v2 UI package instead of silently becoming defaults',async t=>{
   const{directory}=await temporary(t),configuration=captureLayout(structuredClone(defaults)),accepted=[];
-  for(const key of Object.keys(configuration)){const incomplete=structuredClone(configuration);delete incomplete[key];const bytes=await exportLayoutPackage({layouts:[layout(incomplete)],readAsset:async reference=>fs.readFileSync(path.join('public',reference.slice(1)))});try{await importLayoutPackage(bytes,{validateConfiguration:validateSettings,uploadDir:path.join(directory,'missing-'+key)});accepted.push(key);}catch{}}
+  for(const key of Object.keys(configuration)){
+    const incomplete=structuredClone(configuration);delete incomplete[key];
+    await assert.rejects(exportLayoutPackage({layouts:[layout(incomplete)],readAsset:async reference=>fs.readFileSync(path.join('public',reference.slice(1)))}));
+    const bytes=manifestZip({format:'fluent-studio-layouts',version:3,layouts:[layout(incomplete)],assets:[]});
+    try{await importLayoutPackage(bytes,{validateConfiguration:validateSettings,uploadDir:path.join(directory,'missing-'+key)});accepted.push(key);}catch(error){assert.match(error.message,/UI 方案缺少完整配置|布局缺少画布|较新版本/);}
+  }
   assert.deepEqual(accepted,[],'Missing v2 configuration sections were silently accepted: '+accepted.join(', '));
 });
 
@@ -91,7 +98,7 @@ test('v2 full settings do not accept nested partial objects through the ordinary
 test('v2 imports reject nested libraries, malformed Studio schemas and prototype keys before writing files',async t=>{
   const{directory}=await temporary(t),configuration=captureLayout(structuredClone(defaults));
   for(const[index,mutate]of [value=>{value.layoutLibrary={version:2,activeId:null,items:[]};},value=>{value.studio={version:1,fields:[{id:'field_bad',type:'html'}],values:{}};},value=>{value.futureExtension=JSON.parse('{"nested":{"__proto__":{"polluted":true}}}');}].entries()){
-    const copy=structuredClone(configuration);mutate(copy);const bytes=await exportLayoutPackage({layouts:[layout(copy)],readAsset:async reference=>fs.readFileSync(path.join('public',reference.slice(1)))});const destination=path.join(directory,'malformed-'+index);await assert.rejects(importLayoutPackage(bytes,{validateConfiguration:validateSettings,uploadDir:destination}),'Malformed configuration accepted at case '+index);assert.equal(fs.existsSync(destination),false);
+    const copy=structuredClone(configuration);mutate(copy);await assert.rejects(exportLayoutPackage({layouts:[layout(copy)],readAsset:async reference=>fs.readFileSync(path.join('public',reference.slice(1)))}));const bytes=manifestZip({format:'fluent-studio-layouts',version:3,layouts:[layout(copy)],assets:[]});const destination=path.join(directory,'malformed-'+index);await assert.rejects(importLayoutPackage(bytes,{validateConfiguration:validateSettings,uploadDir:destination}),/UI 方案|工作台|Studio|不安全|原型|自定义/,'Malformed configuration accepted at case '+index);assert.equal(fs.existsSync(destination),false);
   }
   assert.equal({}.polluted,undefined);
 });

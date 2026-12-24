@@ -51,10 +51,9 @@ npm ci --omit=dev --no-audit --no-fund
 for server_program in api admin website; do
   server_dir="/opt/fluentstudio/$server_program"
   mkdir -p "$server_dir"
-  for source_file in config.mjs crypto.mjs db.mjs entitlements.mjs signin.mjs sync.mjs sync-storage.mjs auth.mjs http.mjs mail.mjs email-template.mjs ui-bundle.mjs client-content.mjs client-gifts.mjs release-storage.mjs promo-media.mjs cli.mjs README.md; do cp "/opt/fluentstudio/cloud/$source_file" "$server_dir/$source_file"; done
-  if [[ "$server_program" == website ]]; then cp /opt/fluentstudio/cloud/site.mjs "$server_dir/site.mjs"; else cp "/opt/fluentstudio/cloud/$server_program.mjs" "$server_dir/$server_program.mjs"; fi
-  if [[ "$server_program" == api ]]; then cp /opt/fluentstudio/cloud/replay-network.mjs "$server_dir/replay-network.mjs"; cp /opt/fluentstudio/cloud/replay-compatibility.mjs "$server_dir/replay-compatibility.mjs"; fi
-  if [[ "$server_program" == admin ]]; then cp /opt/fluentstudio/cloud/admin-auth.mjs "$server_dir/admin-auth.mjs"; cp -a /opt/fluentstudio/cloud/admin-ui "$server_dir/"; fi
+  /opt/fluentstudio/runtime/node /opt/fluentstudio/cloud/deploy/copy-components.mjs /opt/fluentstudio/cloud "$server_dir"
+  cp /opt/fluentstudio/cloud/README.md "$server_dir/README.md"
+  if [[ "$server_program" == admin ]]; then cp -a /opt/fluentstudio/cloud/admin-ui "$server_dir/"; fi
   FLUENT_SERVER_PROGRAM="$server_program" /opt/fluentstudio/runtime/node --input-type=module <<'NODE'
 import fs from 'node:fs';
 const program = process.env.FLUENT_SERVER_PROGRAM;
@@ -68,6 +67,14 @@ fs.writeFileSync(target + '/package.json', JSON.stringify(pkg, null, 2) + '\n');
 fs.writeFileSync(target + '/package-lock.json', JSON.stringify(lock, null, 2) + '\n');
 NODE
   (cd "$server_dir" && npm ci --omit=dev --no-audit --no-fund)
+  # Import without running the entry-point main block. This resolves all static
+  # dependencies from the deployed component, before services are restarted.
+  FLUENT_COMPONENT_DIR="$server_dir" FLUENT_SERVER_PROGRAM="$server_program" /opt/fluentstudio/runtime/node --input-type=module <<'NODE'
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const entry = process.env.FLUENT_SERVER_PROGRAM === 'website' ? 'site' : process.env.FLUENT_SERVER_PROGRAM;
+await import(pathToFileURL(path.join(process.env.FLUENT_COMPONENT_DIR, entry + '.mjs')).href);
+NODE
   chmod -R go-w "$server_dir"
   chmod -R a+rX "$server_dir"
 done

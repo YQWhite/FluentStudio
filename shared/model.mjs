@@ -273,22 +273,28 @@ export function normalizeGsi(data, now = Date.now()) {
   };
 }
 // 按模块校验传入的配置补丁；未提交的项目仍由原配置保留。
-export function validateSettings(patch) {
+export function validateSettings(patch, { trusted, complete = false, onValidate } = {}) {
   if (!patch || typeof patch !== "object" || Array.isArray(patch))
     throw new Error("配置必须为对象");
+  if (trusted?.has(patch) && Object.isFrozen(patch)) return patch;
   const clean = {};
   for (const key of Object.keys(defaults))
     if (Object.hasOwn(patch, key)) clean[key] = patch[key];
-  const merged = merge(defaults, clean);
+  const merged = complete ? { ...defaults, ...clean } : merge(defaults, clean);
+  const normalize = (key, validate) => {
+    if (!Object.hasOwn(clean, key)) return;
+    if (trusted?.has(clean[key]) && Object.isFrozen(clean[key])) return;
+    onValidate?.(key); clean[key] = validate(clean[key]);
+  };
   if (typeof merged.broadcast?.pauseBrowserAudio !== "boolean" ||
       typeof merged.broadcast?.pauseSystemAudio !== "boolean")
     throw new Error("暂停音乐输出设置无效");
-  if (Object.hasOwn(clean, "canvas")) clean.canvas = validateCanvas(clean.canvas);
-  if (Object.hasOwn(clean, 'tournaments')) clean.tournaments = validateTournaments(clean.tournaments);
-  if (Object.hasOwn(clean, "layoutLibrary")) clean.layoutLibrary = validateLayoutLibrary(clean.layoutLibrary, validateSettings);
-  if (Object.hasOwn(clean, "studio")) clean.studio = validateStudio(clean.studio);
-  if (Object.hasOwn(clean, 'logic')) clean.logic = validateCanvasLogic(clean.logic);
-  if (Object.hasOwn(clean, 'media')) clean.media = validateMediaSettings(clean.media);
+  normalize('canvas', validateCanvas);
+  normalize('tournaments', validateTournaments);
+  normalize('layoutLibrary', value => validateLayoutLibrary(value, configuration => validateSettings(configuration, { trusted, onValidate }), { trusted }));
+  normalize('studio', validateStudio);
+  normalize('logic', validateCanvasLogic);
+  normalize('media', validateMediaSettings);
   if (
     !merged.matchRules ||
     ![1, 3, 5].includes(merged.matchRules.bestOf) ||

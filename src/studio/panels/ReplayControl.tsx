@@ -196,6 +196,10 @@ export default function ReplayControl() {
         <div className="replay-actions">
           <button className="button secondary" disabled={busy || !state?.configured || state.playing} onClick={() => void run(state?.waiting ? 'disconnect' : 'wait')}>{state?.waiting ? '停止配对与抓取' : '开始等待副机'}</button>
           <button className="button secondary" disabled={busy || !state?.configured || state.playing} onClick={() => void run('setup')}><MonitorPlay size={15} />{state?.busy === 'setup' ? (state.obsConnected ? '正在配置 OBS 场景…' : '正在等待 OBS 就绪…') : '配置主机 OBS'}</button>
+          {state?.recoveryRequired && <button className="button secondary" disabled={busy} onClick={() => void run('reconnect-obs')}><RefreshCw size={15}/>重新连接主机 OBS</button>}
+          {state?.recoveryRequired && <button className="button secondary" disabled={busy} onClick={() => {
+            if (window.confirm('请先在 OBS 确认直播画面已恢复。确认后将停止副机回放。')) void run('confirm-live');
+          }}>确认直播已恢复</button>}
           <InstallNdi {...replay} />
           {state?.playing && <button className="button secondary" disabled={stopping || state.busy === 'stop'} onClick={() => void run('stop')}><Square size={15} />返回直播</button>}
         </div>

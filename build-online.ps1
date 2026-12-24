@@ -10,5 +10,5 @@ $buildArgs = @('scripts/protect.mjs')
 if ($Publish) { $buildArgs += '--publish' }
 & node @buildArgs
 if ($LASTEXITCODE -ne 0) { throw '受保护客户端构建失败。' }
-& node (Join-Path $PSScriptRoot 'scripts\export-delivery.mjs')
-if ($LASTEXITCODE -ne 0) { throw '后端交付目录导出失败。' }
+# protect.mjs validates service exports and all client artifacts before replacing
+# local deliveries, then performs remote publication as its final phase.

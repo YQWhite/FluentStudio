@@ -5,6 +5,7 @@ import wave
 import time
 import numpy as np
 import asyncio
+import json
 
 from capture import SpeechCapture
 
@@ -29,10 +30,25 @@ async def check():
         assert {clip["channel"] for clip in clips} == {"room-A", "room-B"}
         assert max(clip["start"] for clip in clips) - min(clip["start"] for clip in clips) < 1
         for clip in clips:
+            metadata = Path(folder) / 'pending-recordings' / (clip['id'] + '.json')
+            assert json.loads(metadata.read_text(encoding='utf-8'))['recording'] == clip
             with wave.open(str(Path(folder) / (clip["id"] + ".wav")), "rb") as audio:
                 assert audio.getnchannels() == 1 and audio.getframerate() == 48000
                 assert audio.getnframes() == 56 * 960
             assert max(clip["peaks"]) > .3
+        # Closing during speech finalizes its tail; fewer than eight frames
+        # deliberately produce neither a retained WAV nor recovery metadata.
+        for count in (7, 8):
+            tail_folder = Path(folder) / str(count)
+            tail_events = []
+            tail = SpeechCapture(tail_folder, tail_events.append)
+            person = {('A', 'tail'): next(iter(people.values()))}
+            for _ in range(count):
+                tail.push({('A', 'tail'): pcm}, person)
+            await tail.close()
+            final = [e['recording'] for e in tail_events if e['event'] == 'recording']
+            assert len(final) == (1 if count == 8 else 0)
+            assert len(list(tail_folder.glob('*.wav'))) == len(final)
         print('{"passed":true,"independentTracks":14,"bothBots":true,"overlapAligned":true}')
 
 

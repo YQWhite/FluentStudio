@@ -415,18 +415,28 @@ while (await Console.In.ReadLineAsync() is { } line)
                         returnScene = previous;
                         var transition = await SwitchWithTransition(Receive, ReplayTransitions.EnterName, ReplayTransitions.EnterMs,
                             input["transitions"]?.GetValue<bool>() == true);
-                        output = new { transition };
+                        output = new { transition, returnScene };
                     }
                     break;
                 case "return":
-                    if (returnScene is { } sceneToRestore)
+                    var programScene = SceneName(await Call("GetCurrentProgramScene"));
+                    var sceneToRestore = returnScene ?? input["returnScene"]?.GetValue<string>();
+                    if (programScene == Receive)
                     {
-                        var active = await Call("GetCurrentProgramScene");
-                        if (SceneName(active) == Receive)
-                            await SwitchWithTransition(sceneToRestore, ReplayTransitions.ReturnName, ReplayTransitions.ReturnMs,
-                                input["transitions"]?.GetValue<bool>() == true);
-                        returnScene = null;
+                        if (string.IsNullOrEmpty(sceneToRestore) || sceneToRestore == Receive)
+                            throw new InvalidOperationException("原直播场景未知，请手动恢复直播后确认");
+                        await SwitchWithTransition(sceneToRestore, ReplayTransitions.ReturnName, ReplayTransitions.ReturnMs,
+                            input["transitions"]?.GetValue<bool>() == true);
                     }
+                    else if (string.IsNullOrEmpty(programScene))
+                        throw new InvalidOperationException("OBS 当前节目场景未知");
+                    // A manual scene selection is already live and must be preserved.
+                    returnScene = null;
+                    break;
+                case "inspect-main":
+                    var inspectedScene = SceneName(await Call("GetCurrentProgramScene"));
+                    if (string.IsNullOrEmpty(inspectedScene)) throw new InvalidOperationException("OBS 当前节目场景未知");
+                    output = new { scene = inspectedScene, replay = inspectedScene == Receive, returnScene };
                     break;
                 default: throw new InvalidOperationException("未知回放指令");
             }

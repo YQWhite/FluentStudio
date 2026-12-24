@@ -378,7 +378,7 @@ test('all paid plans refresh canvas permission automatically while personal rema
       assert.equal(h.bridge.snapshot().usage.leaseId, null); assert.equal(h.count('/v1/usage/start'), 1);
   } finally { await h.close(); }
 });
-test('paid editor can load encrypted canvas assets and synthetic preview while stopped without opening a lease', async () => {
+test('paid editor loads encrypted assets without billing and leaves the simulated clock to its local preview', async () => {
   const h = await harness(); let editorSocket, outputSocket;
   try {
     h.update({ tier: 'professional' }); await login(h);
@@ -390,14 +390,16 @@ test('paid editor can load encrypted canvas assets and synthetic preview while s
     assert.equal(h.count('/v1/client/ui/editor-key'), 1); assert.equal(h.count('/v1/usage/start'), 0);
     assert.equal(h.bridge.snapshot().usage.leaseId, null); assert.equal(h.bridge.snapshot().usage.remainingSeconds, balance);
     editorSocket = await connectSocket(h.base, 'editor');
-    const received = [];
+    const received = [], raw = [];
     editorSocket.on('match', value => received.push(value));
-    await eventually(() => received.length > 0, 'Editor did not receive simulated match data');
-    assert.ok(received.every(value => value.players.every(player => player.id.startsWith('demo-'))));
+    editorSocket.on('gsi', value => raw.push(value));
+    await delay(180);
+    assert.equal(received.length, 0, 'The server must not compete with the preview simulation clock');
     const token = /"token" "([^"]+)"/.exec(h.service.getGsiConfig())?.[1]; assert.ok(token);
     await fetch(h.base + '/api/mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'live' }) });
     await fetch(h.base + '/gsi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auth: { token }, provider: { steamid: '76561198000000000' }, map: { name: 'de_dust2', phase: 'live', round: 1, team_ct: { score: 0 }, team_t: { score: 0 } }, round: { phase: 'live' }, player: { steamid: '76561198000000000', name: 'REAL_GSI_MUST_STAY_PRIVATE', team: 'CT', state: { health: 100, armor: 100 }, weapons: {} }, allplayers: { '76561198000000000': { name: 'REAL_GSI_MUST_STAY_PRIVATE', team: 'CT', state: { health: 100, armor: 100 }, match_stats: {}, weapons: {} } } }) });
     await delay(180);
+    assert.equal(received.length, 0); assert.equal(raw.length, 0, 'The editor receives neither live nor competing synthetic GSI');
     assert.ok(received.every(value => value.players.every(player => !player.name.includes('REAL_GSI'))), 'Editor preview never receives live GSI while output is off');
     assert.equal((await fetch(h.base + '/api/state')).status, 403);
     await assert.rejects(connectSocket(h.base, 'output'), /授权/);

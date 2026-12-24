@@ -236,7 +236,10 @@ export function Studio({ replay = false }: { replay?: boolean }) {
     if (!window.desktop) { setToast("工作空间需要桌面客户端。"); return false; }
     setWorkspaceBusy(true);
     try {
-      await window.desktop.invoke(action, payload);
+      const result = await window.desktop.invoke(action, payload);
+      if (['workspace-sync-now', 'workspace-use-cloud', 'workspace-use-local'].includes(action) && result?.phase !== 'synced') {
+        throw new Error(result?.error || '同步尚未完成，请查看同步状态。');
+      }
       if (success) setToast(success);
       return true;
     } catch (error) {

@@ -38,7 +38,21 @@ export function createTournamentManager({
     warnings = [],
     error = "",
     pendingSelection = null;
-  const collection = () => validateTournaments(getSettings().tournaments);
+  let collectionSource, collectionSnapshot;
+  function readCollection() {
+    const source = getSettings().tournaments;
+    if (source !== collectionSource || !collectionSnapshot) {
+      collectionSnapshot = validateTournaments(source);
+      collectionSource = source;
+    }
+    return collectionSnapshot;
+  }
+  // Mutations always work on a copy; polling reads the validated settings revision.
+  const collection = () => copy(readCollection());
+  const updatedAt = (previous) =>
+    new Date(
+      Math.max(now(), (Date.parse(previous || "") || 0) + 1),
+    ).toISOString();
   const filename = () => path.join(directory, hash(owner) + ".json");
   function saveActive(value) {
     const temporary = filename() + "." + randomUUID() + ".tmp";
@@ -97,13 +111,14 @@ export function createTournamentManager({
     return {
       matchId: active.matchId,
       tournamentId: active.tournamentId || "",
+      scope: String(scope() || ""),
       signature: JSON.stringify([
         "loaded-match",
         owner,
         active.kind,
         active.tournamentId || "",
         active.matchId,
-        active.loadedAt,
+        active.loadId || active.loadedAt,
       ]),
     };
   }
@@ -111,7 +126,7 @@ export function createTournamentManager({
     ensureOwner();
     const tournament =
       active?.kind === "tournament"
-        ? collection().items.find((item) => item.id === active.tournamentId)
+        ? readCollection().items.find((item) => item.id === active.tournamentId)
         : null;
     const next = tournament
       ? nextTournamentMatch(tournament, active.matchId, active.streamId)
@@ -126,13 +141,29 @@ export function createTournamentManager({
       pendingSelection: copy(pendingSelection),
     };
   }
-  function save(input, expectedUpdatedAt) {
+  function save(
+    input,
+    expectedUpdatedAt,
+    {
+      mode = expectedUpdatedAt === undefined ? "create" : "update",
+      originalId = input?.id,
+    } = {},
+  ) {
     writeAllowed();
     const value = resolveTournamentBracket(validateTournament(input));
-    const existing = collection().items.find((item) => item.id === value.id);
+    const existing = readCollection().items.find(
+      (item) => item.id === value.id,
+    );
+    if (!["create", "update"].includes(mode))
+      throw new Error("锦标赛保存操作无效");
+    if (mode === "create" && existing)
+      throw new Error("该锦标赛 ID 已存在，请使用不同的 ID");
+    if (mode === "update" && (originalId !== value.id || !existing))
+      throw new Error("锦标赛 ID 不可更改，或原锦标赛已被删除");
     if (
-      expectedUpdatedAt !== undefined &&
-      (existing?.updatedAt || "") !== expectedUpdatedAt
+      mode === "update" &&
+      (typeof expectedUpdatedAt !== "string" ||
+        existing.updatedAt !== expectedUpdatedAt)
     )
       throw new Error("锦标赛已被其他操作修改，请刷新后重试");
     if (
@@ -150,7 +181,7 @@ export function createTournamentManager({
         JSON.stringify(value.matches.find((row) => row.id === active.matchId))
     )
       throw new Error("当前比赛进行中，赛程编辑不能修改已加载的比赛");
-    value.updatedAt = new Date(now()).toISOString();
+    value.updatedAt = updatedAt(existing?.updatedAt);
     store(value);
     return snapshot();
   }
@@ -180,6 +211,8 @@ export function createTournamentManager({
           scoreB: saved.scoreB,
           status: saved.status,
           winnerId: saved.winnerId,
+          resultMode: saved.resultMode,
+          resultReason: saved.resultReason,
           mapResults: saved.mapResults,
           resultUpdatedAt: saved.resultUpdatedAt,
         };
@@ -264,7 +297,7 @@ export function createTournamentManager({
       )
         throw new Error("网站删除了当前已加载的比赛，请先卸载该比赛后再同步");
       value = validateTournament(value);
-      value.updatedAt = new Date(now()).toISOString();
+      value.updatedAt = updatedAt(previous?.updatedAt);
       store(value);
       return {
         ...snapshot(),
@@ -396,6 +429,7 @@ export function createTournamentManager({
       teamAId: a.id,
       teamBId: b.id,
       loadedAt: now(),
+      loadId: randomUUID(),
       awaitingStart: true,
     };
     applySettings(next);
@@ -436,6 +470,7 @@ export function createTournamentManager({
       matchId,
       url,
       loadedAt: now(),
+      loadId: randomUUID(),
       awaitingStart: true,
       streamId: "main",
     });
@@ -492,18 +527,28 @@ export function createTournamentManager({
       match.winnerId =
         match.scoreA > match.scoreB ? match.teamAId : match.teamBId;
     } else match.status = "live";
-    tournament.updatedAt = new Date(now()).toISOString();
+    tournament.updatedAt = updatedAt(tournament.updatedAt);
     store(resolveTournamentBracket(validateTournament(tournament)));
     return snapshot();
   }
-  function onReport(report) {
+  function onReport(report, capturedBinding) {
     ensureOwner();
+    const currentBinding = binding();
     if (
       active?.kind !== "tournament" ||
-      report.matchId !== active.matchId ||
+      !capturedBinding?.signature ||
+      capturedBinding.signature !== currentBinding?.signature ||
+      capturedBinding.tournamentId !== active.tournamentId ||
+      capturedBinding.matchId !== active.matchId ||
       !canWrite()
-    )
+    ) {
+      if (capturedBinding?.tournamentId)
+        warnings = [
+          ...warnings.slice(-19),
+          "完赛报告未归档：采集时的本地比赛绑定已切换或当前不可编辑",
+        ];
       return;
+    }
     report.tournamentId = active.tournamentId;
     report.competition.tournamentId = active.tournamentId;
     const result = {
@@ -542,21 +587,37 @@ export function createTournamentManager({
     const tournament = find(tournamentId),
       match = tournament.matches.find((row) => row.id === input.matchId);
     if (!match) throw new Error("找不到该场比赛");
+    const resultMode = input.resultMode || "score";
+    if (!["score", "adjudication"].includes(resultMode))
+      throw new Error("赛果判定方式无效");
+    const status = input.status || "finished";
+    const adjudication = resultMode === "adjudication" && status === "finished";
+    const resultReason =
+      typeof input.resultReason === "string" ? input.resultReason.trim() : "";
+    if (
+      adjudication &&
+      (!resultReason ||
+        ![match.teamAId, match.teamBId].includes(input.winnerId) ||
+        !input.winnerId)
+    )
+      throw new Error("弃权或判罚需要指定本场获胜队伍并填写裁决原因");
     Object.assign(match, {
       scoreA: input.scoreA,
       scoreB: input.scoreB,
       winnerId:
-        input.winnerId ||
+        (adjudication ? input.winnerId : "") ||
         (input.scoreA !== input.scoreB
           ? input.scoreA > input.scoreB
             ? match.teamAId
             : match.teamBId
           : ""),
-      status: input.status || "finished",
+      status,
+      resultMode: adjudication ? "adjudication" : "score",
+      resultReason: adjudication ? resultReason : "",
     });
     if (match.status !== "finished") match.winnerId = "";
     match.resultUpdatedAt = new Date(now()).toISOString();
-    tournament.updatedAt = new Date(now()).toISOString();
+    tournament.updatedAt = updatedAt(tournament.updatedAt);
     store(resolveTournamentBracket(validateTournament(tournament)));
     return snapshot();
   }
@@ -591,7 +652,7 @@ export function createTournamentManager({
           const tournament = find(active.tournamentId);
           tournament.matches.find((row) => row.id === active.matchId).status =
             "live";
-          tournament.updatedAt = new Date(now()).toISOString();
+          tournament.updatedAt = updatedAt(tournament.updatedAt);
           store(tournament);
         }
       }
@@ -608,8 +669,11 @@ export function createTournamentManager({
     },
     generate(tournamentId, { stageId, teamIds, bestOf }) {
       writeAllowed();
+      const current = find(tournamentId);
       return save(
-        generateTournamentMatches(find(tournamentId), stageId, teamIds, bestOf),
+        generateTournamentMatches(current, stageId, teamIds, bestOf),
+        current.updatedAt,
+        { mode: "update", originalId: tournamentId },
       );
     },
     close() {

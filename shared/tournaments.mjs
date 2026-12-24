@@ -245,7 +245,7 @@ export function validateTournament(input) {
         mapResults.filter((row) => row.scoreB > row.scoreA).length,
         10,
       );
-    const winnerId = text(
+    let winnerId = text(
       row.winnerId,
       status === "finished" && scoreA !== scoreB
         ? scoreA > scoreB
@@ -255,6 +255,29 @@ export function validateTournament(input) {
     );
     if (winnerId && ![teamAId, teamBId].includes(winnerId))
       throw new Error("获胜队伍必须属于本场双方");
+    const scoreWinner =
+      status === "finished" && scoreA !== scoreB
+        ? scoreA > scoreB
+          ? teamAId
+          : teamBId
+        : "";
+    // Preserve old explicitly assigned winners as visible legacy adjudications.
+    const resultMode =
+      row.resultMode ??
+      (winnerId && winnerId !== scoreWinner ? "adjudication" : "score");
+    if (!["score", "adjudication"].includes(resultMode))
+      throw new Error("赛果判定方式无效");
+    const resultReason =
+      resultMode === "adjudication"
+        ? text(
+            row.resultReason,
+            row.resultMode == null ? "旧版本记录未提供裁决原因" : "",
+            2000,
+          ).trim()
+        : "";
+    if (resultMode === "score") winnerId = scoreWinner;
+    else if (status === "finished" && (!winnerId || !resultReason))
+      throw new Error("指定胜者的裁决需要获胜队伍和原因");
     if (status === "finished" && !winnerId && scoreA !== scoreB)
       throw new Error("非平局的完赛记录需要指定获胜队伍");
     return {
@@ -279,6 +302,8 @@ export function validateTournament(input) {
       scoreA,
       scoreB,
       winnerId,
+      resultMode,
+      resultReason,
       veto: clone(veto),
       mapResults,
       resultUpdatedAt: text(row.resultUpdatedAt, "", 80),

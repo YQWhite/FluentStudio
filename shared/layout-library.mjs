@@ -6,12 +6,13 @@ export { emptyLayoutLibrary } from './layout-library-defaults.mjs';
 export const layoutConfigurationKeys = ['canvas', 'focus', 'visible', 'radar', 'output', 'players', 'library', 'sponsors', 'teams', 'broadcast', 'event', 'stage'];
 const copy = value => structuredClone(value);
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
-function safeTree(value, depth = 0) {
+function safeTree(value, depth = 0, trusted) {
   if (depth > 64) throw new Error('UI 方案嵌套过深');
   if (!value || typeof value !== 'object') return;
+  if (trusted?.has(value) && Object.isFrozen(value)) return;
   for (const [key, child] of Object.entries(value)) {
     if (['__proto__','prototype','constructor'].includes(key)) throw new Error('UI 方案包含原型字段');
-    safeTree(child, depth + 1);
+    safeTree(child, depth + 1, trusted);
   }
 }
 function requireComplete(value, template) {
@@ -71,12 +72,13 @@ export function applyLayoutConfiguration(settings, configuration) {
   if (next.output) next.output.displayId = settings.output.displayId;
   return { ...next, tournaments: copy(settings.tournaments || defaults.tournaments), layoutLibrary: settings.layoutLibrary };
 }
-export function validateLayoutLibrary(input, validateConfiguration) {
+export function validateLayoutLibrary(input, validateConfiguration, { trusted } = {}) {
   if (!object(input) || ![1,2].includes(input.version) || !Array.isArray(input.items) || input.items.length > 30) throw new Error('UI 方案列表格式无效或超过 30 套');
-  safeTree(input);
+  safeTree(input, 0, trusted);
   const ids = new Set();
   const items = input.items.map(item => {
     if (!object(item) || !/^layout-[A-Za-z0-9_-]{1,80}$/.test(item.id || '') || ids.has(item.id) || typeof item.name !== 'string' || !item.name.trim() || item.name.length > 60 || /[\x00-\x1f]/.test(item.name)) throw new Error('布局名称或标识无效');
+    if (input.version === 2 && trusted?.has(item) && Object.isFrozen(item)) { ids.add(item.id); return item; }
     if (!object(item.configuration) || Object.keys(item.configuration).some(key => ['layoutLibrary','__proto__','prototype','constructor'].includes(key))) throw new Error('UI 方案自定义设置格式无效');
     if (!item.configuration.canvas) throw new Error('布局缺少画布配置');
     if (input.version === 1) {

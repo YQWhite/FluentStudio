@@ -525,6 +525,7 @@ export class CinematicPredictor {
     this.onSave = onSave;
     this.readOnly = readOnly;
     this.cinematics = [];
+    this.configurationRevision = 0;
     this.settings = {
       enabled: false,
       playbackMode: "in_game_hlae", // in_game_hlae | radar_preview
@@ -699,6 +700,7 @@ export class CinematicPredictor {
   }
 
   save() {
+    this.configurationRevision++;
     if (this.readOnly) throw new Error('已有运镜预设无法读取，原文件已保留。');
     const file = this.configuration();
     if (this.onSave) return this.onSave(file);
@@ -714,6 +716,7 @@ export class CinematicPredictor {
   }
 
   applyConfiguration(config, fallback) {
+    this.configurationRevision++;
     this.cinematics = config.cinematics.map(zone => normalizeZone(structuredClone(zone)));
     this.settings = { ...fallback.settings, ...config.settings, enabled: false };
     this.resetRuntime();

@@ -9,6 +9,7 @@ const { createReplayLan } = require('./replay-lan.cjs');
 const { startReplayP2p, newPairingCode, pairNetwork, ndiExternalSource } = require('./replay-p2p.cjs');
 const { installReplayEnvironment } = require('./replay-environment.cjs');
 const { createReplayPlayer } = require('./replay-player.cjs');
+const { createReplayAssetCache } = require('./replay-assets.cjs');
 
 const validAsset = /^\/uploads\/[\w.-]{1,140}$/;
 const defaults = { gotvDelay: 5, pre: 3, post: 2, ndiName: '', retentionRounds: 2 };
@@ -117,6 +118,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     send({ type: 'clock', id: playback, positionMs, durationMs, rate });
   }) : null;
   const uploads = path.join(dataDir, 'uploads');
+  const assetCache = createReplayAssetCache(uploads);
+  let assetEpoch = 0, syncEpoch = 0, ending;
   try { config = parameters(JSON.parse(fs.readFileSync(settingsPath, 'utf8'))); } catch {}
   function saveConfig(input) {
     const next = parameters(input);
@@ -135,6 +138,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     gsiConnected: service.hasRecentLiveInput(), peerReady, obsReady, ndiName: role === 'replay' ? hostname + ' (' + localNdi + ')' : ndiName,
     config, clips, latestRecordedRound, transport, enabled, busy, error: error || lan.status().error, notice,
     recording: !!armedSince, playing: !!playback || prepared || sequencePlayback || endingPlayback, version,
+    recoveryRequired: role === 'main' && !!playback?.recovery,
     network: { mode: rendezvous ? mode : room ? 'p2p' : 'lan', peerIp: room?.peer,
       code: role === 'main' ? (rendezvous ? directory?.code : room?.code) : undefined,
       devices: directory?.devices, path: route, peerName: activePlan?.peerName,
@@ -242,6 +246,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     return roundFolders.get(roundId);
   }
   function after(fn, ms) {
+    if (shuttingDown) return;
     const timer = setTimeout(() => { timers.delete(timer); fn(); }, Math.max(0, ms));
     timers.add(timer);
     return timer;
@@ -290,6 +295,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   const worker = launcher(binary, kind => {
     if (kind === 'disconnected') {
       obsConnected = obsReady = false; armedSince = 0; resetCaptures(); changed();
+      if (role === 'main' && playback) { playback.recovery = true; clearTimer(playback.timer); }
       sendStatus();
       if (role === 'replay' && (playback || prepared || sequencePlayback)) {
         send({ type: 'ended', failed: true });
@@ -532,6 +538,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   function relevantAsset(refs, value) { if (typeof value === 'string' && validAsset.test(value) && !value.includes('..')) refs.add(value); }
   async function synchronize() {
     if (role !== 'main' || !lan.status().paired) return;
+    const epoch = ++syncEpoch;
     const settings = service.getSettings(), refs = new Set(), selected = {
       schemaVersion: settings.schemaVersion, event: settings.event, stage: settings.stage, teams: settings.teams,
       players: settings.players, library: { players: settings.library.players.map(({ steamId, name, realName, country, avatar, portrait, isCoach }) =>
@@ -544,14 +551,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       for (const field of ['avatar', 'portrait', 'logo']) relevantAsset(refs, item[field]);
     }
     relevantAsset(refs, selected.canvas.nodes['scoreboard.emblem'].asset);
-    const digests = {};
-    for (const ref of refs) {
-      try {
-        const file = path.join(uploads, path.basename(ref)), stat = fs.lstatSync(file);
-        if (!stat.isFile() || stat.size > 6 * 1024 * 1024) continue;
-        digests[ref] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-      } catch {}
-    }
+    const digests = await assetCache.manifest(refs);
+    if (epoch !== syncEpoch || shuttingDown || !lan.status().paired) return;
     assets = digests;
     send({ type: 'settings', settings: selected, assets: digests, retention: config.retentionRounds, shotWindows: true });
   }
@@ -810,10 +811,10 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       }
       if (msg.type === 'fault') fail(new Error(String(msg.message).slice(0, 250)));
       if (msg.type === 'asset-request' && validAsset.test(msg.ref) && assets[msg.ref]) {
-        const filename = path.join(uploads, path.basename(msg.ref));
-        const stat = fs.lstatSync(filename);
-        if (!stat.isFile() || stat.size > 6 * 1024 * 1024) return;
-        send({ type: 'asset', ref: msg.ref, digest: assets[msg.ref], bytes: fs.readFileSync(filename).toString('base64') });
+        const epoch = assetEpoch, expected = assets[msg.ref];
+        const { digest, bytes } = await assetCache.read(msg.ref, true);
+        if (epoch === assetEpoch && expected === digest && assets[msg.ref] === digest)
+          send({ type: 'asset', ref: msg.ref, digest, bytes: bytes.toString('base64') });
       }
       return;
     }
@@ -826,17 +827,22 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       synchronized = true; syncedAt = Date.now();
       await service.setReplayAuthorized?.(true);
       changed(); sendStatus();
-      requestAssets();
+      await requestAssets();
     } else if (msg.type === 'asset' && validAsset.test(msg.ref) && !msg.ref.includes('..') &&
         msg.digest === assets[msg.ref] && typeof msg.bytes === 'string' && msg.bytes.length <= 8 * 1024 * 1024) {
       const data = Buffer.from(msg.bytes, 'base64');
       if (crypto.createHash('sha256').update(data).digest('hex') === msg.digest) {
+        const epoch = assetEpoch;
         const dest = path.join(uploads, path.basename(msg.ref));
         const tmp = dest + '.replay-' + crypto.randomUUID();
-        fs.writeFileSync(tmp, data, { mode: 0o600, flag: 'wx' });
-        fs.renameSync(tmp, dest);
+        try {
+          await fs.promises.writeFile(tmp, data, { mode: 0o600, flag: 'wx' });
+          if (epoch !== assetEpoch || assets[msg.ref] !== msg.digest || shuttingDown) return;
+          fs.renameSync(tmp, dest);
+          await assetCache.remember(msg.ref, data, msg.digest);
+        } finally { await fs.promises.rm(tmp, { force: true }); }
       }
-      requestAssets(msg.ref);
+      await requestAssets(msg.ref);
     } else if (msg.type === 'kill') queueCapture(msg.kill);
     else if (msg.type === 'round-closed' && uuid(msg.id) && closingRounds.size < 128) {
       if (interruptedRounds.delete(msg.id)) return;
@@ -884,12 +890,14 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     }
   }
   let assetQueue = [];
-  function requestAssets(finished) {
-    if (!finished) assetQueue = Object.keys(assets).filter(ref => {
-      if (!validAsset.test(ref) || ref.includes('..') || !/^[a-f0-9]{64}$/.test(assets[ref])) return false;
-      try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(uploads, path.basename(ref)))).digest('hex') !== assets[ref]; }
-      catch { return true; }
-    });
+  async function requestAssets(finished) {
+    if (!finished) {
+      const epoch = ++assetEpoch, expected = assets;
+      const refs = new Set(Object.keys(expected).filter(ref => validAsset.test(ref) && !ref.includes('..') && /^[a-f0-9]{64}$/.test(expected[ref])));
+      const local = await assetCache.manifest(refs);
+      if (epoch !== assetEpoch || assets !== expected || shuttingDown) return;
+      assetQueue = [...refs].filter(ref => local[ref] !== expected[ref]);
+    }
     else if (assetQueue[0] === finished) assetQueue.shift();
     if (assetQueue.length) send({ type: 'asset-request', ref: assetQueue[0] });
   }
@@ -961,21 +969,29 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       try { lan.send({ type: 'command', id, action, clip, sequence: options.sequence, clips: options.clips, rate: options.rate }); } catch (issue) { done(issue); }
     });
   }
-  async function endMain(stopReplay) {
+  async function endMain(stopReplay, confirmedLive = false) {
+    if (ending) return ending;
     if (!playback) return;
-    const current = playback; playback = undefined; clearTimeout(current.timer);
+    const current = playback; playback = undefined; clearTimer(current.timer);
     endingPlayback = true;
     changed();
-    try {
+    ending = (async () => { try {
       // 取消可能发生在切入转场中，必须等它完成后再请求切回。
       await current.switching?.catch(() => {});
-      try { await worker.call('return', { transitions: !!prepareStinger && !!current.switching }); }
-      catch (issue) { fail(issue); if (current.switching && lan.status().paired) { playback = current; return; } }
+      try {
+        if (!confirmedLive) {
+          if (current.recovery && !obsConnected) throw new Error('主机 OBS 已断开。请重新连接 OBS，或确认已手动恢复直播。');
+          await worker.call('return', { transitions: !!prepareStinger && !!current.switching, returnScene: current.returnScene });
+        }
+      }
+      catch (issue) { fail(issue); if (current.switching) { current.recovery = true; playback = current; return; } }
       if (stopReplay && lan.status().paired) await request('stop').catch(fail);
-    } finally { if (!playback) transport = undefined; endingPlayback = false; changed(); }
+    } finally { if (!playback) transport = undefined; endingPlayback = false; changed(); } })();
+    try { await ending; } finally { ending = undefined; }
   }
   function scheduleEnd(current, remaining) {
-    clearTimeout(current.timer);
+    clearTimer(current.timer);
+    if (current.recovery) return;
     // Give the return transition time to cover the last replay frame.
     current.timer = after(() => void endMain(true), Math.max(0, remaining - (current.transition ? returnLeadMs : 0)));
   }
@@ -992,6 +1008,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     transport = { durationMs, positionMs: 0, rate: 1, playing: false, kills };
     changed();
     const switched = await (current.switching = worker.call('switch', { ndiName: selectedNdiName(), transitions: !!prepareStinger }));
+    current.returnScene = switched?.returnScene;
     current.transition = switched?.transition === true;
     if (playback !== current) {
       return;
@@ -1006,7 +1023,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     const result = await request('prepare', clip, { sequence: current.sequence || undefined });
     if (first) {
       if (playback !== current) return;
-      await (current.switching = worker.call('switch', { ndiName: selectedNdiName(), transitions: !!prepareStinger }));
+      const switched = await (current.switching = worker.call('switch', { ndiName: selectedNdiName(), transitions: !!prepareStinger }));
+      current.returnScene = switched?.returnScene;
     }
     if (playback !== current) return;
     let playId;
@@ -1070,6 +1088,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   const identityTimer = setInterval(() => {
     const id = identity()?.ticket?.payload?.user;
     if (id === lastIdentity) return;
+    assetCache.clear(); assetEpoch++; syncEpoch++;
     if (lastIdentity) { closeNetwork(); enabled = false; clips.length = 0; replayFiles.clear(); }
     lastIdentity = id;
     if (id && role === 'replay' && autoDiscover) {
@@ -1083,6 +1102,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
   identityTimer.unref();
   return {
     state,
+    invalidateAssets() { assetCache.clear(); assetEpoch++; syncEpoch++; onSettings(); },
+    diagnostics: () => ({ timers: timers.size, assets: assetCache.diagnostics() }),
     getPortableSettings() {
       if (role !== 'main') return undefined;
       const { gotvDelay, pre, post, retentionRounds } = config;
@@ -1098,13 +1119,14 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
     async invoke(action, data) {
     if (!identity() && !['status', 'install-environment'].includes(action)) throw new Error('请登录并完成本次启动授权');
     if (action === 'status') return state();
+    if (shuttingDown) throw new Error('回放组件正在退出');
     if (action === 'speed' && role === 'main') {
       const current = playback;
       if (!current?.modern || !current.playId || !transport) throw new Error('当前没有可调速的回放');
       await request('speed', undefined, { rate: clampRate(data?.rate) });
       return state();
     }
-    if (action === 'stop' && role === 'main' && playback) { await endMain(true); return state(); }
+    if (action === 'stop' && role === 'main' && (playback || ending)) { await endMain(true); return state(); }
     if (busy) throw new Error('请等待当前回放操作完成');
     busy = action; error = ''; notice = ''; changed();
     try {
@@ -1115,7 +1137,10 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
           lan.start(); enabled = true;
         }
       }
-      else if (action === 'disconnect') { enabled = false; closeNetwork(); }
+      else if (action === 'disconnect') {
+        if (playback || endingPlayback) throw new Error('请先恢复直播并结束回放');
+        enabled = false; closeNetwork();
+      }
       else if (action === 'set-network') await changeNetwork(data);
       else if (action === 'refresh-devices' && role === 'replay' && rendezvous) await registerDevice();
       else if (action === 'pair-device' && role === 'replay' && rendezvous) {
@@ -1137,6 +1162,15 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
         notice = result.message;
       }
       else if (action === 'setup') await setup();
+      else if (action === 'reconnect-obs' && role === 'main') {
+        await worker.call('connect', { launch: true });
+        obsConnected = true;
+        const scene = await worker.call('inspect-main');
+        obsReady = true;
+        if (playback && scene?.replay === false) await endMain(true);
+        notice = playback ? 'OBS 已连接。可点击返回直播；如已手动恢复，请确认直播已恢复。' : 'OBS 已重新连接，当前直播场景已保留。';
+      }
+      else if (action === 'confirm-live' && role === 'main') await endMain(true, true);
       else if (action === 'pause-capture' && role === 'replay') {
         if (prepared || playback || sequencePlayback) throw new Error('请先在主机结束回放');
         if (armedSince) { await worker.call('pause-capture'); armedSince = 0; resetCaptures(); sendStatus(); }
@@ -1173,7 +1207,8 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       for (const entry of cachedReplays.values()) dropCache(entry);
       if (armedSince) await worker.call('pause-capture').catch(fail);
     }
-    for (const timer of timers) clearTimeout(timer);
+    for (const timer of [...timers]) clearTimer(timer);
+    assetCache.clear(); assetEpoch++; syncEpoch++;
     closeNetwork(); worker.close();
   } };
 }

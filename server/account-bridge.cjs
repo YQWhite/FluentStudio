@@ -10,7 +10,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const ssoHandoffLifetime = 600000;
 
 class CloudError extends Error {
-  constructor(message, status = 503, data = {}) { super(message); this.status = status; this.data = data; }
+  constructor(message, status = 503, data = {}) { super(message); this.status = status; this.data = data; if(typeof data.code==='string')this.code=data.code; }
 }
 
 function createAccountBridge({ config, dataDir, bootstrapDir, safeStorage, localUi, onAuthorizationChange = () => {}, onAccountChange = () => {}, onBeforeLogout = async () => {}, testOnlyAllowHttp = false }) {

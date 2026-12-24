@@ -9,7 +9,7 @@ import { openDb } from '../db.mjs';
 import { createSession } from '../auth.mjs';
 import { createApi } from '../api.mjs';
 import { sha256 } from '../crypto.mjs';
-import { initSync, syncState, setSyncState, syncFiles, prepareSync, commitSync, syncSnapshot } from '../sync.mjs';
+import { initSync, syncState, setSyncState, syncFiles, prepareSync, commitSync, syncSnapshot, cancelSync } from '../sync.mjs';
 
 function fixture(t) {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fluent-sync-test-')),cfg=config({dataDir:dir,cookieSecure:false}),db=openDb(dir);
@@ -30,7 +30,7 @@ function fakeStorage(){
 }
 function filesFixture(){const bytes={'settings.json':Buffer.from('{"appearance":{"accent":"lime"}}'),'uploads/avatar.png':Buffer.from('fake image bytes')};return{bytes,files:Object.entries(bytes).map(([path,body])=>({path,sha256:sha256(body),size:body.length}))};}
 // 先走准备接口，再把返回的待上传内容放入模拟存储，供提交阶段验证。
-async function prepared(f,auth,input=filesFixture(),baseRevision=0){const value=await prepareSync(f.db,auth,{baseRevision,clientVersion:'2.5.4',deviceId:'device-fixture-0001',files:input.files},f.storage);for(const upload of value.uploads)f.storage.upload(upload,input.bytes[upload.path]);return value;}
+async function prepared(f,auth,input=filesFixture(),baseRevision=0,deviceId='device-fixture-0001'){const value=await prepareSync(f.db,auth,{baseRevision,clientVersion:'2.5.4',deviceId,files:input.files},f.storage);for(const upload of value.uploads)f.storage.upload(upload,input.bytes[upload.path]);return value;}
 
 test('existing accounts default to undecided/off, opt-in is per account and never creates a usage lease',t=>{
   const f=fixture(t),a=f.user(),b=f.user();assert.deepEqual(syncState(f.db,a.userId),{enabled:false,decidedAt:null,revision:0,updatedAt:null,deviceId:null,clientVersion:null,fileCount:0,totalBytes:0});
@@ -76,7 +76,7 @@ test('cross-account uploads and other login sessions cannot commit; missing asse
 });
 test('parallel commits use optimistic revision CAS and losing attempts cannot overwrite winning S3 manifest',async t=>{
   const f=fixture(t),auth=f.user();setSyncState(f.db,auth,{enabled:true});
-  const a=await prepared(f,auth),b=await prepared(f,auth);let arrived=0,release;const barrier=new Promise(resolve=>release=resolve);
+  const a=await prepared(f,auth),b=await prepared(f,auth,filesFixture(),0,'device-fixture-0002');let arrived=0,release;const barrier=new Promise(resolve=>release=resolve);
   f.storage.beforeWrite=async()=>{if(++arrived===2)release();await barrier;};
   const results=await Promise.allSettled([commitSync(f.db,auth,{uploadId:a.uploadId},f.storage),commitSync(f.db,auth,{uploadId:b.uploadId},f.storage)]);
   assert.equal(results.filter(result=>result.status==='fulfilled').length,1);assert.equal(results.find(result=>result.status==='rejected').reason.code,'sync_conflict');
@@ -104,7 +104,25 @@ test('only the sync prepare route accepts metadata beyond 64KiB; API exposes no 
   const files=filesFixture().files.slice(0,1);for(let i=0;i<600;i++)files.push({path:'uploads/'+i+'-'+('a'.repeat(75))+'.png',size:1,sha256:'a'.repeat(64)});
   const body=JSON.stringify({baseRevision:0,deviceId:'device-fixture-0001',clientVersion:'2.5.4',files});assert.ok(Buffer.byteLength(body)>65536);
   const response=await fetch(base+'/v1/sync/prepare',{method:'POST',headers,body});assert.equal(response.status,200);assert.equal((await response.json()).uploads.length,601);
+  const thousand=Array.from({length:1000},(_,i)=>({path:i?'uploads/'+i+'-'+('a'.repeat(75))+'.png':'settings.json',size:1,sha256:'a'.repeat(64)}));
+  const payload=files=>JSON.stringify({baseRevision:0,deviceId:'device-fixture-0001',clientVersion:'2.5.4',files});
+  assert.equal((await fetch(base+'/v1/sync/prepare',{method:'POST',headers,body:payload(thousand)})).status,200);
+  const tooMany=await fetch(base+'/v1/sync/prepare',{method:'POST',headers,body:payload([...thousand,{path:'uploads/1001.png',size:1,sha256:'a'.repeat(64)}])});
+  assert.equal(tooMany.status,400);assert.equal((await tooMany.json()).code,'sync_file_count');
   const normal=await fetch(base+'/v1/me',{method:'PATCH',headers,body:JSON.stringify({nickname:'x'.repeat(70000)})});assert.equal(normal.status,413);
   assert.equal((await fetch(base+'/v1/sync/upload',{method:'POST',headers,body:'{}'})).status,404);
   const unauth=await fetch(base+'/v1/sync/state');assert.equal(unauth.status,401);
+});
+
+test('abandoned sessions are superseded per device and can only be cancelled by the original account and session',async t=>{
+  const f=fixture(t),auth=f.user();setSyncState(f.db,auth,{enabled:true});
+  let latest;
+  for(let i=0;i<7;i++)latest=await prepared(f,auth);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM cloud_sync_pending').get().n,1);
+  const other={...auth,sessionHash:sha256(createSession(f.db,auth.userId))};
+  cancelSync(f.db,other,{uploadId:latest.uploadId});assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM cloud_sync_pending').get().n,1);
+  setSyncState(f.db,auth,{enabled:false});
+  assert.equal(cancelSync(f.db,auth,{uploadId:latest.uploadId}).cancelled,true);
+  setSyncState(f.db,auth,{enabled:true});latest=await prepared(f,auth);cancelSync(f.db,auth,{uploadId:latest.uploadId});
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM cloud_sync_pending').get().n,0);
 });

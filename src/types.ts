@@ -104,6 +104,7 @@ export interface Match {
   teamStats: Record<Side, { losses: number | null; timeouts: number | null }>;
   mapSeries?: Settings["veto"];
   results?: MatchResults;
+  finishedMapVersion?: string | null;
   finishedMap?: Pick<Match, 'map' | 'mapPhase' | 'phase' | 'score' | 'teamSides' | 'mapSeries' | 'results'> & {
     presentation: Pick<Settings, 'teams' | 'event' | 'stage' | 'veto' | 'matchRules'>;
   };
@@ -289,6 +290,7 @@ export interface ReplayStatus {
   syncedAt: number;
   obsConnected: boolean;
   obsRestartRequired?: boolean;
+  recoveryRequired?: boolean;
   gsiInstalling?: boolean;
   gsiAutoScan?: GsiScan;
   gsiConnected: boolean;
@@ -347,6 +349,7 @@ export interface DesktopState {
 }
 export interface ClientAnnouncement { id: string; revision: number; title: string; body: string; css?: string; html?: boolean; format?: 'text' | 'html' | 'markdown'; read?: boolean; claim?: { tier: string; tierLabel: string; days: number | null; label: string; claimed: boolean } | null; publishedAt: number }
 export interface CloudSyncState {
+  localRecovery?: { id: string; path: string; savedAt: number }[];
   phase: 'idle' | 'prompt' | 'disabled' | 'checking' | 'downloading' | 'uploading' | 'synced' | 'conflict' | 'error';
   enabled: boolean;
   decidedAt?: number | null;
@@ -377,6 +380,7 @@ export interface WorkspaceProfile {
   members: WorkspaceMember[];
 }
 export interface WorkspaceClientState {
+  localBackup?: {userId:string;workspaceId:string;savedAt:number;path:string}|null;
   eligible: boolean;
   canCreate?: boolean;
   workspace: WorkspaceProfile|null;

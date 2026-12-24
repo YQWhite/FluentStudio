@@ -193,7 +193,7 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
     assert.equal(active, 'Match live');
     const custom = { transitionName: 'Custom fade', transitionDuration: 900 };
     overrides.set('Match live', custom);
-    assert.deepEqual(await task('switch', { ndiName: ndi, transitions: true }), { transition: true });
+    assert.deepEqual(await task('switch', { ndiName: ndi, transitions: true }), { transition: true, returnScene: 'Match live' });
     assert.equal(transitionFinished, true);
     assert.equal(videoFinished, true, 'The stinger cut point must not complete playback preparation');
     assert.deepEqual(overrides.get(receive), { transitionName: null, transitionDuration: null });
@@ -201,6 +201,26 @@ test('native Replay Worker authenticates OBS and coordinates capture, NDI playba
     assert.equal(videoFinished, true);
     assert.equal(active, 'Match live');
     assert.deepEqual(overrides.get('Match live'), custom);
+    const remembered = await task('switch', { ndiName: ndi });
+    assert.equal(remembered.returnScene, 'Match live');
+    assert.equal((await task('inspect-main')).replay, true);
+    await task('connect'); // An OBS reconnect keeps the original live scene.
+    await task('return', { returnScene: remembered.returnScene });
+    assert.equal(active, 'Match live');
+    active = receive; // A restarted worker has no internal returnScene.
+    await assert.rejects(task('return'), /原直播场景未知/);
+    assert.equal(active, receive);
+    await task('return', { returnScene: remembered.returnScene });
+    assert.equal(active, 'Match live', 'The controller remembered the live scene before the native worker restarted.');
+    await task('switch', { ndiName: ndi });
+    active = 'Manual live scene';
+    await task('connect');
+    assert.equal((await task('inspect-main')).replay, false);
+    const beforeManualReturn = calls.filter(x => x.requestType === 'SetCurrentProgramScene').length;
+    await task('return');
+    assert.equal(active, 'Manual live scene');
+    assert.equal(calls.filter(x => x.requestType === 'SetCurrentProgramScene').length, beforeManualReturn);
+    active = 'Match live';
     await task('setup-replay', { ndiName: 'FluentReplay-TEST-PC', url: 'http://127.0.0.1:3209/overlay?layer=replay' });
     assert.equal(inputs.get(camera).settings.capture_audio, true);
     assert.equal(inputs.get(camera).settings.capture_cursor, false);

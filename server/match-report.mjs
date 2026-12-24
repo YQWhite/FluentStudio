@@ -32,14 +32,14 @@ export class MatchReportCollector {
     if (bound.length === 1) return bound[0];
     return player.team === (match.teamSides?.A || settings.teams.A.side) ? 'A' : 'B';
   }
-  #begin(match, settings, matchId, now) {
+  #begin(match, settings, matchId, now, localBinding) {
     const metadata = { event: settings.event, stage: settings.stage, matchRules: settings.matchRules, mapScoreSync: settings.mapScoreSync, veto: settings.veto,
       teams: Object.fromEntries(slots.map(slot => { const t=settings.teams[slot]; return [slot,
         { name:t.name,short:t.short,side:t.side,series:t.series,poolId:t.poolId,roster:t.roster || [] }]; })),
       players: Object.fromEntries(Object.entries(settings.players || {}).map(([id,p])=>[id,{name:p.name}])),
       library: { players: settings.library.players.map(p=>({steamId:p.steamId,name:p.name,realName:p.realName,country:p.country,isCoach:p.isCoach})) },
       broadcast: { coaches: Object.fromEntries(slots.map(slot=>[slot,{steamId:settings.broadcast?.coaches?.[slot]?.steamId}])) } };
-    this.active = { id: randomUUID(), map: match.map, matchId, startedAt: null, firstObservedAt: now,
+    this.active = { id: randomUUID(), map: match.map, matchId, localBinding: localBinding ? structuredClone(localBinding) : null, startedAt: null, firstObservedAt: now,
       lastReceivedAt: 0, currentRound: 0, players: new Map(), rounds: new Map(), events: [], eventIds: new Set(),
       eventsTruncated: false, finalized: false, sawLiveMap: false, settings: structuredClone(metadata) };
   }
@@ -54,7 +54,8 @@ export class MatchReportCollector {
       weapon: event.weapon, headshot: event.headshot === true, wallbang: event.wallbang === true, noScope: event.noScope === true,
       throughSmoke: event.throughSmoke === true, attackerBlind: event.attackerBlind === true, flashAssist: event.flashAssist === true, airborne: event.airborne === true });
   }
-  observe(match, settings, raw, matchId, now = Date.now()) {
+  binding() { return this.active?.localBinding ? structuredClone(this.active.localBinding) : null; }
+  observe(match, settings, raw, matchId, now = Date.now(), localBinding = null) {
     if (!match.map || match.map === 'unknown') return null;
     const final = isFinishedMap(match), phase = match.roundState || match.phase;
     const warmup = !final && ['warmup', 'waiting'].some(v => match.mapPhase === v || match.phase === v);
@@ -63,7 +64,7 @@ export class MatchReportCollector {
     const restart = a && !final && match.roundIndex === 0 && match.score.CT + match.score.T === 0 &&
       (a.finalized || a.currentRound > 1 || (phase === 'freezetime' && a.rounds.get(1)?.live));
     if (!a || normalizeMapName(a.map) !== normalizeMapName(match.map) || restart) {
-      this.#begin(match, settings, matchId, now); a = this.active;
+      this.#begin(match, settings, matchId, now, localBinding); a = this.active;
     }
     // A feed may move on to the next fixture while the current map still sends GSI.
     // A nonempty match ID stays attached to the map it identified at capture time.

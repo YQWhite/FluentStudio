@@ -7,6 +7,8 @@ import path from 'node:path';
 import net from 'node:net';
 import dgram from 'node:dgram';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { EventEmitter } from 'node:events';
+import { defaults } from '../shared/model.mjs';
 import { createReplayController, replayTiming } from '../electron/replay-controller.cjs';
 import { createReplayLan } from '../electron/replay-lan.cjs';
 import { newPairingCode, pairNetwork, ndiExternalSource } from '../electron/replay-p2p.cjs';
@@ -35,6 +37,62 @@ async function until(check, label) {
   assert.fail(label);
 }
 const A = '76561198000000001', B = '76561198000000002';
+
+test('OBS disconnect recovery retains replay until safe return, preserves manual scenes and releases a replay only once', async t => {
+  const options = await ports(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-replay-recovery-'));
+  const mainIdentity = identity('main'), replayIdentity = identity('replay');
+  const config = structuredClone(defaults);
+  const service = { port: 0, replayEvents: new EventEmitter(), hasRecentLiveInput: () => false,
+    getSettings: () => config, getDefaultUserConfiguration: () => structuredClone(defaults) };
+  let event, scene = 'Original live', saved = '', connected = true, stopCount = 0, returnCount = 0, playId;
+  const main = createReplayController({ role: 'main', dataDir: dir, identity: () => mainIdentity, service, autoDiscover: false,
+    lanOptions: options, launcher: (_binary, onEvent) => {
+      event = onEvent;
+      return { async call(action, data) {
+        if (action === 'connect') { connected = true; return {}; }
+        if (!connected) throw new Error('OBS disconnected');
+        if (action === 'switch') { saved = scene; scene = 'Replay'; return { returnScene: saved }; }
+        if (action === 'inspect-main') return { replay: scene === 'Replay', scene };
+        if (action === 'return') { returnCount++; await sleep(15); if (scene === 'Replay') scene = data.returnScene || saved; }
+      }, close() {} };
+    } });
+  const replay = createReplayLan({ ...options, role: 'replay', identity: () => replayIdentity, onMessage(message) {
+    if (message.type !== 'command') return;
+    if (message.action === 'stop') stopCount++;
+    if (message.action === 'play-timeline') playId = message.id;
+    replay.send({ type: 'response', id: message.id, ok: true, data: { durationMs: 10000, kills: [] } });
+  } });
+  t.after(async () => { await main.close(); replay.stop(); fs.rmSync(dir, { recursive: true, force: true }); });
+  await main.invoke('wait'); replay.start(); replay.dial('127.0.0.1');
+  await until(() => main.state().paired && replay.status().paired, 'replay not paired');
+  replay.send({ type: 'status', ready: true, transport: true });
+  const clip = crypto.randomUUID(); replay.send({ type: 'clip', clip: { id: clip, player: 'Player' } });
+  await until(() => main.state().peerReady && main.state().clips.length, 'replay not ready');
+  await main.invoke('setup');
+  await main.invoke('play', { id: clip });
+  for (let i = 0; i < 100; i++) replay.send({ type: 'clock', id: playId, durationMs: 10000, positionMs: i * 10, rate: i % 2 ? .5 : 1 });
+  await until(() => main.state().transport.positionMs === 990, 'playback clock did not update');
+  assert.equal(main.diagnostics().timers, 1, 'Rescheduling playback holds only its current timer.');
+  connected = false; event('disconnected');
+  assert.equal(main.diagnostics().timers, 0);
+  await main.invoke('stop');
+  assert.equal(main.state().playing, true); assert.equal(main.state().recoveryRequired, true); assert.equal(stopCount, 0);
+  await assert.rejects(main.invoke('disconnect'), /恢复直播/);
+  await main.invoke('reconnect-obs');
+  assert.equal(scene, 'Replay'); assert.equal(stopCount, 0, 'Reconnection alone cannot cut off a visible replay.');
+  await Promise.all([main.invoke('stop'), main.invoke('stop'), main.invoke('stop')]);
+  assert.equal(scene, 'Original live'); assert.equal(stopCount, 1); assert.equal(returnCount, 1);
+  assert.equal(main.state().playing, false); assert.equal(main.diagnostics().timers, 0);
+
+  await main.invoke('play', { id: clip }); connected = false; event('disconnected');
+  scene = 'Manual live';
+  await main.invoke('reconnect-obs');
+  assert.equal(scene, 'Manual live'); assert.equal(main.state().playing, false); assert.equal(stopCount, 2);
+  await main.invoke('play', { id: clip }); connected = false; event('disconnected');
+  scene = 'Operator restored live';
+  await main.invoke('confirm-live');
+  assert.equal(scene, 'Operator restored live'); assert.equal(stopCount, 3); assert.equal(main.state().playing, false);
+});
 function frame(token, observed, kills, round = 5, phase = 'live', otherKills = 0) {
   return { auth: { token }, provider: { appid: 730 }, map: { name: 'de_nuke', phase: 'live', round, team_ct: { score: 3 }, team_t: { score: 2 } },
     round: { phase }, player: { steamid: observed },

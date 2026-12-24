@@ -19,6 +19,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { createDesktopLanConsole } = require("./lan-console.cjs");
+const { VOICE_SHUTDOWN_BUDGET_MS } = require('./voice-worker.cjs');
 const replayOnly = (typeof __FLUENT_REPLAY__ !== 'undefined' && __FLUENT_REPLAY__) || (!app.isPackaged && process.env.FLUENT_REPLAY === '1');
 if (replayOnly) app.setPath('userData', path.join(app.getPath('appData'), 'Fluent Studio Replay'));
 if (!app.isPackaged && process.env.FLUENT_INSTANCE_DIR) {
@@ -453,8 +454,14 @@ ipcMain.handle("desktop", async (event, action, payload) => {
     case 'workspace-disband':
     case 'workspace-use-cloud':
     case 'workspace-use-local':
+    case 'local-work-copy-import':
+    case 'workspace-restore-backup':
       if(!workspaceContext)throw new Error('工作空间尚未就绪');
-      return workspaceContext.invoke(action,payload);
+      {
+        const result = await workspaceContext.invoke(action,payload);
+        if (['local-work-copy-import', 'workspace-restore-backup'].includes(action)) service?.dataSource?.invalidate();
+        return result;
+      }
     case 'config-import-pending':
       return configFileQueue?.list()||[];
     case 'config-import-file':
@@ -575,7 +582,7 @@ if (locked)
             dataDir,
             bootstrapDir: path.join(__dirname, "../client/bootstrap"),
             safeStorage,
-            onAccountChange: () => { observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); queueMicrotask(() => { void clientNotices?.accountChanged().catch(() => {}); }); },
+            onAccountChange: () => { service?.invalidateWorkCopy?.(); observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); queueMicrotask(() => { void clientNotices?.accountChanged().catch(() => {}); }); },
             onBeforeLogout: async () => workspaceContext?.prepareLogout(),
             localUi: typeof __FLUENT_LOCAL_UI__ !== "undefined"
               ? { metadata: __FLUENT_LOCAL_UI__, path: path.join(__dirname, "../client/ui.enc") }
@@ -596,7 +603,9 @@ if (locked)
           port: serverPort,
           accountBridge,
           replayOnly,
-          getWorkspaceContext: () => workspaceContext?.getState() || null,
+          getWorkspaceContext: () => workspaceContext?.getLocalScope?.() || { userId: accountBridge?.snapshot()?.user?.id || null, workspaceId: null, generation: 0, switching: !!accountBridge && !replayOnly },
+          onConfigurationChanged: () => workspaceContext?.markDirty(),
+          onAssetsRestored: () => replayController?.invalidateAssets(),
           observerResourcesDir: replayOnly ? undefined : path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'), 'observer-assets'),
           withConfigurationPackage: task => workspaceContext ? workspaceContext.withConfigurationPackage(task) : task(),
           readReplayPackageSettings: () => replayController?.getPortableSettings?.(),
@@ -654,7 +663,7 @@ if (locked)
           identity: () => accountBridge?.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
           settings: service.getSettings, onActivity: service.setVoiceBots, notify,
           runtimeRecordings: () => service.listenIn.directory(),
-          onRecording: recording => service.listenIn.add(recording),
+          onRecording: (recording, owner) => service.listenIn.add(recording, owner),
           onCaptureError: error => service.listenIn.recognized({ phase: 'error', error }),
           ...(developmentRuntime && { runtime: { state: () => ({ phase: 'ready', progress: 1, error: '' }), install: async () => {}, cancel() {},
             binary: () => path.join(developmentRuntime, 'Fluent.VoiceWorker.exe'), assets: () => developmentRuntime } }),
@@ -765,14 +774,14 @@ if (locked)
         const {createCloudSync}=require('./cloud-sync.cjs');
         const configurationAccess = {
           readSettings: service.readCompleteConfiguration,
-          applySettings: service.applyCompleteConfiguration,
+          applySettings: (input, options) => service.applyCompleteConfiguration(input, { ...options, invalidateDataSource: !workspaceContext?.getLocalScope?.().switching }),
           defaultSettings: service.getDefaultCompleteConfiguration,
         };
         cloudSync=createCloudSync({dataDir,clientVersion:app.getVersion(),getAccount:()=>accountBridge.snapshot(),cloudRequest:(route,body,method,signal)=>accountBridge.cloudRequest(route,body,method,signal),...configurationAccess,onState:notify});
         await cloudSync.pause();
         cloudSync.start();
         const {createWorkspaceContext}=require('./workspace-context.cjs');
-        workspaceContext=createWorkspaceContext({dataDir,clientVersion:app.getVersion(),getAccount:()=>accountBridge.snapshot(),cloudRequest:(route,body,method,signal)=>accountBridge.cloudRequest(route,body,method,signal),...configurationAccess,personalSync:cloudSync,onState:notify});
+        workspaceContext=createWorkspaceContext({dataDir,clientVersion:app.getVersion(),getAccount:()=>accountBridge.snapshot(),cloudRequest:(route,body,method,signal)=>accountBridge.cloudRequest(route,body,method,signal),...configurationAccess,personalSync:cloudSync,onState:notify,onScopeChange:()=>{service?.invalidateWorkCopy?.();replayController?.invalidateAssets();}});
         workspaceContext.start();
       }
       tray = new Tray(
@@ -885,7 +894,7 @@ app.on("before-quit", (event) => {
         try { await voiceController?.close(); await replayController?.close(); await performanceDiagnostics?.finish(); }
         finally { await service.close(); }
       })()]),
-      new Promise((resolve) => setTimeout(resolve, 4000)),
+      new Promise((resolve) => setTimeout(resolve, VOICE_SHUTDOWN_BUDGET_MS + 2000)),
     ]).catch(() => {}).finally(() => { serviceClosed = true; app.quit(); });
   } else serviceClosed = true;
 });

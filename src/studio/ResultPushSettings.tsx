@@ -8,7 +8,7 @@ import '../styles/data-source.css';
 
 type Config = typeof resultPushDefaults;
 type Report = { reportId: string; matchId: string; map: string; score: { A: number; B: number }; players: number;
-  phase: string; error: string; attempts: number; deliveredAt: number; createdAt: number; nextRetryAt: number; complete: boolean };
+  phase: string; error: string; persistencePending?: boolean; attempts: number; deliveredAt: number; createdAt: number; nextRetryAt: number; complete: boolean };
 type PushState = { owner: string; config: Config; effectiveMatchId: string; busy: boolean; captureError?: string; reports: Report[] };
 
 export default function ResultPushSettings({ readOnly = false }: { readOnly?: boolean }) {
@@ -50,12 +50,12 @@ function ResultPushForm({ readOnly }: { readOnly: boolean }) {
       if (!alive.current) return;
       setState(result);
       const pushed = result.reports.find(r => r.reportId === report?.reportId);
-      if (send && pushed?.phase === 'error') setError(pushed.error);
+      if (send && (pushed?.phase === 'error' || pushed?.persistencePending)) setError(pushed.error);
       else setNotice(send ? '完赛数据已推送。' : '完赛推送设置已保存。');
     } catch (issue) { if (alive.current) setError(issue instanceof Error ? issue.message : '完赛数据推送失败'); }
     finally { action.current = false; if (alive.current) setBusy(false); }
   }
-  const phase = report?.phase === 'sent' ? '推送成功' : report?.phase === 'sending' ? '正在推送…'
+  const phase = report?.persistencePending ? '本地推送状态待保存，可重试' : report?.phase === 'sent' ? '推送成功' : report?.phase === 'sending' ? '正在推送…'
     : report?.phase === 'error' ? '推送失败，可重试' : report ? '完赛数据已保存，等待推送' : '等待真实比赛完赛';
   return <Card title="推送完赛数据" kicker="MATCH RESULTS API" className="data-source-card result-push-card">
     <div className="ds-intro"><Send size={25}/><div><p>按队伍整理选手总数据、逐回合统计和已采集的击杀明细，通过比赛 ID 推送到你的服务器。</p>
