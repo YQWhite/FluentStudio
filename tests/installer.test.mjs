@@ -87,7 +87,32 @@ test('native installer builds, validates, installs atomically and uninstalls onl
     await t.test('registration and shortcuts use only an isolated HKCU test key and temporary links',async()=>{
       const result=await install(setup,app,['/test-integrations']);assert.equal(result.code,0,result.output);
       const key='HKCU:\\Software\\ShamiroCloud\\FluentStudioInstallerTests\\'+path.basename(directory);
-      const inspect=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$p=Get-ItemProperty -LiteralPath '${key}';$s=New-Object -ComObject WScript.Shell; $d=$s.CreateShortcut('${path.join(directory,'Fluent Studio.lnk')}');if($p.DisplayVersion -ne '2.5.1' -or $p.InstallLocation -ne '${app}' -or $d.TargetPath -ne '${path.join(app,'Fluent Studio.exe')}'){throw 'Registration mismatch'};Set-ItemProperty -LiteralPath '${key}' -Name DisplayVersion -Value 'old'`]);assert.equal(inspect.code,0,inspect.output);
+      const expected=Buffer.from(JSON.stringify({key,version:'2.5.1',app,shortcut:path.join(directory,'Fluent Studio.lnk'),executable:path.join(app,'Fluent Studio.exe'),uninstall:'"'+path.join(app,'Uninstall Fluent Studio.exe')+'"'})).toString('base64');
+      const inspect=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`
+$ErrorActionPreference='Stop'
+$expected=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${expected}')) | ConvertFrom-Json
+$p=Get-ItemProperty -LiteralPath $expected.key
+$s=New-Object -ComObject WScript.Shell
+$d=$s.CreateShortcut($expected.shortcut)
+try {
+  $checks=@(
+    @{field='DisplayVersion';actual=$p.DisplayVersion;expected=$expected.version},
+    @{field='InstallLocation';actual=$p.InstallLocation;expected=$expected.app},
+    @{field='DisplayIcon';actual=$p.DisplayIcon;expected=$expected.executable},
+    @{field='UninstallString';actual=$p.UninstallString;expected=$expected.uninstall},
+    @{field='Shortcut.TargetPath';actual=$d.TargetPath;expected=$expected.executable},
+    @{field='Shortcut.WorkingDirectory';actual=$d.WorkingDirectory;expected=$expected.app}
+  )
+  $mismatches=@($checks | Where-Object {$_.actual -ne $_.expected})
+  if($mismatches.Count) {
+    $diagnostic=@{mismatches=$mismatches;allFields=$checks;shortcutExists=(Test-Path -LiteralPath $expected.shortcut);targetExists=(Test-Path -LiteralPath $expected.executable);targetFullName=(Get-Item -LiteralPath $expected.executable).FullName;temp=[IO.Path]::GetTempPath();os=[Environment]::OSVersion.VersionString}
+    throw ('Registration mismatch: '+($diagnostic | ConvertTo-Json -Compress -Depth 5))
+  }
+  Set-ItemProperty -LiteralPath $expected.key -Name DisplayVersion -Value 'old'
+} finally {
+  [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($d)
+  [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($s)
+}`]);assert.equal(inspect.code,0,inspect.output);
       const refresh=await run(path.join(app,'Uninstall Fluent Studio.exe'),['/refresh-registration','/silent','/test-root',directory,'/test-integrations']);assert.equal(refresh.code,0,refresh.output);
       const version=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`if((Get-ItemProperty -LiteralPath '${key}').DisplayVersion -ne '2.5.1'){throw 'Registration was not refreshed'}`]);assert.equal(version.code,0,version.output);assert.ok(fs.existsSync(path.join(directory,'StartMenu/Fluent Studio.lnk')));
       const association=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$classes='${key}\\Classes';$extension=Get-Item -LiteralPath ($classes+'\\.fluentlayout');if($extension.GetValue('') -ne 'FluentStudio.Layout'){throw 'Layout extension missing'};$icon=(Get-Item -LiteralPath ($classes+'\\FluentStudio.Layout\\DefaultIcon')).GetValue('');if($icon -ne '"${path.join(app,'layout-file.ico')}",0'){throw 'Layout icon mismatch'};$command=(Get-Item -LiteralPath ($classes+'\\FluentStudio.Layout\\shell\\open\\command')).GetValue('');if($command -ne '"${path.join(app,'Fluent Studio.exe')}" "%1"'){throw 'Layout command quoting mismatch'};$configExtension=Get-Item -LiteralPath ($classes+'\\.fluentconfig');if($configExtension.GetValue('') -ne 'FluentStudio.Configuration'){throw 'Config extension missing'};$configIcon=(Get-Item -LiteralPath ($classes+'\\FluentStudio.Configuration\\DefaultIcon')).GetValue('');if($configIcon -ne '"${path.join(app,'config-package.ico')}",0'){throw 'Config icon mismatch'};$configCommand=(Get-Item -LiteralPath ($classes+'\\FluentStudio.Configuration\\shell\\open\\command')).GetValue('');if($configCommand -ne '"${path.join(app,'Fluent Studio.exe')}" "%1"'){throw 'Config command quoting mismatch'};$cameraExtension=Get-Item -LiteralPath ($classes+'\\.fluentcampath');if($cameraExtension.GetValue('') -ne 'FluentStudio.CameraPaths'){throw 'Camera path extension missing'};$cameraIcon=(Get-Item -LiteralPath ($classes+'\\FluentStudio.CameraPaths\\DefaultIcon')).GetValue('');if($cameraIcon -ne '"${path.join(app,'fluentcampath.ico')}",0'){throw 'Camera path icon mismatch'};$cameraCommand=(Get-Item -LiteralPath ($classes+'\\FluentStudio.CameraPaths\\shell\\open\\command')).GetValue('');if($cameraCommand -ne '"${path.join(app,'Fluent Studio.exe')}" "%1"'){throw 'Camera path command quoting mismatch'};Set-Item -LiteralPath ($classes+'\\.fluentlayout') -Value 'OtherApplication.Layout';Set-Item -LiteralPath ($classes+'\\.fluentconfig') -Value 'OtherApplication.Configuration';Set-Item -LiteralPath ($classes+'\\.fluentcampath') -Value 'OtherApplication.CameraPaths'`]);assert.equal(association.code,0,association.output);
