@@ -14,7 +14,11 @@ function run(command,args,timeout=30000){return new Promise((resolve,reject)=>{c
 function zip(files){const local=[],central=[];let offset=0;function crc32(bytes){let value=-1;for(const byte of bytes){value^=byte;for(let bit=0;bit<8;bit++)value=(value>>>1)^(0xedb88320&-(value&1));}return(value^-1)>>>0;}for(const [name,value]of Object.entries(files)){const filename=Buffer.from(name),data=Buffer.from(value),crc=crc32(data),header=Buffer.alloc(30),record=Buffer.alloc(46);header.writeUInt32LE(0x04034b50);header.writeUInt16LE(20,4);header.writeUInt16LE(0x800,6);header.writeUInt32LE(crc,14);header.writeUInt32LE(data.length,18);header.writeUInt32LE(data.length,22);header.writeUInt16LE(filename.length,26);record.writeUInt32LE(0x02014b50);record.writeUInt16LE(20,4);record.writeUInt16LE(20,6);record.writeUInt16LE(0x800,8);record.writeUInt32LE(crc,16);record.writeUInt32LE(data.length,20);record.writeUInt32LE(data.length,24);record.writeUInt16LE(filename.length,28);record.writeUInt32LE(offset,42);local.push(header,filename,data);central.push(record,filename);offset+=header.length+filename.length+data.length;}const table=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(Object.keys(files).length,8);end.writeUInt16LE(Object.keys(files).length,10);end.writeUInt32LE(table.length,12);end.writeUInt32LE(offset,16);return Buffer.concat([...local,table,end]);}
 const windows=process.platform==='win32';
 test('native installer builds, validates, installs atomically and uninstalls only its manifest in isolated folders', {skip:!windows,timeout:120000}, async t=>{
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'fluent-installer-test-'));
+  // Windows runner TEMP may use an 8.3 user name (RUNNER~1). The .NET and
+  // WScript integrations expand it, so create the entire fixture under the
+  // same canonical parent before comparing the registered paths exactly.
+  const temporaryRoot=fs.realpathSync.native(os.tmpdir());
+  const directory=fs.mkdtempSync(path.join(temporaryRoot,'fluent-installer-test-'));
   const source=path.join(directory,'fixture.zip'),setup=path.join(directory,'Setup.exe'),app=path.join(directory,'app');
   const base={'Fluent Studio.exe':'fake-product-executable','resources/app.asar':'fake-protected-bytes','layout-file.ico':'fixture-layout-icon','config-package.ico':'fixture-config-icon','使用说明.txt':'测试安装说明'};
   fs.writeFileSync(source,zip(base));
@@ -136,6 +140,6 @@ try {
   }finally{
     if(processFixture){processFixture.kill();await pause(200);}
     await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',`$key='HKCU:\\Software\\ShamiroCloud\\FluentStudioInstallerTests\\${path.basename(directory)}';if(Test-Path -LiteralPath $key){Remove-Item -LiteralPath $key -Recurse -Force}`]);
-    assert.equal(path.dirname(path.resolve(directory)),path.resolve(os.tmpdir()));assert.ok(path.basename(directory).startsWith('fluent-installer-test-'));await fsp.rm(directory,{recursive:true,force:true,maxRetries:20,retryDelay:100});
+    assert.equal(path.dirname(path.resolve(directory)),temporaryRoot);assert.ok(path.basename(directory).startsWith('fluent-installer-test-'));await fsp.rm(directory,{recursive:true,force:true,maxRetries:20,retryDelay:100});
   }
 });
