@@ -53,7 +53,7 @@ try {
     });
     const storage = releaseStorage();
     try {
-      const result = await publishRelease({ db, cfg, filename, version: option('--version'), channel, notes: notesFile ? fs.readFileSync(path.resolve(notesFile), 'utf8') : '', updatePolicy: option('--policy'), deltas, activate: !args.includes('--no-activate'), storage });
+      const result = await publishRelease({ db, cfg, filename, version: option('--version'), channel, notes: notesFile ? fs.readFileSync(path.resolve(notesFile), 'utf8') : '', updatePolicy: option('--policy'), deltas, bundledUi: args.includes('--bundled-ui'), activate: !args.includes('--no-activate'), storage });
       console.log(JSON.stringify(result));
     } finally { storage.close?.(); }
   } else if(command === 'publish-promo-video') {
@@ -65,5 +65,5 @@ try {
   } else if (command === 'revoke-admin-sessions') {
     tx(db, () => { db.prepare('DELETE FROM admin_sessions').run(); audit(db, 'server-cli', 'admin.revoke_all', null); });
     console.log('All administrator sessions revoked.');
-  } else console.log('Commands: init | public-key | setup-token | publish <ui.bundle.gz> [--remove-source] | publish-release <setup.exe|legacy.zip> --version <version> [--channel <lts|replay>] [--notes-file <text>] [--policy <optional|silent|required>] [--delta <from> <file>] [--no-activate] | publish-promo-video <file.mp4> [--duration <seconds>] [--width <pixels> --height <pixels>] | s3-check | smtp-check | revoke-admin-sessions');
+  } else console.log('Commands: init | public-key | setup-token | publish <ui.bundle.gz> [--remove-source] | publish-release <setup.exe|legacy.zip> --version <version> [--channel <lts|replay>] [--notes-file <text>] [--policy <optional|silent|required>] [--delta <from> <file>] [--bundled-ui] [--no-activate] | publish-promo-video <file.mp4> [--duration <seconds>] [--width <pixels> --height <pixels>] | s3-check | smtp-check | revoke-admin-sessions');
 } finally { db.close(); }

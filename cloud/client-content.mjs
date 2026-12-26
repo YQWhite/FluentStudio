@@ -173,28 +173,31 @@ const newer = (target, from) => {
   return index >= 0 && a[index] > b[index];
 };
 
-// 先校验同版本签名界面，再逐个上传并回读完整包与差量包，最后事务性登记版本及通道指针。
-export async function publishRelease({ db, cfg, filename, version, channel, notes = '', updatePolicy = 'optional', deltas = [], activate = true, actor = 'server-cli', storage = releaseStorage(), now = Date.now() }) {
+// 普通客户端自带界面；旧版云界面发布保留原校验。所有安装包与差量包先上传并完整回读，再登记版本。
+export async function publishRelease({ db, cfg, filename, version, channel, notes = '', updatePolicy = 'optional', deltas = [], bundledUi = false, activate = true, actor = 'server-cli', storage = releaseStorage(), now = Date.now() }) {
   initClientContent(db); versionValue(version);
   const target = targetValue({ channel });
   notes = string(notes, 12000, '更新说明');
-  if (!['optional', 'silent', 'required'].includes(updatePolicy) || !Array.isArray(deltas) || deltas.length > 12)
+  if (typeof bundledUi !== 'boolean' || !['optional', 'silent', 'required'].includes(updatePolicy) || !Array.isArray(deltas) || deltas.length > 12)
     throw bad('更新策略或差量版本数量无效');
   if (db.prepare('SELECT id FROM app_releases WHERE version=? AND channel=? AND platform=? AND arch=?').get(version, target.channel, target.platform, target.arch)) throw bad('此版本已经发布，版本记录不可覆盖，请使用新版本号', 409);
   if (!storage.configured) throw bad('服务器尚未配置发布包存储', 503);
   const origin = new URL(cfg.apiOrigin);
   if (origin.protocol !== 'https:' && !cfg.testOnlyAllowHttp) throw bad('发布地址必须使用 HTTPS');
-  const namespaced = target.channel === 'replay' ? version + '-replay' : version;
-  const uiVersion = fs.existsSync(path.join(cfg.dataDir, 'ui', namespaced, 'meta.json')) ? namespaced : version;
-  const uiMetadataPath = path.join(cfg.dataDir, 'ui', uiVersion, 'meta.json');
-  if (!fs.existsSync(uiMetadataPath)) throw bad('请先发布此版本的签名云端界面，再发布安装包');
-  const ui = JSON.parse(fs.readFileSync(uiMetadataPath, 'utf8'));
-  if (ui.payload?.version !== uiVersion || !crypto.verify(null, Buffer.from(JSON.stringify(ui.payload)), fs.readFileSync(cfg.publicPath), Buffer.from(ui.signature || '', 'base64'))) throw bad('同版本云端界面签名校验失败');
-  const uiFile = path.join(cfg.dataDir, 'ui', uiVersion, 'bundle.enc');
-  if (!fs.existsSync(uiFile)) throw bad('同版本云端界面加密包缺失');
-  const uiCipher = fs.readFileSync(uiFile);
-  if (uiCipher.length !== ui.payload.size || crypto.createHash('sha256').update(uiCipher).digest('hex') !== ui.payload.sha256) throw bad('同版本云端界面加密包校验失败');
+  if (!bundledUi) {
+    const namespaced = target.channel === 'replay' ? version + '-replay' : version;
+    const uiVersion = fs.existsSync(path.join(cfg.dataDir, 'ui', namespaced, 'meta.json')) ? namespaced : version;
+    const uiMetadataPath = path.join(cfg.dataDir, 'ui', uiVersion, 'meta.json');
+    if (!fs.existsSync(uiMetadataPath)) throw bad('请先发布此版本的签名云端界面，再发布安装包');
+    const ui = JSON.parse(fs.readFileSync(uiMetadataPath, 'utf8'));
+    if (ui.payload?.version !== uiVersion || !crypto.verify(null, Buffer.from(JSON.stringify(ui.payload)), fs.readFileSync(cfg.publicPath), Buffer.from(ui.signature || '', 'base64'))) throw bad('同版本云端界面签名校验失败');
+    const uiFile = path.join(cfg.dataDir, 'ui', uiVersion, 'bundle.enc');
+    if (!fs.existsSync(uiFile)) throw bad('同版本云端界面加密包缺失');
+    const uiCipher = fs.readFileSync(uiFile);
+    if (uiCipher.length !== ui.payload.size || crypto.createHash('sha256').update(uiCipher).digest('hex') !== ui.payload.sha256) throw bad('同版本云端界面加密包校验失败');
+  }
   const { packageFormat, extension, contentType, size, sha256 } = await inspectReleasePackage(filename);
+  if (bundledUi && packageFormat !== 'installer') throw bad('本地界面发布需要完整安装程序');
   const artifacts = [];
   for (const item of deltas) {
     const from = versionValue(item.from);
@@ -215,7 +218,7 @@ export async function publishRelease({ db, cfg, filename, version, channel, note
   }
   const url = new URL('/v1/client/releases/download?version=' + encodeURIComponent(version), origin);
   if (target.channel !== CLIENT_TARGET.channel) url.searchParams.set('channel', target.channel);
-  const payload = { version, ...target, url: url.toString(), sha256, size, publishedAt: now, notes, packageFormat, ...(updatePolicy !== 'optional' && { updatePolicy }), ...(artifacts.length && { deltas: artifacts.map(({ from, size, sha256 }) => ({ from, size, sha256 })) }) };
+  const payload = { version, ...target, url: url.toString(), sha256, size, publishedAt: now, notes, packageFormat, ...(bundledUi && { bundledUi: true }), ...(updatePolicy !== 'optional' && { updatePolicy }), ...(artifacts.length && { deltas: artifacts.map(({ from, size, sha256 }) => ({ from, size, sha256 })) }) };
   const envelope = signClientPayload(cfg, payload), id = crypto.randomUUID();
   tx(db, () => {
     db.prepare('INSERT INTO app_releases(id,version,channel,platform,arch,sha256,size,object_key,payload,signature,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(id, version, target.channel, target.platform, target.arch, sha256, size, objectKey, JSON.stringify(payload), envelope.signature, now);

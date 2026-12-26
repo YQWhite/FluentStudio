@@ -2,7 +2,7 @@
 
 主端程序版本来自 `package.json`，Replay 程序版本来自 `replay-version.json`。两者不需要保持相同。GitHub Actions 仍验证两个安装包，构建 Replay 并不等于发布或要求用户升级 Replay。
 
-主端继续使用 `lts` 下载与更新通道；Replay 使用 `replay` 通道。Replay 的云端界面固定为 `<Replay版本>-replay`，例如 `2.12.2-replay`；主端仍使用自身版本。独立界面标识可以避免两个程序恰好使用同一版本号时互相覆盖资源。既有 Replay 的旧界面与更新记录继续保留。
+主端继续使用 `lts` 下载与更新通道；Replay 使用 `replay` 通道。当前两端都自带本地界面，不发布加密界面。既有 Replay 的旧云端界面 `<Replay版本>-replay` 和更新记录继续保留，供已发布客户端使用。
 
 ## 服务器判断兼容
 
@@ -30,8 +30,7 @@
 Replay 自身需要更新时，单独提高 `replay-version.json`，写入 `docs/UPDATE-REPLAY-<版本>.txt`，然后执行：
 
 ```powershell
-node scripts/protect.mjs --replay --release-only
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/protect-publish.ps1 -Channel replay
+npm run package:replay
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/publish-client-release.ps1 -Channel replay
 ```
 

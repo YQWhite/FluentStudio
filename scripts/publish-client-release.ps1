@@ -13,10 +13,13 @@ $taskVersionFile = if ($Channel -eq 'replay') { 'replay-version.json' } else { '
 $taskPackage=Get-Content -LiteralPath (Join-Path $taskRoot $taskVersionFile) -Raw | ConvertFrom-Json
 $taskVersion=$taskPackage.version
 if ($taskVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'LTS version must be major.minor.patch.' }
-$taskBuildRoot = if ($Channel -eq 'replay') { 'build-replay' } else { 'build-online' }
+$taskBuildRoot = if ($Channel -eq 'replay') { 'build-open-source\replay' } else { 'build-open-source\studio' }
 $taskProduct = if ($Channel -eq 'replay') { 'Fluent-Studio-Replay' } else { 'Fluent-Studio' }
-$taskInstaller=Join-Path $taskRoot ($taskBuildRoot+'\releases\'+$taskProduct+'-'+$taskVersion+'-win32-x64-Setup.exe')
+$taskInstaller=Join-Path $taskRoot ($taskBuildRoot+'\releases\'+$taskProduct+'-'+$taskVersion+'-open-source-win32-x64-Setup.exe')
 if (-not (Test-Path -LiteralPath $taskInstaller)) { throw 'Build the native Windows installer before publishing.' }
+$taskInstallerMetadata=Get-Content -LiteralPath ($taskInstaller+'.json') -Raw | ConvertFrom-Json
+$taskInstallerHash=(Get-FileHash -LiteralPath $taskInstaller -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($taskInstallerMetadata.version -ne $taskVersion -or $taskInstallerMetadata.sha256 -ne $taskInstallerHash -or $taskInstallerMetadata.size -ne (Get-Item -LiteralPath $taskInstaller).Length) { throw 'Installer metadata does not match the current source version and package.' }
 if (-not $NotesFile) {
     $taskNotesPrefix = if ($Channel -eq 'replay') { 'UPDATE-REPLAY-' } else { 'UPDATE-' }
     $taskPreferredNotes=Join-Path $taskRoot ('docs\'+$taskNotesPrefix+$taskVersion+'.txt')
@@ -25,22 +28,24 @@ if (-not $NotesFile) {
 if (-not (Test-Path -LiteralPath $NotesFile)) { throw 'Create versioned release notes before publishing.' }
 if ($SshHost -notmatch '^[a-zA-Z0-9@._-]+$') { throw 'Invalid SSH host.' }
 if ($FullOnly -and $DeltaFrom) { throw 'Choose explicit delta bases or FullOnly.' }
-if ($Channel -eq 'replay') {
-    if ($DeltaFrom) { throw 'Replay publishing currently requires a full installer.' }
-    $FullOnly = $true
-}
 if (!$FullOnly -and !$DeltaFrom) {
-    $taskCurrent = Invoke-RestMethod -Uri 'https://fluentapi.shamirocloud.cn/v1/client/releases/latest' -TimeoutSec 15
+    $taskCurrent = Invoke-RestMethod -Uri ('https://fluentapi.shamirocloud.cn/v1/client/releases/latest?channel='+$Channel) -TimeoutSec 15
     if ($taskCurrent.payload.version -and $taskCurrent.payload.version -ne $taskVersion) { $DeltaFrom = @($taskCurrent.payload.version) }
 }
 $taskDeltas = @{}
 foreach ($taskBase in $DeltaFrom) {
     if ($taskBase -notmatch '^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$' -or [version]$taskBase -ge [version]$taskVersion -or $taskDeltas.ContainsKey($taskBase)) { throw 'Invalid or duplicated delta baseline.' }
-    $taskDelta = Join-Path $taskRoot ('build-online\releases\Fluent-Studio-'+$taskBase+'-to-'+$taskVersion+'-win32-x64-Delta.zip')
+    $taskDelta = Join-Path $taskRoot ($taskBuildRoot+'\releases\'+$taskProduct+'-'+$taskBase+'-to-'+$taskVersion+'-win32-x64-Delta.zip')
     if (-not (Test-Path -LiteralPath $taskDelta)) {
-        & node (Join-Path $PSScriptRoot 'create-update-delta.mjs') --from $taskBase
-        if ($LASTEXITCODE -ne 0) { throw 'Could not build a delta. Restore its baseline Setup.exe, or select -FullOnly if no delta is applicable.' }
+        try {
+            & node (Join-Path $PSScriptRoot 'create-update-delta.mjs') --from $taskBase --channel $Channel --target $taskInstaller --output $taskDelta
+            if ($LASTEXITCODE -ne 0) { throw 'Delta validation failed.' }
+        } catch { Write-Warning ('Delta unavailable for '+$taskBase+'; publishing the complete installer.'); continue }
     }
+    $taskDeltaMetadataPath=$taskDelta+'.json'
+    if (-not (Test-Path -LiteralPath $taskDeltaMetadataPath)) { Write-Warning ('Delta has no reconstruction record; using the complete installer for '+$taskBase); continue }
+    $taskDeltaMetadata=Get-Content -LiteralPath $taskDeltaMetadataPath -Raw | ConvertFrom-Json
+    if (-not $taskDeltaMetadata.reconstructed -or $taskDeltaMetadata.targetSha256 -ne $taskInstallerHash -or $taskDeltaMetadata.from -ne $taskBase -or $taskDeltaMetadata.version -ne $taskVersion -or $taskDeltaMetadata.channel -ne $Channel -or $taskDeltaMetadata.sha256 -ne (Get-FileHash -LiteralPath $taskDelta -Algorithm SHA256).Hash.ToLowerInvariant()) { Write-Warning ('Delta does not match this installer; using the complete package for '+$taskBase); continue }
     $taskDeltas[$taskBase] = $taskDelta
 }
 $taskNonce=[Guid]::NewGuid().ToString('N')
@@ -56,7 +61,27 @@ foreach ($taskBase in ($taskDeltas.Keys | Sort-Object)) {
     $taskDeltaArgs += " --delta '$taskBase' '$taskRemoteDelta'"
     $taskCleanup += " '$taskRemoteDelta'"
 }
-Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"cd /opt/fluentstudio/api && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --channel '$Channel' --notes-file '$taskRemote/notes.txt' --policy '$Policy'$taskDeltaArgs && rm -f $taskCleanup && rmdir '$taskRemote'")
+$taskRemoteLog=Join-Path $taskRoot ('.local\publish-'+$Channel+'-'+$taskVersion+'.log')
+[IO.Directory]::CreateDirectory((Split-Path -Parent $taskRemoteLog))|Out-Null
+$taskPreviousPreference=$ErrorActionPreference
+try {
+    $ErrorActionPreference='Continue'
+    $taskActiveText=& ssh -o BatchMode=yes -o ConnectTimeout=15 $SshHost 'cat /var/lib/fluentstudio/deploy/current.json' 2>$taskRemoteLog
+    $taskActiveExit=$LASTEXITCODE
+} finally { $ErrorActionPreference=$taskPreviousPreference }
+if ($taskActiveExit -ne 0) { throw 'Cannot read the active backend release.' }
+$taskActive=($taskActiveText -join [Environment]::NewLine)|ConvertFrom-Json
+$taskRemoteApi=$taskActive.release+'/api'
+if ($taskRemoteApi -notmatch '^/opt/fluentstudio/releases/[A-Za-z0-9._-]+/api$') { throw 'Invalid active backend path.' }
+# Publication is immutable. A lost SSH reply is checked against the public manifest, never blindly repeated.
+try {
+    $ErrorActionPreference='Continue'
+    & ssh -o BatchMode=yes -o ConnectTimeout=15 $SshHost "cd '$taskRemoteApi' && FLUENT_DATA_DIR=/var/lib/fluentstudio /opt/fluentstudio/runtime/node --env-file=/etc/fluentstudio/service.env cli.mjs publish-release '$taskRemote/setup.exe' --version '$taskVersion' --channel '$Channel' --notes-file '$taskRemote/notes.txt' --policy '$Policy' --bundled-ui$taskDeltaArgs" 2>>$taskRemoteLog
+    $taskPublishExit=$LASTEXITCODE
+} finally { $ErrorActionPreference=$taskPreviousPreference }
+$taskPublished=Invoke-RestMethod -Uri ('https://fluentapi.shamirocloud.cn/v1/client/releases/latest?channel='+$Channel) -TimeoutSec 20
+if ($taskPublished.payload.version -ne $taskVersion -or $taskPublished.payload.sha256 -ne $taskInstallerHash) { throw ('Published manifest does not match the local installer (SSH exit '+$taskPublishExit+'). See '+$taskRemoteLog) }
+Invoke-FluentRemoteCommand 'ssh' @('-o','BatchMode=yes','-o','ConnectTimeout=15',$SshHost,"rm -f $taskCleanup && rmdir '$taskRemote'")
 Write-Output ($Channel+' client '+$taskVersion+' published through the backend to S3.')
 if ($Channel -eq 'lts') {
     # Keep the desktop delivery file current after a successful publication.

@@ -12,6 +12,7 @@ const { createAccountBridge } = createRequire(import.meta.url)('../server/accoun
 
 test('real UI keeps logout visible, translates settings and contains search fields across window sizes', { timeout: 90000 }, async t => {
   const h = await freeFixture(t), user = await h.user();
+  const version = JSON.parse(await fs.readFile('package.json', 'utf8')).version;
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'fluent-account-popover-'));
   let service, browser, bridge;
   t.after(async () => { await browser?.close(); await service?.close(); await bridge?.close(); assert.equal(path.dirname(directory), path.resolve(os.tmpdir())); await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
@@ -92,11 +93,11 @@ test('real UI keeps logout visible, translates settings and contains search fiel
   service.hudOutput.configure({ enabled: false });
   const teamAvatar = 'https://profile.shamirocloud.cn/media/avatar/team-fixture';
   const context = await browser.newContext({ viewport: { width: 1100, height: 700 }, locale: 'zh-CN', reducedMotion: 'reduce' });
-  await context.addInitScript(({ teamAvatar }) => {
+  await context.addInitScript(({ teamAvatar, version }) => {
     const sync = { phase: 'synced', enabled: true, prompt: false, decidedAt: 1, revision: 1, lastSyncedAt: 1, progress: 1, error: '' };
     window.__teamDesktop = { overlay: false, displays: [], shortcuts: false, cloudSync: { ...sync, localRecovery: [{ id: 'fixture-backup', path: 'C:\\fixture\\legacy', savedAt: 1 }] }, workspaceSync: sync, workspace: { eligible: true, canCreate: false, active: true, phase: 'active', error: '', workspace: { id: 'fixture-team', name: 'Fixture team', code: 'FIXTURE', avatar: teamAvatar, role: 'member', owner: false, passwordEnabled: false, syncEnabled: true, syncReady: true, members: [] } } };
-    window.desktop = { kind: 'browser-preview', invoke: async action => action === 'state' ? window.__teamDesktop : action === 'language-state' ? { locale: 'zh-CN', selection: 'zh-CN', recommendation: 'zh-CN', version: '2.13.5', needsPrompt: false } : undefined, onState: listener => { window.__teamStateListener = listener; return () => {}; } };
-  }, { teamAvatar });
+    window.desktop = { kind: 'browser-preview', invoke: async action => action === 'state' ? window.__teamDesktop : action === 'language-state' ? { locale: 'zh-CN', selection: 'zh-CN', recommendation: 'zh-CN', version, needsPrompt: false } : undefined, onState: listener => { window.__teamStateListener = listener; return () => {}; } };
+  }, { teamAvatar, version });
   const teamPage = await context.newPage(); teamPage.setDefaultTimeout(15000); teamPage.on('pageerror', error => errors.push(error.message));
   await teamPage.route('https://profile.shamirocloud.cn/media/avatar/**', route => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#5577aa"/></svg>' }));
   await teamPage.route('**/api/account', route => { const account = bridge.snapshot(); if (account.user) account.user.avatar = avatarUrl; return route.fulfill({ json: account }); });

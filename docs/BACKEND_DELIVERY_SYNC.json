@@ -2,21 +2,21 @@
   {
     "component": "api",
     "target": "C:\\Users\\WWC\\Desktop\\FluentStudio\\后端API",
-    "buildId": "build-20261226133326449-149f90",
+    "buildId": "build-20261226141252625-42684f",
     "files": 35,
     "removed": []
   },
   {
     "component": "admin",
     "target": "C:\\Users\\WWC\\Desktop\\FluentStudio\\管理员后台",
-    "buildId": "build-20261226133326449-149f90",
+    "buildId": "build-20261226141252625-42684f",
     "files": 34,
     "removed": []
   },
   {
     "component": "website",
     "target": "C:\\Users\\WWC\\Desktop\\FluentStudio\\宣传网站",
-    "buildId": "build-20261226133326449-149f90",
+    "buildId": "build-20261226141252625-42684f",
     "files": 45,
     "removed": []
   }

@@ -363,6 +363,21 @@ test('LTS cloud UI publication is immutable, same-input retry is idempotent and 
   assert.throws(() => publishUi(cfg, changed), /不可覆盖/);
   const published = await publishRelease({ db, cfg, filename, version: '2.5.0', storage }); assert.equal(published.active, true);
 });
+
+test('bundled UI installers publish both channels without creating encrypted UI and retain signed delta metadata', async t => {
+  const { cfg, db, dataDir } = fixture(t), storage = fakeStorage();
+  const filename = path.join(dataDir, 'bundled.exe'), delta = path.join(dataDir, 'delta.zip'), legacyZip = path.join(dataDir, 'legacy.zip');
+  makeInstaller(filename, 'bundled application fixture'.repeat(80)); makeZip(delta, 'delta fixture'); makeZip(legacyZip);
+  await assert.rejects(() => publishRelease({ db,cfg,filename:legacyZip,version:'2.14.0',bundledUi:true,storage }), /完整安装程序/);
+  assert.equal(storage.calls.length, 0);
+  for (const [channel, version, from] of [['lts','2.14.0','2.13.5'],['replay','2.13.0','2.12.5']]) {
+    const result = await publishRelease({ db,cfg,filename,version,channel,bundledUi:true,deltas:[{from,filename:delta}],storage });
+    assert.equal(result.payload.bundledUi,true); assert.equal(result.payload.deltas[0].from,from);
+    assert.equal(latestRelease(db,{channel}).payload.version,version);
+    assert.ok(crypto.verify(null,Buffer.from(JSON.stringify(result.payload)),fs.readFileSync(cfg.publicPath),Buffer.from(result.signature,'base64')));
+    assert.equal(fs.existsSync(path.join(dataDir,'ui',version)),false);
+  }
+});
 test('private S3 objects stream through API with hash/size, ranges, safe headers, activation and withdrawal', async (t) => {
   const { cfg, db, dataDir } = fixture(t), storage = fakeStorage(), filename = path.join(dataDir, 'release.zip'), zip = makeZip(filename);
   publishFixtureUi(cfg, '2.5.0'); publishFixtureUi(cfg, '2.5.1');

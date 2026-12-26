@@ -9,18 +9,24 @@ import { clientVersion } from './client-version.mjs';
 const require = createRequire(import.meta.url);
 const { readUpdateZip, materializeDelta, compareVersions, extractUpdateZip, extractInstallerPayload, DELTA_INDEX, DELTA_BLOCK_SIZE, MAX_DELTA_PATCH } = require('../electron/updater.cjs');
 const root = path.resolve(import.meta.dirname, '..');
-const channel = process.argv[4] === '--channel' ? process.argv[5] : 'lts';
+const args = process.argv.slice(2), options = {};
+if (args.length % 2) throw new Error('Delta options require values');
+for (let index = 0; index < args.length; index += 2) {
+  const name = args[index];
+  if (!['--from','--channel','--base','--target','--output'].includes(name) || Object.hasOwn(options,name) || !args[index+1] || args[index+1].startsWith('--')) throw new Error('Invalid delta option: ' + name);
+  options[name] = args[index+1];
+}
+const channel = options['--channel'] || 'lts';
 const replay = channel === 'replay';
-const releases = path.join(root, replay ? 'build-replay/releases' : 'build-online/releases');
+const releases = path.join(root, 'build-open-source', replay ? 'replay/releases' : 'studio/releases');
+const legacyReleases = path.join(root, replay ? 'build-replay/releases' : 'build-online/releases');
 const product = replay ? 'Fluent-Studio-Replay' : 'Fluent-Studio';
 const exeName = product.replaceAll('-', ' ') + '.exe';
-const installer = version => path.join(releases, `${product}-${version}-win32-x64-Setup.exe`);
+const installer = version => path.join(legacyReleases, `${product}-${version}-win32-x64-Setup.exe`);
 const version = clientVersion(root, channel);
-const from = process.argv[3];
-if ((process.argv.length !== 4 && (process.argv.length !== 6 || process.argv[4] !== '--channel')) || !['lts', 'replay'].includes(channel) ||
-    process.argv[2] !== '--from' || !from || compareVersions(version, from) <= 0)
-  throw new Error('Usage: create-update-delta.mjs --from <previous version> [--channel lts|replay]');
-const filename = path.join(releases, `${product}-${from}-to-${version}-win32-x64-Delta.zip`);
+const from = options['--from'];
+if (!['lts','replay'].includes(channel) || !from || compareVersions(version,from) <= 0) throw new Error('Usage: create-update-delta.mjs --from <version> [--channel lts|replay] [--base setup.exe] [--target setup.exe] [--output delta.zip]');
+const filename = options['--output'] ? path.resolve(options['--output']) : path.join(releases, `${product}-${from}-to-${version}-win32-x64-Delta.zip`);
 // 摘要和可选的复制共用一次流读取。传入的输出句柄由本函数关闭，读写失败时也会释放。
 async function digest(input, output) {
   const sha256 = crypto.createHash('sha256');
@@ -34,14 +40,16 @@ async function digest(input, output) {
   } finally { await output?.close(); }
   return { size, sha256: sha256.digest('hex') };
 }
-const setup = installer(version);
+const bundledSetup = path.join(releases, `${product}-${version}-open-source-win32-x64-Setup.exe`);
+const setup = options['--target'] ? path.resolve(options['--target']) : fs.existsSync(bundledSetup) ? bundledSetup : installer(version);
+const baseline = options['--base'] ? path.resolve(options['--base']) : installer(from);
 const setupInfo = await fsp.stat(setup);
 const temp = await fsp.mkdtemp(path.join(os.tmpdir(), 'fluent-delta-'));
 try {
   const payload = path.join(temp, 'payload'), base = path.join(temp, 'base');
   const targetZip = path.join(temp, 'target.zip'), baseZip = path.join(temp, 'base.zip');
   // Use the actual Setup payloads, including versioned uninstall files and manifests.
-  await Promise.all([extractInstallerPayload(setup, targetZip), extractInstallerPayload(installer(from), baseZip)]);
+  await Promise.all([extractInstallerPayload(setup, targetZip), extractInstallerPayload(baseline, baseZip)]);
   await fsp.mkdir(payload);
   const previous = new Map((await readUpdateZip(baseZip)).entries.filter(({entry}) => entry.type === 'File').map(({entry,relative}) => [relative,entry]));
   const entries = (await readUpdateZip(targetZip)).entries.filter(({entry}) => entry.type === 'File');
@@ -92,6 +100,11 @@ try {
   await materializeDelta(tempZip, base, path.join(temp, 'verified'), { from, version, exeName });
   const size = (await fsp.stat(tempZip)).size;
   if (size >= setupInfo.size) throw new Error('Delta is not smaller than the full installer; publish without this base.');
+  await fsp.mkdir(path.dirname(filename), { recursive:true });
   await fsp.copyFile(tempZip, filename, fs.constants.COPYFILE_EXCL);
-  console.log(JSON.stringify({ from, version, changed: files.filter(file => file.changed).length, total: files.length, size, fullSize: setupInfo.size, filename }));
+  const integrity = await digest(fs.createReadStream(filename));
+  const [baseIntegrity,targetIntegrity] = await Promise.all([digest(fs.createReadStream(baseline)),digest(fs.createReadStream(setup))]);
+  const report = { from, version, channel, changed: files.filter(file => file.changed).length, total: files.length, ...integrity, baseSha256:baseIntegrity.sha256, targetSha256:targetIntegrity.sha256, fullSize: setupInfo.size, filename, reconstructed: true };
+  await fsp.writeFile(filename + '.json', JSON.stringify(report,null,2) + '\n');
+  console.log(JSON.stringify(report));
 } finally { await fsp.rm(temp, { recursive: true, force: true }); }

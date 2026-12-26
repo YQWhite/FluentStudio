@@ -87,7 +87,11 @@ npm test
 
 算法参考：[RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html)、[Node.js Crypto](https://nodejs.org/api/crypto.html)、[Nodemailer SMTP](https://nodemailer.com/smtp)。
 
-## 2.5.1 LTS 安装包发布与客户端公告
+## 普通客户端发布
+
+主机 2.14.0、Replay 2.13.0 起，客户端自带完整本地界面。通过 `scripts/publish-client-release.ps1` 发布；CLI 使用 `publish-release ... --bundled-ui`，无需生成或上传加密界面。发布前验证普通安装包、基线摘要和差量重建，上传后完整回读 S3 数据，最后登记签名版本并切换通道。详见 `docs/CLIENT-RELEASE-PROCEDURE.md`。
+
+## 2.5.1 起的旧客户端兼容
 
 发布包保存在私有 S3 兼容桶，连接信息只从服务器 `/etc/fluentstudio/service.env` 读取：`FLUENT_S3_ENDPOINT`、`FLUENT_S3_BUCKET`、`FLUENT_S3_REGION`、`FLUENT_S3_ACCESS_KEY_ID`、`FLUENT_S3_SECRET_ACCESS_KEY`。示例端点为 `https://cn-nb2.rains3.com`，桶 `fluentstudio`。环境文件权限保持 `0600`，不要把此文件或 S3 凭据放入客户端、源码交付包、日志。
 

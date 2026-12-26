@@ -198,7 +198,7 @@ async function verify(options) {
         downloadVerifiedRelease({ ...release, ...delta, packageFormat: 'zip' }, deltaZip, { apiUrl: options.api, fetchImpl: readOnlyFetch, signal }),
         extractInstallerPayload(localBase, baseZip, { signal }),
       ]);
-      await extractUpdateZip(baseZip, base, { signal });
+      await extractUpdateZip(baseZip, base, { signal, exeName: options.channel === 'replay' ? 'Fluent Studio Replay.exe' : 'Fluent Studio.exe' });
       await materializeDelta(deltaZip, base, staged, { from: delta.from, version: release.version, signal, exeName: options.channel === 'replay' ? 'Fluent Studio Replay.exe' : 'Fluent Studio.exe' });
       const { entries } = await readUpdateZip(innerZip);
       const files = entries.filter(({ entry }) => entry.type === 'File');
