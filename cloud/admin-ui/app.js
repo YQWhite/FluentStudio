@@ -258,3 +258,4 @@ document.addEventListener('change', (event) => {
   }
 });
 (async () => { try { const state = await api('/api/setup/status'); useSso = state.sso; onlySso = state.ssoOnly; if (!state.initialized) showSetup(); else { try { await showApp(await api('/api/session')); } catch { showLogin(); } } } catch (error) { $('#auth').innerHTML = `<div class="auth-card"><h1>暂时无法连接</h1><p class="muted">${esc(error.message)}</p><button class="button" data-action="reload">重新打开页面</button></div>`; document.querySelector('[data-action=reload]')?.addEventListener('click', () => location.reload()); } })();
+// love u,thank u.

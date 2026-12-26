@@ -19,3 +19,4 @@ export default defineConfig({
   build: { target: "es2022", sourcemap: true },
   worker: { format: "es" },
 });
+// love u,thank u.
