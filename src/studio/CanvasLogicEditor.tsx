@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import { ArrowDown, GitBranch, Plus, RotateCcw, ToggleRight, Trash2 } from 'lucide-react';
 import { canvasLogicOperators, canvasLogicStateFields, getCanvasDefaultLogic, getCanvasDefaultLogicDescription, validateCanvasExpression, validateCanvasLogic, validateCanvasNodeLogic, type CanvasLogicExpression, type CanvasNodeLogic } from '../../shared/canvas-logic.mjs';
@@ -33,7 +34,7 @@ export function describeLogicExpression(value: Expr, settings: Settings): string
 }
 function TextInput({ label, value, onCommit, maxLength = 500 }: { label: string; value: string; onCommit: (next: string) => void; maxLength?: number }) {
   const [draft, setDraft] = useState(value); useEffect(() => setDraft(value), [value]);
-  return <label className="logic-field"><span>{label}</span><input aria-label={label} value={draft} maxLength={maxLength} onChange={event => setDraft(event.target.value)} onBlur={() => { if (draft !== value) onCommit(draft); }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
+  return <label className="logic-field"><span>{label}</span><Input aria-label={label} value={draft} maxLength={maxLength} onChange={event => setDraft(event.target.value)} onBlur={() => { if (draft !== value) onCommit(draft); }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
 }
 function CompareValue({ value, onChange }: { value: Scalar; onChange: (next: Scalar) => void }) {
   const type = value === null ? 'null' : typeof value;

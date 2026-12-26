@@ -139,7 +139,7 @@ export class DemoTrainer {
       lr: boundedNumber(lr, 0.0015, 0.000001, 0.05),
       lookaheadTicks: boundedNumber(lookaheadTicks, 112, 16, 320, true),
     };
-    const worker = new Worker(workerSource ?? path.join(path.dirname(this.assetsDir), "server", "observer", "models", "demo-training-worker.mjs"), {
+    const worker = new Worker(workerSource ?? new URL('./models/demo-training-worker.mjs', import.meta.url), {
       eval: workerSource !== undefined,
       workerData,
       execArgv: [],

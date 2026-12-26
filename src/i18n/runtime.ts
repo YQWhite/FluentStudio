@@ -1,6 +1,8 @@
 import catalogs, { version } from 'virtual:fluent-locales';
 import { createTranslator } from '../../shared/i18n.mjs';
 import { languageState, SYSTEM_LANGUAGE } from '../../shared/language-preferences.mjs';
+import { setMessageTranslator } from './message';
+export { errorText } from './message';
 export const availableLanguages = Object.values(catalogs).map(catalog => ({ locale: catalog.locale, name: catalog.name }));
 type LanguageState = ReturnType<typeof languageState>;
 let saved = { selection: SYSTEM_LANGUAGE, confirmedVersion: '' };
@@ -16,6 +18,7 @@ if (typeof window !== 'undefined' && window.desktop) {
 }
 const translator = createTranslator(catalogs, preference.locale);
 export const t = translator.t;
+setMessageTranslator(t);
 export const getLocale = () => translator.locale;
 export const getLanguagePreference = () => preference;
 export function previewLanguage(selection: string) {

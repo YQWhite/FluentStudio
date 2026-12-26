@@ -1,0 +1,140 @@
+/* Keep the actual select/option elements: change events, form submission,
+   search targets and keyboard selection retain their existing behavior. */
+html[data-client-ui="next"] {
+  --nx-select-menu: color-mix(in srgb, var(--nx-bg) 94%, var(--nx-text));
+  --nx-select-hover: color-mix(in srgb, var(--nx-accent) 9%, var(--nx-select-menu));
+  --nx-select-selected: color-mix(in srgb, var(--nx-accent) 14%, var(--nx-select-menu));
+  --nx-select-ink: var(--nx-text);
+  --nx-select-muted: var(--nx-text-soft);
+  --nx-select-border: var(--nx-border);
+  --nx-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+html[data-client-ui="next"][data-client-mode] select {
+  border-color: var(--nx-border) !important;
+  border-radius: var(--nx-radius-sm) !important;
+  background-color: var(--nx-field) !important;
+  color: var(--nx-text) !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-app .studio-tool-header select,
+.studio-tool-popup .studio-tool-header select { font-size: 10px !important; gap: 6px; padding-inline-start: 7px; }
+html[data-client-ui="next"][data-client-mode] select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--nx-accent) 42%, var(--nx-border)) !important;
+}
+html[data-client-ui="next"][data-client-mode] select:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 2px;
+}
+@supports (appearance: base-select) {
+  html[data-client-ui="next"][data-client-mode] select:not([multiple]):not([size]),
+  html[data-client-ui="next"][data-client-mode] select:not([multiple])[size="1"],
+  html[data-client-ui="next"][data-client-mode] select::picker(select) {
+    appearance: base-select !important;
+  }
+  html[data-client-ui="next"][data-client-mode] select:not([multiple]):not([size]),
+  html[data-client-ui="next"][data-client-mode] select:not([multiple])[size="1"] {
+    align-items: center;
+    gap: 10px;
+    padding-inline-end: 10px !important;
+    background-image: none !important;
+    cursor: pointer;
+    transition: border-color .14s, background-color .14s;
+  }
+  html[data-client-ui="next"][data-client-mode] select::picker-icon {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-inline-start: auto;
+    color: var(--nx-muted);
+    background: currentColor;
+    mask: var(--nx-select-chevron) center / contain no-repeat;
+    transition: rotate .16s, color .14s;
+  }
+  html[data-client-ui="next"][data-client-mode] select:open:not(:disabled) {
+    border-color: var(--nx-accent) !important;
+  }
+  html[data-client-ui="next"][data-client-mode] select:open::picker-icon {
+    color: var(--nx-accent);
+    rotate: 180deg;
+  }
+  html[data-client-ui="next"][data-client-mode] select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    min-width: anchor-size(width);
+    width: max-content;
+    max-width: min(520px, calc(100vw - 24px));
+    max-height: min(320px, 60dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--nx-select-border);
+    border-radius: 10px;
+    background: var(--nx-select-menu);
+    color: var(--nx-select-ink);
+    box-shadow: 0 12px 34px #0003, 0 2px 6px #0002;
+    font: 12px/1.5 var(--nx-font);
+    scrollbar-width: thin;
+    scrollbar-color: var(--nx-scrollbar-thumb) transparent;
+    opacity: 0;
+    transition: opacity .12s, display .12s allow-discrete, overlay .12s allow-discrete;
+  }
+  html[data-client-ui="next"][data-client-mode] select:open::picker(select) { opacity: 1; }
+  @starting-style {
+    html[data-client-ui="next"][data-client-mode] select:open::picker(select) { opacity: 0; }
+  }
+  html[data-client-ui="next"][data-client-mode] select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 34px;
+    margin-block: 2px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--nx-select-muted);
+    font: 12px/1.5 var(--nx-font);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    outline-offset: -2px;
+  }
+  html[data-client-ui="next"][data-client-mode] select option:checked {
+    background: var(--nx-select-selected);
+    color: var(--nx-select-ink);
+    font-weight: 550;
+  }
+  html[data-client-ui="next"][data-client-mode] select option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--nx-select-hover);
+    color: var(--nx-select-ink);
+  }
+  html[data-client-ui="next"][data-client-mode] select option::checkmark {
+    order: 1;
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--nx-accent);
+  }
+  html[data-client-ui="next"][data-client-mode] select option:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+  }
+  html[data-client-ui="next"][data-client-mode] select optgroup {
+    padding: 5px 0;
+    color: var(--nx-muted);
+    font: 10px/1.6 var(--nx-font);
+  }
+  html[data-client-ui="next"][data-client-mode] select optgroup + optgroup {
+    margin-top: 4px;
+    border-top: 1px solid var(--nx-border-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-client-ui="next"][data-client-mode] select,
+  html[data-client-ui="next"][data-client-mode] select::picker-icon,
+  html[data-client-ui="next"][data-client-mode] select::picker(select) { transition: none; }
+}
+@media (forced-colors: active) {
+  html[data-client-ui="next"][data-client-mode] select::picker(select) { border-color: ButtonText; }
+  html[data-client-ui="next"][data-client-mode] select option:checked { outline: 1px solid Highlight; }
+}

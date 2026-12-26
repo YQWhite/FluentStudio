@@ -5,7 +5,6 @@ const authContent = document.querySelector('#auth-content');
 const authMessage = document.querySelector('#auth-message');
 const params = new URLSearchParams(location.search);
 const code = (params.get('code') || params.get('workspace') || '').trim().toUpperCase();
-const tiers = { personal:'个人版', professional:'专业版', developer:'开发者版', flagship:'旗舰版' };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let session, invitation, workspaceState, invitationError = '', stateError = '', busy = false, authView = 'login', pendingEmail = '', previousFocus;
 
@@ -48,7 +47,7 @@ function render() {
     return;
   }
   document.title = `${w.name} · 团队空间邀请 · FluentStudio`;
-  const account = session?.authenticated ? `<div class="invite-account"><div><small>当前官网登录账号 · ${esc(tiers[session.user.tier] || session.user.tier)}</small><strong>${esc(session.user.nickname)} <small>（${esc(session.user.loginId)}）</small></strong></div><button class="text-button" data-action="switch-account" ${busy?'disabled':''}>换个账号</button></div>` : '';
+  const account = session?.authenticated ? `<div class="invite-account"><div><small>当前官网登录账号</small><strong>${esc(session.user.nickname)} <small>（${esc(session.user.loginId)}）</small></strong></div><button class="text-button" data-action="switch-account" ${busy?'disabled':''}>换个账号</button></div>` : '';
   const current = workspaceState?.workspace;
   let action;
   if (current?.id === w.id) action = '<div class="invite-state success">你已加入这个工作空间。下次打开客户端时，会自动载入空间配置。</div><a class="button secondary invite-primary" href="/portal-api/download">下载 / 安装客户端</a>';
@@ -58,7 +57,6 @@ function render() {
   else if (!session?.authenticated) action = '<p class="invite-note">使用你的 FluentStudio 官网账号继续。登录或注册后，仍需要你确认是否接受这份邀请。</p><div class="invite-actions"><button class="button primary" data-action="login">登录账号</button><button class="button secondary" data-action="register">注册新账号</button></div>';
   else if (stateError || !workspaceState) action = `<div class="invite-state error">${esc(stateError || '无法确认当前空间状态。')}</div><button class="button secondary invite-primary" data-action="refresh">重新读取账号状态</button>`;
   else if (current) action = `<div class="invite-state">你当前在「${esc(current.name)}」中。请先在客户端退出当前空间，再回来接受这份邀请；个人配置会保留。</div><button class="button secondary invite-primary" data-action="refresh">我已退出，重新读取</button>`;
-  else if (!workspaceState.eligible) action = '<div class="invite-state">当前账号为个人版。专业版、开发者版和旗舰版账号可加入团队空间。</div><a class="button secondary invite-primary" href="/#plans" target="_blank" rel="noopener noreferrer">查看版本与权益 ↗</a>';
   else action = `<form class="invite-form" data-form="join">${w.passwordEnabled ? field('空间密码','password',{type:'password',auto:'current-password',max:128}) : ''}<button type="submit" class="button primary invite-primary" ${busy?'disabled':''}>${busy?'正在加入…':'同意并加入'}</button></form><p class="invite-note">点击即同意使用空间的共享配置。离开空间后，你的个人配置将恢复。个人版本与时长保持独立。</p>`;
   content.innerHTML = `<div class="invite-space"><div class="invite-avatar">${w.avatar ? `<img src="${esc(w.avatar)}" alt="空间头像">` : esc(w.name.slice(0,1))}</div><div><h2>${esc(w.name)}</h2><p>${w.memberCount} / ${w.memberLimit} 位成员 · ${w.passwordEnabled?'加入需要密码':'无需空间密码'}</p></div></div><ul class="invite-details"><li>共享完整比赛配置、画布布局与上传素材。</li><li>你的个人配置单独保留，离开后恢复。</li></ul>${account}${action}`;
 }

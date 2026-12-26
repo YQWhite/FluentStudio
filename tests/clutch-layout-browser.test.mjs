@@ -14,9 +14,10 @@ import { gsiFromMatch } from '../shared/gsi-fields.mjs';
 test('live GSI animates clutch cards, flows score backgrounds, marks the observed duel HP bar and preserves custom watermark rules', {timeout:90000}, async t=>{
   if(!existsSync(chromium.executablePath()))return t.skip('Playwright Chromium is not installed');
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'fluent-clutch-browser-'));
-  t.after(()=>fs.rm(dir,{recursive:true,force:true,maxRetries:20,retryDelay:100}));
+  let service,browser;
+  t.after(async()=>{try{await browser?.close();}finally{try{await service?.close();}finally{await fs.rm(dir,{recursive:true,force:true,maxRetries:20,retryDelay:100});}}});
   const distDir=path.join(dir,'dist');await build({configFile:path.resolve('vite.config.ts'),logLevel:'error',build:{outDir:distDir,sourcemap:false}});
-  const service=await startServer({port:0,dataDir:path.join(dir,'data'),distDir});t.after(()=>service.close());
+  service=await startServer({port:0,dataDir:path.join(dir,'data'),distDir});
   const base=`http://127.0.0.1:${service.port}`,token=(await fs.readFile(path.join(dir,'data/gsi-token'),'utf8')).trim();
   const call=async(url,body,method='POST')=>{const r=await fetch(base+url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(r.status,200);return r.json();};
   const ids=Array.from({length:10},(_,i)=>String(76561198000000001n+BigInt(i)));
@@ -29,7 +30,7 @@ test('live GSI animates clutch cards, flows score backgrounds, marks the observe
     await call('/gsi',raw);
   };
   await service.listenIn.command({action:'preferences',recognition:false});await send(0);
-  const browser=await chromium.launch({headless:true,args:['--no-proxy-server']});t.after(()=>browser.close());
+  browser=await chromium.launch({headless:true,args:['--no-proxy-server']});
   const context=await browser.newContext({locale:'zh-CN',viewport:{width:1920,height:1080}});
   await context.route('https://vdo.ninja/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body></body></html>'}));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
@@ -92,8 +93,9 @@ test('live GSI animates clutch cards, flows score backgrounds, marks the observe
   await call('/api/settings',{canvas:{nodes:{}}},'PATCH');await page.locator('.broadcast-watermark').waitFor();
   const control=await context.newPage();control.on('pageerror',e=>errors.push(e.message));await control.goto(base);await control.locator('[data-language-confirm]').click();
   await control.getByRole('switch',{name:'1vN布局',exact:true}).waitFor();
+  await control.getByRole('tab',{name:'模拟演练',exact:true}).click();
   const switched=control.waitForResponse(r=>r.url().endsWith('/api/mode')&&r.request().method()==='POST');
-  await control.getByRole('button',{name:'启用三项并演示（3 连胜）',exact:true}).click();await switched;
+  await control.getByRole('button',{name:'运行示例',exact:true}).click();await switched;
   await page.locator('.score-number.a .streak-flow.is-present').waitFor();
   const state=await fetch(base+'/api/state').then(r=>r.json());assert.equal(state.status.mode,'demo');assert.equal(state.settings.broadcast.winStreakThreshold,3);assert.equal(typeof state.match.hudExample,'string');
   assert.deepEqual(errors,[]);

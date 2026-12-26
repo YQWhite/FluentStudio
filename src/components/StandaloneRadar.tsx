@@ -1,3 +1,5 @@
+import { SliderControl } from '../design/SliderControl';
+import { LazyMotion, domAnimation } from 'motion/react';
 import { useEffect, useRef, useState } from "react";
 import { Settings2, X } from "lucide-react";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -128,24 +130,24 @@ export function StandaloneRadar({ visible }: { visible: boolean }) {
           <label className="standalone-radar-range">
             <span>选手标记大小</span>
             <span className="standalone-radar-value">{options.playerSize} px</span>
-            <input
+            <LazyMotion features={domAnimation}><SliderControl
               type="range"
               aria-label="选手标记大小"
               value={options.playerSize}
               {...playerRange}
               onChange={(event) => void change({ ...options, playerSize: event.currentTarget.valueAsNumber })}
-            />
+            /></LazyMotion>
           </label>
           <label className="standalone-radar-range">
             <span>图标大小</span>
             <span className="standalone-radar-value">{options.iconSize} px</span>
-            <input
+            <LazyMotion features={domAnimation}><SliderControl
               type="range"
               aria-label="图标大小"
               value={options.iconSize}
               {...iconRange}
               onChange={(event) => void change({ ...options, iconSize: event.currentTarget.valueAsNumber })}
-            />
+            /></LazyMotion>
           </label>
           <label className="standalone-radar-toggle">
             <input

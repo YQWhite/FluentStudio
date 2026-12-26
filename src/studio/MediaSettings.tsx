@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { SliderControl } from '../design/SliderControl';
 import { useEffect, useState } from 'react';
 import { Music2, Plus, Trash2, Volume2 } from 'lucide-react';
 import { createMediaRule, mediaDefaults, validateMediaSettings } from '../../shared/media-control.mjs';
@@ -13,10 +15,10 @@ type Rule = ReturnType<typeof createMediaRule>;
 function NumberInput({ label, value, min, max, step = 1, onSave }: { label: string; value: number; min: number; max: number; step?: number; onSave: (value: number) => void }) {
   const [draft, setDraft] = useState(String(value)); useEffect(() => setDraft(String(value)), [value]);
   function commit() { if (draft === String(value)) return; if (!draft.trim() || !Number.isFinite(Number(draft))) { setDraft(String(value)); return; } onSave(Number(draft)); }
-  return <label className="media-control"><span>{label}</span><input aria-label={label} type="number" min={min} max={max} step={step} value={draft} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
+  return <label className="media-control"><span>{label}</span><Input aria-label={label} type="number" min={min} max={max} step={step} value={draft} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
 }
 function Volume({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
-  return <label className="media-control media-range-control"><span>{label}</span><div><Volume2 size={14}/><input type="range" min={0} max={100} step={1} aria-label={label} value={Math.round(value * 100)} onChange={event => onChange(Number(event.target.value) / 100)}/><output>{Math.round(value * 100)}%</output></div></label>;
+  return <label className="media-control media-range-control"><span>{label}</span><div><Volume2 size={14}/><SliderControl label={label} formatValue={value => `${value}%`} type="range" min={0} max={100} step={1} aria-label={label} value={Math.round(value * 100)} onChange={event => onChange(Number(event.target.value) / 100)}/></div></label>;
 }
 function Option({ label, checked, onChange, children }: { label: string; checked: boolean; onChange: (value: boolean) => void; children?: React.ReactNode }) {
   return <div className="media-option-row"><div>{label}{children && <small>{children}</small>}</div><Toggle label={label} checked={checked} onChange={onChange}/></div>;
@@ -87,7 +89,7 @@ export default function MediaSettings({ settings, onChange }: { settings: Settin
 function MediaRule({ rule, index, settings, onChange, onAudioSave, onDelete, disabled = false }: { rule: Rule; index: number; settings: Settings; onChange: (patch: Partial<Rule>) => void; onAudioSave: (asset: string) => Promise<void>; onDelete: () => void; disabled?: boolean }) {
   const [name, setName] = useState(rule.name); useEffect(() => setName(rule.name), [rule.name]);
   return <section className="media-rule-card" aria-label={`音频规则 ${index + 1}`}><header><strong>规则 {index + 1}</strong><button type="button" aria-label={`删除音频规则 ${index + 1}`} onClick={onDelete}><Trash2 size={13}/></button></header>
-    <label className="media-control"><span>规则名称</span><input aria-label={`音频规则 ${index + 1} 名称`} maxLength={60} value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name !== rule.name) onChange({ name }); }}/></label>
+    <label className="media-control"><span>规则名称</span><Input aria-label={`音频规则 ${index + 1} 名称`} maxLength={60} value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name !== rule.name) onChange({ name }); }}/></label>
     <AudioAssetField label={`规则 ${index + 1} 音频`} value={rule.asset} disabled={disabled} onSave={onAudioSave}/>
     <LogicExpressionEditor settings={settings} value={rule.when} onChange={when => onChange({ when })}/>
     <div className="media-rule-actions"><label className="media-control"><span>播放时机</span><select aria-label={`音频规则 ${index + 1} 播放时机`} value={rule.trigger} onChange={event => onChange({ trigger: event.target.value as Rule['trigger'] })}><option value="enter">条件从不满足变为满足时</option><option value="while">条件持续满足期间</option></select></label><NumberInput label={`音频规则 ${index + 1} 优先级`} value={rule.priority} min={0} max={100} onSave={priority => onChange({ priority })}/><Volume label={`音频规则 ${index + 1} 音量`} value={rule.volume} onChange={volume => onChange({ volume })}/></div>

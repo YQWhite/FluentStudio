@@ -37,6 +37,26 @@ test('technical JSX expressions and SVG paths remain unchanged in every language
   assert.equal(transformUiSource(fs.readFileSync(preferences, 'utf8'), preferences), null);
 });
 
+test('inline section items and nested action content translate without changing navigation IDs or class names', () => {
+  const source = 'const SectionTabs="tabs",Surface="surface",Badge="badge",online=false; export const result=<SectionTabs items={[{id:"connection",label:"游戏与连接",description:"运行状态",content:<Surface title="连接设置" action={<Badge>{online?"已连接":"等待输入"}</Badge>}><p>固定说明</p><span className={`state-${online}`}>本地服务</span></Surface>}]} />;';
+  const transformed = transformUiSource(source, path.join(projectRoot, 'src/Fixture.tsx'));
+  const code = ts.transpileModule(transformed.replace(/^import[^\n]+\n/, ''), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const exports = {}, translations = { '游戏与连接': 'Game and connections', '运行状态': 'Status', '连接设置': 'Connection settings', '等待输入': 'Waiting for input', '固定说明': 'Fixed description', '本地服务': 'Local service' };
+  new Function('require', 'exports', '__fluentText', code)(require, exports, key => translations[key] || key);
+  const item = exports.result.props.items[0];
+  assert.equal(item.id, 'connection'); assert.equal(item.label, 'Game and connections'); assert.equal(item.description, 'Status');
+  assert.equal(item.content.props.title, 'Connection settings'); assert.equal(item.content.props.action.props.children, 'Waiting for input');
+  assert.equal(item.content.props.children[0].props.children, 'Fixed description');
+  assert.equal(item.content.props.children[1].props.className, 'state-false');
+});
+
+test('all five translated catalogs reject tokenizer artifacts and retain technical underscores', () => {
+  const catalogs = readCatalogs();
+  for (const catalog of Object.values(catalogs)) for (const value of Object.values(catalog.messages)) assert.ok(!value.includes('\u2581'), catalog.locale + ': ' + value);
+  assert.equal(createTranslator(catalogs, 'en-US').t('phase_countdowns'), 'phase_countdowns');
+  assert.throws(() => validateCatalog({ locale: 'en-US', name: 'English', messages: { text: '\u2581Translated' } }), /tokenizer/);
+});
+
 test('catalogs cover all extracted strings and preserve interpolation, missing-key fallback and locale selection', () => {
   const catalogs = readCatalogs(), messages = collectMessages();
   assert.ok(messages.size > 4000);
@@ -49,21 +69,7 @@ test('catalogs cover all extracted strings and preserve interpolation, missing-k
   assert.throws(() => validateCatalog({ locale: 'en-US', name: 'English', messages: {} }, new Set(['fixed'])));
 });
 
-test('extraction preserves the approved Chinese navigation and descriptions', () => {
-  const messages = readCatalogs()['zh-CN'].messages;
-  for (const [key, value] of Object.entries({
-    '导播总览': '软件总览', '副机击杀回放': '击杀回放', '局内语音与文字': '局内互动', 'AI 导播': '自动导播',
-    '比赛准备': '比赛配置', '自定义': '调整布局', '原生小地图': '地图设置', '输出与捕获': '输出设置', '连接与设置': '软件设置',
-    '可使用时长已用尽，请激活兑换码。': '可使用时长已用尽',
-    '该账号正在另一台设备使用，请先停用另一会话。': '已在另一设备启动，请先关闭该设备',
-    '使用会话已失效，请重新启用 UI。': '会话已失效，请重新启用 UI。',
-    '暂时无法启用 UI，请检查账号时长与网络连接。': '连接超时，请重试',
-    '把赛场里的文字，带到直播。': '展示局内文字互动信息至直播。',
-    '选取局内聊天，按 SteamID 显示 HUD 中的选手名称，手动送往浏览器源。': '选取局内聊天，按 SteamID 显示 HUD 中的选手名称，手动推送至浏览器源。',
-    '让赛场里的声音，被听见。': '展示队内语音至直播',
-    '独立记录每一位选手，选取对话，多轨合成后送往直播。': '独立记录每一位选手，选取对话，多轨合成。',
-  })) assert.equal(messages[key], value, key);
-});
+test('extraction preserves the current concise navigation and complete locale catalogs',()=>{const catalogs=readCatalogs(),messages=catalogs['zh-CN'].messages;for(const key of ['导播工作台','击杀回放','局内互动','自动导播','比赛配置','画布编辑','素材与布局','小地图','输出设置','软件设置','账户与云同步','已保存','已保存并同步至云端','已保存，云端同步失败'])assert.equal(messages[key],key,key);for(const catalog of Object.values(catalogs))validateCatalog(catalog,collectMessages());});
 
 test('the real native main process bundles the language catalog without altering technical file references', async () => {
   const result = await build({ absWorkingDir: projectRoot, entryPoints: ['electron/main.cjs'], bundle: true, write: false, platform: 'node', format: 'cjs', charset: 'utf8', minify: true,

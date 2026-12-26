@@ -1,0 +1,36 @@
+.account-workspace[data-popover-present="true"] { visibility: hidden; opacity: 0; pointer-events: none; }
+.nx-account-popover { top: auto; }
+.nx-account-inner { position: absolute; left: 0; bottom: 0; display: flex; flex-direction: column; min-height: 0; }
+.nx-account-heading { border-bottom: 1px solid var(--nx-border-soft); }
+.nx-account-body { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px; }
+.nx-account-profile { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nx-account-avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; overflow: hidden; border: 1px solid var(--nx-border); border-radius: 10px; background: var(--nx-surface-raised); color: var(--nx-text-soft); font-size: 17px; font-weight: 550; }
+.nx-account-avatar > img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; }
+.nx-account-profile > div { flex: 1; min-width: 0; }
+.nx-account-profile strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 550; }
+.nx-account-profile small { display: block; overflow-wrap: anywhere; margin-top: 3px; font-size: 11px; color: var(--nx-muted); }
+.nx-account-login { display: grid; gap: 12px; }
+.nx-account-login-field { display: grid; gap: 8px; font-size: 11px; color: var(--nx-text-soft); }
+.nx-account-login-field input { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid var(--nx-border); border-radius: 7px; background: var(--nx-field); color: var(--nx-text); font-size: 12px; }
+.nx-account-sync { border-top: 1px solid var(--nx-border-soft); padding-top: 18px; }
+.nx-account-sync-row { display: flex; align-items: center; gap: 12px; }
+.nx-account-sync-row > svg { flex: none; color: var(--nx-muted); }
+.nx-account-sync-row > div { flex: 1; min-width: 0; }
+.nx-account-sync-row h3 { margin: 0; font-size: 12px; font-weight: 550; }
+.nx-account-sync-row p { margin: 4px 0 0; font-size: 11px; color: var(--nx-muted); }
+.nx-account-sync-status { margin: 12px 0 0 30px; font-size: 11px; color: var(--nx-muted); }
+.nx-account-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+.nx-account-actions > .nx-button { width: 100%; height: 32px; min-height: 32px; margin: 0; line-height: 1.4; }
+.nx-account-actions > .nx-button > svg { flex: none; }
+.nx-account-actions > .nx-button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.account-recovery { margin-top: 14px; border-top: 1px solid var(--nx-border-soft); padding-top: 12px; color: var(--nx-text-soft); }
+.account-recovery > summary { cursor: pointer; font-size: 11px; }
+.account-recovery > summary > span { margin-left: 6px; color: var(--nx-muted); font-variant-numeric: tabular-nums; }
+.account-recovery > p { margin: 10px 0; font-size: 10px; line-height: 1.7; color: var(--nx-muted); }
+.account-recovery-list { display: grid; gap: 10px; }
+.account-recovery-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--nx-border-soft); border-radius: var(--nx-radius-sm); }
+.account-recovery-item time { display: block; font-size: 10px; }
+.account-recovery-item small { display: block; overflow-wrap: anywhere; margin-top: 4px; font-size: 10px; color: var(--nx-muted); }
+.nx-account-footer { display: grid; gap: 10px; flex: none; padding: 12px 20px; border-top: 1px solid var(--nx-border-soft); }
+.nx-account-footer p { margin: 0; font-size: 10px; color: var(--nx-muted); }
+.nx-account-popover[data-state="closed"] :is(.nx-account-body, .nx-account-footer, .nx-account-heading > button) { visibility: hidden; }

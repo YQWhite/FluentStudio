@@ -54,6 +54,6 @@ export function directorPatch(settings, command) {
     case "announcement-hide":
       return { announcement: { visible: false } };
     default:
-      invalid("未知导播操作");
+      invalid("未知操作");
   }
 }

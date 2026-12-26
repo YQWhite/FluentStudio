@@ -118,7 +118,7 @@ test('workspace sync uses its own direct-S3 namespace and every member reads the
   assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n, 0);
 });
 
-test('workspace sync rejects nonmembers, personal tier members, disabled members, and stale commits', async t => {
+test('workspace sync rejects nonmembers, disabled members and stale commits while allowing every account group', async t => {
   const h = await fixture(t), owner = h.user('developer'), guest = h.user('professional'), outsider = h.user('professional');
   const workspaceId = h.installWorkspace(owner, guest);
   assert.equal((await h.request(outsider, '/v1/workspace/sync/state')).status, 404);
@@ -129,7 +129,7 @@ test('workspace sync rejects nonmembers, personal tier members, disabled members
   assert.equal((await h.request(owner, '/v1/workspace/sync/commit', { uploadId: ownerPrepared })).status, 200);
   assert.equal((await h.request(guest, '/v1/workspace/sync/commit', { uploadId: memberPrepared })).status, 409);
   h.db.prepare('UPDATE users SET tier=? WHERE id=?').run('personal', guest.id);
-  assert.equal((await h.request(guest, '/v1/workspace/sync/state')).data.code, 'workspace_plan_required');
+  assert.equal((await h.request(guest, '/v1/workspace/sync/state')).status, 200);
   h.db.prepare('UPDATE users SET tier=? WHERE id=?').run('professional', guest.id);
   h.db.prepare('UPDATE workspace_members SET sync_enabled=0,sync_generation=sync_generation+1 WHERE workspace_id=? AND user_id=?').run(workspaceId, guest.id);
   assert.equal((await h.request(guest, '/v1/workspace/sync/state')).data.code, 'workspace_sync_disabled');

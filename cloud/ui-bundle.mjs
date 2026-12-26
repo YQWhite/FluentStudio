@@ -92,18 +92,12 @@ export function uiRoutes(app, { db, cfg }) {
     res.json(req.body.role === 'replay' ? releaseReplayDevice(db, req.auth.userId, req.body)
       : settleDesktop(db, req.auth.userId, req.auth.sessionHash, req.body));
   });
-  function authorize(req) {
-    const expected = req.get('X-Fluent-Lease') || req.body?.leaseId;
-    const state = accountState(db, req.auth.userId, req.auth.sessionHash);
-    if (!expected || state.usage.leaseId !== expected || !state.usage.allowed || state.usage.leaseExpiresAt <= Date.now())
-      throw Object.assign(new Error('需要有效的在线授权会话'), { status: 403, code: 'lease_required' });
-  }
+  // Legacy UI assets still require a valid cloud login; there is no usage lease.
+  function authorize() {}
   // Editing uses the same signed assets, but never opens a broadcast lease.
   // The local editor transport is separately limited to simulated match data.
   app.post('/v1/client/ui/editor-key', (req, res) => {
     const state = accountState(db, req.auth.userId, req.auth.sessionHash);
-    if (!state.capabilities?.canvas)
-      throw Object.assign(new Error('画布编辑需要专业版、开发者版或旗舰版'), { status: 403, code: 'canvas_plan_required' });
     const { metadata } = bundleMeta(cfg, req);
     res.set('Cache-Control', 'no-store').json({ key: decrypt(cfg.key, metadata.encryptedKey) });
   });

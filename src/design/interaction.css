@@ -1,0 +1,12 @@
+/* Application chrome has no text selection or click outline. Text containers retain both. */
+html[data-client-ui="next"] body { user-select: none; cursor: default; }
+html[data-client-ui="next"] :is(button, a, select, summary, [role="button"], [role="tab"], [role="switch"]) { user-select: none; cursor: pointer; }
+html[data-client-ui="next"] :is(button, a, [role="button"], [role="tab"], [role="switch"]) * { user-select: none; cursor: inherit; }
+html[data-client-ui="next"] :is(input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="password"], input[type="number"], input[type="tel"], textarea, [contenteditable="true"], pre, code) { user-select: text; cursor: text; }
+html[data-client-ui="next"] :is(button, a) code { user-select: none; cursor: inherit; }
+html[data-client-ui="next"] :is(button, a, select, summary, [role="button"], [role="tab"], [role="switch"], input[type="range"], input[type="checkbox"], input[type="radio"], [tabindex]:not(input):not(textarea):not([contenteditable="true"]):not(pre)):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; }
+html[data-client-ui="next"] button:not([role="switch"]):not([aria-pressed="true"]):not(.primary):not(.nx-button-primary):focus-visible { color: var(--nx-accent); background-color: var(--nx-accent-soft); }
+html[data-client-ui="next"] [role="switch"]:focus-visible { filter: brightness(1.18); }
+html[data-client-ui="next"] :is(.nx-tab-trigger, summary):focus-visible { color: var(--nx-accent); background-color: var(--nx-accent-soft); }
+html[data-client-ui="next"] input[type="range"] { cursor: ew-resize; user-select: none; }
+html[data-client-ui="next"] .nx-slider:focus-within { outline: none !important; box-shadow: none !important; }

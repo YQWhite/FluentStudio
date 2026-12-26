@@ -1,3 +1,5 @@
+import { SliderControl } from '../design/SliderControl';
+import { LazyMotion, domAnimation } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Crosshair, List, Settings2, Trophy } from "lucide-react";
 import { Radar, type RadarFeed } from "../components/Radar";
@@ -90,8 +92,8 @@ function RadarControls({ options, onChange }: {
       {sizes.map(({ field, label, min, max }) => <label className="game-radar-range" key={field}>
         <span>{label}</span>
         <span aria-hidden="true">{options[field]} px</span>
-        <input type="range" min={min} max={max} value={options[field]} aria-label={label}
-          onChange={event => onChange({ ...options, [field]: event.currentTarget.valueAsNumber })} />
+        <LazyMotion features={domAnimation}><SliderControl type="range" min={min} max={max} value={options[field]} aria-label={label}
+          onChange={event => onChange({ ...options, [field]: event.currentTarget.valueAsNumber })} /></LazyMotion>
       </label>)}
       <label className="game-radar-toggle">
         <input type="checkbox" checked={options.highlightHeldUtility}

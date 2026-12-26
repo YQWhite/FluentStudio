@@ -15,7 +15,7 @@ export default function DefaultCameraCleanup({ onDone }: { onDone: (message: str
   const inFlight = useRef(false);
   const generation = useRef(0);
   const mounted = useRef(true);
-  const visible = useModalSlot('default-camera-cleanup', status?.available === true, 12);
+  const visible = useModalSlot('default-camera-cleanup', status?.available === true && status.count > 0, 12);
   useEffect(() => {
     const controller = new AbortController();
     let disposed = false;

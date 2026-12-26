@@ -1,9 +1,13 @@
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Copy, ImagePlus, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Field as FormField, FieldLabel } from '@/components/ui/field';
 import { api } from "../state/store";
 import type { Settings } from "../types";
 import "../styles/assets.css";
 import CropDialog from "./CropDialog";
+import { SwitchControl } from '../design/ui';
 export function AssetField({
   label,
   value,
@@ -106,25 +110,15 @@ export function Toggle({
   onChange,
   label,
   disabled = false,
+  ...props
 }: {
   checked: boolean;
   onChange: (value: boolean) => void;
   label: string;
   disabled?: boolean;
+  'data-search-id'?: string;
 }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      disabled={disabled}
-      aria-checked={checked}
-      aria-label={label}
-      className={`toggle ${checked ? "on" : ""}`}
-      onClick={() => onChange(!checked)}
-    >
-      <i />
-    </button>
-  );
+  return <SwitchControl {...props} checked={checked} onCheckedChange={onChange} label={label} disabled={disabled}/>;
 }
 export function Card({
   title,
@@ -145,7 +139,7 @@ export function Card({
           <h3>{title}</h3>
         </div>
       </div>
-      {children}
+      <div className="nx-card-body">{children}</div>
     </section>
   );
 }
@@ -165,15 +159,17 @@ export function Field({
   multiline?: boolean;
 }) {
   const [text, setText] = useState(String(value));
+  const fieldId = useId();
   useEffect(() => setText(String(value)), [value]);
   return (
-    <label className="field">
-      <span>
+    <FormField className="field">
+      <FieldLabel htmlFor={fieldId}>
         {label}
         {suffix && <small>{suffix}</small>}
-      </span>
+      </FieldLabel>
       {multiline ? (
-        <textarea
+        <Textarea
+          id={fieldId} aria-label={label}
           rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -185,7 +181,8 @@ export function Field({
           }}
         />
       ) : (
-        <input
+        <Input
+          id={fieldId} aria-label={label}
           type={type}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -197,7 +194,7 @@ export function Field({
           }}
         />
       )}
-    </label>
+    </FormField>
   );
 }
 export function TeamPreview({ team }: { team: Settings["teams"]["A"] }) {

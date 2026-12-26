@@ -15,6 +15,7 @@ export function validateCatalog(catalog, originals) {
       typeof catalog.locale !== 'string' || typeof catalog.name !== 'string') throw new Error('Language catalog needs locale, name and messages');
   for (const [key, value] of Object.entries(catalog.messages)) {
     if (['__proto__', 'prototype', 'constructor'].includes(key) || typeof value !== 'string') throw new Error('Invalid language entry: ' + key);
+    if (value.includes('\u2581')) throw new Error('Language entry contains a tokenizer marker: ' + key);
     const parameters = text => [...new Set(text.match(/\{p\d+\}/g) || [])].sort().join(',');
     if (originals?.has(key) && parameters(key) !== parameters(value)) throw new Error('语言条目需保留动态占位符：' + key);
   }

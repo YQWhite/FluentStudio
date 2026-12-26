@@ -169,7 +169,7 @@ export const ProgramOutput: React.FC = () => {
       ? "① 飞往起飞点 → 按 F5 打第 1 点（或 F11 连续采样）"
       : wpCount === 1
         ? "② 已打起点 → 飞往下一机位再按 F5（至少 2 点才可试飞/保存）"
-        : `③ 路径就绪 (${wpCount}点 · 约${Math.round(pathLength)}u · ${Math.round(estSpeed)}u/s) → 按 F7 试飞 / 按 F8 ${
+        : `③ 已录制 ${wpCount} 个点（约 ${Math.round(pathLength)}u，${Math.round(estSpeed)}u/s）：F7 试飞 / F8 ${
             targetZoneId ? `追加机位 #${nextCamIdx}` : "保存为新点位"
           }`;
 
@@ -364,7 +364,7 @@ export const ProgramOutput: React.FC = () => {
                     <div className="rmc-head">
                       <span>
                         {targetZoneId
-                          ? `当前点位机位池 (${targetCameras.length} → 下次 +机位#${nextCamIdx})`
+                          ? `点位机位（${targetCameras.length} 个；下次 +${nextCamIdx}）`
                           : `地图 ${recMap} 已有 ${availableZones.length} 个点位`}
                       </span>
                     </div>
@@ -390,7 +390,7 @@ export const ProgramOutput: React.FC = () => {
                       </div>
                     ) : (
                       <div className="rmc-empty-hint">
-                        按 <kbd>]</kbd> 可直接选中已有某点位继续录制第 2/3/... 条镜头路径；保持此项则 F8 新建独立点位
+                        按 <kbd>]</kbd> 选择已有点位并追加机位；否则 F8 新建点位。
                       </div>
                     )}
                   </div>

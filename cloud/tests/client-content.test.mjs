@@ -15,6 +15,8 @@ import { createAdmin } from '../admin.mjs';
 import { createSession } from '../auth.mjs';
 import { sha256, keyedHash } from '../crypto.mjs';
 import { publishUi } from '../ui-bundle.mjs';
+import { acknowledgeAnnouncement } from '../client-content.mjs';
+import { listenForFetch } from './helpers/listen.mjs';
 import { initClientContent, publishRelease, latestRelease, setActiveRelease, setReleaseEnabled, releaseList, updateReleaseNotes, announcementStatus, updateAnnouncement, activeAnnouncement, createAnnouncement, announcementList, pendingClientAnnouncements, sanitizeAnnouncementHtml, sanitizeAnnouncementCss, renderAnnouncementBody } from '../client-content.mjs';
 
 function fixture(t) {
@@ -57,11 +59,7 @@ function fakeStorage() {
 }
 async function serve(app, t) {
   let server;
-  do {
-    server = await new Promise((resolve) => { const pending = app.listen(0, '127.0.0.1', () => resolve(pending)); });
-    if (server.address().port !== 10080) break;
-    await new Promise((resolve) => server.close(resolve));
-  } while (true);
+  server = await listenForFetch(app);
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
   return async (route, body, headers = {}, method = body === undefined ? 'GET' : 'POST') => {
@@ -404,40 +402,7 @@ test('legacy announcement is sanitized, signed, scheduled, revision-checked and 
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM audit WHERE action=?').get('announcement.create').n, 1);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM audit WHERE action=?').get('announcement.update').n, 2);
 });
-test('personal, tier and all-user announcements filter recipients and grant each account once', async (t) => {
-  const { cfg, db } = fixture(t), now = Date.now();
-  const addUser = (id, tier) => {
-    db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,tier,cycle_anchor_ms,created_at,password_changed_at) VALUES(?,?,?,?,?,?,?,?,?)')
-      .run(id, id, `${id}@example.test`, id, 'unused', tier, now, now, now);
-    return { id, token: createSession(db, id) };
-  };
-  const alice = addUser('alice', 'personal'), bob = addUser('bob', 'personal'), pro = addUser('pro', 'professional');
-  const all = createAnnouncement(db, { title: '全体公告', body: '<p>公开内容</p>', enabled: true, audience: 'all', startsAt: now - 1000, endsAt: now + 60000 }, 'admin', now);
-  const personal = createAnnouncement(db, { title: 'Alice 公告', body: '<p>只给 Alice</p>', enabled: true, audience: 'user', targetUser: 'alice', startsAt: now - 1000, endsAt: now + 60000, rewardTier: 'professional', rewardDays: 30, claimLabel: '领取专业版' }, 'admin', now);
-  const tier = createAnnouncement(db, { title: '专业组公告', body: '<p>专业组可见</p>', enabled: true, audience: 'tiers', targetTiers: ['professional'], startsAt: now - 1000, endsAt: now + 60000 }, 'admin', now);
-  assert.equal(announcementList(db).length, 3);
-  const service = createApi({ db, config: cfg }); t.after(() => service.close()); const call = await serve(service.app, t);
-  assert.equal((await call('/v1/client/announcements')).response.status, 401);
-  const aliceHeaders = { Authorization: `Bearer ${alice.token}` }, bobHeaders = { Authorization: `Bearer ${bob.token}` }, proHeaders = { Authorization: `Bearer ${pro.token}` };
-  const aliceItems = (await call('/v1/client/announcements', undefined, aliceHeaders)).data.announcements;
-  assert.deepEqual(new Set(aliceItems.map(item => item.id)), new Set([all.id, personal.id]));
-  assert.equal(aliceItems.find(item => item.id === personal.id).claim.tier, 'professional');
-  const bobItems = (await call('/v1/client/announcements', undefined, bobHeaders)).data.announcements;
-  assert.deepEqual(bobItems.map(item => item.id), [all.id]);
-  const proItems = (await call('/v1/client/announcements', undefined, proHeaders)).data.announcements;
-  assert.deepEqual(new Set(proItems.map(item => item.id)), new Set([all.id, tier.id]));
-  assert.equal((await call(`/v1/client/announcements/${personal.id}/read`, {}, aliceHeaders)).response.status, 200);
-  const firstRead = db.prepare('SELECT read_at FROM client_announcement_receipts WHERE announcement_id=? AND user_id=?').get(personal.id, alice.id).read_at;
-  await call(`/v1/client/announcements/${personal.id}/read`, {}, aliceHeaders);
-  assert.equal(db.prepare('SELECT read_at FROM client_announcement_receipts WHERE announcement_id=? AND user_id=?').get(personal.id, alice.id).read_at, firstRead);
-  assert.equal((await call(`/v1/client/announcements/${personal.id}/claim`, {}, aliceHeaders)).response.status, 200);
-  assert.equal(db.prepare('SELECT tier FROM users WHERE id=?').get(alice.id).tier, 'professional');
-  assert.equal((await call(`/v1/client/announcements/${personal.id}/claim`, {}, aliceHeaders)).response.status, 409);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM client_announcement_receipts WHERE announcement_id=? AND user_id=? AND claimed_at IS NOT NULL').get(personal.id, alice.id).n, 1);
-  assert.ok(pendingClientAnnouncements(db, alice.id, now).some(item => item.id === tier.id), 'tier-targeted notices follow the account tier after a claim');
-  assert.equal(sanitizeAnnouncementHtml('<p onclick="x()">ok<script>bad()</script><a href="javascript:alert(1)">link</a></p>'), '<p>ok<a>link</a></p>');
-  assert.equal(sanitizeAnnouncementCss('body { color: red; position: fixed; }'), '#client-announcement-content body{color:red}');
-});
+test('personal and all-user announcements preserve recipient privacy without account rewards',async t=>{const {cfg,db}=fixture(t),now=Date.now();for(const id of ['alice','bob'])db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES(?,?,?,?,?,?,?,?)').run(id,id,id+'@example.test',id,'unused',now,now,now);const all=createAnnouncement(db,{title:'全体公告',body:'公开内容',format:'text',enabled:true,audience:'all'},'admin',now);const personal=createAnnouncement(db,{title:'个人公告',body:'仅 Alice',format:'text',enabled:true,audience:'user',targetUser:'alice'},'admin',now);assert.deepEqual(new Set(pendingClientAnnouncements(db,'alice',now).map(item=>item.id)),new Set([all.id,personal.id]));assert.deepEqual(pendingClientAnnouncements(db,'bob',now).map(item=>item.id),[all.id]);assert.ok(pendingClientAnnouncements(db,'alice',now).every(item=>item.claim===null));const service=createApi({db,config:cfg});t.after(()=>service.close());const call=await serve(service.app,t);const headers={Authorization:'Bearer '+createSession(db,'alice')};assert.equal((await call('/v1/client/announcements')).response.status,401);assert.equal((await call('/v1/client/announcements/'+personal.id+'/read',{},headers)).response.status,200);assert.equal((await call('/v1/client/announcements/'+personal.id+'/claim',{},headers)).response.status,410);assert.equal(sanitizeAnnouncementHtml('<p onclick="x()">ok<script>bad()</script></p>'),'<p>ok</p>');});
 test('plain text and Markdown announcements retain editable source and render without requiring CSS', t => {
   const { cfg, db } = fixture(t), now = Date.now();
   db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES(?,?,?,?,?,?,?,?)')
@@ -466,12 +431,29 @@ test('plain text and Markdown announcements retain editable source and render wi
 test('legacy startup endpoint selects a new all-user announcement without leaking private audiences or rewards', t => {
   const { cfg, db } = fixture(t), now = Date.now();
   const visible = createAnnouncement(db, { title: '全体', body: '正文', format: 'text', enabled: true }, 'admin', now);
-  createAnnouncement(db, { title: '身份组专用', body: 'private', enabled: true, audience: 'tiers', targetTiers: ['professional'] }, 'admin', now + 1);
-  createAnnouncement(db, { title: '领取', body: 'reward', enabled: true, rewardTier: 'professional' }, 'admin', now + 2);
+  const historical = createAnnouncement(db, { title: '旧分组公告', body: 'private', enabled: true }, 'admin', now + 1);
+  db.prepare("UPDATE client_announcements SET audience='tiers',target_tiers='[\"professional\"]' WHERE id=?").run(historical.id);
   createAnnouncement(db, { title: '尚未开始', body: 'future', enabled: true, startsAt: now + 1000 }, 'admin', now + 3);
   assert.equal(activeAnnouncement(db, cfg, now + 4).payload.id, visible.id);
   updateAnnouncement(db, { id: visible.id, enabled: false }, 'admin', now + 5);
   assert.equal(activeAnnouncement(db, cfg, now + 6), null);
+});
+
+test('retired audience and reward notices remain private until an administrator explicitly republishes them', t => {
+  const { db } = fixture(t), now = Date.now(), user = 'notice-privacy-fixture';
+  db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES(?,?,?,?,?,?,?,?)').run(user, user, user + '@example.test', 'Fixture', 'unused', now, now, now);
+  const group = createAnnouncement(db, { title: 'Historical group', body: 'Private group notice', enabled: true }, 'admin', now);
+  const reward = createAnnouncement(db, { title: 'Historical reward', body: 'Retired reward', enabled: true }, 'admin', now);
+  db.prepare("UPDATE client_announcements SET audience='tiers' WHERE id=?").run(group.id);
+  db.prepare("UPDATE client_announcements SET reward_tier='flagship' WHERE id=?").run(reward.id);
+  assert.deepEqual(pendingClientAnnouncements(db, user, now), []);
+  assert.throws(() => acknowledgeAnnouncement(db, user, group.id, now), error => error.status === 404);
+  assert.throws(() => createAnnouncement(db, { title: 'New group', body: 'x', audience: 'tiers' }, 'admin'), /请选择/);
+  assert.throws(() => createAnnouncement(db, { title: 'New reward', body: 'x', rewardTier: 'flagship' }, 'admin'), /字段/);
+  updateAnnouncement(db, { id: group.id, audience: 'all' }, 'admin', now + 1);
+  assert.deepEqual(pendingClientAnnouncements(db, user, now + 2).map(item => item.id), [group.id]);
+  acknowledgeAnnouncement(db, user, group.id, now + 2);
+  assert.deepEqual(pendingClientAnnouncements(db, user, now + 3), []);
 });
 
 test('announcement and release management require administrator session, same origin and CSRF', async (t) => {
@@ -490,16 +472,7 @@ test('announcement and release management require administrator session, same or
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, 'X-CSRF-Token': 'bad' }, 'PATCH')).response.status, 403);
   assert.equal((await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, { ...headers, Origin: 'https://evil.test' }, 'PATCH')).response.status, 403);
   const saved = await call('/api/announcement', { title: 'Draft', body: 'Plain text', enabled: false }, headers, 'PATCH'); assert.equal(saved.response.status, 200); assert.equal(saved.data.enabled, false);
-  const giftState = await call('/api/gifts', undefined, headers);
-  assert.equal(giftState.data.broadcastEnabled, false);
-  assert.equal((await call('/api/gifts/broadcast', { enabled: true }, { ...headers, 'X-CSRF-Token': 'bad' }, 'PATCH')).response.status, 403);
-  assert.equal((await call('/api/gifts/broadcast', { enabled: true }, headers, 'PATCH')).data.broadcastEnabled, true);
-  db.prepare('INSERT INTO users(id,login_id,email,nickname,password_hash,cycle_anchor_ms,created_at,password_changed_at) VALUES (?,?,?,?,?,?,?,?)')
-    .run('gift-user', 'gift-player', 'gift@example.test', '礼物测试账号', 'hash', 1000, 1000, 1000);
-  const grant = await call('/api/gifts/grants', { userIds: ['gift-user'] }, headers);
-  assert.equal(grant.response.status, 200);
-  assert.equal(grant.data.grants.length, 1);
-  assert.equal((await call('/api/gifts', undefined, headers)).data.grants[0].userId, 'gift-user');
+  assert.equal((await call('/api/gifts',undefined,headers)).response.status,404);
   const version = '2.5.1', filename = path.join(dataDir, 'setup.exe');
   makeInstaller(filename); publishFixtureUi(cfg, version);
   const lts = await publishRelease({ db, cfg, filename, version, storage });

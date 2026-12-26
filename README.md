@@ -31,12 +31,13 @@ npm ci
 npm run dev
 ```
 
-打包前，将服务器的 Ed25519 **公钥**保存为 `.local/cloud-public-key.pem`，再执行：
+本地功能免费开源，无账户版本或使用时长限制。登录仅用于云同步、团队协作和跨设备身份配对。
 
 ```powershell
-npx playwright install chromium
-node scripts/protect.mjs --release-only          # 主机
-node scripts/protect.mjs --replay --release-only  # 副机
+npm run package         # 主机
+npm run package:replay  # 副机
 ```
 
-安装包分别输出到 `build-online/releases/` 和 `build-replay/releases/`。推送到 `main` 也会自动构建，产物可在 Actions 中下载。
+普通构建不执行混淆、字节码编译或界面加密。安装包输出到 `build-open-source/studio/releases/` 与 `build-open-source/replay/releases/`，构建命令不上传或发布客户端。
+
+详见 [开源构建说明](docs/OPEN_SOURCE_BUILD.md)、[后端无中断更新](docs/ROLLING_DEPLOYMENT.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。

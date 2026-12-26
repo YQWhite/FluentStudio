@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import { canvasShapeMetadata, isCanvasShapeType, validateCanvasElement, type CanvasShape, type CustomCanvasElement } from '../../shared/canvas-elements.mjs';
 
@@ -17,7 +18,7 @@ function NumberField({ label, value, min, max, step = 1, onCommit }: {
     if (draft === String(value)) return;
     if (!onCommit(draft.trim() ? Number(draft) : NaN)) setDraft(String(value));
   }
-  return <label style={{ display: 'grid', gap: 5 }}><span>{label}</span><input aria-label={label} type="number" min={min} max={max} step={step} value={draft} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
+  return <label style={{ display: 'grid', gap: 5 }}><span>{label}</span><Input aria-label={label} type="number" min={min} max={max} step={step} value={draft} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
 }
 
 function ColorField({ label, value, onCommit }: { label: string; value: string; onCommit: (value: string) => boolean }) {
@@ -26,7 +27,7 @@ function ColorField({ label, value, onCommit }: { label: string; value: string; 
   const short = /^#[a-f0-9]{3,4}$/i.test(value);
   const picker = short ? '#' + value.slice(1, 4).split('').map(part => part + part).join('') : /^#[a-f0-9]{6,8}$/i.test(value) ? value.slice(0, 7) : '#c9ff30';
   function commit() { if (draft !== value && !onCommit(draft)) setDraft(value); }
-  return <div style={{ display: 'grid', gap: 5 }}><label>{label}<input aria-label={label} value={draft} maxLength={11} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} style={{ display: 'block', width: '100%', marginTop: 5 }}/></label><div style={{ display: 'flex', gap: 6 }}><input type="color" aria-label={`选择${label}`} value={picker} onChange={event => { onCommit(event.target.value); }} style={{ width: 40, height: 26, padding: 0 }}/><button type="button" aria-pressed={value === 'transparent'} onClick={() => onCommit('transparent')}>透明</button></div></div>;
+  return <div style={{ display: 'grid', gap: 5 }}><label>{label}<Input aria-label={label} value={draft} maxLength={11} onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} style={{ display: 'block', width: '100%', marginTop: 5 }}/></label><div style={{ display: 'flex', gap: 6 }}><input type="color" aria-label={`选择${label}`} value={picker} onChange={event => { onCommit(event.target.value); }} style={{ width: 40, height: 26, padding: 0 }}/><button type="button" aria-pressed={value === 'transparent'} onClick={() => onCommit('transparent')}>透明</button></div></div>;
 }
 
 // Kept separate from the HUD renderer so opening properties never imports HUD

@@ -11,14 +11,15 @@ import type { CinematicPreset, DirectorSnapshot, HlaeStatus, RecorderMenuState, 
 import "./styles/observer.css";
 import { createPortal } from "react-dom";
 import { useModalSlot } from "../state/modal-queue";
+import { SubpageLayout } from '../design/ui';
 
 const panels = [
-  { id: "overview", label: "智能导播总览", icon: LayoutDashboard },
-  { id: "predictor", label: "击杀预测切人", icon: Crosshair },
-  { id: "cinematic", label: "位置运镜调度", icon: Clapperboard },
-  { id: "hlae", label: "HLAE 路径录制", icon: Video },
-  { id: "training", label: "模型与 Demo 训练", icon: Cpu },
-  { id: "setup", label: "导播站与连接", icon: Settings2 },
+  { id: "overview", label: "智能导播总览", description: '运行状态 · 自动切人 · 运镜', icon: LayoutDashboard },
+  { id: "predictor", label: "击杀预测切人", description: '预测策略 · 切人时机', icon: Crosshair },
+  { id: "cinematic", label: "位置运镜调度", description: '镜头库 · 触发条件 · 路径', icon: Clapperboard },
+  { id: "hlae", label: "HLAE 路径录制", description: '航点采集 · 录制 · 试飞', icon: Video },
+  { id: "training", label: "模型与 Demo 训练", description: '模型检查点 · Demo 管理', icon: Cpu },
+  { id: "setup", label: "导播站与连接", description: '游戏连接 · HLAE 状态', icon: Settings2 },
 ] as const;
 
 type Strategy = ComponentProps<typeof KillPredictor>["strategy"] & { manualSuppressEnabled?: boolean };
@@ -238,21 +239,15 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
   const recordingMode = Boolean(snapshot?.recorder?.recordingMode ?? hlae?.recordingMode);
   // 省略 enabled 交由服务端反转当前状态，文案使用返回的目标状态。
   const toggleRecording = (enabled?: boolean) => run(async () => {
-    if (!hlae?.connected) throw new Error("HLAE 尚未连接，请使用一键启动 CS2 观战。");
+    if (!hlae?.connected) throw new Error("HLAE 未连接。请先启动 CS2 观战。");
     const result = await post<{ recordingMode: boolean; sent: boolean }>("hlae/recording-mode", enabled === undefined ? {} : { enabled });
     if (!result.sent) throw new Error("未能切换打点模式，请检查 HLAE 连接。");
     notify(result.recordingMode ? "已进入 HLAE 打点模式" : "已退出 HLAE 打点模式");
   });
 
   return <section className="fo-observer-workspace" aria-label="AI 导播工作区">
+    <SubpageLayout label="AI 导播面板" value={tab} onChange={next => setTab(next as TabId)} items={panels.map(({ icon: Icon, ...item }) => ({ ...item, icon: <Icon size={17}/> }))}>
     <div className="fo-workspace-toolbar">
-      <nav className="fo-panel-nav" aria-label="AI 导播面板">
-        {panels.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
-            <Icon size={16} />{label}
-          </button>
-        ))}
-      </nav>
       <div className="fo-workspace-actions">
         <span className="fo-connection" data-connected={connected}>{connected ? "导播服务已连接" : "等待导播服务"}</span>
         <button className={`button ${observerHud ? "active" : "secondary"}`} type="button"
@@ -302,7 +297,7 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
         onRecordCameraForZone={(targetZoneId) => run(async () => {
           await updateMenu({ targetZoneId, lockTargetAfterSave: true, menuOpen: true });
           setTab("hlae");
-        }, "已选中机位池 · 在游戏内按 F4 / F5 / F8 追加机位")}
+        }, "已选中机位池。按 F4/F5/F8 添加机位。")}
       />}
       {tab === "hlae" && <HlaeRecorder hlae={hlae} maps={status.maps} cinematics={status.cinematics.cinematics}
         recordingMode={recordingMode} recorderMenu={snapshot?.recorder?.menu ?? hlae.recorderMenu} onCopy={copy}
@@ -315,7 +310,7 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
         }, "已请求采集当前视角")}
         onPlayPath={(payload) => run(async () => {
           const result = await post<{ sent: boolean }>("hlae/play", payload);
-          if (!result.sent) throw new Error("HLAE 尚未连接，请使用一键启动 CS2 观战。");
+          if (!result.sent) throw new Error("HLAE 未连接。请先启动 CS2 观战。");
         }, "已在 CS2 开始试飞")}
         onStopPath={() => run(() => post("hlae/stop"), "已停止试飞")}
         onSavePreset={(payload) => run(async () => {
@@ -348,12 +343,13 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
       {tab === "setup" && <ConnectionSetup liveConnected={Boolean(snapshot?.liveConnected)} hlae={hlae}
         onCopy={copy} onDownloadGsi={onDownloadGsi} />}
     </>}
+    </SubpageLayout>
     {showPresetUpdate && presetUpdate?.available && createPortal(<div className="client-modal-backdrop">
       <section className="client-modal" role="dialog" aria-modal="true" aria-label="更新镜头预设" aria-busy={presetUpdateBusy}>
         <div className="client-modal-icon"><Clapperboard size={28}/></div><small>FLUENT STUDIO / CAMERA PRESETS</small>
         <h2>发现新的运镜预设</h2>
         <p className="client-modal-description">当前镜头库缺少 {presetUpdate.missing} 条新版预设。是否用新版镜头库替换当前镜头预设？</p>
-        <div className="client-modal-body">选择替换只会更新摄像机镜头预设，保留你的导播策略、自动运镜开关和其他设置。选择保留后不会再次提示。</div>
+        <div className="client-modal-body">替换时仅更新镜头预设，保留导播策略和开关。选择保留后不再提示。</div>
         <div className="client-modal-actions">
           <button type="button" className="button secondary" disabled={presetUpdateBusy} onClick={() => void decidePresetUpdate("keep")}>保留当前镜头</button>
           <button type="button" className="button primary" disabled={presetUpdateBusy} onClick={() => void decidePresetUpdate("replace")}>{presetUpdateBusy ? "正在应用…" : "替换为新版镜头"}</button>

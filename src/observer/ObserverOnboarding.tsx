@@ -70,7 +70,7 @@ export default function ObserverOnboarding({ onOpen }: { onOpen: () => void }) {
           <div><strong>{name}</strong><p>{description}</p></div>
         </li>)}
       </ul>
-      <p className="fo-onboarding-note">在导播总览右上角点击「一键启动 CS2 观战」，即可连接 HLAE。</p>
+      <p className="fo-onboarding-note">点击导播工作台右上角“一键启动 CS2 观战”连接 HLAE。</p>
       {error && <p role="alert" className="fo-onboarding-error">{error}</p>}
       <footer className="fo-onboarding-actions">
         <button type="button" className="button secondary" disabled={saving} onClick={() => void complete(false)}>暂不开启</button>

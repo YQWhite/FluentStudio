@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Link2, Trash2 } from "lucide-react";
 import { canvasElementText, canvasFontFamilies, isCanvasShapeType, resolveCanvasBinding, validateCanvasAsset, validateCanvasElement, validateCanvasTypography, type CanvasBinding, type CustomCanvasElement } from "../../shared/canvas-elements.mjs";
@@ -46,8 +48,8 @@ function ValueInput({ label, value, onCommit, type = "text", min, max, step, mul
   useEffect(() => setDraft(String(value)), [value]);
   function commit() { if (draft !== String(value) && !onCommit(draft)) setDraft(String(value)); }
   return <label className="canvas-element-field" style={{ display: "block", marginTop: 10 }}><span>{label}</span>
-    {multiline ? <textarea aria-label={label} rows={3} maxLength={maxLength} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} style={{ width: "100%", marginTop: 5, resize: "vertical", font: "inherit" }} /> :
-      <input aria-label={label} type={type} min={min} max={max} step={step} maxLength={maxLength} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} style={{ width: "100%", marginTop: 5 }} />}
+    {multiline ? <Textarea aria-label={label} rows={3} maxLength={maxLength} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} style={{ width: "100%", marginTop: 5, resize: "vertical", font: "inherit" }} /> :
+      <Input aria-label={label} type={type} min={min} max={max} step={step} maxLength={maxLength} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} style={{ width: "100%", marginTop: 5 }} />}
   </label>;
 }
 function pickerColor(value: string) {

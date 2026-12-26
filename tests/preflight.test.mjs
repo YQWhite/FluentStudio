@@ -67,7 +67,7 @@ test("optional features skip, deliberate HUD-off warns, and defaults do not gene
   input.signedIn = false;
   input.status.settingsReadOnly = true;
   const locked = buildPreflight(input);
-  assert.equal(item(locked, "account").status, "fail");
+  assert.equal(item(locked, "account"), undefined);
   assert.equal(item(locked, "configuration").status, "fail");
 });
 

@@ -136,105 +136,94 @@ export function buildPreflight({
     status.lastGsi > 0 &&
     now >= status.lastGsi &&
     now - status.lastGsi < 6000;
-  add("local", "本地服务", "pass", "已读取本机服务状态。");
-  add(
-    "account",
-    "账户与 UI 授权",
-    authorized ? "pass" : "fail",
-    authorized
-      ? "当前可以输出节目画面。"
-      : signedIn
-        ? "UI 尚未启用或授权不可用，请检查顶部账户状态。"
-        : "请先登录账号，再手动启用 UI。",
-    "account",
-  );
+  add("local", "本地服务", "pass", "本地服务已连接。");
   add(
     "configuration",
     "配置兼容性",
     status.settingsReadOnly ? "fail" : "pass",
     status.settingsReadOnly
-      ? "当前配置受只读保护，请到软件设置检查版本或配置问题。"
-      : "当前配置可以正常读取。",
+      ? "配置只读，请检查版本或配置文件。"
+      : "配置可正常读取。",
   );
   add(
     "mode",
-    "实战数据模式",
+    "数据来源",
     status.mode === "live" ? "pass" : "fail",
     status.mode === "live"
-      ? "当前使用实时 GSI。"
-      : "当前使用模拟数据，开播前请切换到实时数据。",
+      ? "使用实时GSI数据。"
+      : "正在使用模拟数据，开播前请切换为实时GSI。",
     "overview",
   );
   add(
     "gsi",
-    "游戏 GSI 连接",
+    "GSI连接",
     live ? "pass" : "fail",
     live
-      ? "最近 6 秒内已收到真实游戏数据。"
-      : "未收到新鲜的真实 GSI，请启动游戏、进入观战并检查 GSI 配置。",
+      ? "最近6秒内已收到GSI数据。"
+      : "未收到最新GSI数据，请进入观战并检查GSI配置。",
   );
   add(
     "players",
-    "观战选手数据",
+    "选手数据",
     live && hasAllPlayers && match.players.length ? "pass" : "warn",
     live && hasAllPlayers && match.players.length
-      ? "已收到观战选手列表。"
-      : "尚未收到完整选手列表，请进入 OB / GOTV 观战。",
+      ? "已收到选手列表。"
+      : "选手数据不完整，请进入OB/GOTV观战。",
   );
   add(
     "hud",
     "HUD 输出",
     hudEnabled ? "pass" : "warn",
     hudEnabled
-      ? "HUD 输出开关已开启。"
-      : "HUD 输出已关闭；若本场只使用自动导播，可以保留此设置。",
+      ? "已开启HUD输出。"
+      : "HUD输出已关闭；仅使用自动导播时可忽略。",
     "overview",
   );
   add(
     "scene",
-    "当前播出场景",
+    "播出场景",
     settings.broadcast.scene === "game" ? "pass" : "warn",
     settings.broadcast.scene === "game"
-      ? "当前为比赛 HUD 场景。"
-      : "当前为其他播出场景，请在开赛时切换到比赛 HUD。",
+      ? "当前场景：比赛HUD。"
+      : "当前不是比赛HUD，开赛前请切换场景。",
     "overview",
   );
   add(
     "match",
-    "当前比赛标识",
+    "比赛ID",
     matchId ? "pass" : "warn",
     matchId
-      ? `当前比赛 ID：${matchId}`
-      : "尚未加载比赛 ID；仅本地播出可继续，网站推送需要有效的比赛 ID。",
+      ? `比赛ID：${matchId}`
+      : "未加载比赛ID，仅影响网站推送。",
     "tournament",
   );
   const eventRequired =
     !!settings.visible.killfeed || !!realtime?.config.kills.enabled;
   add(
     "events",
-    "游戏击杀事件连接",
+    "击杀事件",
     events.connected ? "pass" : eventRequired ? "fail" : "skip",
     events.connected
-      ? "游戏事件通道已连接，等待击杀属于正常状态。"
+      ? "事件通道已连接。"
       : eventRequired
-        ? "已启用击杀相关功能，但游戏事件通道未连接；请检查 HLAE 与广播配置。"
-        : "未启用需要击杀事件的功能。",
+        ? "事件通道未连接，请检查HLAE与广播配置。"
+        : "未启用击杀相关功能。",
   );
   const auto = observer?.enabled;
   add(
     "observer",
-    "自动导播连接",
+    "自动导播",
     auto ? (observer.connected ? "pass" : "fail") : "skip",
     auto
       ? observer.connected
-        ? "自动导播已开启，HLAE 已连接。"
-        : "自动导播已开启，但 HLAE 未连接。"
-      : "自动导播与自动运镜未开启。",
+        ? "自动导播已开启，HLAE已连接。"
+        : "自动导播已开启，HLAE未连接。"
+      : "未开启自动导播或运镜。",
     "observer",
   );
   add(
     "source",
-    "网站比赛配置拉取",
+    "比赛配置拉取",
     !source?.config.enabled
       ? "skip"
       : source.phase === "error"
@@ -243,12 +232,12 @@ export function buildPreflight({
           ? "pass"
           : "warn",
     !source?.config.enabled
-      ? "未开启自动拉取；已手动加载的数据可继续使用。"
+      ? "未开启自动拉取，已加载的配置仍可使用。"
       : source.phase === "error"
-        ? "最近一次拉取失败，请到软件设置查看错误；本次检查不会主动拉取。"
+        ? "拉取失败，请在软件设置中查看错误。"
         : source.lastSuccess
-          ? "已有成功拉取记录；本次检查未访问网站接口。"
-          : "尚无成功拉取记录，请先手动拉取并核对比赛。",
+          ? "已有拉取成功记录，本次检查未访问网站。"
+          : "暂无成功记录，请手动拉取并核对比赛。",
   );
   for (const [id, title, enabled, url, effectiveId, failed, delivered] of [
     [
@@ -298,16 +287,16 @@ export function buildPreflight({
           ? "warn"
           : "pass";
     const detail = !enabled
-      ? "此项推送未开启。"
+      ? "未开启推送。"
       : !url || !effectiveId
-        ? "已开启推送，但地址或比赛 ID 缺失。"
+        ? "缺少推送地址或比赛ID。"
         : mismatch
-          ? "推送比赛 ID 与当前已加载比赛不同，请核对，避免数据串场。"
+          ? "推送比赛ID与当前比赛不一致，请核对。"
           : failed
-            ? "存在采集或投递失败记录，请到软件设置查看并处理。"
+            ? "采集或推送失败，请在软件设置中查看错误。"
             : delivered
-              ? "当前比赛已有成功投递记录；本次检查未发送测试数据。"
-              : "配置已就绪，尚无可确认的成功投递记录；本次检查未发送测试数据。";
+              ? "当前比赛已有推送成功记录。"
+              : "推送配置完整，暂无成功记录。";
     add(id, title, state, detail);
   }
   return {
@@ -333,10 +322,10 @@ export function desktopPreflight({
     "CS2 广播配置",
     !available ? "warn" : scan?.status === "installed" ? "pass" : "warn",
     !available
-      ? "请在桌面客户端检查游戏安装目录与广播配置。"
+      ? "请在客户端检查游戏目录与广播配置。"
       : scan?.status === "installed"
-        ? "已找到安装完成的 GSI 与广播配置。"
-        : "游戏配置尚未确认，请到软件设置重新扫描并安装配置。",
+        ? "GSI与广播配置已安装。"
+        : "未确认游戏配置，请在软件设置中扫描并安装。",
   );
   const useReplay = !!scope.replay || !!replay?.enabled || !!replay?.paired;
   const useObs = !!scope.obs || useReplay;
@@ -351,12 +340,12 @@ export function desktopPreflight({
           ? "pass"
           : "fail",
     !useObs
-      ? "本场未要求 OBS WebSocket 控制；浏览器源捕获不依赖此连接。"
+      ? "未使用OBS控制，不影响浏览器源捕获。"
       : !available || errors.replay
-        ? "无法读取 OBS 状态，请在桌面客户端的击杀回放页检查。"
+        ? "无法读取OBS状态，请在客户端的击杀回放页检查。"
         : replay?.obsConnected
-          ? "本机 OBS WebSocket 已连接。"
-          : "本机 OBS WebSocket 未连接，请检查 OBS 与击杀回放设置。",
+          ? "OBS WebSocket已连接。"
+          : "OBS WebSocket未连接，请检查OBS与回放设置。",
     "replay",
   );
   const compatibility = replay?.network?.compatibility;
@@ -372,7 +361,7 @@ export function desktopPreflight({
     !ready;
   add(
     "replay",
-    "击杀回放链路",
+    "回放连接",
     !useReplay
       ? "skip"
       : !available || errors.replay
@@ -383,18 +372,18 @@ export function desktopPreflight({
             ? "warn"
             : "pass",
     !useReplay
-      ? "本场未使用击杀回放。"
+      ? "未使用击杀回放。"
       : !available || errors.replay
-        ? "无法确认回放链路，请在桌面客户端检查。"
+        ? "无法读取回放状态，请在客户端检查。"
         : compatibility?.compatible === false
-          ? "服务器判定两端不兼容，请按回放页提示更新。"
+          ? "主副机不兼容，请按回放页提示更新。"
           : replay?.obsRestartRequired
-            ? "OBS 组件安装后需要重启 OBS。"
+            ? "OBS组件已安装，请重启OBS。"
             : !ready || replay?.error
-              ? "回放链路尚未就绪，请检查配对、配置同步、OBS 与副机录制状态。"
+              ? "回放未就绪，请检查配对、配置同步、OBS与副机录制。"
               : compatibility?.compatible === null
-                ? "回放链路已就绪，服务器兼容性确认仍在等待。"
-                : "配对、配置同步、本机 OBS 与副机均已就绪。",
+                ? "回放已就绪，等待兼容性检查。"
+                : "配对、配置同步、OBS与副机均已就绪。",
     "replay",
   );
   return items;

@@ -1,0 +1,18 @@
+.nx-navigation-inner { position: relative; isolation: isolate; }
+.nx-nav-highlight { position: absolute; top: 0; left: 0; z-index: 0; width: 100%; border: 1px solid color-mix(in srgb, var(--nx-accent) 12%, transparent); border-radius: 7px; background: var(--nx-accent-soft); color: var(--nx-accent); pointer-events: none; }
+.nx-nav-highlight > i { position: absolute; right: 12px; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; transition: opacity .12s; }
+.nx-app[data-collapsed="true"] .nx-nav-highlight > i, .nx-app:not([data-sidebar-transition="idle"]) .nx-nav-highlight > i { opacity: 0; }
+.nx-app .nx-sidebar .nx-navigation .nx-nav-item { z-index: 1; transition: background .14s, color .22s, padding var(--nx-sidebar-motion); }
+.nx-app .nx-sidebar .nx-navigation .nx-nav-item.selected, .nx-app .nx-sidebar .nx-navigation .nx-nav-item.selected:hover { background: transparent; border-color: transparent; }
+html[data-client-ui="next"] { view-transition-name: none; }
+.nx-main.studio-main { view-transition-name: nx-page; }
+::view-transition { pointer-events: none; }
+::view-transition-group(nx-page) { animation: none; }
+::view-transition-old(nx-page), ::view-transition-new(nx-page) { mix-blend-mode: normal; }
+::view-transition-old(nx-page) { animation: nx-route-out .14s ease both; }
+::view-transition-new(nx-page) { animation: nx-route-in .22s ease both; }
+@keyframes nx-route-out { to { opacity: 0; } }
+@keyframes nx-route-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(nx-page), ::view-transition-new(nx-page) { animation: none; }
+}

@@ -1,0 +1,84 @@
+/* Observer workbench chrome follows the same surfaces in light and dark mode. */
+.nx-app .nx-panel-content .fo-observer-workspace :is(h1, h2, h3, h4, h5, h6, strong, b, legend) { color: var(--nx-text); }
+.nx-app .fo-observer-workspace :is(.config-mode-banner, .director-session-bar, .standby-empty-box, .observed-spotlight, .chain-queue-banner, .chain-rule-card, .condition-diag-panel, .diag-gate-pill, .diag-player-row, .diag-standby-note, .radar-focus-bar, .preset-row-item, .log-item, .prob-row, .camera-shot-card, .recorder-pool-preview, .recorder-pool-chip, .time-range-box, .rec-menu-panel, .recorder-mode-note, .flight-controls-strip, .map-filter-bar, .radar-stage, .shortcuts-panel-card, .preset-card, .source-row code) {
+  background: var(--nx-surface-raised);
+  background-image: none;
+  color: var(--nx-text-soft);
+  border-color: var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  box-shadow: none;
+}
+.nx-app .fo-observer-workspace .config-mode-banner { align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.nx-app .fo-observer-workspace .config-mode-banner > svg { flex: none; color: var(--nx-accent); margin-top: 2px; }
+.nx-app .fo-observer-workspace .config-mode-banner code { background: var(--nx-field); color: var(--nx-text-soft); border-color: var(--nx-border); }
+.nx-app .fo-observer-workspace :is(.master-switch-desc, .master-switch-title .badge, .feature-tag, .live-pill, .session-tag) { white-space: normal; overflow-wrap: anywhere; }
+.nx-app .fo-observer-workspace .master-switch-card.is-off .master-toggle-state { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace :is(.master-switch-title, .master-switch-info > div, .config-mode-banner > span) { min-width: 0; }
+.nx-app .fo-observer-workspace :is(.obs-name, .prob-name, .log-item, .preset-row-name, .flight-strip-title, .rec-menu-title, .recorder-form-title, .duration-num-wrap) { color: var(--nx-text); }
+.nx-app .fo-observer-workspace :is(.master-switch-desc, .obs-meta, .obs-prob > span, .prob-sub, .prob-player-meta, .log-item code, .preset-row-meta, .duration-num-wrap em, .monitor-footer, .connection-summary p, .status-list dt, .status-list dd, .source-row > div > span, .diag-geom-summary, .diag-gate-pill .gate-v, .diag-p-stats, .diag-standby-note, .standby-empty-box, .rec-menu-toggle-hint, .shortcut-card p, .flight-strip-meta) { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace :is(.config-mode-banner strong, .obs-kicker, .obs-prob strong, .session-tag, .feature-tag, .live-pill, .small-dot, .preset-row-item.selected > strong) { color: var(--nx-accent); }
+.nx-app .fo-observer-workspace :is(.feature-tag, .session-tag, .live-pill, .cine-mode-pill) { border-color: var(--nx-border); background: var(--nx-surface-raised); color: var(--nx-text-soft); border-radius: 5px; }
+.nx-app .fo-observer-workspace :is(.preset-row-item.selected, .preset-row-item.playing, .chain-rule-card.is-focused, .camera-shot-card.selected, .prob-row.is-observed, .recorder-pool-chip.is-next) { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border)); box-shadow: none; }
+.nx-app .fo-observer-workspace :is(.chain-queue-banner, .chain-rule-card) { border-left-color: var(--nx-accent); }
+.nx-app .fo-observer-workspace :is(.diag-gate-pill.tone-ok, .diag-player-row.is-matched) { background: color-mix(in srgb, var(--nx-good) 8%, var(--nx-surface)); border-color: color-mix(in srgb, var(--nx-good) 30%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .diag-gate-pill.tone-warn { background: color-mix(in srgb, var(--nx-warning) 8%, var(--nx-surface)); border-color: color-mix(in srgb, var(--nx-warning) 30%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .diag-gate-pill.tone-bad { background: color-mix(in srgb, var(--nx-danger) 8%, var(--nx-surface)); border-color: color-mix(in srgb, var(--nx-danger) 30%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .diag-gate-pill.tone-info { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 30%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .diag-p-reason { color: var(--nx-warning); }
+.nx-app .fo-observer-workspace .diag-p-reason.ok { color: var(--nx-good); }
+.nx-app .fo-observer-workspace :is(.prob-track, .program-suppression-track, .confidence-track, .training-progress, .recording-progress) { background: var(--nx-border-soft); }
+.nx-app .fo-observer-workspace :is(.prob-track > i, .program-suppression-track > div, .training-progress > i, .recording-progress > i) { background: var(--nx-accent); }
+.nx-app .fo-observer-workspace :is(.program-suppression-time, .program-suppression-dot) { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace .program-suppression-dot { background: var(--nx-muted); }
+.nx-app .fo-observer-workspace .is-active .program-suppression-dot { background: var(--nx-accent); }
+.nx-app .fo-observer-workspace .prob-bar-track { background: var(--nx-border-soft); }
+.nx-app .fo-observer-workspace .prob-bar-fill { background: var(--nx-accent); }
+.nx-app .fo-observer-workspace .prob-bar-fill.danger { background: var(--nx-danger); }
+.nx-app .fo-observer-workspace :is(.section-inline-heading, .monitor-footer, .status-list, .source-row, .preset-row-item, .waypoint-table th, .waypoint-table td) { border-color: var(--nx-border-soft); }
+.nx-app .fo-observer-workspace :is(.section-inline-heading button, .live-camera-actions button, .rec-menu-panel button):not(.toggle):not(.nx-switch):not(.button) { color: var(--nx-text-soft); background: var(--nx-surface-raised); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); }
+.nx-app .fo-observer-workspace :is(.section-inline-heading button, .live-camera-actions button):hover:not(:disabled) { color: var(--nx-text); border-color: color-mix(in srgb, var(--nx-border), var(--nx-text) 18%); }
+.nx-app .fo-observer-workspace :is(.recorder-zone-pill, .recorder-inline-toggle, .rec-menu-target, .cine-rule-tab, .radar-mode-btn) { background: var(--nx-field); color: var(--nx-text-soft); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); }
+.nx-app .fo-observer-workspace :is(.recorder-zone-pill.selected, .recorder-inline-toggle.is-on, .rec-menu-target.selected, .cine-rule-tab.active, .radar-mode-btn.selected) { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border)); }
+.nx-app .fo-observer-workspace input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), .nx-app .fo-observer-workspace textarea { background: var(--nx-field); color: var(--nx-text); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); box-shadow: none; }
+.nx-app .fo-observer-workspace :is(.field > small, .setting-row small, .setting-row p, .shortcut-card code) { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace .connection-orb { background: var(--nx-surface-raised); color: var(--nx-muted); border-color: var(--nx-border); box-shadow: none; }
+.nx-app .fo-observer-workspace .connection-orb.active { color: var(--nx-accent); background: var(--nx-accent-soft); }
+.nx-app .fo-observer-workspace :is(.cyan-text, .lime-text) { color: var(--nx-accent); }
+.nx-app .fo-observer-workspace .diag-gate-pill .gate-k { color: var(--nx-text-soft); }
+.nx-app .fo-observer-workspace .setting-row > div > span { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace :is(.demo-item, .train-chart-box) { background: var(--nx-surface-raised); color: var(--nx-text-soft); border-color: var(--nx-border); }
+.nx-app .fo-observer-workspace .demo-item.selected { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .demo-item small { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace .model-catalog-card { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.nx-app .fo-observer-workspace .model-catalog-card > div { gap: 8px; }
+.nx-app .fo-observer-workspace .model-catalog-card > :is(small, code) { display: block; min-width: 0; overflow-wrap: anywhere; }
+.nx-app .fo-observer-workspace .model-catalog-card > button { justify-self: start; max-width: 100%; white-space: normal; }
+
+/* Flight shortcuts and map controls share the same inset panel hierarchy. */
+.nx-app .fo-observer-workspace .flight-controls-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px 16px; padding: 16px; }
+.nx-app .fo-observer-workspace .flight-strip-title { grid-column: 1 / -1; margin: 0; color: var(--nx-text); }
+.nx-app .fo-observer-workspace .flight-key-chip { min-width: 0; gap: 8px; color: var(--nx-text-soft); }
+.nx-app .fo-observer-workspace .flight-key-chip kbd { flex: none; padding: 3px 7px; background: var(--nx-field); border-color: var(--nx-border); color: var(--nx-text); white-space: nowrap; }
+.nx-app .fo-observer-workspace .flight-key-chip em { min-width: 0; color: var(--nx-text-soft); overflow-wrap: anywhere; }
+.nx-app .fo-observer-workspace .map-filter-bar { display: grid; gap: 12px; padding: 14px 16px; }
+.nx-app .fo-observer-workspace .map-filter-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.nx-app .fo-observer-workspace .map-filter-options > .eyebrow { margin: 0 4px 0 0; color: var(--nx-muted); }
+.nx-app .fo-observer-workspace .map-filter-bar .map-pill { min-height: 32px; padding: 6px 10px; }
+.nx-app .fo-observer-workspace .map-pill small { background: var(--nx-field); color: var(--nx-muted); border: 1px solid var(--nx-border); border-radius: 4px; }
+.nx-app .fo-observer-workspace .map-pill.selected small { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 25%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .map-filter-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--nx-border); }
+.nx-app .fo-observer-workspace .map-filter-actions .button { min-height: 32px; max-width: 100%; padding: 6px 10px; white-space: normal; }
+.nx-app .fo-observer-workspace .radar-stage { border: 1px solid var(--nx-border); }
+.nx-app[data-client-controls="custom"] .fo-observer-workspace :is(.flight-controls-strip, .map-filter-bar, .radar-stage) { backdrop-filter: var(--client-controls-filter); }
+.nx-app .fo-observer-workspace .radar-stage .cine-live-hud { background: var(--nx-surface); border-color: var(--nx-border); border-left-color: var(--nx-accent); border-radius: var(--nx-radius-sm); box-shadow: none; }
+.nx-app .fo-observer-workspace .radar-stage .cine-live-hud-top small, .nx-app .fo-observer-workspace .radar-stage .cine-quick-tuner { color: var(--nx-text-soft); }
+.nx-app .fo-observer-workspace .radar-stage .cine-quick-tuner button { background: var(--nx-field); color: var(--nx-text-soft); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); }
+.nx-app .fo-observer-workspace .radar-stage .cine-quick-tuner button:hover:not(:disabled) { background: var(--nx-accent-soft); border-color: var(--nx-accent); color: var(--nx-accent); }
+.nx-app .fo-observer-workspace .radar-stage .cine-progress-track { background: var(--nx-border-soft); }
+.nx-app .fo-observer-workspace .radar-stage .cine-progress-fill { background: var(--nx-accent); }
+@media (max-width: 900px) {
+  .nx-app .fo-observer-workspace .map-filter-actions { justify-content: flex-start; }
+  .nx-app .fo-observer-workspace .config-mode-banner { flex-wrap: wrap; }
+  .nx-app .fo-observer-workspace .config-mode-banner > span { flex-basis: calc(100% - 30px) !important; }
+  .nx-app .fo-observer-workspace .config-mode-banner > button { margin-left: auto; }
+}

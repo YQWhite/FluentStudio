@@ -1,3 +1,5 @@
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -68,7 +70,7 @@ function Sponsors({ state, disabled, send }: {
       onChange={enabled => void send({ action: "sponsors", enabled }).catch(() => {})} />
     <p className="card-detail">{state.names.length ? state.names.map(name => name || "未命名").join(" · ") : "请在桌面 Studio 添加赞助商素材。"}</p>
     <form className="inline-form" onSubmit={event => void save(event).catch(() => {})}>
-      <label>轮播间隔（秒）<input type="number" inputMode="decimal" min="3" max="120" step="any"
+      <label>轮播间隔（秒）<Input type="number" inputMode="decimal" min="3" max="120" step="any"
         value={draft ?? state.interval} onChange={event => setDraft(event.target.value)} disabled={disabled} required /></label>
       <button className="control" disabled={disabled || !draft || Number(draft) === state.interval}>应用间隔</button>
     </form>
@@ -88,8 +90,8 @@ function Announcement({ state, layerVisible, disabled, send }: {
   const label = state.visible ? layerVisible ? "已发布" : "图层已隐藏" : "未发布";
   return <Card title="赛事公告" icon={<Megaphone size={18} />} aside={<span className={state.visible && layerVisible ? "pill active" : "pill"}>{label}</span>}>
     <form className="announcement-form" onSubmit={event => { event.preventDefault(); void edit("announcement-publish").catch(() => {}); }}>
-      <label>主标题<input value={title} maxLength={120} disabled={disabled} onChange={event => setDraft({ title: event.target.value, subtitle })} /></label>
-      <label>副标题<textarea value={subtitle} maxLength={160} rows={2} disabled={disabled} onChange={event => setDraft({ title, subtitle: event.target.value })} /></label>
+      <label>主标题<Input value={title} maxLength={120} disabled={disabled} onChange={event => setDraft({ title: event.target.value, subtitle })} /></label>
+      <label>副标题<Textarea value={subtitle} maxLength={160} rows={2} disabled={disabled} onChange={event => setDraft({ title, subtitle: event.target.value })} /></label>
       <div className="actions">
         <button className="control primary" disabled={disabled || (!title.trim() && !subtitle.trim())}><Radio size={16} />{state.visible ? "更新并播出" : "播出公告"}</button>
         {state.visible
@@ -258,7 +260,7 @@ function Pairing({ onPaired }: { onPaired: () => void }) {
     <p>在桌面「导播随身控制台」中查看本次配对码。</p>
     <form onSubmit={event => void pair(event)}>
       <label htmlFor="pair-code">六位配对码</label>
-      <input id="pair-code" className="pair-code" type="text" inputMode="numeric" autoComplete="one-time-code"
+      <Input id="pair-code" className="pair-code" type="text" inputMode="numeric" autoComplete="one-time-code"
         maxLength={6} pattern="[0-9]{6}" placeholder="000000" required value={code}
         onChange={event => setCode(event.target.value.replace(/\D/g, ""))} />
       {error && <p className="feedback error" role="alert">{error}</p>}

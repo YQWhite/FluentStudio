@@ -62,8 +62,9 @@ function customSettings(asset = '/uploads/player.png') {
 async function fixture(t, name = 'fluent-config-package-') {
   const dataDir = await fsp.mkdtemp(path.join(os.tmpdir(), name));
   const uploadDir = path.join(dataDir, 'uploads'); await fsp.mkdir(uploadDir);
-  t.after(async () => { assert.equal(path.dirname(dataDir), os.tmpdir()); assert.ok(path.basename(dataDir).startsWith(name)); await fsp.rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 80 }); });
-  return { dataDir, uploadDir };
+  const cleanup = [];
+  t.after(async () => { await Promise.all(cleanup.map(action => action())); assert.equal(path.dirname(dataDir), os.tmpdir()); assert.ok(path.basename(dataDir).startsWith(name)); await fsp.rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 80 }); });
+  return { dataDir, uploadDir, beforeRemove(action) { cleanup.push(action); } };
 }
 
 test('complete package roundtrip preserves all settings, layout library and media while omitting local credentials', async t => {
@@ -126,7 +127,7 @@ test('HTTP export carries every configured pause track, inactive-layout audio an
   const originalReplay = { ...replay }, expectedReplay = { gotvDelay: 24.5, pre: 4.5, post: 3 };
   const source = await startServer({ port: 0, dataDir: from.dataDir, readReplayPackageSettings: () => expectedReplay });
   const target = await startServer({ port: 0, dataDir: to.dataDir, distDir: path.resolve('public'), readReplayPackageSettings: () => replay, applyReplayPackageSettings: next => { replay = next; } });
-  t.after(async () => { await Promise.all([source.close(), target.close()]); });
+  from.beforeRemove(() => source.close()); to.beforeRemove(() => target.close());
   const src = 'http://127.0.0.1:' + source.port, dst = 'http://127.0.0.1:' + target.port;
   const jsonRequest = (base, route, body, method = 'POST') => fetch(base + route, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const trackBytes = new Map();
@@ -212,7 +213,7 @@ test('complete package carries migrated AI presets, switches, recorder preferenc
   await fsp.writeFile(path.join(checkpoints, 'custom.json'), JSON.stringify(model));
   const source = await startServer({ port: 0, dataDir: from.dataDir, observerResourcesDir: resources, readLegacyHlaeOptions: () => '-console -w 1920' });
   const target = await startServer({ port: 0, dataDir: to.dataDir, observerResourcesDir: resources });
-  t.after(() => Promise.all([source.close(), target.close()]));
+  from.beforeRemove(() => source.close()); to.beforeRemove(() => target.close());
   const src = 'http://127.0.0.1:' + source.port, dst = 'http://127.0.0.1:' + target.port;
   const json = (base, route, body, method = 'POST') => fetch(base + route, {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -246,7 +247,7 @@ test('legacy v1 package keeps saved layouts that predate technical/tactical spli
   const f = await fixture(t);
   let replayWrites = 0;
   const service = await startServer({ port: 0, dataDir: f.dataDir, applyReplayPackageSettings: () => replayWrites++ });
-  t.after(() => service.close());
+  f.beforeRemove(() => service.close());
   const settings = customSettings('');
   const cfg = settings.layoutLibrary.items[0].configuration;
   for (const config of [settings, cfg]) for (const key of ['splitKinds', 'technical', 'tactical']) delete config.media.pause[key];
@@ -311,7 +312,7 @@ test('invalid archives, path traversal, duplicate names, links, bombs, secrets a
 
 test('local config export and import endpoints stream the complete package and leave a restorable backup', async t => {
   const f = await fixture(t, 'fluent-config-api-'), service = await startServer({ port: 0, dataDir: f.dataDir, distDir: path.resolve('dist') });
-  t.after(() => service.close());
+  f.beforeRemove(() => service.close());
   const base = `http://127.0.0.1:${service.port}`;
   const patched = await fetch(base + '/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'HTTP配置快照', broadcast: { location: 'studio-profile' } }) });
   assert.equal(patched.status, 200);

@@ -5,6 +5,8 @@ import type { KillEvent, Match, Settings, Status } from "../types";
 import { resolveTeams } from "../hud/identity";
 import type { ListenProgram } from '../listen-in/types';
 import type { ChatProgram } from '../listen-in/chat-types';
+import { trackInputSave } from '../design/save-feedback';
+import { errorText } from '../i18n/message';
 import { receiveFinishedMap } from '../../shared/finished-map-cache.mjs';
 
 let transactionDepth = 0;
@@ -147,9 +149,6 @@ export function connect({ control = false, editor = false, stateOnly = false }: 
   socket.on("status", (status: Status) => { if (!editorMatch) statusStore.set(status); });
   socket.on("events", eventsStore.set);
   if (!control && !editor) socket.on("diagnostics:active", (active: boolean) => diagnosticsActive.set(active === true));
-  socket.on("authorization", ({ allowed }: { allowed: boolean }) => {
-    if (!allowed && !editor) { receiveMatch(emptyMatch() as Match); gsiStore.set({}); finishedMapStore.set(new Map()); eventsStore.set([]); voiceStore.set({}); listenInStore.set(null); chatDisplayStore.set(null); }
-  });
   socket.on("connect", () => connectionStore.set(true));
   socket.on("disconnect", () => {
     // The editor's local simulation must stay mounted across live-output disconnects.
@@ -179,14 +178,16 @@ export async function api<T = unknown>(
   method = "GET",
   body?: unknown,
 ): Promise<T> {
+  return trackInputSave(method, async () => {
   const response = await fetch(`/api/${url}`, {
     method,
     headers: { "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json();
-  if (!response.ok) throw new ApiError(data.error || "请求失败", response.status, data.code);
+  if (!response.ok) throw new ApiError(errorText(data.error || "请求失败"), response.status, data.code);
   return data as T;
+  });
 }
 export async function patchSettings(patch: unknown) {
   return api<Settings>("settings", "PATCH", patch);

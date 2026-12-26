@@ -11,17 +11,17 @@ const table=Uint32Array.from({length:256},(_,index)=>{let value=index;for(let bi
 function crc32(bytes){let crc=-1;for(const byte of bytes)crc=table[(crc^byte)&255]^(crc>>>8);return(crc^-1)>>>0;}
 function sourceBytes(source,max,reference){
   if(source?.filename){
-    const before=fs.lstatSync(source.filename);if(!before.isFile()||before.isSymbolicLink())throw new Error(`素材不是普通文件：${reference}`);
-    if(before.size>max)throw new Error(`素材 ${reference} 超过包单文件 ${max/1024/1024} MiB 上限；本地仍可使用，请拆分或更换素材后备份`);
+    const before=fs.lstatSync(source.filename);if(!before.isFile()||before.isSymbolicLink())throw new Error(`素材不是常规文件：${reference}`);
+    if(before.size>max)throw new Error(`素材 ${reference} 超过单文件 ${max/1024/1024} MiB 上限。拆分后再备份；本地使用不受影响。`);
     const input=fs.openSync(source.filename,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
     try{
       const opened=fs.fstatSync(input);
-      if(!opened.isFile()||opened.size!==before.size||opened.ino!==before.ino||opened.dev!==before.dev)throw new Error(`打包期间素材已改变：${reference}`);
+      if(!opened.isFile()||opened.size!==before.size||opened.ino!==before.ino||opened.dev!==before.dev)throw new Error(`打包期间素材文件变动：${reference}`);
       // A concurrently growing file cannot make readFileSync allocate past the cap.
       const bytes=Buffer.allocUnsafe(before.size);let position=0;
-      while(position<bytes.length){const count=fs.readSync(input,bytes,position,bytes.length-position);if(!count)throw new Error(`打包期间素材已改变：${reference}`);position+=count;}
+      while(position<bytes.length){const count=fs.readSync(input,bytes,position,bytes.length-position);if(!count)throw new Error(`打包期间素材文件变动：${reference}`);position+=count;}
       const after=fs.lstatSync(source.filename),end=fs.fstatSync(input),extra=Buffer.alloc(1);
-      if(fs.readSync(input,extra,0,1)||after.isSymbolicLink()||before.mtimeMs!==end.mtimeMs||before.ctimeMs!==end.ctimeMs||before.ino!==after.ino||before.dev!==after.dev)throw new Error(`打包期间素材已改变：${reference}`);
+      if(fs.readSync(input,extra,0,1)||after.isSymbolicLink()||before.mtimeMs!==end.mtimeMs||before.ctimeMs!==end.ctimeMs||before.ino!==after.ino||before.dev!==after.dev)throw new Error(`打包期间素材文件变动：${reference}`);
       return bytes;
     }finally{fs.closeSync(input);}
   }
@@ -47,11 +47,11 @@ parentPort.on('message',({id,action,...input})=>{
       result={entry,sha256,size:bytes.length,extension};
     }else if(action==='entry'){
       const max=input.filename==='manifest.json'?limits.manifestBytes:limits.settingsBytes;
-      if(!max||!['manifest.json','settings.json'].includes(input.filename))throw new Error('归档元数据路径无效');
+      if(!max||!['manifest.json','settings.json'].includes(input.filename))throw new Error('压缩包元数据路径无效');
       const bytes=sourceBytes(input.source,max,input.filename);add(input.filename,bytes);result={size:bytes.length};
     }else if(action==='finish'){
       const start=offset,directory=Buffer.concat(records),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(names.size,8);end.writeUInt16LE(names.size,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(start,16);write(directory);write(end);fs.closeSync(fd);fd=null;result={size:offset,uncompressedBytes:total,entries:names.size};
-    }else throw new Error('未知归档任务');
+    }else throw new Error('未知压缩任务');
     parentPort.postMessage({id,result});
   }catch(error){parentPort.postMessage({id,error:{message:error.message,name:error.name}});}
 });

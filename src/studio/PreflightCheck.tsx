@@ -29,7 +29,8 @@ import {
 import "../styles/preflight.css";
 
 type Report = PreflightReport & { problems: AssetProblem[] };
-export default function PreflightCheck({ context }: { context: PanelContext }) {
+export type PreflightContext = Pick<PanelContext, 'settings' | 'status' | 'connection' | 'setTab' | 'copy'>;
+export default function PreflightCheck({ context, embedded = false, onNavigate }: { context: PreflightContext; embedded?: boolean; onNavigate?: () => void }) {
   const account = useAccount(),
     hudEnabled = useHudOutput();
   const [scope, setScope] = useState({ obs: false, replay: false });
@@ -59,7 +60,6 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
     context.status.mode,
     context.status.connected,
     hudEnabled,
-    account?.usage?.allowed,
     scope,
   ]);
   useEffect(() => {
@@ -71,25 +71,26 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
     return () => clearTimeout(timer);
   }, [report]);
   function open(target: PreflightTarget, id = "") {
+    onNavigate?.();
     if (target === "account")
       openAccountDialog(account?.user ? "profile" : "login");
     else {
       context.setTab(target);
       const selector =
         id === "mode"
-          ? ".source-switch"
+          ? ".nx-source-buttons"
           : id === "hud"
-            ? ".hud-output-control"
+            ? ".nx-live-controls"
             : id === "scene"
-              ? ".onair-scenes"
+              ? ".nx-live-scenes"
               : id === "result"
                 ? ".result-push-card"
                 : ["gsi-push", "kill-push"].includes(id)
                   ? ".realtime-push-card"
                   : target === "overview"
-                    ? ".broadcast-desk"
+                    ? ".nx-broadcast-grid"
                     : target === "setup"
-                      ? ".setup-page"
+                      ? ".nx-settings-page"
                       : "";
       if (selector)
         requestAnimationFrame(() =>
@@ -147,7 +148,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
                   title: "本地服务",
                   status: "fail",
                   detail:
-                    "无法读取开播检查接口，请确认本地服务正常并已完成客户端更新。",
+                    "无法读取检查结果，请检查本地服务。",
                   target: "setup",
                 },
               ],
@@ -166,7 +167,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
                 id: "desktop",
                 title: "桌面环境",
                 status: "warn" as const,
-                detail: "桌面环境检查暂不可用，请在软件设置手动核对。",
+                detail: "无法检查桌面环境，请在软件设置中核对。",
                 target: "setup" as const,
               },
             ]),
@@ -196,12 +197,12 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
       (item) =>
         !onlyProblems || item.status === "warn" || item.status === "fail",
     ) || [];
-  return (
-    <Card title="开播一键检查" kicker="PREFLIGHT" className="preflight-card">
+  const content = (
+    <>
       <div className="preflight-intro">
-        <ClipboardCheck size={23} />
+        {!embedded && <ClipboardCheck size={23} />}
         <p>
-          汇总游戏连接、当前比赛、播出开关、素材与网站推送状态，帮助确认开播准备。
+          检查连接、比赛、画面、素材与数据推送。
         </p>
         <button
           type="button"
@@ -219,11 +220,11 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
       </div>
       <details className="preflight-scope">
         <summary>检查范围</summary>
-        <p>已开启的功能自动纳入检查，也可指定 OBS 与回放为本场必需项。</p>
+        <p>自动检查已启用的功能，也可将OBS或回放设为必需项。</p>
         <div>
-          <span>本场使用 OBS WebSocket 控制</span>
+          <span>本场使用OBS控制</span>
           <Toggle
-            label="本场使用 OBS WebSocket 控制"
+            label="本场使用OBS控制"
             checked={scope.obs}
             disabled={busy}
             onChange={(obs) => setScope((value) => ({ ...value, obs }))}
@@ -240,8 +241,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
         </div>
       </details>
       <p className="preflight-note">
-        检查不会切换场景、启动游戏、启用 UI、修改配置或发送测试比赛数据。OBS
-        浏览器源是否已加入节目画面，仍需在 OBS 中确认。
+        仅检查状态，不修改配置或发送数据。OBS画面需手动确认。
       </p>
       {report && (
         <div
@@ -252,17 +252,17 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
           <div className={`preflight-summary ${report.summary.status}`}>
             <strong>
               {report.summary.fail
-                ? "有阻断项，请先处理"
+                ? "有待处理项"
                 : report.summary.warn
-                  ? "有提醒，开播前请确认"
-                  : "本次检查已通过"}
+                  ? "有待确认项"
+                  : "检查通过"}
             </strong>
             <span>{`已通过 ${report.summary.pass} 项 · 需确认 ${report.summary.warn} 项 · 需处理 ${report.summary.fail} 项 · 未使用 ${report.summary.skip} 项`}</span>
             <small>{`检查时间：${new Date(report.checkedAt).toLocaleTimeString()}`}</small>
           </div>
           {stale && (
             <p className="preflight-stale" role="status">
-              配置或连接状态已变化，或结果已超过一分钟，请重新检查。
+              状态已变化或结果已过期，请重新检查。
             </p>
           )}
           <div className="preflight-toolbar">
@@ -272,7 +272,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
                 checked={onlyProblems}
                 onChange={(event) => setOnlyProblems(event.target.checked)}
               />
-              只看需处理与需确认项
+              只看待处理项
             </label>
             <button
               type="button"
@@ -294,7 +294,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
               }
             >
               <Copy size={13} />
-              复制检查报告
+              复制报告
             </button>
           </div>
           <ul className="preflight-items">
@@ -334,7 +334,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
           </ul>
           {!visible.length && (
             <p className="preflight-note">
-              没有需处理或需确认的项目，可取消筛选查看全部结果。
+              暂无待处理项，取消筛选可查看全部结果。
             </p>
           )}
           {!!report.problems.length && (
@@ -359,6 +359,7 @@ export default function PreflightCheck({ context }: { context: PanelContext }) {
           )}
         </div>
       )}
-    </Card>
+    </>
   );
+  return embedded ? <div className="preflight-content">{content}</div> : <Card title="开播检查" kicker="PREFLIGHT" className="preflight-card">{content}</Card>;
 }

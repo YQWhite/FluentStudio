@@ -18,6 +18,7 @@ const lanRadarMaps = () => ({
 } satisfies import("vite").Plugin);
 
 export default defineConfig({
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   root: fileURLToPath(new URL("./src/lan/", import.meta.url)),
   publicDir: false,
   plugins: [fluentI18n(), react(), lanRadarMaps()],

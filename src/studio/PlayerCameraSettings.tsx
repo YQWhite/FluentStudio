@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useState } from "react";
 import { cameraUrl } from "../../shared/camera.mjs";
 import { PlayerCamera } from "../components/PlayerCamera";
@@ -43,7 +44,7 @@ export default function PlayerCameraSettings({
       </header>
       <label className="field">
         <span>摄像头播放器网页链接</span>
-        <input
+        <Input
           type="url"
           aria-label="摄像头播放器网页链接"
           value={player.cameraUrl || ""}

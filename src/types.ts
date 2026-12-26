@@ -323,6 +323,8 @@ export function replayIsPreparing({ playing, transport, busy }: ReplayStatus) {
 }
 
 export interface DesktopState {
+  account?: import('./state/account').AccountState;
+  maximized?: boolean;
   clientWelcome?: { campaign: string; stage: 'appearance' | 'gift' | 'complete'; mode: 'dark' | 'light'; choice: 'opened' | 'skipped' | null };
   voice?: import('./studio/voice-types').VoiceState;
   layoutImports?: {id:string;name:string;size:number;status:'pending'|'importing'|'imported'|'error';error?:string}[];
@@ -399,6 +401,7 @@ export interface UpdateState {
 declare global {
   interface Window {
     desktop?: {
+      kind?: 'desktop' | 'browser-preview';
       invoke: (action: string, payload?: unknown) => Promise<any>;
       onState: (fn: (state: DesktopState) => void) => () => void;
     };

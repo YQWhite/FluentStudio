@@ -1,3 +1,5 @@
+import { SliderControl } from '../../../design/SliderControl';
+import { SwitchControl } from '../../../design/ui';
 import React, { useEffect, useState } from "react";
 import { Crosshair, Sliders, ShieldCheck } from "lucide-react";
 import type { CheckpointInfo } from "../../types";
@@ -84,21 +86,20 @@ export const KillPredictor: React.FC<Props> = ({
       <div className="feature-banner">
         <Crosshair size={34} />
         <div>
-          <span className="eyebrow">FIRST-PERSON AUTO OBSERVER · ANTI-FLICKER & RETENTION</span>
-          <h2>击杀预测、交火后驻留与空闲轮换策略台</h2>
+          <span className="eyebrow">FIRST-PERSON AUTO OBSERVER</span>
+          <h2>击杀预测与视角策略</h2>
           <p>
-            内置长周期视角驻留（3.2s~5.0s）、交火后与道具出手滞留保护；当他处真实造成敌方伤害或击杀时立刻打破视角锁切向现场，开空枪与纯高概率预测不打破。另支持 AB 悬殊对枪（如背身 &le;25% vs 高概率 &ge;72%）单次反切。
+            视角驻留 3.2–5 秒；交火或道具期间保持当前视角。真实伤害或击杀可切入，空枪和预测不会打断。劣势对枪只反切一次。
           </p>
         </div>
-        <span className="feature-tag">STABILIZED 64HZ ENGINE</span>
       </div>
 
       <div className="two-columns">
         <section className="card">
           <div className="card-heading">
             <div>
-              <span>ANTI-FLICKER, POST-COMBAT HOLD & IDLE ROTATION</span>
-              <h3>防闪烁、交火后 2 秒保护与空闲轮换</h3>
+              <span>AUTO SWITCH PROTECTION</span>
+              <h3>防闪切、交火保护与空闲轮换</h3>
             </div>
             <Sliders size={17} />
           </div>
@@ -106,97 +107,55 @@ export const KillPredictor: React.FC<Props> = ({
           <div className="setting-row" style={{ marginTop: 0, borderTop: 0 }}>
             <div>
               <strong>启用 AI 自动切第一视角</strong>
-              <span>实时锁定最高击杀概率选手并按 SteamID 同步到 HLAE</span>
+              <span>按 SteamID 将高概率目标同步到 HLAE</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={local.autoSwitchEnabled}
-              className={`toggle ${local.autoSwitchEnabled ? "on" : ""}`}
-              onClick={() => updateField({ autoSwitchEnabled: !local.autoSwitchEnabled })}
-            >
-              <i />
-            </button>
+            <SwitchControl type="button" checked={local.autoSwitchEnabled} onClick={() => updateField({ autoSwitchEnabled: !local.autoSwitchEnabled })} label="启用 AI 自动切第一视角"/>
           </div>
 
           <div className="setting-row">
             <div>
               <strong>开启对枪防乒乓锁 (Anti-Pingpong)</strong>
-              <span>两人互瞄对枪期间锁定当前视角，绝不来回闪切 A↔B</span>
+              <span>双方对枪时锁定当前视角，避免往返切换。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={local.antiPingpongEnabled}
-              className={`toggle ${local.antiPingpongEnabled ? "on" : ""}`}
-              onClick={() => updateField({ antiPingpongEnabled: !local.antiPingpongEnabled })}
-            >
-              <i />
-            </button>
+            <SwitchControl type="button" checked={local.antiPingpongEnabled} onClick={() => updateField({ antiPingpongEnabled: !local.antiPingpongEnabled })} label="开启对枪防乒乓锁 (Anti-Pingpong)"/>
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>AB 悬殊对枪单次反切（如背身 10% vs 80%）</strong>
-              <span>A↔B 锁定期间若当前视角处于背身/劣势低概率，而对手以显著高概率架死，允许单次切至高概率方并锁死防反复切</span>
+              <strong>劣势对枪单次反切</strong>
+              <span>当前视角处于劣势时，可单次切向高概率对手并锁定。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              data-testid="toggle-asymmetric-duel-flip"
-              aria-checked={local.asymmetricDuelFlipEnabled !== false}
-              className={`toggle ${local.asymmetricDuelFlipEnabled !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" data-testid="toggle-asymmetric-duel-flip" checked={local.asymmetricDuelFlipEnabled !== false} onClick={() =>
                 updateField({
                   asymmetricDuelFlipEnabled: !(local.asymmetricDuelFlipEnabled !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="劣势对枪单次反切"/>
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>空闲期自动轮换视角 (Idle Rotation)</strong>
-              <span>全场均无明显交火时每隔一段时间自动切换至最久未观看的存活选手</span>
+              <strong>空闲时自动轮换视角</strong>
+              <span>无交火时，定时切向最久未观看的存活选手。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={idleEnabled}
-              className={`toggle ${idleEnabled ? "on" : ""}`}
-              onClick={() => updateField({ idleSwitchEnabled: !idleEnabled })}
-            >
-              <i />
-            </button>
+            <SwitchControl type="button" checked={idleEnabled} onClick={() => updateField({ idleSwitchEnabled: !idleEnabled })} label="空闲时自动轮换视角"/>
           </div>
 
           <div className="setting-row">
             <div>
               <strong>仅实际造成伤害打破交火后/道具视角锁</strong>
-              <span>他处真实造成敌方伤害或击杀才立刻打破视角锁切过去；开空枪与纯高概率预测不打破，正常执行视角锁</span>
+              <span>真实伤害或击杀可打断视角锁；空枪和预测不会。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              data-testid="toggle-real-fire-break"
-              aria-checked={local.breakHoldOnRealFireOnly !== false}
-              className={`toggle ${local.breakHoldOnRealFireOnly !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" data-testid="toggle-real-fire-break" checked={local.breakHoldOnRealFireOnly !== false} onClick={() =>
                 updateField({
                   breakHoldOnRealFireOnly: !(local.breakHoldOnRealFireOnly !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="仅实际造成伤害打破交火后/道具视角锁"/>
           </div>
 
           <div className="form-grid" style={{ marginTop: 12 }}>
             <label className="field">
               <span>硬防抖最短锁定 (hardMinHoldMs) <small>{local.hardMinHoldMs} ms</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={1000}
                 max={6000}
@@ -207,7 +166,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>常规驻留时间 (minHoldMs) <small>{local.minHoldMs} ms</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={1500}
                 max={10000}
@@ -218,7 +177,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>交火存活后保持时长 (postCombatHold) <small>{postCombatMs} ms</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={500}
                 max={4500}
@@ -234,7 +193,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>对枪阵亡后镜头滞留 (postDeathHold) <small>{postDeathMs} ms</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={3500}
@@ -245,7 +204,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>多点同时交火保底锁定阈值 <small>&ge; {Math.round(commitThresh * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.3}
                 max={0.75}
@@ -256,7 +215,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>A↔B 对枪互换锁定时长 <small>{(duelLockMs / 1000).toFixed(1)} s</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={2000}
                 max={14000}
@@ -267,7 +226,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>切走防折返锁定 (abReturnLock) <small>{(abReturnMs / 1000).toFixed(1)} s</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={1000}
                 max={12000}
@@ -282,7 +241,7 @@ export const KillPredictor: React.FC<Props> = ({
                   <span>
                     AB 反切优势方最低概率 <small>&ge; {Math.round((local.duelAsymmetricMinProb ?? 0.72) * 100)}%</small>
                   </span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={0.6}
                     max={0.9}
@@ -295,7 +254,7 @@ export const KillPredictor: React.FC<Props> = ({
                   <span>
                     AB 反切最小概率差 <small>+{Math.round((local.duelAsymmetricMinDelta ?? 0.45) * 100)}%</small>
                   </span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={0.3}
                     max={0.65}
@@ -309,7 +268,7 @@ export const KillPredictor: React.FC<Props> = ({
             {local.breakHoldOnRealFireOnly === false && (
               <label className="field">
                 <span>打断保护极高击杀概率阈值 <small>&ge; {Math.round(breakThresh * 100)}%</small></span>
-                <input
+                <SliderControl
                   type="range"
                   min={0.6}
                   max={0.95}
@@ -321,7 +280,7 @@ export const KillPredictor: React.FC<Props> = ({
             )}
             <label className="field">
               <span>空闲轮切间隔 (idleSwitchInterval) <small>{(idleIntervalMs / 1000).toFixed(1)} s</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={4000}
                 max={18000}
@@ -332,7 +291,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>空闲判定概率上限 (idleProb) <small>&lt; {Math.round(idleProb * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.1}
                 max={0.45}
@@ -343,7 +302,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>概率 EMA 平滑系数 <small>{(local.emaAlpha ?? 0.22).toFixed(2)}</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.1}
                 max={1.0}
@@ -354,7 +313,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>连续确认帧数 (confirmTicks) <small>{local.confirmTicks ?? 6} 帧</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={1}
                 max={12}
@@ -365,7 +324,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>紧急插队概率差 (overrideDelta) <small>+{Math.round(local.overrideDelta * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.1}
                 max={0.5}
@@ -376,7 +335,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>对枪主动接管阈值 <small>&ge; {Math.round((local.duelLockThreshold ?? 0.62) * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.4}
                 max={0.85}
@@ -414,7 +373,7 @@ export const KillPredictor: React.FC<Props> = ({
           <div className="form-grid" style={{ marginTop: 14 }}>
             <label className="field">
               <span>狙击开镜加权 <small>+{Math.round(local.sniperBonus * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={0.25}
@@ -425,7 +384,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>1vN 残局加权 <small>+{Math.round(local.clutchBonus * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={0.3}
@@ -442,28 +401,19 @@ export const KillPredictor: React.FC<Props> = ({
           <div className="setting-row" style={{ marginTop: 8, borderTop: 0, paddingTop: 4 }}>
             <div>
               <strong>无交火优先观察捏道具选手</strong>
-              <span>仅在低击杀概率平静期生效，绝不抢交火，自动过滤滚轮切枪误闪</span>
+              <span>仅在低击杀概率时观察道具，不抢交火；过滤滚轮切枪误触。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              data-testid="toggle-utility-priority"
-              aria-checked={local.utilityPriorityEnabled !== false}
-              className={`toggle ${local.utilityPriorityEnabled !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" data-testid="toggle-utility-priority" checked={local.utilityPriorityEnabled !== false} onClick={() =>
                 updateField({
                   utilityPriorityEnabled: !(local.utilityPriorityEnabled !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="无交火优先观察捏道具选手"/>
           </div>
 
           <div className="form-grid" style={{ marginTop: 10 }}>
             <label className="field">
               <span>道具在手模型加权 <small>+{Math.round((local.utilityWeight ?? 0.22) * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={0.35}
@@ -474,7 +424,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>平静期击杀率上限 <small>&lt; {Math.round((local.utilityCalmCeiling ?? 0.25) * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.15}
                 max={0.35}
@@ -485,7 +435,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>捏道具最短确认时长 <small>{local.utilityDwellMs ?? 650} ms</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={200}
                 max={1500}
@@ -496,7 +446,7 @@ export const KillPredictor: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>道具切人冷却间隔 <small>{((local.utilitySwitchCooldownMs ?? 7000) / 1000).toFixed(1)} s</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={3500}
                 max={15000}
@@ -523,7 +473,7 @@ export const KillPredictor: React.FC<Props> = ({
                 <span>
                   {lbl} <small>{local.featureWeights[k].toFixed(2)}x</small>
                 </span>
-                <input
+                <SliderControl
                   type="range"
                   min={0.4}
                   max={1.6}

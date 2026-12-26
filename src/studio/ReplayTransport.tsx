@@ -1,3 +1,4 @@
+import { SliderControl } from '../design/SliderControl';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import type { ReplayPlayback, ReplayStatus } from '../types';
 import '../styles/replay-transport.css';
@@ -97,7 +98,7 @@ function ActiveReplayTransport({ transport, invoke, blocked }: {
         <label htmlFor={speedId}>播放速度</label>
         <span className="replay-transport__rate">{selectedRate.toFixed(2)}×</span>
       </div>
-      <input id={speedId} type="range" min={minRate} max={maxRate} step={rateStep}
+      <SliderControl id={speedId} type="range" min={minRate} max={maxRate} step={rateStep}
         value={selectedRate} aria-valuetext={`${selectedRate.toFixed(2)} 倍`} disabled={blocked}
         onPointerDown={() => { pointerAdjusting.current = true; }}
         onPointerUp={endPointerAdjustment}

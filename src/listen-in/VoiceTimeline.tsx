@@ -103,7 +103,7 @@ export default function VoiceTimeline({ clips, range, onRange, progress, broadca
         </div>}
         {progress !== undefined && <i className="li-playhead" style={{ left: (range[0] + progress * 1000 - min) * scale }} />}
         {broadcastTime !== undefined && <i className="li-playhead li-program-playhead" aria-label="浏览器源正在播放" style={{ left: (broadcastTime - min) * scale }} />}
-        {!clips.length && <div className="li-timeline-empty">等待 OOPZ 选手发言，录音会按选手独立出现在这里</div>}
+        {!clips.length && <div className="li-timeline-empty">等待队伍语音，录音按选手显示。</div>}
       </div>
     </div>
   </section>;

@@ -60,7 +60,7 @@ function createDesktopLanConsole({ uiDir, readUi, getService, localBackend, getA
       throw new Error("软件正在安装更新，请在重启后操作");
 
     const state = controller.state();
-    if (!state.configured) throw new Error("请在桌面登录并完成启动授权");
+    if (!state.configured) throw new Error("请先完成回放设备配对");
     const isStop = action === "stop";
     const isPlay = action === "play" || action === "play-last-round";
     const activeStart = starting?.controller === controller ? starting : undefined;
@@ -172,7 +172,7 @@ function createDesktopLanConsole({ uiDir, readUi, getService, localBackend, getA
     readUi,
     owner: () => {
       const account = getAccount();
-      return account ? account.snapshot().user?.id : "local";
+      return account?.snapshot().user?.id || "local";
     },
     async readDirector() {
       const service = getService();

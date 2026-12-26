@@ -45,7 +45,7 @@ test('the Overview switch unmounts every output renderer, stops render loops and
   await new Promise(resolve=>setTimeout(resolve,350));
   assert.deepEqual(await Promise.all(outputs.map(page=>page.evaluate(()=>window.__renderFrames))),before,'no HUD animation frame callbacks remain');
   assert.equal(outputs.reduce((n,page)=>n+page.workers().length,0),0,'radar workers are terminated');
-  assert.equal((await fetch(base+'/api/account').then(r=>r.json())).usage.allowed,true);
+  assert.equal((await fetch(base+'/api/account').then(r=>r.json())).user,null);
   await toggle.click();
   for (const page of outputs.slice(0,3)) await page.locator('.overlay-viewport').waitFor();
   await control.locator('iframe[title="节目预览"]').waitFor();

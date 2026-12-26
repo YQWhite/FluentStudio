@@ -22,6 +22,7 @@ export function createMailer(db, { transport: injected, logger = console } = {})
     });
   }
   let draining = false;
+  const idle = new Set();
   // 事务内领取并临时锁定邮件，出事务后再发送。失败按退避时间重试，进程中断后可在锁过期时重新领取。
   async function drain() {
     if (draining || !transport) return;
@@ -52,13 +53,14 @@ export function createMailer(db, { transport: injected, logger = console } = {})
           logger.error('Fluent mail delivery failed:', error.code || 'SMTP_SEND_FAILED');
         }
       }
-    } finally { draining = false; }
+    } finally { draining = false; for (const resolve of idle) resolve(); idle.clear(); }
   }
   const timer = setInterval(() => void drain(), 5000); timer.unref();
   return {
     enqueue: (to, subject, text) => enqueueMail(db, to, subject, text),
     configured: !!transport,
     drain,
+    whenIdle: () => draining ? new Promise(resolve => idle.add(resolve)) : Promise.resolve(),
     verify: async () => { if (!transport) throw new Error('SMTP 未配置'); return transport.verify(); },
     close: () => { clearInterval(timer); transport?.close?.(); },
   };

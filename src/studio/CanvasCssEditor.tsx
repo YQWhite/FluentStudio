@@ -2,21 +2,32 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EditorView, basicSetup } from "codemirror";
 import { css } from "@codemirror/lang-css";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
 import { Compartment } from "@codemirror/state";
-import { Check, Copy, RotateCcw, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 import { validateNodeCss } from "../../shared/canvas-node-css.mjs";
 import "../styles/canvas-css-editor.css";
 import { useClientAppearance } from "../client-appearance";
+import { CodeBlock } from '../design/CodeBlock';
 
-const lightEditorTheme = EditorView.theme({
-  "&": { color: "var(--client-text)", backgroundColor: "var(--client-input-bg)" },
-  ".cm-content": { caretColor: "var(--client-accent)" },
-  ".cm-gutters": { color: "var(--client-text-soft)", backgroundColor: "var(--client-control-bg)", borderColor: "var(--client-line)" },
-  ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "#71896512" },
-  "&.cm-focused .cm-selectionBackground,.cm-selectionBackground": { backgroundColor: "#7d9c6230" },
-  ".cm-panels,.cm-tooltip": { color: "var(--client-text)", backgroundColor: "var(--client-panel)", borderColor: "var(--client-line)" },
-}, { dark: false });
+const editorTheme = (dark: boolean) => EditorView.theme({
+  "&": { color: "var(--nx-code-text)", backgroundColor: "var(--nx-code-bg)" },
+  ".cm-content": { caretColor: "var(--nx-accent)" },
+  ".cm-cursor": { borderLeftColor: "var(--nx-accent)" },
+  ".cm-gutters": { color: "var(--nx-code-muted)", backgroundColor: "var(--nx-code-bg)", borderColor: "var(--nx-code-border)" },
+  ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "var(--nx-code-active)" },
+  "&.cm-focused .cm-selectionBackground,.cm-selectionBackground": { backgroundColor: "var(--nx-code-selection)" },
+  ".cm-panels,.cm-tooltip": { color: "var(--nx-code-text)", backgroundColor: "var(--nx-code-bg)", borderColor: "var(--nx-code-border)" },
+}, { dark });
+const codeHighlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.modifier, tags.tagName], color: 'var(--nx-code-keyword)' },
+  { tag: [tags.propertyName, tags.attributeName], color: 'var(--nx-code-property)' },
+  { tag: [tags.string, tags.attributeValue], color: 'var(--nx-code-string)' },
+  { tag: [tags.number, tags.unit, tags.color], color: 'var(--nx-code-number)' },
+  { tag: tags.comment, color: 'var(--nx-code-muted)', fontStyle: 'italic' },
+  { tag: tags.invalid, color: 'var(--nx-danger)' },
+]);
 
 export function CanvasCssEditor({
   name,
@@ -42,8 +53,7 @@ export function CanvasCssEditor({
   change.current = onChange;
   close.current = onClose;
   const [draft, setDraft] = useState(value),
-    [error, setError] = useState(""),
-    [copied, setCopied] = useState(false);
+    [error, setError] = useState("");
   const errorRef = useRef(error);
   errorRef.current = error;
   useEffect(() => {
@@ -54,7 +64,8 @@ export function CanvasCssEditor({
       extensions: [
         basicSetup,
         css(),
-        theme.current.of(appearance.mode === "light" ? lightEditorTheme : oneDark),
+        theme.current.of(editorTheme(appearance.mode === 'dark')),
+        syntaxHighlighting(codeHighlight),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({
           "aria-label": `${name} CSS 编辑器`,
@@ -119,7 +130,7 @@ export function CanvasCssEditor({
     };
   }, []);
   useEffect(() => {
-    editor.current?.dispatch({ effects: theme.current.reconfigure(appearance.mode === "light" ? lightEditorTheme : oneDark) });
+    editor.current?.dispatch({ effects: theme.current.reconfigure(editorTheme(appearance.mode === 'dark')) });
   }, [appearance.mode]);
   const replace = (text: string) => {
     const view = editor.current;
@@ -166,11 +177,7 @@ export function CanvasCssEditor({
           <aside>
             <strong>实时预览</strong>
             <p>有效的修改会立即预览；语法未完成时保留上一次有效效果。</p>
-            <pre>
-              {
-                "color: #ffffff;\nfont-size: 24px;\n\n&:hover {\n  opacity: 0.9;\n}\n\n& .name {\n  letter-spacing: 1px;\n}"
-              }
-            </pre>
+            <CodeBlock title="CSS 示例" language="CSS" code={"color: #ffffff;\nfont-size: 24px;\n\n&:hover {\n  opacity: 0.9;\n}\n\n& .name {\n  letter-spacing: 1px;\n}"}/>
             <p>
               支持当前元素、内部元素及 @media /
               @supports。图片可使用已上传的本地素材地址。
@@ -178,21 +185,7 @@ export function CanvasCssEditor({
             {originalCss && (
               <details>
                 <summary>查看原始样式</summary>
-                <pre className="canvas-css-original">{originalCss}</pre>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(originalCss);
-                      setCopied(true);
-                    } catch {
-                      setCopied(false);
-                    }
-                  }}
-                >
-                  <Copy size={13} />
-                  {copied ? "已复制" : "复制原始样式"}
-                </button>
+                <CodeBlock title="原始样式" language="CSS" code={originalCss} maxHeight={170}/>
               </details>
             )}
           </aside>

@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { Radio, Save, RefreshCw } from 'lucide-react';
 import { api } from '../state/store';
@@ -56,20 +57,20 @@ function RealtimePushForm({ readOnly }: { readOnly: boolean }) {
     <fieldset className="ds-fields" disabled={disabled}>
       <div className="ds-switch result-push-switch"><div><strong>沿用当前已加载比赛的 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div><Toggle label="实时推送沿用当前已加载比赛的 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId=>change({usePulledMatchId})}/></div>
       <div className="ds-avatar-fields">
-        <label className="field">比赛 ID<input aria-label="实时推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e=>change({matchId:e.target.value})}/></label>
-        <label className="field">请求超时（秒）<input aria-label="实时推送超时" type="number" min={5} max={120} value={draft.timeoutSeconds} onChange={e=>change({timeoutSeconds:Number(e.target.value)})}/></label>
+        <label className="field">比赛 ID<Input aria-label="实时推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e=>change({matchId:e.target.value})}/></label>
+        <label className="field">请求超时（秒）<Input aria-label="实时推送超时" type="number" min={5} max={120} value={draft.timeoutSeconds} onChange={e=>change({timeoutSeconds:Number(e.target.value)})}/></label>
       </div>
-      <label className="field realtime-push-token">Bearer 鉴权令牌（可选）<input aria-label="实时推送鉴权令牌" type="password" autoComplete="new-password" value={draft.token} onChange={e=>change({token:e.target.value})}/></label>
+      <label className="field realtime-push-token">Bearer 鉴权令牌（可选）<Input aria-label="实时推送鉴权令牌" type="password" autoComplete="new-password" value={draft.token} onChange={e=>change({token:e.target.value})}/></label>
       <section className="realtime-push-channel" aria-label="GSI 实时推送">
         <div className="ds-switch"><div><strong>推送 GSI 数据</strong><small>按间隔发送最新比分、回合阶段、选手状态、装备、炸弹与道具等 GSI 数据。</small></div><Toggle label="推送 GSI 数据" checked={draft.gsi.enabled} onChange={enabled=>change({gsi:{...draft.gsi,enabled}})}/></div>
-        <div className="ds-avatar-fields"><label className="field ds-address">GSI 数据推送地址<input aria-label="GSI 数据推送地址" spellCheck={false} placeholder="https://your-server.example/api/matches/{matchId}/live/gsi" value={draft.gsi.url} onChange={e=>change({gsi:{...draft.gsi,url:e.target.value}})}/></label>
-          <label className="field">推送间隔（秒）<input aria-label="GSI 推送间隔（秒）" type="number" min={1} max={3600} step={1} value={draft.gsi.intervalSeconds} onChange={e=>change({gsi:{...draft.gsi,intervalSeconds:Number(e.target.value)}})}/></label></div>
+        <div className="ds-avatar-fields"><label className="field ds-address">GSI 数据推送地址<Input aria-label="GSI 数据推送地址" spellCheck={false} placeholder="https://your-server.example/api/matches/{matchId}/live/gsi" value={draft.gsi.url} onChange={e=>change({gsi:{...draft.gsi,url:e.target.value}})}/></label>
+          <label className="field">推送间隔（秒）<Input aria-label="GSI 推送间隔（秒）" type="number" min={1} max={3600} step={1} value={draft.gsi.intervalSeconds} onChange={e=>change({gsi:{...draft.gsi,intervalSeconds:Number(e.target.value)}})}/></label></div>
         <p className="result-push-help">默认 3 秒，可设为 1–3600 秒。断网时只保留最新状态；超过 15 秒未收到 GSI 时停止发送旧画面。</p>
         <DeliveryStatus state={state?.gsi} enabled={draft.gsi.enabled} matchId={state?.effectiveMatchId} gsi/>
       </section>
       <section className="realtime-push-channel" aria-label="击杀实时推送">
         <div className="ds-switch"><div><strong>推送击杀数据</strong><small>真实游戏击杀识别后立即排队发送，包含攻防选手、助攻、队伍、武器与击杀标记。</small></div><Toggle label="推送击杀数据" checked={draft.kills.enabled} onChange={enabled=>change({kills:{...draft.kills,enabled}})}/></div>
-        <label className="field ds-address">击杀数据推送地址<input aria-label="击杀数据推送地址" spellCheck={false} placeholder="https://your-server.example/api/matches/{matchId}/live/kills" value={draft.kills.url} onChange={e=>change({kills:{...draft.kills,url:e.target.value}})}/></label>
+        <label className="field ds-address">击杀数据推送地址<Input aria-label="击杀数据推送地址" spellCheck={false} placeholder="https://your-server.example/api/matches/{matchId}/live/kills" value={draft.kills.url} onChange={e=>change({kills:{...draft.kills,url:e.target.value}})}/></label>
         <div className="ds-switch result-push-switch"><div><strong>击杀失败自动重试</strong><small>击杀保存在本机，联网后补传；网站可用事件 ID 去重。</small></div><Toggle label="击杀失败自动重试" checked={draft.kills.retryOnFailure} onChange={retryOnFailure=>change({kills:{...draft.kills,retryOnFailure}})}/></div>
         <p className="result-push-help">需要软件的游戏击杀事件连接。普通 GSI 不包含完整击杀明细，模拟和手动测试击杀不会推送。</p>
         <DeliveryStatus state={state?.kills} enabled={draft.kills.enabled} matchId={state?.effectiveMatchId}/>

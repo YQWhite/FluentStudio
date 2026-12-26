@@ -20,9 +20,11 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { createDesktopLanConsole } = require("./lan-console.cjs");
 const { VOICE_SHUTDOWN_BUDGET_MS } = require('./voice-worker.cjs');
-const replayOnly = (typeof __FLUENT_REPLAY__ !== 'undefined' && __FLUENT_REPLAY__) || (!app.isPackaged && process.env.FLUENT_REPLAY === '1');
+const distributionPath = path.join(__dirname, '../client/config.json');
+const distribution = fs.existsSync(distributionPath) ? JSON.parse(fs.readFileSync(distributionPath, 'utf8')) : {};
+const replayOnly = distribution.role === 'replay' || (!app.isPackaged && process.env.FLUENT_REPLAY === '1');
 if (replayOnly) app.setPath('userData', path.join(app.getPath('appData'), 'Fluent Studio Replay'));
-if (!app.isPackaged && process.env.FLUENT_INSTANCE_DIR) {
+if (process.env.FLUENT_INSTANCE_DIR) {
   const instanceDir = path.resolve(process.env.FLUENT_INSTANCE_DIR);
   fs.mkdirSync(instanceDir, { recursive: true });
   app.setPath("userData", instanceDir);
@@ -54,7 +56,7 @@ let control,
   controlLoadPromise,
   campathFileQueue;
 const layoutFileQueue = require('./layout-file-queue.cjs').createLayoutFileQueue({
-  isAllowed: () => Boolean(service && (!accountBridge || (accountBridge.isAllowed() && ['professional', 'developer', 'flagship'].includes(accountBridge.snapshot().user?.tier)))),
+  isAllowed: () => Boolean(service),
   importBytes: async (bytes) => {
     const response = await fetch(`${backendOrigin}/api/layouts/import`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes, redirect: 'error', signal: AbortSignal.timeout(120000) });
     const result = await response.json();
@@ -68,7 +70,8 @@ const pendingConfigFiles=[];
 const pendingCampathFiles=[];
 app.on('open-file', (event, filename) => { event.preventDefault(); const extension=path.extname(filename).toLowerCase(); if(extension==='.fluentconfig'){if(configFileQueue)configFileQueue.enqueue([filename]);else pendingConfigFiles.push(filename);}else if(extension==='.fluentcampath'){if(campathFileQueue)campathFileQueue.enqueue([filename]);else pendingCampathFiles.push(filename);}else layoutFileQueue.enqueue([filename]); if (control) showControl(); });
 const layers = new Map();
-const serverPort = Number((!app.isPackaged && process.env.FLUENT_PORT) || (replayOnly ? 3209 : 3199));
+const serverPort = Number(process.env.FLUENT_PORT || (replayOnly ? 3209 : 3199));
+if (!Number.isInteger(serverPort) || serverPort < 1 || serverPort > 65535) throw new Error('本地服务端口无效');
 const backendOrigin = `http://127.0.0.1:${serverPort}`;
 const origin = (!app.isPackaged && process.env.FLUENT_DEV_URL) || backendOrigin;
 const dataDir =
@@ -80,21 +83,16 @@ const languagePreferences = require('./language-preferences.cjs').createLanguage
   preferred: () => app.getPreferredSystemLanguages?.() || [app.getLocale()],
   onChange: locale => { nativeLanguage.setLocale(locale); updateTray(); },
 });
-if (app.isPackaged) {
-  for (const name of ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"]) app.commandLine.removeSwitch(name);
-  app.on("web-contents-created", (_event, contents) => {
-    contents.on("devtools-opened", () => contents.closeDevTools());
-    contents.on("will-attach-webview", (event) => event.preventDefault());
-  });
-}
-app.setName(replayOnly ? "Fluent Studio Replay" : "Fluent Observer");
+app.setName(replayOnly ? "Fluent Studio Replay" : "Fluent Studio");
 const locked = app.requestSingleInstanceLock();
 if (!locked) app.quit();
 function state() {
   return {
+    account: accountBridge?.snapshot(),
     overlay: overlayVisible,
     observerHud: observerHud?.getState().open === true,
     shortcuts,
+    maximized: Boolean(control && !control.isDestroyed() && control.isMaximized()),
     fullscreen: Boolean(control && !control.isDestroyed() && control.isFullScreen()),
     update: updater?.getState(),
     announcement: clientNotices?.getState(),
@@ -142,7 +140,7 @@ function createControl() {
     frame: false,
     show: false,
     backgroundColor: "#101214",
-    title: "Fluent Observer · Broadcast Studio",
+    title: "Fluent Studio",
     icon: path.join(__dirname, "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
@@ -152,7 +150,7 @@ function createControl() {
       sandbox: true,
       // Keep the system audio lease and game events responsive while in the tray.
       backgroundThrottling: false,
-      devTools: !app.isPackaged,
+      devTools: true,
     },
   });
   controlPresentation = require('./startup-presentation.cjs').createStartupPresentation({
@@ -162,6 +160,8 @@ function createControl() {
   secure(control);
   studioToolWindows = require('./studio-tool-windows.cjs').createStudioToolWindows({ parent: control, screen });
   control.webContents.setWindowOpenHandler(studioToolWindows.handler);
+  control.on("maximize", notify);
+  control.on("unmaximize", notify);
   control.on("enter-full-screen", notify);
   control.on("leave-full-screen", notify);
   controlLoadPromise = require("./main-load-gate.cjs").captureMainFrameLoad(control.webContents);
@@ -215,7 +215,7 @@ function createLayer(name) {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: false,
-      devTools: !app.isPackaged,
+      devTools: true,
     },
   });
   win.setIgnoreMouseEvents(true, { forward: true });
@@ -250,10 +250,7 @@ function createLayer(name) {
 // 显示输出时才持有阻止显示器休眠的句柄，隐藏时及时释放。
 function toggleOverlay() {
   if (replayOnly) return state();
-  if (!overlayVisible && accountBridge && !accountBridge.isAllowed()) {
-    showControl();
-    return state();
-  }
+
   overlayVisible = !overlayVisible;
   if (overlayVisible) {
     if (!layers.size) createLayer("all");
@@ -304,9 +301,6 @@ function updateTray() {
 }
 const lanConsole = replayOnly ? null : createDesktopLanConsole({
   uiDir: path.join(__dirname, "../dist/lan-console"),
-  readUi: (typeof __FLUENT_PROTECTED__ !== "undefined" && __FLUENT_PROTECTED__)
-    ? filename => accountBridge?.readLanUiAsset(filename)
-    : undefined,
   getService: () => service,
   localBackend: !app.isPackaged && process.env.FLUENT_EXTERNAL_SERVER === "1" ? backendOrigin : undefined,
   getAccount: () => accountBridge,
@@ -569,41 +563,22 @@ if (locked)
           },
         };
       } else {
-        const { startServer } = (typeof __FLUENT_PROTECTED__ !== "undefined" && __FLUENT_PROTECTED__)
-          ? require("../server/index.mjs")
-          : await import(pathToFileURL(path.join(__dirname, "../server/index.mjs")).href);
-        const configPath = path.join(__dirname, "../client/config.json");
-        if (app.isPackaged || fs.existsSync(configPath)) {
-          if (!fs.existsSync(configPath)) throw new Error("缺少服务器连接配置，请重新执行保护构建");
-          const { createAccountBridge } = require("../server/account-bridge.cjs");
-          cloudConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
-          accountBridge = createAccountBridge({
-            config: { ...cloudConfig, startupAuthorization: true, replayEnabled: true, role: replayOnly ? 'replay' : 'main' },
-            dataDir,
-            bootstrapDir: path.join(__dirname, "../client/bootstrap"),
-            safeStorage,
-            onAccountChange: () => { service?.invalidateWorkCopy?.(); observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); queueMicrotask(() => { void clientNotices?.accountChanged().catch(() => {}); }); },
-            onBeforeLogout: async () => workspaceContext?.prepareLogout(),
-            localUi: typeof __FLUENT_LOCAL_UI__ !== "undefined"
-              ? { metadata: __FLUENT_LOCAL_UI__, path: path.join(__dirname, "../client/ui.enc") }
-              : undefined,
-            onAuthorizationChange: (allowed) => {
-              if (allowed) return;
-              overlayVisible = false;
-              for (const { win } of layers.values()) if (!win.isDestroyed()) win.destroy();
-              layers.clear();
-              if (blocker !== undefined) { powerSaveBlocker.stop(blocker); blocker = undefined; }
-              notify();
-            },
-          });
-        }
+        const { startServer } = await import(pathToFileURL(path.join(__dirname, '../server/index.mjs')).href);
+        const { createAccountBridge } = require('../server/account-bridge.cjs');
+        cloudConfig = { apiUrl: 'https://fluentapi.shamirocloud.cn', ...distribution };
+        accountBridge = createAccountBridge({
+          config: { ...cloudConfig, replayEnabled: true, role: replayOnly ? 'replay' : 'main' }, dataDir, safeStorage,
+          onAccountChange: () => { service?.invalidateWorkCopy?.(); observerHud?.invoke('close'); void lanConsole?.stop(); void cloudSync?.accountChanged(); void workspaceContext?.accountChanged(); queueMicrotask(() => { void clientNotices?.accountChanged().catch(() => {}); notify(); }); },
+          onBeforeLogout: async () => workspaceContext?.prepareLogout(),
+          onStateChange: notify,
+        });
         service = await startServer({
           dataDir,
           distDir: path.join(__dirname, "../dist"),
           port: serverPort,
           accountBridge,
           replayOnly,
-          getWorkspaceContext: () => workspaceContext?.getLocalScope?.() || { userId: accountBridge?.snapshot()?.user?.id || null, workspaceId: null, generation: 0, switching: !!accountBridge && !replayOnly },
+          getWorkspaceContext: () => workspaceContext?.getLocalScope?.() || { userId: accountBridge?.snapshot()?.user?.id || null, workspaceId: null, generation: 0, switching: false },
           onConfigurationChanged: () => workspaceContext?.markDirty(),
           onAssetsRestored: () => replayController?.invalidateAssets(),
           observerResourcesDir: replayOnly ? undefined : path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'), 'observer-assets'),
@@ -660,7 +635,7 @@ if (locked)
         const developmentRuntime = !app.isPackaged && process.env.FLUENT_VOICE_RUNTIME;
         voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
           loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
-          identity: () => accountBridge?.snapshot()?.user?.id || (!app.isPackaged ? 'development' : null),
+          identity: () => accountBridge?.snapshot()?.user?.id || 'local',
           settings: service.getSettings, onActivity: service.setVoiceBots, notify,
           runtimeRecordings: () => service.listenIn.directory(),
           onRecording: (recording, owner) => service.listenIn.add(recording, owner),
@@ -674,7 +649,7 @@ if (locked)
         replayController = createReplayController({
           prepareStinger: app.isPackaged ? require('./replay-stinger.cjs').ensureReplayStinger : undefined,
           role: replayOnly ? 'replay' : 'main', dataDir, service, gsiInstaller, notify, clientVersion: app.getVersion(),
-          identity: accountBridge.replayIdentity, isOnAir: accountBridge.isAllowed,
+          identity: accountBridge.replayIdentity, isOnAir: () => true,
           rendezvous: accountBridge.replayRendezvous,
           binary: path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../.local/replay-native'), 'replay', 'Fluent.ReplayWorker.exe'),
           p2pDirectory: app.isPackaged ? path.join(process.resourcesPath, 'easytier')
@@ -687,7 +662,7 @@ if (locked)
       }
       createControl();
       if (cloudConfig) {
-        if (!replayOnly) {
+        if (!replayOnly && cloudConfig.publicKey) {
           const { createClientNotices } = require("./client-notices.cjs");
           clientNotices = createClientNotices({ ...cloudConfig, dataDir, onState: notify, cloudRequest: (route, body, method, signal) => accountBridge.cloudRequest(route, body, method, signal), getAccount: () => accountBridge.snapshot() });
         }
@@ -697,7 +672,7 @@ if (locked)
             const replay = replayController?.state();
             return !replay?.recording && !replay?.playing && !replay?.busy;
           };
-          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible && !accountBridge?.isAllowed();
+          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible && !service.hudOutput?.snapshot().enabled;
           const outputIdle = () => installationIdle() && (replayOnly || !service.hasRecentLiveInput());
           updater = createUpdater({
             apiUrl: cloudConfig.apiUrl, publicKey: cloudConfig.publicKey,
@@ -716,12 +691,13 @@ if (locked)
               overlayVisible = false;
               for (const { win } of layers.values()) if (!win.isDestroyed()) win.destroy();
               layers.clear();
-              if (accountBridge) await accountBridge.perform('stop').catch(() => {});
             },
             quit: () => { quitting = true; app.quit(); },
           });
-          updater.start();
-          clientNotices?.start();
+          if (process.env.FLUENT_BACKGROUND_NETWORK !== '0') {
+            updater.start();
+            clientNotices?.start();
+          }
           // 主页面成功加载后才确认更新，避免未完成启动的版本被标记为可用。
           void controlLoadPromise.then(async () => {
             try {

@@ -701,7 +701,7 @@ export class CinematicPredictor {
 
   save() {
     this.configurationRevision++;
-    if (this.readOnly) throw new Error('已有运镜预设无法读取，原文件已保留。');
+    if (this.readOnly) throw new Error('无法读取已有运镜预设');
     const file = this.configuration();
     if (this.onSave) return this.onSave(file);
     const temp = `${this.dataFilePath}.${randomUUID()}.tmp`;
@@ -840,7 +840,7 @@ export class CinematicPredictor {
   // 手动试飞和自动触发共用播放初始化。仅自动触发时检查冷却和点位抑制，并记录本回合触发次数。
   triggerManual(
     id,
-    reason = "导播台手动触发轨迹",
+    reason = "导播台手动触发",
     nowMs = Date.now(),
     matchedPlayers = [],
     targetSteamIds = [],

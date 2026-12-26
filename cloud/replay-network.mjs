@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import { replayClient, replayCompatibility } from './replay-compatibility.mjs';
+import { tx } from './db.mjs';
+import { encrypt, decrypt } from './crypto.mjs';
 
 const lifetime = 45000;
 const codeLifetime = 5 * 60000;
@@ -34,8 +36,7 @@ function lanAddresses(self, peer) {
     sameSubnet(local.ip, remote.ip, addressNumber(remote.mask)))).map(nic => nic.ip);
 }
 
-export function createReplayRendezvous({ key, now = Date.now }) {
-  const accounts = new Map();
+export function createReplayRendezvous({ key, now = Date.now, accounts = new Map() }) {
   function prune(time) {
     for (const [user, room] of accounts) {
       for (const role of ['main', 'replay']) if (room[role]?.deadline <= time) delete room[role];
@@ -118,8 +119,23 @@ export function createReplayRendezvous({ key, now = Date.now }) {
   };
 }
 
-export function replayNetworkRoutes(app, cfg) {
-  const rendezvous = createReplayRendezvous({ key: crypto.createPublicKey(fs.readFileSync(cfg.publicPath)) });
+export function createPersistentRendezvous({ db, key, signingKey, now = Date.now }) {
+  db.exec('CREATE TABLE IF NOT EXISTS replay_rooms (user_id TEXT PRIMARY KEY REFERENCES users(id), expires_at INTEGER NOT NULL, body TEXT NOT NULL)');
+  return (user, sourceIp, input) => tx(db, () => {
+    const time = now(); db.prepare('DELETE FROM replay_rooms WHERE expires_at<=?').run(time);
+    const stored = db.prepare('SELECT body FROM replay_rooms WHERE user_id=?').get(user);
+    if (!stored && db.prepare('SELECT COUNT(*) AS n FROM replay_rooms').get().n >= 10000) throw error(503, '配对服务繁忙，请稍后重试');
+    const accounts = new Map(stored ? [[user, JSON.parse(decrypt(key, stored.body))]] : []);
+    let result, failure;
+    try { result = createReplayRendezvous({ key: signingKey, now, accounts })(user, sourceIp, input); } catch (caught) { failure = caught; }
+    const room = accounts.get(user);
+    if (room) db.prepare('INSERT INTO replay_rooms(user_id,expires_at,body) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET expires_at=excluded.expires_at,body=excluded.body').run(user, Math.max(room.main?.deadline || 0, room.replay?.deadline || 0, room.attempts?.until || 0), encrypt(key, JSON.stringify(room)));
+    else db.prepare('DELETE FROM replay_rooms WHERE user_id=?').run(user);
+    return { result, failure }; // Commit failed-code counters before reporting the error.
+  });
+}
+export function replayNetworkRoutes(app, cfg, { db }) {
+  const rendezvous = createPersistentRendezvous({ db, key: cfg.key, signingKey: crypto.createPublicKey(fs.readFileSync(cfg.publicPath)) });
   app.post('/v1/desktop/replay-network', (req, res) =>
-    res.set('Cache-Control', 'no-store').json(rendezvous(req.auth.userId, req.ip, req.body)));
+    { const { result, failure } = rendezvous(req.auth.userId, req.ip, req.body); if (failure) throw failure; res.set('Cache-Control', 'no-store').json(result); });
 }

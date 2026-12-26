@@ -123,7 +123,7 @@ test('central queue adds HTML for injected transports and still retries safely a
   assert.equal(db.prepare('PRAGMA table_info(mail_queue)').all().some((item) => /html|attachment/.test(item.name)), false, 'Rendered credentials are never persisted as extra HTML or attachment records');
 });
 
-test('real register, login, reset and redemption API emails all reach the branded transport', async (t) => {
+test('real register, login, and reset API emails all reach the branded transport', async (t) => {
   const { cfg, db } = database(t), inbox = [];
   const service = createApi({ db, config: cfg, mail: { transport: { sendMail: async (message) => inbox.push(message) } } });
   const server = await new Promise((resolve) => { const pending = service.app.listen(0, '127.0.0.1', () => resolve(pending)); });
@@ -140,19 +140,17 @@ test('real register, login, reset and redemption API emails all reach the brande
   const code = /验证码是：(\d{6})/.exec(registration.text)[1];
   await post('/v1/auth/verify', { email, code });
   const login = await post('/v1/auth/login', { loginId: 'mail_player', password: firstPassword });
-  const cdk = generateCdks(db, cfg.key, { kind: 'time', seconds: 600, count: 1 }, 'test');
-  await post('/v1/redeem', { code: cdk.codes[0] }, login.token);
   await post('/v1/auth/forgot', { email });
   const reset = inbox.find((message) => message.subject.endsWith('密码重置验证'));
   await post('/v1/auth/reset', { email, code: /验证码是：(\d{6})/.exec(reset.text)[1], password: 'new-test-password-over-12' });
-  for (const expected of ['注册验证', '账户已创建', '账户登录提醒', '兑换成功', '密码重置验证', '密码已重置']) {
+  for (const expected of ['注册验证', '账户已创建', '账户登录提醒', '密码重置验证', '密码已重置']) {
     const message = inbox.find((value) => value.subject.endsWith(expected)); assert.ok(message, expected);
     assert.ok(message.html.includes('cid:' + EMAIL_BRAND_CID)); assert.ok(message.attachments[0].content.length > 1000);
     if (message.text.includes(nickname)) assert.ok(message.html.includes('&lt;b&gt;Demo &amp; Crew&lt;/b&gt;'));
     assert.doesNotMatch(message.html, /<b>Demo/);
   }
   const delivered = db.prepare('SELECT text_body FROM mail_queue WHERE sent_at IS NOT NULL').all();
-  assert.ok(delivered.length >= 6); assert.ok(delivered.every((row) => row.text_body === '[已发送；正文已清除]'));
+  assert.ok(delivered.length >= 5); assert.ok(delivered.every((row) => row.text_body === '[已发送；正文已清除]'));
 });
 
 test('administrator email verification, TOTP setup, recovery login and reset use the central branded sender', async (t) => {

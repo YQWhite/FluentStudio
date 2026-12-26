@@ -1,3 +1,5 @@
+import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group';
+import { Input } from '@/components/ui/input';
 import { ArrowDown, ArrowUp, Search, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import type { PoolPlayer } from "../types";
@@ -72,15 +74,15 @@ export default function RosterPicker({
           })}
         </ol>
       )}
-      <label className="lineup-search">
-        <Search size={14} />
-        <input
+      <InputGroup className="lineup-search">
+        <InputGroupAddon><Search size={14} /></InputGroupAddon>
+        <InputGroupInput
           aria-label={`${label}搜索`}
           placeholder="搜索昵称 / SteamID"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-      </label>
+      </InputGroup>
       <div className="roster-picker lineup-candidates">
         {visible.map((p) => (
           <label key={p.steamId}>

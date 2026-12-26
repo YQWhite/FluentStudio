@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Cable, Circle, Copy, Download, Film, Globe2, LockKeyhole, MonitorPlay, Play, Radio, RefreshCw, Settings2, Square, Wifi } from 'lucide-react';
 import { accountRequest, useAccount } from '../../state/account';
@@ -8,10 +9,11 @@ import { HlaeSetupPanel } from '../../components/HlaeSetup';
 import { replayIsPreparing, type DesktopState, type ReplayConfig, type ReplayStatus } from '../../types';
 import { ReplayTransport } from '../ReplayTransport';
 import '../../styles/replay-control.css';
+import { trackInputSave } from '../../design/save-feedback';
 
 const initial: ReplayConfig = { gotvDelay: 5, pre: 3, post: 2, ndiName: '', retentionRounds: 2 };
 const invoke = (action: string, value: object = {}) =>
-  window.desktop?.invoke('replay', { ...value, action }) as Promise<ReplayStatus> | undefined;
+  window.desktop ? trackInputSave(action === 'status' ? 'GET' : 'PATCH', () => window.desktop!.invoke('replay', { ...value, action }) as Promise<ReplayStatus>) : undefined;
 
 function useReplay(isMain: boolean) {
   const [state, setState] = useState<ReplayStatus>(), [error, setError] = useState('');
@@ -100,7 +102,7 @@ function ReplayNetwork({ replay, main, allowed }: { replay: ReturnType<typeof us
     {network?.compatibility?.compatible === true && <p className="replay-network-note">服务器已确认两端兼容，可独立更新。</p>}
     {network?.compatibility?.compatible === false && <p className="replay-error" role="alert">主端与 Replay 协议不兼容，请更新不兼容的客户端</p>}
     {main && network?.code && !state?.paired && <div className="replay-network-details">
-      <label>当前主机配对码<input value={network.code} readOnly onFocus={event => event.currentTarget.select()} /></label>
+      <label>当前主机配对码<Input value={network.code} readOnly onFocus={event => event.currentTarget.select()} /></label>
       <button type="button" className="button secondary" onClick={() => void copy(network.code!, '配对码')}><Copy size={15}/>复制</button>
     </div>}
     {expanded && <div className="replay-network-settings" id="replay-network-settings">
@@ -120,7 +122,7 @@ function ReplayNetwork({ replay, main, allowed }: { replay: ReturnType<typeof us
           <option value="">{devices.length ? '请选择主机' : '暂无可配对的主机'}</option>
           {devices.map(item => <option key={item.id} value={item.id}>{item.name} · {item.mode === 'p2p' ? '远程' : '局域网'}</option>)}
         </select></label>
-        <label>配对码<input value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+        <label>配对码<Input value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
           placeholder="输入主机显示的 6 位数字" inputMode="numeric" autoComplete="off" required disabled={disabled} /></label>
         <div className="replay-actions">
           <button type="submit" className="button primary" disabled={disabled || !selectedDevice || code.length !== 6}><Cable size={16}/>连接主机</button>
@@ -128,11 +130,11 @@ function ReplayNetwork({ replay, main, allowed }: { replay: ReturnType<typeof us
         </div>
       </form>}
       {!main && state?.paired && <button type="button" className="button secondary" disabled={disabled} onClick={() => void run('disconnect')}>断开连接</button>}
-      {main && <p>{remote ? '远程模式优先尝试公网 IPv4，无法直连时使用 EasyTier 打洞。两端启动远程连接时会请求 Windows 管理员授权。'
+      {main && <p>{remote ? '远程模式优先使用公网 IPv4，无法直连时使用 EasyTier。两端连接需管理员权限。'
         : '副机登录同一账号，在设备列表中选择这台主机并输入配对码。'}</p>}
       {main && remote && network?.peerIp && <div>
-        <p>{network.ndi === 'manual' ? '请在 NDI Access Manager 的「External Sources」中添加副机虚拟地址，然后重启主机 OBS。'
-          : network.ndi ? '副机已添加到 NDI 外部源。如果主机 OBS 已打开，请重启 OBS 使配置生效。'
+        <p>{network.ndi === 'manual' ? '在 NDI Access Manager 的 External Sources 添加副机地址，然后重启主机 OBS。'
+          : network.ndi ? '副机 NDI 源已添加；主机 OBS 已打开时需重启。'
           : '启动远程网络后，主机才能添加 NDI 外部源。'}</p>
         <button type="button" className="button secondary" onClick={() => void copy(network.peerIp!, '副机虚拟地址')}><Copy size={15}/>{network.peerIp}</button>
       </div>}
@@ -156,7 +158,7 @@ export default function ReplayControl() {
   const edit = (name: keyof ReplayConfig, value: string | number) => setDraft({ ...config, [name]: value });
   return <section className="replay-page">
     <header className="replay-hero">
-      <div><small>FLUENT STUDIO / INSTANT REPLAY</small><h2>副机击杀回放</h2><p>主机报击杀，副机提前转到击杀者视角。保存的片段由导播选择上屏。</p></div>
+      <div><small>FLUENT STUDIO / INSTANT REPLAY</small><h2>副机击杀回放</h2><p>主机检测击杀后，副机预切到击杀者视角。片段由导播选择上屏。</p></div>
       <button type="button" className="button secondary" onClick={() => {
         setDownloadError('');
         void window.desktop?.invoke('replay-download').catch(issue => setDownloadError(issue.message));
@@ -169,8 +171,8 @@ export default function ReplayControl() {
       {state?.playing && <Tag active role="status">{replayIsPreparing(state) ? '正在准备回放…' : '回放上屏中'}</Tag>}
     </div>
     {(error || downloadError) && <p className="replay-error" role="alert">{error || downloadError}</p>}
-    <ReplayNetwork replay={replay} main allowed={!!account?.user} />
-    {!account?.user ? <div className="replay-card"><h3>使用同一账号配对</h3><p>主机和副机各占一个设备位置。</p><div className="replay-actions"><Login /><InstallNdi {...replay} /></div></div> : <div className="replay-grid">
+    <ReplayNetwork replay={replay} main allowed={true} />
+    {false ? <div className="replay-card"><h3>使用同一账号配对</h3><p>主机和副机各占一个设备位置。</p><div className="replay-actions"><Login /><InstallNdi {...replay} /></div></div> : <div className="replay-grid">
       <form className="replay-card" onSubmit={event => {
         event.preventDefault();
         // 保存确认后只清除已提交的草稿，保留等待期间继续填写的内容。
@@ -179,20 +181,20 @@ export default function ReplayControl() {
         });
       }}>
         <h3><Radio size={17} /> GOTV 时间差</h3>
-        <p>1 流按 0 秒计算。输入比赛服为 2 流设置的延迟，设置会自动发给当前配对的副机。</p>
-        <label>2 流 GOTV 延迟（秒）<input type="number" min="0" max="180" step=".1" value={config.gotvDelay} required onChange={event => edit('gotvDelay', event.target.valueAsNumber)} /></label>
-        <div className="replay-field-row"><label>击杀前（秒）<input type="number" min="1" max="10" step=".1" value={config.pre} required onChange={event => edit('pre', event.target.valueAsNumber)} /></label>
-          <label>击杀后（秒）<input type="number" min="1" max="8" step=".1" value={config.post} required onChange={event => edit('post', event.target.valueAsNumber)} /></label></div>
-        <p>{config.gotvDelay < config.pre ? '延迟短于击杀前时长，临时切镜时可能录不到完整前摇。' : '时间窗口用于提前切镜和截取播放区间；副机 GSI 有足够数据时会确认实际击杀。'}</p>
-        <label>NDI 源名称（可选）<input type="text" maxLength={120} value={config.ndiName} placeholder={state?.ndiName || '配对后自动填写'} onChange={event => edit('ndiName', event.target.value)} /></label>
-        <label>自动清理 · 保留最近回合数<input type="number" min={1} max={20} step={1} required
+        <p>流 1 延迟按 0 秒计算。输入流 2 的比赛服延迟后同步给副机。</p>
+        <label>2 流 GOTV 延迟（秒）<Input type="number" min="0" max="180" step=".1" value={config.gotvDelay} required onChange={event => edit('gotvDelay', event.target.valueAsNumber)} /></label>
+        <div className="replay-field-row"><label>击杀前（秒）<Input type="number" min="1" max="10" step=".1" value={config.pre} required onChange={event => edit('pre', event.target.valueAsNumber)} /></label>
+          <label>击杀后（秒）<Input type="number" min="1" max="8" step=".1" value={config.post} required onChange={event => edit('post', event.target.valueAsNumber)} /></label></div>
+        <p>{config.gotvDelay < config.pre ? '比赛服延迟短于“击杀前”时长时，片段可能缺少击杀前画面。' : '时间窗口决定预切时机和片段长度；副机 GSI 可确认击杀。'}</p>
+        <label>NDI 源名称（可选）<Input type="text" maxLength={120} value={config.ndiName} placeholder={state?.ndiName || '配对后自动填写'} onChange={event => edit('ndiName', event.target.value)} /></label>
+        <label>自动清理 · 保留最近回合数<Input type="number" min={1} max={20} step={1} required
           value={Number.isNaN(config.retentionRounds) ? '' : config.retentionRounds}
           onChange={event => edit('retentionRounds', event.currentTarget.valueAsNumber)} /></label>
         <button type="submit" className="button primary" disabled={busy || !state?.configured || !draft}>保存设置</button>
       </form>
       <div className="replay-card">
         <h3><Cable size={17} /> 配对与演播</h3>
-        <p>两台设备登录同一个账号。配对后副机从 2 流观战，主机继续直播。</p>
+        <p>此处仅配置配对；回放需桌面服务。</p>
         <div className="replay-actions">
           <button className="button secondary" disabled={busy || !state?.configured || state.playing} onClick={() => void run(state?.waiting ? 'disconnect' : 'wait')}>{state?.waiting ? '停止配对与抓取' : '开始等待副机'}</button>
           <button className="button secondary" disabled={busy || !state?.configured || state.playing} onClick={() => void run('setup')}><MonitorPlay size={15} />{state?.busy === 'setup' ? (state.obsConnected ? '正在配置 OBS 场景…' : '正在等待 OBS 就绪…') : '配置主机 OBS'}</button>
@@ -203,10 +205,10 @@ export default function ReplayControl() {
           <InstallNdi {...replay} />
           {state?.playing && <button className="button secondary" disabled={stopping || state.busy === 'stop'} onClick={() => void run('stop')}><Square size={15} />返回直播</button>}
         </div>
-        <p>首次配置前安装 NDI 组件。自动启用 OBS WebSocket 需要先关闭 OBS。配置完成后，主机可继续原有观战视角。</p>
+        <p>首次使用需安装 NDI。启用 OBS WebSocket 前先关闭 OBS。</p>
       </div>
     </div>}
-    {account?.user && <div className="replay-card">
+    {true && <div className="replay-card">
       <h3><Film size={17}/> 副机片段</h3>
       <div className="replay-round-action">
         <button type="button" className="button primary" disabled={!lastRound || !canPlay} onClick={() => void run('play-last-round')}><Play size={15}/>播放已录制的最后一回合</button>
@@ -216,7 +218,7 @@ export default function ReplayControl() {
       {state?.clips.length ? <ul className="replay-clips">{state.clips.map(clip => <li key={clip.id}><div><strong>{clip.player || '选手'}{(clip.count ?? 1) > 1 && ` · ${clip.count} 杀`}</strong><small>{clip.round} · {new Date(clip.time).toLocaleTimeString('zh-CN')}</small></div>
         <Tag active={clip.confirmed}>{clip.confirmed ? '视角已确认' : '视角未确认'}</Tag>
         <button type="button" className="button secondary" disabled={!canPlay} onClick={() => void run('play', { id: clip.id })}><Play size={15}/>播放</button></li>)}</ul>
-        : <p className="replay-empty">完成配对和副机 OBS 设置后，收到比赛击杀才会生成片段。</p>}
+        : <p className="replay-empty">配对并配置副机 OBS 后，比赛击杀会生成片段。</p>}
     </div>}
   </section>;
 }
@@ -234,12 +236,12 @@ export function ReplayStation({ desktop, setup = false }: { desktop: DesktopStat
       <Tag active={state?.recording}>{state?.recording ? 'OBS 正在缓冲' : state?.obsRestartRequired ? 'OBS 需要重启' : 'OBS 未开始录制'}</Tag>
     </div>
     {(error || loginError || account?.error) && <p className="replay-error" role="alert">{error || loginError || account?.error}</p>}
-    {!setup && <ReplayNetwork replay={replay} main={false} allowed={!!account?.user} />}
+    {!setup && <ReplayNetwork replay={replay} main={false} allowed={true} />}
     <div className="replay-grid">
       {!setup && (!account?.user ? <div className="replay-card"><h3>登录后选择主机</h3><p>请使用与直播主机相同的账号。</p><Login /></div> :
         <div className="replay-card"><h3><Wifi size={18}/> 配对状态</h3>
           <p>在主机打开「副机击杀回放」，将显示的配对码填到上方。</p>
-          {!state?.configured && <button className="button secondary" onClick={() => void accountRequest('start').catch(issue => setLoginError(issue.message))}>重新获取启动授权</button>}
+          {!state?.configured && <button className="button secondary" onClick={() => openAccountDialog("login")}>登录配对设备</button>}
           <p className="replay-readonly"><LockKeyhole size={15}/> HUD 与选手素材只读，跟随同账号主机。</p>
         </div>)}
         <div className="replay-card"><h3><MonitorPlay size={18}/> 副机环境</h3><p>首次配置前安装 NDI 组件。自动启用 OBS WebSocket 需要先关闭 OBS。</p>
@@ -247,7 +249,7 @@ export function ReplayStation({ desktop, setup = false }: { desktop: DesktopStat
             {state?.recording && <button className="button secondary" disabled={busy || state.playing} onClick={() => void run('pause-capture')}><Square size={15}/>停止录制</button>}
             <InstallNdi {...replay} />
           </div>
-          {state?.obsRestartRequired && <p role="status">已启用回放缓冲。请关闭副机的 OBS，再点击「重新连接并开始录制」。Fluent 会启动 OBS 并验证回放缓冲。</p>}
+          {state?.obsRestartRequired && <p role="status">关闭副机 OBS 后，点击“重新连接并开始录制”。Fluent 将启动 OBS 并检查回放缓冲。</p>}
           {state?.ndiName && <p>NDI：{state.ndiName}</p>}
           <p>自动切视角需要副机的 CS2 观战窗口在前台。</p>
         </div>

@@ -70,13 +70,13 @@ function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readRepl
 
   // 监听在所选网卡上，配对会话随当前监听和桌面账号的生命周期失效。
   async function start(address) {
-    if (current) throw fail(409, "随身控制台已开启");
+    if (current) throw fail(409, "已开启随身控制台");
     const connection = addresses().find(item => item.address === address);
-    if (!connection) throw fail(400, "请选择可用的局域网网卡");
+    if (!connection) throw fail(400, "请选择可用的网卡");
     const html = asset("index.html");
-    if (!html) throw fail(503, "随身控制台页面尚未构建");
+    if (!html) throw fail(503, "随身控制台页面不可用。");
     const identity = owner();
-    if (!identity) throw fail(403, "请先登录桌面 Studio");
+    if (!identity) throw fail(403, "请先登录");
     const app = express();
     app.disable("x-powered-by");
     const server = http.createServer({ requestTimeout: 10_000, headersTimeout: 5_000 }, app);
@@ -167,9 +167,9 @@ function createLanConsole({ uiDir, readUi, readDirector, writeDirector, readRepl
       const state = await readListenIn();
       const team = state.teams.find(team => team.id === req.query.team);
       const reference = team?.logo;
-      if (typeof reference !== 'string' || !/^\/(assets|uploads)\/[\w./-]+\.(svg|png|webp|jpg|jpeg)$/i.test(reference) || reference.includes('..')) throw fail(404, '队徽暂不可用');
+      if (typeof reference !== 'string' || !/^\/(assets|uploads)\/[\w./-]+\.(svg|png|webp|jpg|jpeg)$/i.test(reference) || reference.includes('..')) throw fail(404, '队标暂不可用');
       const image = await readGameAsset(reference);
-      if (!Buffer.isBuffer(image)) throw fail(404, '队徽暂不可用');
+      if (!Buffer.isBuffer(image)) throw fail(404, '队标暂不可用');
       res.type(path.extname(reference)).send(image);
     });
     app.get('/api/lan/voice-font', async (req, res) => {

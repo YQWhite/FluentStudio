@@ -1,3 +1,5 @@
+import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group';
+import { Input } from '@/components/ui/input';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Check, ImagePlus, Layers3, Radio, RotateCcw, Save, Search, UserRound } from "lucide-react";
 import { isSteamId } from "../../../shared/library.mjs";
@@ -22,7 +24,7 @@ function playerDraft(player: PoolPlayer | undefined, fallback: Entry | undefined
 
 export default function Customization({ context: c }: { context: PanelContext }) {
   const account = useAccount();
-  const canvasAllowed = account?.development === true || ["professional", "developer", "flagship"].includes(account?.user?.tier || "");
+  const canvasAllowed = true;
   const entries = useMemo(() => {
     const found = new Map<string, Entry>();
     for (const player of c.settings.library.players) found.set(player.steamId, { ...playerDraft(player, undefined, player.steamId, c.settings.players[player.steamId]), live: false, saved: true, side: "", slot: null, liveName: "" });
@@ -117,18 +119,18 @@ export default function Customization({ context: c }: { context: PanelContext })
     <div className="customization-layout">
       <section className="customization-picker" aria-label="选择自定义选手">
         <header><strong>选手素材库</strong><span>{entries.length} 位</span></header>
-        <label className="customization-search"><Search size={14} /><input aria-label="搜索选手素材" placeholder="SteamID64 / 昵称" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        <InputGroup className="customization-search"><InputGroupAddon><Search size={14} /></InputGroupAddon><InputGroupInput aria-label="搜索选手素材" placeholder="SteamID64 / 昵称" value={search} onChange={(event) => setSearch(event.target.value)} /></InputGroup>
         <div className="customization-filters"><button type="button" className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>全部选手</button><button type="button" className={filter === "live" ? "selected" : ""} onClick={() => setFilter("live")}><Radio size={12} />当前比赛</button></div>
         <div className="customization-player-list">{matches.length ? matches.map((entry) => <button type="button" key={entry.steamId} data-steamid={entry.steamId} className={`customization-player${draft?.steamId === entry.steamId ? " selected" : ""}`} onClick={() => choose(entry.steamId)}>
           <span className="customization-thumb">{entry.avatar ? <img src={entry.avatar} alt="" /> : <UserRound size={20} />}</span><span><strong>{entry.name}</strong><small>{entry.steamId}</small><em>{entry.live ? `${entry.side} · 当前比赛` : "已保存素材"}</em></span>{draft?.steamId === entry.steamId && <Check size={15} />}
         </button>) : <div className="customization-empty"><UserRound size={26} /><strong>{search ? "没有找到匹配选手" : filter === "live" ? "当前没有真实比赛选手" : "还没有保存选手素材"}</strong><p>连接 GSI 后可直接选择当前选手，也可在下方输入 SteamID64。</p></div>}</div>
-        <form className="customization-add" onSubmit={(event) => { event.preventDefault(); choose(idInput.trim()); }}><label>指定 SteamID64<input aria-label="指定 SteamID64" inputMode="numeric" maxLength={17} placeholder="76561198000000000" value={idInput} onChange={(event) => setIdInput(event.target.value)} /></label><button type="submit" className="button secondary">打开素材档案<ArrowUpRight size={13} /></button></form>
+        <form className="customization-add" onSubmit={(event) => { event.preventDefault(); choose(idInput.trim()); }}><label>指定 SteamID64<Input aria-label="指定 SteamID64" inputMode="numeric" maxLength={17} placeholder="76561198000000000" value={idInput} onChange={(event) => setIdInput(event.target.value)} /></label><button type="submit" className="button secondary">打开素材档案<ArrowUpRight size={13} /></button></form>
       </section>
       <section className="customization-editor" ref={panel}>
         <Card title={draft ? `${draft.name || "选手"} · 素材档案` : "选手头像与立绘"} kicker="STEAMID64 LINKED ASSETS">
           {draft ? <>
             <div className="customization-identity"><span className="customization-large-thumb">{draft.avatar ? <img src={draft.avatar} alt="当前选手头像" /> : <UserRound size={32} />}</span><div><strong>{draft.name || "新建选手"}</strong><code>{draft.steamId}</code><span>{selected?.live ? "当前比赛中的选手" : selected?.saved ? "选手池中的固定素材" : "首次保存后加入选手池"}</span></div>{dirty && <b>未保存</b>}</div>
-            <label className="customization-name">选手显示名<input aria-label="自定义选手显示名" maxLength={60} value={draft.name} onChange={(event) => change(draft.steamId, { name: event.target.value })} /></label>
+            <label className="customization-name">选手显示名<Input aria-label="自定义选手显示名" maxLength={60} value={draft.name} onChange={(event) => change(draft.steamId, { name: event.target.value })} /></label>
             <div className="player-coach-setting">
               <div><strong>设为教练</strong><p className="hint">保存后，从 GSI 选手列表和直播侧栏排除此 SteamID。</p></div>
               <Toggle label="设为教练" checked={draft.isCoach} onChange={(isCoach) => change(draft.steamId, { isCoach })} disabled={busy} />

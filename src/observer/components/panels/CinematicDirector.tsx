@@ -1,3 +1,6 @@
+import { Input } from '@/components/ui/input';
+import { SliderControl } from '../../../design/SliderControl';
+import { SwitchControl } from '../../../design/ui';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Clapperboard,
@@ -550,13 +553,13 @@ export const CinematicDirector: React.FC<Props> = ({
       <div className="feature-banner">
         <Clapperboard size={34} />
         <div>
-          <span className="eyebrow">PER-MAP MULTI-CAMERA CINEMATIC ZONE EDITOR</span>
-          <h2>分地图点位运镜 · 回合时段权重衰减 & 多机位随机编辑器</h2>
+          <span className="eyebrow">MAP CINEMATIC PRESETS</span>
+          <h2>地图运镜点位与多机位</h2>
           <p>
-            严格区分地图与交火禁区（高概率交火或实弹冷却内全面禁用 Cinematic）；每个点位支持独立阵营、回合时间范围衰减、方向/架枪/轨迹标定与多条随机权重镜头路径。
+            每个点位可设置阵营、回合时段、移动条件和镜头权重。高危交火或冷却期间不触发。
           </p>
         </div>
-        <span className="feature-tag">MAP-ISOLATED V2</span>
+        <span className="feature-tag">MAP PRESETS</span>
       </div>
 
       {/* Top Row: Global Combat Safety Lockout + Active Map Zone Readiness */}
@@ -564,8 +567,8 @@ export const CinematicDirector: React.FC<Props> = ({
         <section className="card">
           <div className="card-heading">
             <div>
-              <span>COMBAT LOCKOUT & SAFETY GATE</span>
-              <h3>高概率交火禁用与应急打断门控</h3>
+              <span>COMBAT RULES</span>
+              <h3>交火保护</h3>
             </div>
             <ShieldAlert size={17} />
           </div>
@@ -575,62 +578,36 @@ export const CinematicDirector: React.FC<Props> = ({
               <strong>启用自动游戏内第三人称运镜</strong>
               <span>仅在无交火安全窗口内按权重抽取满足条件的点位镜头</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.enabled}
-              className={`toggle ${settings.enabled ? "on" : ""}`}
-              onClick={() => void onUpdateSettings({ enabled: !settings.enabled })}
-            >
-              <i />
-            </button>
+            <SwitchControl type="button" checked={settings.enabled} onClick={() => void onUpdateSettings({ enabled: !settings.enabled })} label="启用自动游戏内第三人称运镜"/>
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>回合结束后优先等待开局出生点慢镜头</strong>
-              <span>回合分出胜负后静待新回合冻结期，自动播放慢动作出生点航拍</span>
+              <strong>回合结束后播放出生点镜头</strong>
+              <span>等待新回合冻结期，再播放出生点航拍。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.preferSpawnSlowmoAfterRoundEnd !== false}
-              className={`toggle ${settings.preferSpawnSlowmoAfterRoundEnd !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" checked={settings.preferSpawnSlowmoAfterRoundEnd !== false} onClick={() =>
                 void onUpdateSettings({
                   preferSpawnSlowmoAfterRoundEnd: !(settings.preferSpawnSlowmoAfterRoundEnd !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="回合结束后播放出生点镜头"/>
           </div>
           <div className="setting-row">
             <div>
               <strong>启用暂停时自动运镜 (战术暂停 / 技术暂停)</strong>
-              <span>检测到任意暂停后等待当前运镜播完，按权重随机衔接暂停运镜，并遵循运镜后抑制规则</span>
+              <span>暂停时等待当前运镜结束，再按权重播放暂停镜头。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              data-testid="toggle-pause-cinematics"
-              aria-label="启用暂停时自动运镜"
-              aria-checked={settings.enablePauseCinematics !== false}
-              className={`toggle ${settings.enablePauseCinematics !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" data-testid="toggle-pause-cinematics" label="启用暂停时自动运镜" checked={settings.enablePauseCinematics !== false} onClick={() =>
                 void onUpdateSettings({
                   enablePauseCinematics: !(settings.enablePauseCinematics !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              }/>
           </div>
 
           <div className="form-grid" style={{ marginTop: 10 }}>
             <label className="field">
               <span>禁止触发运镜击杀率红线 <small>&ge; {Math.round(settings.safeKillThreshold * 100)}% 禁用</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.12}
                 max={0.5}
@@ -641,7 +618,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>即将交火敌我警戒距离 <small>{settings.imminentEnemyDist ?? 950} u</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={450}
                 max={1600}
@@ -652,7 +629,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>实弹交火后运镜冷却锁 <small>{(settings.combatLockoutSec ?? 4.5).toFixed(1)} 秒</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={1.0}
                 max={10.0}
@@ -663,7 +640,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>飞行中交火打断阈值 <small>&ge; {Math.round(settings.interruptKillThreshold * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.28}
                 max={0.8}
@@ -674,7 +651,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>位置预测提前量 <small>{settings.defaultLookaheadSec} 秒</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0.5}
                 max={3.0}
@@ -685,7 +662,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>全局运镜结束后冷却间隔 <small>{settings.globalCooldownSec ?? 5} 秒</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={30}
@@ -700,40 +677,24 @@ export const CinematicDirector: React.FC<Props> = ({
           <div className="setting-row" style={{ marginTop: 0, borderTop: 0 }}>
             <div>
               <strong>启用动态连续运镜队列 (套娃衔接)</strong>
-              <span>当前运镜播放期间检测到新移动轨迹或衔接规则时，按配置自动续播</span>
+              <span>运镜期间命中移动或衔接条件时，按配置继续播放。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.dynamicChainEnabled !== false}
-              className={`toggle ${settings.dynamicChainEnabled !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" checked={settings.dynamicChainEnabled !== false} onClick={() =>
                 void onUpdateSettings({
                   dynamicChainEnabled: !(settings.dynamicChainEnabled !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="启用动态连续运镜队列 (套娃衔接)"/>
           </div>
           <div className="setting-row">
             <div>
               <strong>自动排队同地图其他满足条件的轨迹点位</strong>
-              <span>开启后，即便未显式写衔接规则，命中同地图任意安全点位也会入队续播</span>
+              <span>开启后，命中同地图安全点位时可自动续播。</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.autoQueueAnyMatchingZone !== false}
-              className={`toggle ${settings.autoQueueAnyMatchingZone !== false ? "on" : ""}`}
-              onClick={() =>
+            <SwitchControl type="button" checked={settings.autoQueueAnyMatchingZone !== false} onClick={() =>
                 void onUpdateSettings({
                   autoQueueAnyMatchingZone: !(settings.autoQueueAnyMatchingZone !== false),
                 })
-              }
-            >
-              <i />
-            </button>
+              } label="自动排队同地图其他满足条件的轨迹点位"/>
           </div>
           <div className="form-grid" style={{ marginTop: 8 }}>
             <label className="field">
@@ -752,7 +713,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>最大连续套娃层数 <small>{(settings.maxChainDepth ?? 0) === 0 ? "不限层数" : `${settings.maxChainDepth} 环`}</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={10}
@@ -763,7 +724,7 @@ export const CinematicDirector: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>入队检测起始进度 <small>{Math.round((settings.minChainProgress ?? 0.15) * 100)}%</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={0}
                 max={0.8}
@@ -775,7 +736,7 @@ export const CinematicDirector: React.FC<Props> = ({
           </div>
 
           <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
-            <span style={{ color: "#8c9a84" }}>
+            <span style={{ color: "var(--nx-muted)" }}>
               当前运镜门控实时状态{cineEval?.minEnemyDist ? ` (最近敌距 ${cineEval.minEnemyDist}u)` : ""}:
             </span>
             <span className={`badge ${!settings.enabled || cineEval?.combatLocked || cineEval?.onGlobalCooldown ? "warn" : "lime"}`}>
@@ -819,7 +780,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     ? ` · 当前套娃第 ${activePlayback.chainDepth} 环`
                     : ""}
                 </strong>
-                <div style={{ fontSize: 9, color: "#9eeaf4", marginTop: 2 }}>
+                <div style={{ fontSize: 9, color: "var(--nx-text-soft)", marginTop: 2 }}>
                   {(cineEval?.dynamicQueue?.length || 0) > 0
                     ? `待播 (${cineEval!.dynamicQueue!.length}): ` +
                       cineEval!
@@ -851,7 +812,7 @@ export const CinematicDirector: React.FC<Props> = ({
               <div key={z.id} className="log-item">
                 <div>
                   <strong>{z.name}</strong>
-                  <span style={{ color: "#84947c", marginLeft: 8 }}>
+                  <span style={{ color: "var(--nx-muted)", marginLeft: 8 }}>
                     {z.triggerType === "zone_empty"
                       ? `${z.team === "ANY" ? "全场" : z.team}无人 · 空区占 ${z.occupantCount ?? 0} 人 · 高概率×2.5`
                       : z.triggerType === "combat_third_person"
@@ -860,9 +821,9 @@ export const CinematicDirector: React.FC<Props> = ({
                           ? `暂停时运镜 · 权重 ${z.effectiveWeight} · 暂停播完即衔接`
                           : `${z.team} · ${MOVEMENT_MODE_LABELS[z.movementMode || "any"]} · 命中 ${z.matchedCount}/${z.required}`}
                   </span>
-                  <div style={{ fontSize: 9, color: "#788872", marginTop: 2 }}>
+                  <div style={{ fontSize: 9, color: "var(--nx-muted)", marginTop: 2 }}>
                     时段 {z.roundTimeMinSec}–{z.roundTimeMaxSec}s · 偏离 {z.timeDistanceSec}s · 时间权重{" "}
-                    <b style={{ color: (z.timeFactor ?? 1) >= 0.99 ? "#dfff00" : "#f6b33d" }}>
+                    <b style={{ color: (z.timeFactor ?? 1) >= 0.99 ? "var(--nx-accent)" : "var(--nx-warning)" }}>
                       {Math.round((z.timeFactor ?? 1) * 100)}%
                     </b>{" "}
                     · 有效权重 <b>{z.effectiveWeight}</b> · {z.cameraCount} 机位
@@ -886,7 +847,7 @@ export const CinematicDirector: React.FC<Props> = ({
               </div>
             ))}
             {(!cineEval?.zoneScores || cineEval.zoneScores.length === 0) && (
-              <div style={{ color: "#76856f", fontSize: 11, padding: 10 }}>
+              <div style={{ color: "var(--nx-muted)", fontSize: 11, padding: 10 }}>
                 当前对局地图 ({snapshot?.frame?.map || activeMap}) 暂无启用的预设运镜点位。
               </div>
             )}
@@ -896,27 +857,29 @@ export const CinematicDirector: React.FC<Props> = ({
 
       {/* Per-Map Filter Bar */}
       <div className="map-filter-bar">
-        <span className="eyebrow" style={{ marginRight: 6 }}>MAP FILTER:</span>
-        {mapKeys.map((m) => {
-          const count = cinematics.filter((c) => c.map === m).length;
-          return (
-            <button
-              key={m}
-              type="button"
-              className={`map-pill ${activeMap === m ? "selected" : ""}`}
-              onClick={() => setActiveMap(m)}
-            >
-              <span>{m.replace("de_", "").toUpperCase()}</span>
-              <small>{count}</small>
-            </button>
-          );
-        })}
-        <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+        <div className="map-filter-options" role="group" aria-label="运镜地图">
+          <span className="eyebrow">MAP FILTER:</span>
+          {mapKeys.map((m) => {
+            const count = cinematics.filter((c) => c.map === m).length;
+            return (
+              <button
+                key={m}
+                type="button"
+                className={`map-pill ${activeMap === m ? "selected" : ""}`}
+                aria-pressed={activeMap === m}
+                onClick={() => setActiveMap(m)}
+              >
+                <span>{m.replace("de_", "").toUpperCase()}</span>
+                <small>{count}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="map-filter-actions" role="group" aria-label="新建运镜点位">
           {snapshot?.frame?.map && snapshot.frame.map !== activeMap && (
             <button
               type="button"
               className="button secondary"
-              style={{ minHeight: 28, padding: "4px 10px" }}
               onClick={() => setActiveMap(snapshot.frame.map)}
             >
               <Radio size={12} /> 同步当前地图 ({snapshot.frame.map})
@@ -926,7 +889,6 @@ export const CinematicDirector: React.FC<Props> = ({
             type="button"
             data-testid="create-pause-zone-btn"
             className="button secondary"
-            style={{ minHeight: 28, padding: "4px 12px" }}
             onClick={() => void handleCreateZoneForMap("pause")}
           >
             <Plus size={13} /> 新建暂停时运镜点位
@@ -935,7 +897,6 @@ export const CinematicDirector: React.FC<Props> = ({
             type="button"
             data-testid="create-combat3p-zone-btn"
             className="button secondary"
-            style={{ minHeight: 28, padding: "4px 12px" }}
             onClick={() => void handleCreateZoneForMap("combat3p")}
           >
             <Plus size={13} /> 新建交火第三视角点位
@@ -944,7 +905,6 @@ export const CinematicDirector: React.FC<Props> = ({
             type="button"
             data-testid="create-empty-zone-btn"
             className="button secondary"
-            style={{ minHeight: 28, padding: "4px 12px" }}
             onClick={() => void handleCreateZoneForMap("empty")}
           >
             <Plus size={13} /> 新建空区域高概率点位
@@ -952,7 +912,6 @@ export const CinematicDirector: React.FC<Props> = ({
           <button
             type="button"
             className="button primary"
-            style={{ minHeight: 28, padding: "4px 12px" }}
             onClick={() => void handleCreateZoneForMap("normal")}
           >
             <Plus size={13} /> 新建 {activeMap.replace("de_", "").toUpperCase()} 点位
@@ -995,34 +954,26 @@ export const CinematicDirector: React.FC<Props> = ({
                         </span>
                       )}
                       {c.trigger.type === "combat_third_person" && (
-                        <span className="badge amber" title="双方达到设定人数即播放第三视角对枪轨迹，并锁定不切回第一人称">
+                        <span className="badge amber" title="达到设定人数时播放第三人称对枪镜头并锁定视角">
                           交火3P · {c.trigger.minCTPlayers ?? 1}v{c.trigger.minTPlayers ?? 1}
                         </span>
                       )}
                       {c.trigger.type === "match_pause" && (
-                        <span className="badge cyan" title="战术暂停 / 技术暂停时等待当前运镜播完并按权重随机衔接">
+                        <span className="badge cyan" title="暂停时等待当前运镜结束，再随机播放暂停镜头">
                           暂停运镜
                         </span>
                       )}
-                      <span className={`badge ${c.enabled ? "" : "cyan"}`} title={c.enabled ? "可单独自动触发或被连播调用" : "关闭独立触发：仅当其他点位的衔接规则指向它时才触发"}>
+                      <span className={`badge ${c.enabled ? "" : "cyan"}`} title={c.enabled ? "可自动触发或由其他点位衔接" : "关闭后只由其他点位的衔接规则触发"}>
                         {c.enabled ? `${c.trigger.team}` : `${c.trigger.team} · 仅连播`}
                       </span>
                       <span className="badge lime">权重 {c.weight}</span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={c.enabled}
-                        className={`toggle ${c.enabled ? "on" : ""}`}
-                        onClick={(e) => {
+                      <SwitchControl type="button" checked={c.enabled} onClick={(e) => {
                           e.stopPropagation();
                           void onSaveCinematic({ ...c, enabled: !c.enabled });
-                        }}
-                      >
-                        <i />
-                      </button>
+                        }} label={`启用点位 ${c.name}`}/>
                     </div>
                   </div>
-                  <small style={{ color: "#80907a", fontSize: 10 }}>
+                  <small style={{ color: "var(--nx-muted)", fontSize: 10 }}>
                     {c.trigger.type === "zone_empty"
                       ? `无人高概率空镜 (${c.trigger.team === "ANY" ? "全场" : c.trigger.team}0人)`
                       : c.trigger.type === "combat_third_person"
@@ -1037,7 +988,7 @@ export const CinematicDirector: React.FC<Props> = ({
               );
             })}
             {zonesForMap.length === 0 && (
-              <div style={{ padding: 14, color: "#7e8d75", fontSize: 11, border: "1px dashed #2e382e", borderRadius: 5 }}>
+              <div style={{ padding: 14, color: "var(--nx-muted)", fontSize: 11, border: "1px dashed var(--nx-border)", borderRadius: 5 }}>
                 {activeMap} 地图暂无预设点位，请点击右上角「新建点位」创建。
               </div>
             )}
@@ -1087,7 +1038,7 @@ export const CinematicDirector: React.FC<Props> = ({
             <>
               <div className="radar-focus-bar">
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 10, color: "#90a08b" }}>当前地图编辑对象:</span>
+                  <span style={{ fontSize: 10, color: "var(--nx-muted)" }}>当前地图编辑对象:</span>
                   <button
                     type="button"
                     data-testid="radar-focus-zone"
@@ -1104,14 +1055,14 @@ export const CinematicDirector: React.FC<Props> = ({
                       type="button"
                       data-testid="radar-focus-chain"
                       className={`radar-mode-btn ${editTarget === "chain_rule" ? "selected" : ""}`}
-                      style={editTarget === "chain_rule" ? { borderColor: "#f472ff", color: "#fbd4ff" } : undefined}
+                      style={editTarget === "chain_rule" ? { borderColor: "var(--nx-accent)", color: "var(--nx-text)" } : undefined}
                       onClick={() => focusRuleOnMap(activeChainRule)}
                     >
                       连播规则 ({activeChainRule.name})
                     </button>
                   )}
                 </div>
-                <span style={{ fontSize: 10, color: "#80938c" }}>
+                <span style={{ fontSize: 10, color: "var(--nx-muted)" }}>
                   提示: 节点 <code>M1..Mn</code>、方向箭头、圆心与半径手柄均可在地图上直接拖拽，右键节点删除
                 </span>
               </div>
@@ -1367,7 +1318,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   }}
                 />
               </div>
-              <div style={{ fontSize: 10, color: "#7f8e77", marginTop: 8 }}>
+              <div style={{ fontSize: 10, color: "var(--nx-muted)", marginTop: 8 }}>
                 图例：半透明宽带=实际匹配走廊宽度(±{shownCorridorRadius}u)，洋红虚弧=连播指向目标点位，绿圈选手✓=实时满足条件，橙标=未命中原因。
               </div>
 
@@ -1421,7 +1372,7 @@ export const CinematicDirector: React.FC<Props> = ({
                       ))
                     ) : (
                       <div className="diag-standby-note">
-                        当前无 CS2 实时选手数据；接入对局/Demo 后，上方地图和此处将逐人实时高亮「移速、方向角、距走廊距离」及精确未命中原因。
+                        暂无 CS2 选手数据。接入对局或 Demo 后显示条件与未命中原因。
                       </div>
                     )}
                   </div>
@@ -1437,7 +1388,7 @@ export const CinematicDirector: React.FC<Props> = ({
           <section className="card" style={{ padding: 20 }}>
             <div className="card-heading" style={{ alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
               <div>
-                <span>ZONE CONDITION, TIME DECAY & MULTI-CAMERA POOL</span>
+                <span>ZONE CONDITIONS & CAMERA POOL</span>
                 <h3>{draft.name}</h3>
               </div>
               <div style={{ display: "flex", gap: 8, flexShrink: 0, whiteSpace: "nowrap" }}>
@@ -1470,7 +1421,7 @@ export const CinematicDirector: React.FC<Props> = ({
             <div className="form-grid">
               <label className="field">
                 <span>点位名称</span>
-                <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
               <label className="field">
                 <span>所属地图</span>
@@ -1501,7 +1452,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 {draft.trigger.type === "combat_third_person" ? (
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <span className="badge cyan" style={{ fontSize: 10 }}>CT ≥</span>
-                    <input
+                    <Input
                       type="number"
                       data-testid="combat3p-min-ct"
                       min={1}
@@ -1515,7 +1466,7 @@ export const CinematicDirector: React.FC<Props> = ({
                       style={{ width: 58, textAlign: "center" }}
                     />
                     <span className="badge warn" style={{ fontSize: 10 }}>T ≥</span>
-                    <input
+                    <Input
                       type="number"
                       data-testid="combat3p-min-t"
                       min={1}
@@ -1532,7 +1483,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 ) : draft.trigger.type === "match_pause" ? (
                   <div style={{ display: "flex", gap: 8, alignItems: "center", minHeight: 32 }}>
                     <span className="badge cyan">战术暂停 + 技术暂停</span>
-                    <span style={{ fontSize: 10.5, color: "#90b8c4" }}>
+                    <span style={{ fontSize: 10.5, color: "var(--nx-text-soft)" }}>
                       由 CS2 GSI <code>phase_countdowns</code> 自动检测
                     </span>
                   </div>
@@ -1551,7 +1502,7 @@ export const CinematicDirector: React.FC<Props> = ({
                         0 人 · 高概率 ×2.5
                       </span>
                     ) : (
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
@@ -1636,7 +1587,7 @@ export const CinematicDirector: React.FC<Props> = ({
               </label>
               <label className="field">
                 <span>点位基础权重 <small>{draft.weight} (用于多点位竞争抽取)</small></span>
-                <input
+                <SliderControl
                   type="range"
                   min={1}
                   max={100}
@@ -1647,7 +1598,7 @@ export const CinematicDirector: React.FC<Props> = ({
               </label>
               <label className="field">
                 <span>点位范围半径 <small>{draft.trigger.radius}u</small></span>
-                <input
+                <SliderControl
                   type="range"
                   min={140}
                   max={900}
@@ -1659,14 +1610,14 @@ export const CinematicDirector: React.FC<Props> = ({
               <label className="field">
                 <span>运镜结束后冷却 (秒) & 优先级 <small>{draft.trigger.cooldownSec}s · P{draft.priority}</small></span>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <input
+                  <Input
                     type="number"
                     min={2}
                     max={120}
                     value={draft.trigger.cooldownSec}
                     onChange={(e) => updateDraftTrigger({ cooldownSec: Number(e.target.value) || 20 })}
                   />
-                  <input
+                  <Input
                     type="number"
                     min={1}
                     max={10}
@@ -1677,7 +1628,7 @@ export const CinematicDirector: React.FC<Props> = ({
               </label>
               <label className="field">
                 <span>每回合最多自动播放次数 <small>{(draft.trigger.maxTriggersPerRound ?? 1) === 0 ? "不限次数" : `${draft.trigger.maxTriggersPerRound ?? 1} 次`}</small></span>
-                <input
+                <Input
                   type="number"
                   min={0}
                   max={5}
@@ -1697,10 +1648,10 @@ export const CinematicDirector: React.FC<Props> = ({
                   marginTop: 6,
                   padding: "8px 10px",
                   borderRadius: 6,
-                  border: "1px solid #38f29c44",
-                  background: "#38f29c10",
+                  border: "1px solid color-mix(in srgb, var(--nx-good) 30%, var(--nx-border))",
+                  background: "color-mix(in srgb, var(--nx-good) 8%, var(--nx-surface))",
                   fontSize: 10.5,
-                  color: "#9ef6c8",
+                  color: "var(--nx-good)",
                 }}
               >
                 <strong>空点位高概率空镜规则 (×2.5 抽取权重)</strong>：仅在回合进行中（<code>live</code>）且所选阵营在该圆域内为 <strong>0 人占用（含未来 1.5s 预判未进入）</strong> 时高概率触发；自动跳过同人滞留锁定，由上方「冷却」与「每回合最多播放次数」防刷屏。
@@ -1711,10 +1662,10 @@ export const CinematicDirector: React.FC<Props> = ({
                   marginTop: 6,
                   padding: "8px 10px",
                   borderRadius: 6,
-                  border: "1px solid rgba(255, 197, 92, 0.35)",
-                  background: "rgba(255, 197, 92, 0.09)",
+                  border: "1px solid color-mix(in srgb, var(--nx-warning) 30%, var(--nx-border))",
+                  background: "color-mix(in srgb, var(--nx-warning) 8%, var(--nx-surface))",
                   fontSize: 10.5,
-                  color: "#ffe1a6",
+                  color: "var(--nx-warning)",
                 }}
               >
                 <strong>交火第三视角锁视角规则</strong>：当点位圆域内同时满足 <strong>CT ≥ {draft.trigger.minCTPlayers ?? 1}</strong> 且 <strong>T ≥ {draft.trigger.minTPlayers ?? 1}</strong> 时触发；无需细化速度/方向/走廊，自动绕过交火冷却禁区并<strong>锁定禁用第一人称切人（全程用第三视角观战对枪）</strong>；当任意一方无人且无死亡时<strong>立刻停止运镜</strong>，当任一方减员死亡后<strong>延迟 1.0 秒停止运镜</strong>。
@@ -1726,12 +1677,12 @@ export const CinematicDirector: React.FC<Props> = ({
                   padding: "8px 10px",
                   borderRadius: 6,
                   border: "1px solid rgba(89, 242, 255, 0.35)",
-                  background: "rgba(89, 242, 255, 0.08)",
+                  background: "var(--nx-accent-soft)",
                   fontSize: 10.5,
-                  color: "#c8f7ff",
+                  color: "var(--nx-accent)",
                 }}
               >
-                <strong>暂停时运镜规则</strong>：当 CS2 处于<strong>战术暂停（timeout_ct / timeout_t）</strong>或<strong>技术暂停（paused）</strong>时生效；若当前正在播放其他运镜，会先等待当前运镜完整播完再自动衔接本镜。同地图多条暂停运镜按权重随机抽取，且严格遵循点位冷却与下方「运镜后抑制规则」。
+                <strong>暂停时运镜规则</strong>：暂停时等待当前镜头结束，再按权重随机衔接。遵循点位冷却和抑制规则。
               </div>
             ) : (
               <div className="setting-row" style={{ marginTop: 4, borderTop: 0, padding: "6px 0" }}>
@@ -1739,19 +1690,11 @@ export const CinematicDirector: React.FC<Props> = ({
                   <strong>同人滞留不重复触发 (需离场再进或换人)</strong>
                   <span>防止选手持续蹲守同一位置时反复重播该点位运镜</span>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={draft.trigger.requireReentry !== false}
-                  className={`toggle ${draft.trigger.requireReentry !== false ? "on" : ""}`}
-                  onClick={() =>
+                <SwitchControl type="button" checked={draft.trigger.requireReentry !== false} onClick={() =>
                     updateDraftTrigger({
                       requireReentry: !(draft.trigger.requireReentry !== false),
                     })
-                  }
-                >
-                  <i />
-                </button>
+                  } label="同人滞留不重复触发 (需离场再进或换人)"/>
               </div>
             )}
 
@@ -1761,7 +1704,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 <span className="eyebrow" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <Clock size={13} className="lime-text" /> ROUND TIME RANGE WEIGHT DECAY (回合时间范围标记)
                 </span>
-                <span style={{ fontSize: 10, color: "#9db093" }}>
+                <span style={{ fontSize: 10, color: "var(--nx-muted)" }}>
                   距设定范围越远，有效权重指数衰减 · 当前预览有效权重{" "}
                   <b className="lime-text">{(draft.weight * previewDecay.factor).toFixed(1)}</b> (
                   {Math.round(previewDecay.factor * 100)}%)
@@ -1790,7 +1733,7 @@ export const CinematicDirector: React.FC<Props> = ({
               <div className="form-grid" style={{ marginTop: 8 }}>
                 <label className="field" style={{ marginBottom: 4 }}>
                   <span>最佳回合起始时间 <small>{draft.trigger.roundTimeMinSec}s</small></span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={0}
                     max={115}
@@ -1805,7 +1748,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 </label>
                 <label className="field" style={{ marginBottom: 4 }}>
                   <span>最佳回合结束时间 <small>{draft.trigger.roundTimeMaxSec}s</small></span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={0}
                     max={115}
@@ -1820,7 +1763,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 </label>
                 <label className="field" style={{ marginBottom: 0 }}>
                   <span>偏离衰减半衰期 <small>每偏离 {draft.trigger.timeDecayHalfLifeSec}s 减半</small></span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={4}
                     max={60}
@@ -1831,7 +1774,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 </label>
                 <label className="field" style={{ marginBottom: 0 }}>
                   <span>最低保留权重下限 <small>{Math.round(draft.trigger.minTimeWeightFactor * 100)}%</small></span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={0}
                     max={0.5}
@@ -1856,12 +1799,12 @@ export const CinematicDirector: React.FC<Props> = ({
                       ? "MATCH PAUSE CINEMATIC (暂停全局自动触发 · 无需选手移动校验)"
                       : "EMPTY ZONE REGION (空区圆域检测范围)"}
                 </span>
-                <p style={{ fontSize: 10, color: "#9eb398", margin: "8px 0 0" }}>
+                <p style={{ fontSize: 10, color: "var(--nx-muted)", margin: "8px 0 0" }}>
                   {draft.trigger.type === "combat_third_person"
-                    ? `当前为「交火第三视角」点位：无需细化速度方向与行动轨迹走廊，直接在左侧雷达图拖拽点位中心点或调整上方半径（当前 ${draft.trigger.radius}u），双方达到设定人数即刻进入锁视角对枪观赏。`
+                    ? `交火第三视角：拖动雷达点位或调整半径（${draft.trigger.radius}u）。达到设定人数后锁定第三人称视角。`
                     : draft.trigger.type === "match_pause"
-                      ? "当前为「暂停时运镜」点位：无论技术暂停还是战术暂停均会在当前运镜结束后自动按权重随机衔接；多条暂停镜头各自遵循冷却时间与运镜后抑制规则，比赛恢复后立即停镜。"
-                      : `当前已开启「指定区域无人」模式，直接在左侧雷达地图上拖拽空区中心点或蓝色半径手柄即可调整监测半径（当前 ${draft.trigger.radius}u），无需设置方向角与走廊节点。`}
+                      ? "暂停运镜：等待当前镜头结束后随机衔接。比赛恢复时停止。"
+                      : `指定区域无人：在雷达上拖动中心或半径（${draft.trigger.radius}u）调整检测区域。`}
                 </p>
               </div>
             ) : (
@@ -1885,8 +1828,8 @@ export const CinematicDirector: React.FC<Props> = ({
               </div>
 
               {draft.trigger.movementMode === "any" && (
-                <p style={{ fontSize: 10, color: "#80907a", margin: "8px 0 0" }}>
-                  不限制移动方向与架枪姿态：只要指定阵营与人数满足点位半径范围即可触发。
+                <p style={{ fontSize: 10, color: "var(--nx-muted)", margin: "8px 0 0" }}>
+                  不限制方向和架枪姿态；阵营、人数符合半径条件即可触发。
                 </p>
               )}
 
@@ -1894,7 +1837,7 @@ export const CinematicDirector: React.FC<Props> = ({
                 <div className="form-grid" style={{ marginTop: 10 }}>
                   <label className="field" style={{ marginBottom: 0 }}>
                     <span>规定移动方向角 (Yaw) <small>{draft.trigger.headingDeg}°</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={-180}
                       max={180}
@@ -1905,7 +1848,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field" style={{ marginBottom: 0 }}>
                     <span>方向容差角度 <small>±{draft.trigger.headingTolerance}°</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={15}
                       max={170}
@@ -1916,7 +1859,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field" style={{ marginBottom: 0 }}>
                     <span>最低移动速度阈值 <small>{draft.trigger.minSpeed} u/s</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={20}
                       max={220}
@@ -1933,7 +1876,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   <div className="form-grid">
                     <label className="field" style={{ marginBottom: 4 }}>
                       <span>原地架枪速度上限 <small>&le; {draft.trigger.maxHoldSpeed} u/s</small></span>
-                      <input
+                      <SliderControl
                         type="range"
                         min={15}
                         max={100}
@@ -1947,22 +1890,14 @@ export const CinematicDirector: React.FC<Props> = ({
                         <strong>校验准星架枪朝向</strong>
                         <span>限定选手视角正对预设角度方向</span>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={draft.trigger.checkAimYawOnHold}
-                        className={`toggle ${draft.trigger.checkAimYawOnHold ? "on" : ""}`}
-                        onClick={() => updateDraftTrigger({ checkAimYawOnHold: !draft.trigger.checkAimYawOnHold })}
-                      >
-                        <i />
-                      </button>
+                      <SwitchControl type="button" checked={draft.trigger.checkAimYawOnHold} onClick={() => updateDraftTrigger({ checkAimYawOnHold: !draft.trigger.checkAimYawOnHold })} label="校验准星架枪朝向"/>
                     </div>
                   </div>
                   {draft.trigger.checkAimYawOnHold && (
                     <div className="form-grid" style={{ marginTop: 6 }}>
                       <label className="field" style={{ marginBottom: 0 }}>
                         <span>架枪准星目标角 <small>{draft.trigger.headingDeg}°</small></span>
-                        <input
+                        <SliderControl
                           type="range"
                           min={-180}
                           max={180}
@@ -1973,7 +1908,7 @@ export const CinematicDirector: React.FC<Props> = ({
                       </label>
                       <label className="field" style={{ marginBottom: 0 }}>
                         <span>准星角度容差 <small>±{draft.trigger.headingTolerance}°</small></span>
-                        <input
+                        <SliderControl
                           type="range"
                           min={15}
                           max={170}
@@ -1992,7 +1927,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   <div className="form-grid">
                     <label className="field" style={{ marginBottom: 4 }}>
                       <span>行动走廊匹配半径 <small>{draft.trigger.pathCorridorRadius}u</small></span>
-                      <input
+                      <SliderControl
                         type="range"
                         min={100}
                         max={500}
@@ -2003,7 +1938,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     </label>
                     <label className="field" style={{ marginBottom: 4 }}>
                       <span>轨迹段切线夹角容差 <small>±{draft.trigger.headingTolerance}°</small></span>
-                      <input
+                      <SliderControl
                         type="range"
                         min={20}
                         max={175}
@@ -2014,7 +1949,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     </label>
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: 10, color: "#f6b33d" }}>
+                    <span style={{ fontSize: 10, color: "var(--nx-warning)" }}>
                       已标定 {draft.trigger.movementPath?.length || 0} 个行动轨迹节点 (M1..Mn)
                     </span>
                     <button
@@ -2043,7 +1978,7 @@ export const CinematicDirector: React.FC<Props> = ({
             <div className="time-range-box">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                 <span className="eyebrow" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <Clapperboard size={13} className="cyan-text" /> DYNAMIC CHAIN RULES (本点位运镜期间动态接续 / 支持套娃)
+                  <Clapperboard size={13} className="cyan-text" /> 镜头衔接规则
                 </span>
                 <button
                   type="button"
@@ -2054,8 +1989,8 @@ export const CinematicDirector: React.FC<Props> = ({
                   <Plus size={12} /> 新增衔接规则 ({draft.chainRules?.length || 0})
                 </button>
               </div>
-              <p style={{ fontSize: 10, color: "#80907a", margin: "6px 0 0" }}>
-                当「{draft.name}」播放期间检测到以下移动轨迹或条件时，可自动排队到播完无缝接续，或立即切换播放下一段点位（目标点位可继续配置下一级衔接规则实现无限套娃）。
+              <p style={{ fontSize: 10, color: "var(--nx-muted)", margin: "6px 0 0" }}>
+                “{draft.name}”播放期间命中以下条件时，可排队续播或立即切换。目标点位可继续设置衔接规则。
               </p>
 
               {(draft.chainRules || []).map((rule) => {
@@ -2087,15 +2022,7 @@ export const CinematicDirector: React.FC<Props> = ({
                         >
                           {isRuleFocused ? "地图编辑中" : "在地图编辑/诊断"}
                         </button>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={rule.enabled}
-                          className={`toggle ${rule.enabled ? "on" : ""}`}
-                          onClick={() => updateChainRule(rule.id, (r) => ({ ...r, enabled: !r.enabled }))}
-                        >
-                          <i />
-                        </button>
+                        <SwitchControl type="button" checked={rule.enabled} onClick={() => updateChainRule(rule.id, (r) => ({ ...r, enabled: !r.enabled }))} label={`启用连播规则 ${rule.name}`}/>
                         <button
                           type="button"
                           className="radar-mode-btn"
@@ -2116,7 +2043,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     <div className="form-grid" style={{ marginTop: 2 }}>
                       <label className="field" style={{ marginBottom: 4 }}>
                         <span>衔接规则名称</span>
-                        <input
+                        <Input
                           value={rule.name}
                           onChange={(e) => updateChainRule(rule.id, (r) => ({ ...r, name: e.target.value }))}
                         />
@@ -2204,7 +2131,7 @@ export const CinematicDirector: React.FC<Props> = ({
                       <label className="field" style={{ marginBottom: 4 }}>
                         <span>最早响应进度 & 规则优先级 <small>{Math.round(rule.minProgress * 100)}% · P{rule.priority}</small></span>
                         <div style={{ display: "flex", gap: 8 }}>
-                          <input
+                          <Input
                             type="number"
                             min={0}
                             max={95}
@@ -2217,7 +2144,7 @@ export const CinematicDirector: React.FC<Props> = ({
                               }))
                             }
                           />
-                          <input
+                          <Input
                             type="number"
                             min={1}
                             max={10}
@@ -2258,7 +2185,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                   0 人 · ×2.5
                                 </span>
                               ) : (
-                                <input
+                                <Input
                                   type="number"
                                   min={1}
                                   max={5}
@@ -2279,7 +2206,7 @@ export const CinematicDirector: React.FC<Props> = ({
                             <label className="field" style={{ marginBottom: 0 }}>
                               <span>走廊半宽 / 方向容差 / 最低速度 <small>±{rule.pathCorridorRadius ?? 260}u · ±{rule.headingTolerance ?? 75}° · {rule.minSpeed ?? 60}u/s</small></span>
                               <div style={{ display: "flex", gap: 6 }}>
-                                <input
+                                <Input
                                   type="number"
                                   min={80}
                                   max={650}
@@ -2292,7 +2219,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                     }))
                                   }
                                 />
-                                <input
+                                <Input
                                   type="number"
                                   min={15}
                                   max={175}
@@ -2305,7 +2232,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                     }))
                                   }
                                 />
-                                <input
+                                <Input
                                   type="number"
                                   min={0}
                                   max={300}
@@ -2324,7 +2251,7 @@ export const CinematicDirector: React.FC<Props> = ({
                             <label className="field" style={{ marginBottom: 0 }}>
                               <span>检测半径 (u) {rule.conditionMode === "directional" ? "& 方向角/容差/最低速度" : rule.conditionMode === "stationary_hold" ? "& 最高静速" : ""}</span>
                               <div style={{ display: "flex", gap: 6 }}>
-                                <input
+                                <Input
                                   type="number"
                                   min={120}
                                   max={1200}
@@ -2339,7 +2266,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                 />
                                 {rule.conditionMode === "directional" && (
                                   <>
-                                    <input
+                                    <Input
                                       type="number"
                                       min={-180}
                                       max={180}
@@ -2351,7 +2278,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                         }))
                                       }
                                     />
-                                    <input
+                                    <Input
                                       type="number"
                                       min={15}
                                       max={175}
@@ -2363,7 +2290,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                         }))
                                       }
                                     />
-                                    <input
+                                    <Input
                                       type="number"
                                       min={0}
                                       max={300}
@@ -2378,7 +2305,7 @@ export const CinematicDirector: React.FC<Props> = ({
                                   </>
                                 )}
                                 {rule.conditionMode === "stationary_hold" && (
-                                  <input
+                                  <Input
                                     type="number"
                                     min={10}
                                     max={120}
@@ -2398,7 +2325,7 @@ export const CinematicDirector: React.FC<Props> = ({
 
                         {rule.conditionMode === "trajectory" && (
                           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                            <span style={{ fontSize: 10, color: "#f8a5ff" }}>
+                            <span style={{ fontSize: 10, color: "var(--nx-accent)" }}>
                               已标定 {(rule.movementPath || []).length} 个走廊节点 (M1..M{(rule.movementPath || []).length})
                             </span>
                             <button
@@ -2475,7 +2402,7 @@ export const CinematicDirector: React.FC<Props> = ({
             <div className="time-range-box" data-testid="suppression-rules-section">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                 <span className="eyebrow" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <ShieldAlert size={13} className="lime-text" /> POST-TRIGGER SUPPRESSION &amp; PROBABILITY DECAY (触发本镜头后抑制/降权其他镜头)
+                  <ShieldAlert size={13} className="lime-text" /> 触发后抑制与权重调整
                 </span>
                 <button
                   type="button"
@@ -2487,8 +2414,8 @@ export const CinematicDirector: React.FC<Props> = ({
                   <Plus size={12} /> 新增抑制规则 ({draft.suppressionRules?.length || 0})
                 </button>
               </div>
-              <p style={{ fontSize: 10, color: "#80907a", margin: "6px 0 0" }}>
-                当本回合自动触发了「{draft.name}」后，可设定在接下来多少秒内<strong>禁止触发</strong>或<strong>降低触发概率</strong>下列同图指定镜头（设 <code>0</code> 秒表示本回合剩余时间全程生效，新回合自动重置）。
+              <p style={{ fontSize: 10, color: "var(--nx-muted)", margin: "6px 0 0" }}>
+                触发“{draft.name}”后，可在指定时间内禁用或降低同地图镜头的触发概率。0 秒表示本回合剩余时间；新回合重置。
               </p>
 
               {(draft.suppressionRules || []).map((sRule, sIdx) => (
@@ -2506,15 +2433,7 @@ export const CinematicDirector: React.FC<Props> = ({
                       <span className="badge lime">已选 {sRule.targetZoneIds.length} 个镜头</span>
                     </div>
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={sRule.enabled}
-                        className={`toggle ${sRule.enabled ? "on" : ""}`}
-                        onClick={() => updateSuppressionRule(sRule.id, (r) => ({ ...r, enabled: !r.enabled }))}
-                      >
-                        <i />
-                      </button>
+                      <SwitchControl type="button" checked={sRule.enabled} onClick={() => updateSuppressionRule(sRule.id, (r) => ({ ...r, enabled: !r.enabled }))} label={"启用抑制规则"}/>
                       <button
                         type="button"
                         className="radar-mode-btn"
@@ -2550,7 +2469,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     <label className="field" style={{ marginBottom: 4 }}>
                       <span>持续时间 (秒) <small>{sRule.durationSec <= 0 ? "0 = 本回合剩余全程" : `播完后 ${sRule.durationSec}s`}</small></span>
                       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                        <input
+                        <Input
                           type="number"
                           min={0}
                           max={180}
@@ -2584,7 +2503,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     {sRule.mode === "reduce_prob" && (
                       <label className="field" style={{ marginBottom: 4, gridColumn: "1 / -1" }}>
                         <span>降低后触发概率倍率 <small>降至原概率 {Math.round(sRule.probMultiplier * 100)}%</small></span>
-                        <input
+                        <SliderControl
                           type="range"
                           min={0.05}
                           max={0.9}
@@ -2603,7 +2522,7 @@ export const CinematicDirector: React.FC<Props> = ({
 
                   <div style={{ marginTop: 4 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
-                      <span style={{ fontSize: 10, color: "#9eb398" }}>受影响的后续镜头（多选）：</span>
+                      <span style={{ fontSize: 10, color: "var(--nx-muted)" }}>受影响的后续镜头（多选）：</span>
                       {otherZonesOnMap.length > 0 && (
                         <button
                           type="button"
@@ -2622,7 +2541,7 @@ export const CinematicDirector: React.FC<Props> = ({
                     </div>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {otherZonesOnMap.length === 0 ? (
-                        <span style={{ fontSize: 10, color: "#6d7d69" }}>当前地图暂无其他可选点位。</span>
+                        <span style={{ fontSize: 10, color: "var(--nx-muted)" }}>当前地图暂无其他可选点位。</span>
                       ) : (
                         otherZonesOnMap.map((z) => {
                           const checked = sRule.targetZoneIds.includes(z.id);
@@ -2632,7 +2551,7 @@ export const CinematicDirector: React.FC<Props> = ({
                               type="button"
                               data-testid={`supp-target-${z.id}`}
                               className={`radar-mode-btn ${checked ? "selected" : ""}`}
-                              style={checked ? { borderColor: "#dfff00", color: "#eef8ba" } : undefined}
+                              style={checked ? { borderColor: "var(--nx-accent)", color: "var(--nx-text)" } : undefined}
                               onClick={() => toggleSuppressionTarget(sRule.id, z.id)}
                             >
                               {checked ? "✓ " : ""}{z.name}
@@ -2696,7 +2615,7 @@ export const CinematicDirector: React.FC<Props> = ({
                         <span className="badge cyan">{probPct}% 概率</span>
                       </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10, color: "#8d9d86" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10, color: "var(--nx-muted)" }}>
                       <span>
                         权重: {cam.weight} · {cam.camera.durationSec}s · {cam.camera.lookAtMode} · {cam.waypoints.length} 航点
                       </span>
@@ -2749,49 +2668,31 @@ export const CinematicDirector: React.FC<Props> = ({
                     >
                       在雷达图点击追加航点
                     </button>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={activeShot.enabled}
-                      className={`toggle ${activeShot.enabled ? "on" : ""}`}
-                      onClick={() => updateShot(activeShot.id, (s) => ({ ...s, enabled: !s.enabled }))}
-                    >
-                      <i />
-                    </button>
+                    <SwitchControl type="button" checked={activeShot.enabled} onClick={() => updateShot(activeShot.id, (s) => ({ ...s, enabled: !s.enabled }))} label={`启用镜头 ${activeShot.name}`}/>
                   </div>
                 </div>
 
                 <div className="setting-row" style={{ marginBottom: 8, borderTop: 0, padding: "4px 0 8px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
                   <div>
                     <strong>玩家离开判定位置立刻停止运镜</strong>
-                    <span>开启后，当触发点位内的玩家离开区域范围（或空区有人进入）立即中止本机位运镜并切回第一视角</span>
+                    <span>玩家离开点位或有人进入空区时，停止运镜并切回第一视角。</span>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    data-testid="toggle-shot-stop-on-exit"
-                    aria-label="玩家离开判定位置立刻停止运镜"
-                    aria-checked={Boolean(activeShot.stopOnPlayerExit)}
-                    className={`toggle ${activeShot.stopOnPlayerExit ? "on" : ""}`}
-                    onClick={() =>
+                  <SwitchControl type="button" data-testid="toggle-shot-stop-on-exit" label="玩家离开判定位置立刻停止运镜" checked={Boolean(activeShot.stopOnPlayerExit)} onClick={() =>
                       updateShot(activeShot.id, (s) => ({ ...s, stopOnPlayerExit: !s.stopOnPlayerExit }))
-                    }
-                  >
-                    <i />
-                  </button>
+                    }/>
                 </div>
 
                 <div className="form-grid">
                   <label className="field">
                     <span>镜头名称</span>
-                    <input
+                    <Input
                       value={activeShot.name}
                       onChange={(e) => updateShot(activeShot.id, (s) => ({ ...s, name: e.target.value }))}
                     />
                   </label>
                   <label className="field">
                     <span>本镜头随机抽取权重 <small>{activeShot.weight} (相对权重)</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={1}
                       max={100}
@@ -2805,7 +2706,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   <label className="field">
                     <span>基础运镜时长 <small>{activeShot.camera.durationSec} s</small></span>
                     <div className="duration-input-row">
-                      <input
+                      <SliderControl
                         type="range"
                         min={0.5}
                         max={60}
@@ -2814,7 +2715,7 @@ export const CinematicDirector: React.FC<Props> = ({
                         onChange={(e) => updateActiveShotCamera({ durationSec: Number(e.target.value) })}
                       />
                       <div className="duration-num-wrap">
-                        <input
+                        <Input
                           type="number"
                           data-testid="shot-duration-number"
                           min={0.3}
@@ -2845,7 +2746,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field">
                     <span>速度倍率 <small>{activeShot.camera.speedMultiplier.toFixed(2)}x</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={0.3}
                       max={2.4}
@@ -2880,7 +2781,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field">
                     <span>LookAt 权重 <small>{Math.round(activeShot.camera.lookAtWeight * 100)}%</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={0}
                       max={1}
@@ -2891,7 +2792,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field">
                     <span>动态 Z 轴高度偏移 <small>{activeShot.camera.zOffset} u</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={-140}
                       max={260}
@@ -2902,7 +2803,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field">
                     <span>FOV 缩放偏移 <small>{activeShot.camera.fovOffset}°</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={-20}
                       max={30}
@@ -2913,7 +2814,7 @@ export const CinematicDirector: React.FC<Props> = ({
                   </label>
                   <label className="field">
                     <span>过弯电影压倾角 (Roll) <small>{activeShot.camera.rollBankDeg}°</small></span>
-                    <input
+                    <SliderControl
                       type="range"
                       min={0}
                       max={14}
@@ -2940,10 +2841,10 @@ export const CinematicDirector: React.FC<Props> = ({
                   <tbody>
                     {activeShot.waypoints.map((w, idx) => (
                       <tr key={idx}>
-                        <td style={{ color: "#59f2ff", fontWeight: 700 }}>{idx + 1}</td>
+                        <td style={{ color: "var(--nx-accent)", fontWeight: 700 }}>{idx + 1}</td>
                         {(["x", "y", "z", "rY", "fov"] as const).map((field) => (
                           <td key={field}>
-                            <input
+                            <Input
                               type="number"
                               value={w[field]}
                               onChange={(e) => {
@@ -2983,8 +2884,8 @@ export const CinematicDirector: React.FC<Props> = ({
         ) : (
           <section className="card" style={{ padding: 24 }}>
             <h3>{activeMap} 地图暂无选定运镜点位</h3>
-            <p style={{ color: "#80907a", fontSize: 12 }}>
-              点击上方「新建 {activeMap.replace("de_", "").toUpperCase()} 点位」按钮，即可为该地图创建带回合时间权重、方向轨迹标定与多随机机位的预设运镜规则。
+              <p style={{ color: "var(--nx-muted)", fontSize: 12 }}>
+              新建地图点位，再设置触发条件和运镜。
             </p>
           </section>
         )}

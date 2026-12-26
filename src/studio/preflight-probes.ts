@@ -143,13 +143,13 @@ export async function probeAssets(
   const truncated = assets.length > limit;
   const item: PreflightItem = {
     id: "assets",
-    title: "图片、字体与音频素材",
+    title: "素材文件",
     status: problems.length || truncated ? "warn" : "pass",
     detail: problems.length
-      ? "部分素材无法加载或检查超时，请查看素材明细。"
+      ? "部分素材加载失败或检查超时，请查看明细。"
       : truncated
-        ? "素材数量较多，本次仅检查前 256 项，请分批核对其余素材。"
-        : "本场配置引用的图片与字体可加载，音频文件可访问；未播放任何音频。",
+        ? "本次仅检查前256项，其余素材请手动核对。"
+        : "图片、字体与音频文件均可读取。",
     target: problems[0]?.target || "canvas",
   };
   return { item, problems };

@@ -102,7 +102,8 @@ test(
     await page.goto(base);
     await page.locator("[data-language-selection]").selectOption("zh-CN");
     await page.locator("[data-language-confirm]").click();
-    const card = page.locator(".preflight-card");
+    const card = page.locator(".preflight-content");
+    await page.getByRole("button", { name: "开播检查", exact: true }).click();
     await card.getByRole("button", { name: "开始检查", exact: true }).waitFor();
     await page.evaluate(() => {
       window.__preflightInvocations = [];
@@ -191,10 +192,10 @@ test(
     );
     await fs.mkdir(path.resolve('test-results/preflight'), { recursive: true });
     await card.screenshot({ path: path.resolve('test-results/preflight/overview-check.png') });
-    await card.getByLabel("只看需处理与需确认项").uncheck();
+    await card.getByLabel("只看待处理项").uncheck();
     await card.locator('[data-check-id="obs"].skip').waitFor();
     await card
-      .getByRole("button", { name: "复制检查报告", exact: true })
+      .getByRole("button", { name: "复制报告", exact: true })
       .click();
     const copied = JSON.parse(
       await page.evaluate(() => window.__preflightCopied),
@@ -257,22 +258,23 @@ test(
     await card.getByRole("button", { name: "重新检查", exact: true }).click();
     await card.locator('[data-check-id="assets"].pass').waitFor();
     await card
-      .getByRole("button", { name: "处理当前比赛标识", exact: true })
+      .getByRole("button", { name: "处理比赛ID", exact: true })
       .click();
     await page.locator(".tournament-page").waitFor();
     await page
       .locator(".sidebar nav button")
-      .filter({ hasText: "OVERVIEW" })
+      .filter({ hasText: "导播工作台" })
       .click();
     await page.route("**/api/preflight", (route) =>
       route.fulfill({ status: 503, json: { error: "unavailable" } }),
     );
+    await page.getByRole('button', { name: '开播检查', exact: true }).click();
     await page
-      .locator(".preflight-card")
+      .locator(".preflight-content")
       .getByRole("button", { name: "开始检查", exact: true })
       .click();
     await page
-      .locator('.preflight-card [data-check-id="local"].fail')
+      .locator('.preflight-content [data-check-id="local"].fail')
       .waitFor();
     assert.deepEqual(errors, []);
     stage('assertions passed');

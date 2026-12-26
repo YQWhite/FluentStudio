@@ -1,8 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from 'node:url';
 import { fluentI18n } from './scripts/i18n-plugin.mjs';
+import { controlSearchPlugin } from './scripts/search-index.mjs';
 export default defineConfig({
-  plugins: [fluentI18n(), react()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  plugins: [controlSearchPlugin(), fluentI18n(), react()],
   server: {
     port: 5173,
     strictPort: true,

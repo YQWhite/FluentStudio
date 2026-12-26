@@ -1117,7 +1117,7 @@ function createReplayController({ role, dataDir, identity, isOnAir, service, bin
       changed();
     },
     async invoke(action, data) {
-    if (!identity() && !['status', 'install-environment'].includes(action)) throw new Error('请登录并完成本次启动授权');
+    if (!identity() && !['status', 'install-environment'].includes(action)) throw new Error('设备配对需要登录');
     if (action === 'status') return state();
     if (shuttingDown) throw new Error('回放组件正在退出');
     if (action === 'speed' && role === 'main') {

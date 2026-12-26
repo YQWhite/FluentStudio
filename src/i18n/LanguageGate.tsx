@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Check, Globe2, LoaderCircle } from 'lucide-react';
+import { Check, LoaderCircle } from 'lucide-react';
 import { availableLanguages, getLanguagePreference, previewLanguage, saveLanguagePreference } from './runtime';
 import './language.css';
 
@@ -16,7 +16,7 @@ export default function LanguageGate({ children }: { children: ReactNode }) {
     finally { setBusy(false); }
   }
   return <main className="language-onboarding" data-language-gate="true"><section className="language-onboarding-card" role="dialog" aria-modal="true" aria-labelledby="language-heading">
-    <div className="language-brand"><Globe2 size={27} /><span>FLUENT STUDIO</span></div>
+    <div className="language-brand"><img src="/assets/branding/fluentstudio.svg" alt="" width="30" height="30"/><span>FLUENT STUDIO</span></div>
     <span className="language-kicker">LANGUAGE / 语言</span><h1 id="language-heading">选择界面语言</h1>
     <p>已根据系统设置为你推荐语言。你可以在软件设置中随时更改。</p>
     <label className="language-select-label">显示语言<select data-language-selection="true" autoFocus disabled={busy} value={selection}

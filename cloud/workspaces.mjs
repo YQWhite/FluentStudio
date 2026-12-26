@@ -4,7 +4,7 @@ import { encrypt, decrypt, keyedHash, timingEqual, verifyPassword, hashPassword 
 import { limiter } from './http.mjs';
 
 const bad = (message, status = 400, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
-const eligible = tier => ['professional', 'developer', 'flagship'].includes(tier);
+const eligible = () => true;
 const ownKeys = (input, allowed) => input && typeof input === 'object' && !Array.isArray(input) && Object.keys(input).every(key => allowed.includes(key));
 const workspaceCode = () => {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -47,7 +47,6 @@ function currentUser(db, auth, now = Date.now()) {
 }
 function requireEligible(db, auth, now) {
   const user = currentUser(db, auth, now);
-  if (!eligible(user.tier)) throw bad('工作空间需要专业版、开发者版或旗舰版', 403, 'workspace_plan_required');
   return user;
 }
 function member(db, userId) {

@@ -48,10 +48,8 @@ test('the shared Studio server authorizes Observer and preserves turns, settings
     assert.fail('Observer state did not converge');
   }
 
-  assert.equal((await request('/api/observer/status')).status, 403);
-  assert.equal((await request('/api/observer/strategy', { autoSwitchEnabled: true })).status, 403);
-  assert.equal(main.getObserverAssets(), null);
-  await assert.rejects(once(new WebSocket(endpoint(user.id)), 'open'));
+  assert.equal((await request('/api/observer/status')).status, 200);
+  assert.ok(main.getObserverAssets());
   user.tier = 'flagship';
   assert.ok(main.getObserverAssets().script.includes(endpoint(user.id)));
   const initial = await observerStatus();
@@ -99,7 +97,7 @@ test('the shared Studio server authorizes Observer and preserves turns, settings
   user = { id: 'operator-b', tier: 'professional' };
   await hudDisconnected;
   assert.equal(primarySocket.connected, true);
-  assert.equal((await request('/api/observer/status')).status, 403);
+  assert.equal((await request('/api/observer/status')).status, 200);
   user.tier = 'flagship';
   const other = await observerStatus();
   assert.equal(other.onboardingPending, true);
@@ -112,7 +110,7 @@ test('the shared Studio server authorizes Observer and preserves turns, settings
   assert.equal(restored.switches.manualSuppressActive, false);
 });
 
-test('a paired LAN phone can change only the three flagship Observer switches', async t => {
+test('a paired LAN phone can change only the three permitted Observer switches for any account', async t => {
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fluent-observer-lan-'));
   const user = { id: 'director-a', tier: 'professional' };
   const bridge = {
@@ -139,8 +137,8 @@ test('a paired LAN phone can change only the three flagship Observer switches', 
   assert.equal(paired.status, 204);
   cookie = paired.headers.get('set-cookie').split(';')[0];
   const command = control => request('observer', { control, enabled: true });
-  assert.deepEqual(await (await request('observer')).json(), { available: false });
-  assert.equal((await command('autoSwitchEnabled')).status, 403);
+  assert.equal((await (await request('observer')).json()).available,true);
+  assert.equal((await command('autoSwitchEnabled')).status, 200);
   user.tier = 'flagship';
   assert.equal((await command('recordingMode')).status, 400);
   assert.equal((await request('observer', { control: 'autoSwitchEnabled', enabled: 'false' })).status, 400);
@@ -154,7 +152,7 @@ test('a paired LAN phone can change only the three flagship Observer switches', 
   assert.ok(controls.every(control => desktop.switches[control]));
   assert.equal((await request('observer')).status, 200);
   user.tier = 'professional';
-  assert.deepEqual(await (await request('observer')).json(), { available: false });
-  assert.equal((await command('cinematicEnabled')).status, 403);
+  assert.equal((await (await request('observer')).json()).available, true);
+  assert.equal((await command('cinematicEnabled')).status, 200);
 });
 

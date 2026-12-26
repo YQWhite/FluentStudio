@@ -60,12 +60,14 @@ export function TournamentStatus({
   onOpen,
   onLoad,
   disabled = false,
+  compact = false,
 }: {
   settings: Settings;
   state: TournamentState | null;
   onOpen: () => void;
   onLoad?: (tournamentId: string, matchId: string) => void;
   disabled?: boolean;
+  compact?: boolean;
 }) {
   const active = state?.active;
   const cup = settings.tournaments?.items.find(
@@ -76,9 +78,9 @@ export function TournamentStatus({
     ? `${cup?.teams.find((team) => team.id === next.teamAId)?.name || "待定"} vs ${cup?.teams.find((team) => team.id === next.teamBId)?.name || "待定"}`
     : "";
   return (
-    <section className="tournament-status" aria-label="当前已加载比赛">
+    <section className={`tournament-status${compact ? " tournament-status-compact" : ""}`} aria-label="当前已加载比赛">
       <div>
-        <small>{active ? "当前已加载" : "比赛加载"}</small>
+        {!compact && <small>{active ? "当前已加载" : "比赛加载"}</small>}
         <strong>
           {active?.teamA && active?.teamB
             ? `${active.teamA} vs ${active.teamB}`
@@ -87,13 +89,12 @@ export function TournamentStatus({
         <span>
           {active
             ? [
-                active.event,
-                active.matchId,
+                ...(compact ? [] : [active.event, active.matchId]),
                 state?.matchActive ? "比赛进行中" : "已就绪",
               ]
                 .filter(Boolean)
                 .join(" · ")
-            : "在锦标赛中选择一场比赛，一键应用配置。"}
+            : compact ? "等待从锦标赛加载比赛。" : "在锦标赛中选择一场比赛，一键应用配置。"}
         </span>
       </div>
       {next && (
@@ -131,10 +132,12 @@ export default function CurrentTournament({
   settings,
   onOpen,
   readOnly = false,
+  compact = false,
 }: {
   settings: Settings;
   onOpen: () => void;
   readOnly?: boolean;
+  compact?: boolean;
 }) {
   const { state, refresh } = useTournamentState();
   const [error, setError] = useState(""),
@@ -163,6 +166,7 @@ export default function CurrentTournament({
         onOpen={onOpen}
         onLoad={load}
         disabled={readOnly || busy}
+        compact={compact}
       />
       {error && (
         <p className="tournament-error" role="alert">

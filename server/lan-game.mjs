@@ -121,7 +121,7 @@ export function createLanGameLog() {
     }
 
     const bomb = match.bomb?.state ?? ({ bomb: "planted", defuse: "defusing" })[match.phase];
-    const bombLabels = { planted: "炸弹已安放", defusing: "开始拆除炸弹", defused: "炸弹已拆除", exploded: "炸弹已引爆" };
+    const bombLabels = { planted: "炸弹已安放", defusing: "正在拆除炸弹", defused: "炸弹已拆除", exploded: "炸弹已引爆" };
     if (round && !ended && Object.hasOwn(bombLabels, bomb) && !bombEvents.has(bomb)) {
       if (bomb === "defusing" && !bombEvents.has("planted")) {
         append("bomb", bombLabels.planted, at);

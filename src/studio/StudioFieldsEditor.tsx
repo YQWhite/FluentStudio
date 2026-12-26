@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { createStudioField, getSettingCatalog, getStudioValue, studioDefaults, studioFieldTypes, studioSections, validateStudio, type StudioConfig, type StudioField, type StudioFieldType, type StudioSection, type StudioValue } from '../../shared/studio-fields.mjs';
@@ -20,7 +21,7 @@ interface Props {
 function DraftInput({ label, value, onCommit, type = 'text', maxLength, min, max, step }: { label: string; value: string | number; onCommit: (value: string) => void; type?: string; maxLength?: number; min?: number; max?: number; step?: number }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
-  return <label className="studio-editor-field"><span>{label}</span><input aria-label={label} type={type} value={draft} min={min} max={max} step={step} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={() => { if (draft !== String(value)) onCommit(draft); }} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
+  return <label className="studio-editor-field"><span>{label}</span><Input aria-label={label} type={type} value={draft} min={min} max={max} step={step} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={() => { if (draft !== String(value)) onCommit(draft); }} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}/></label>;
 }
 const valueLabel = (value: StudioValue) => typeof value === 'boolean' ? value ? '开启' : '关闭' : String(value) || '尚未填写';
 const positionLabel = (position: number) => position === 0 ? '页面最上方' : position === 100 ? '页面末尾' : `第 ${position} 张原有卡片之后`;

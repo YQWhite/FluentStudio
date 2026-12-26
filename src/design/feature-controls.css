@@ -1,0 +1,144 @@
+/* Existing feature editors share the client primitives; broadcast artwork owns its colors. */
+.nx-app {
+  --client-control-bg: var(--nx-surface-raised);
+  --client-control-hover: color-mix(in srgb, var(--nx-surface-raised), var(--nx-text) 5%);
+  --client-fg: var(--nx-text);
+  --client-text-soft: var(--nx-text-soft);
+  --client-panel: var(--nx-surface);
+  --client-panel-soft: var(--nx-surface-raised);
+  --client-border: var(--nx-border);
+  --client-shadow: var(--nx-shadow);
+  --li-accent: var(--nx-accent);
+  --li-muted: var(--nx-muted);
+  --li-line: var(--nx-border);
+  --voice-line: var(--nx-border);
+}
+
+/* Ordinary actions, compact icon actions and single-choice controls. */
+.nx-app :is(.nx-page-actions, .nx-panel-content) :is(.button, .li-button, .studio-tool-button),
+.nx-app .nx-panel-content :is(.map-pill, .ds-placeholders button, .audio-asset-actions button, .media-add-rule, .media-scene-condition > button, .media-runtime-state button, .li-zoom button, .map-veto-actions button) {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-raised);
+  color: var(--nx-text-soft);
+  box-shadow: none;
+  font-family: var(--nx-font);
+  transition: background .14s, border-color .14s, color .14s;
+}
+.nx-app :is(.nx-page-actions, .nx-panel-content) :is(.button, .li-button, .studio-tool-button) { min-height: 35px; padding: 8px 12px; font-size: 12px; font-weight: 500; }
+.nx-app .nx-overview-actions .button { min-height: 37px; padding: 7px 10px; font-size: 10px; }
+.nx-app :is(.nx-page-actions, .nx-panel-content) :is(.button, .li-button):hover:not(:disabled),
+.nx-app .nx-panel-content :is(.map-pill, .ds-placeholders button, .audio-asset-actions button, .media-add-rule, .media-scene-condition > button, .li-zoom button, .map-veto-actions button):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nx-surface-raised), var(--nx-text) 5%);
+  color: var(--nx-text);
+  border-color: color-mix(in srgb, var(--nx-border), var(--nx-text) 18%);
+  box-shadow: none;
+}
+.nx-app :is(.nx-page-actions, .nx-panel-content) :is(.button.primary, .button.active, .li-button.li-primary) {
+  background: var(--nx-accent); border-color: var(--nx-accent); color: var(--nx-accent-ink); box-shadow: none;
+}
+.nx-app :is(.nx-page-actions, .nx-panel-content) :is(.button.primary, .button.active, .li-button.li-primary):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nx-accent), var(--nx-bg) 8%); border-color: var(--nx-accent); color: var(--nx-accent-ink); box-shadow: none;
+}
+.nx-app .nx-panel-content :is(.button.danger, .li-button.li-danger) { color: var(--nx-danger); border-color: color-mix(in srgb, var(--nx-danger) 25%, var(--nx-border)); background: color-mix(in srgb, var(--nx-danger) 8%, var(--nx-surface)); }
+.nx-app .nx-panel-content .map-pill.selected { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 42%, var(--nx-border)); }
+.nx-app .nx-panel-content :is(.map-score-clear, .li-people-heading button, .li-selection-actions button, .chat-selection-note button, .master-card-link button) { background: transparent; color: var(--nx-text-soft); border-color: transparent; box-shadow: none; }
+.nx-app .nx-panel-content :is(.map-score-clear, .li-people-heading button, .li-selection-actions button, .chat-selection-note button, .master-card-link button):hover:not(:disabled) { color: var(--nx-accent); }
+.nx-app .nx-panel-content .map-veto-actions { gap: 6px; }
+.nx-app .nx-panel-content .map-veto-actions button { width: 30px; height: 34px; }
+.nx-app .nx-panel-content .nx-switch { color: var(--nx-text); }
+.nx-app .nx-panel-content :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--nx-accent); }
+.nx-app .nx-panel-content :is(summary, legend) { color: var(--nx-text-soft); }
+.nx-app .nx-panel-content summary:hover { color: var(--nx-text); }
+.nx-app .nx-panel-content :is(.field, .media-control, .ds-switch, .ds-preview, .avatar-json-field, .media-scene-condition, .media-custom-rules) :is(strong, label, code) { color: var(--nx-text-soft); }
+.nx-app .nx-panel-content :is(.ds-placeholders button span, .ds-switch small, .ds-preview > span, .audio-asset-heading > span, .media-control output, .media-option-row small) { color: var(--nx-muted); }
+
+/* Panels, inset areas and notices that previously kept fixed green or black fills. */
+.nx-app .nx-panel-content .replay-status { padding: 12px; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-surface); gap: 8px; }
+.nx-app .nx-panel-content .replay-status .replay-tag { color: var(--nx-text-soft); background: var(--nx-surface-raised); border-color: var(--nx-border); font-size: 11px; }
+.nx-app .nx-panel-content .replay-status .replay-tag i { background: var(--nx-muted); }
+.nx-app .nx-panel-content .replay-status .replay-tag.on { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 25%, var(--nx-border)); }
+.nx-app .nx-panel-content .replay-status .replay-tag.on i { background: var(--nx-good); }
+.nx-app .nx-panel-content .tournament-empty { padding: 36px 24px; background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius); color: var(--nx-text); }
+.nx-app .nx-panel-content .tournament-empty h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--nx-text); }
+.nx-app .nx-panel-content .tournament-empty p { color: var(--nx-muted); font-size: 12px; line-height: 1.8; margin: 12px auto 20px; }
+.nx-app .nx-panel-content :is(.preset-card, .cine-zone-card, .media-rule-card, .tournament-sync-card) { background: var(--nx-surface); color: var(--nx-text); border-color: var(--nx-border); border-radius: var(--nx-radius); box-shadow: none; }
+.nx-app .nx-panel-content :is(.media-master-controls, .audio-asset-field, .media-runtime-state, .ds-preview, .avatar-json-field, .library-intro, .library-note, .customization-picker, .customization-links, .voice-intro, .voice-login-art, .voice-room-columns > div, .li-transport, .li-model-download, .logic-default-rule, .logic-expression, .logic-sentence, .canvas-node-metadata) { background: var(--nx-surface-raised); color: var(--nx-text-soft); border-color: var(--nx-border); background-image: none; }
+.nx-app .nx-panel-content :is(.media-master-controls, .audio-asset-field, .media-runtime-state, .avatar-json-field, .li-model-download, .logic-default-rule, .logic-expression, .logic-sentence) { border-radius: var(--nx-radius-sm); }
+.nx-app .nx-panel-content :is(.media-custom-rules, .media-scene-condition, .ds-fields details, .map-veto-row, .media-rule-options, .audio-preview) { border-color: var(--nx-border-soft); }
+.nx-app .nx-panel-content :is(.library-empty > strong, .map-score-editor > span, .map-score-sync, .audio-asset-heading, .media-option-row, .media-control, .li-range-inputs label > span, .li-range-inputs > b) { color: var(--nx-text-soft); }
+.nx-app .nx-panel-content :is(.voice-eyebrow, .voice-footer, .voice-login-steps, .voice-login-form > span, .map-veto-number, .li-eyebrow, .li-count) { color: var(--nx-muted); }
+.nx-app .nx-panel-content :is(.voice-intro-icon, .voice-orbit) { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 20%, var(--nx-border)); box-shadow: none; }
+.nx-app .nx-panel-content .voice-intro-stat { border-color: var(--nx-border); }
+
+/* Observer status cards keep state semantics with the same switch and badge scale. */
+.nx-app .fo-observer-workspace :is(.master-switch-card, .shortcut-card, .shortcut-card.group-mode, .shortcut-card.group-save) { background: var(--nx-surface); border-color: var(--nx-border); box-shadow: none; border-radius: var(--nx-radius); }
+.nx-app .fo-observer-workspace :is(.master-switch-icon, .shortcut-card .keycap) { background: var(--nx-surface-raised); color: var(--nx-muted); border-color: var(--nx-border); }
+.nx-app .fo-observer-workspace .master-switch-card:not(.is-off) .master-switch-icon { color: var(--nx-accent); background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 20%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .master-toggle-state { color: var(--nx-muted); }
+.nx-app .fo-observer-workspace .master-switch-card:not(.is-off) .master-toggle-state { color: var(--nx-accent); }
+.nx-app .fo-observer-workspace .badge { background: var(--nx-surface-raised); border: 1px solid var(--nx-border); color: var(--nx-text-soft); border-radius: 5px; box-shadow: none; }
+.nx-app .fo-observer-workspace .badge:is(.lime, .cyan) { background: var(--nx-accent-soft); color: var(--nx-accent); border-color: color-mix(in srgb, var(--nx-accent) 22%, var(--nx-border)); }
+.nx-app .fo-observer-workspace .badge.amber { background: color-mix(in srgb, var(--nx-warning) 8%, var(--nx-surface)); border-color: color-mix(in srgb, var(--nx-warning) 24%, var(--nx-border)); color: var(--nx-warning); }
+.nx-app .fo-observer-workspace .badge.warn { background: var(--nx-surface-raised); border-color: var(--nx-border); color: var(--nx-muted); }
+.nx-app .fo-observer-workspace :is(.master-card-link, .program-idle-state, .preview-idle) :is(strong, button) { color: var(--nx-text-soft); }
+.nx-app .fo-observer-workspace .section-inline-heading button, .nx-app .fo-observer-workspace .standby-empty-box :is(strong, span, svg) { color: var(--nx-text-soft); }
+
+/* Voice/chat selection and transport controls; the broadcast preview remains independent. */
+.nx-app .communications-panel :is(.li-team-tabs button, .li-people button) { background: var(--nx-field); border-color: var(--nx-border); color: var(--nx-text-soft); border-radius: var(--nx-radius-sm); }
+.nx-app .communications-panel :is(.li-team-tabs button, .li-people button)[aria-pressed="true"] { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border)); color: var(--nx-accent); }
+.nx-app .communications-panel :is(.li-people-heading button, .li-selection-actions button, .li-source-label button, .li-transcript-help button, .chat-selection-note button) { color: var(--nx-accent); }
+.nx-app .communications-panel :is(.listen-in-panel, .chat-panel) { --li-accent: var(--nx-accent); --li-muted: var(--nx-muted); --li-line: var(--nx-border); color: var(--nx-text); font-family: var(--nx-font); }
+.nx-app .nx-panel-content .pool-empty :is(strong, svg) { color: var(--nx-muted); }
+.nx-app .communications-panel .chat-filters > label { background: var(--nx-field); color: var(--nx-muted); border-color: var(--nx-border); }
+.nx-app .communications-panel .chat-filters input { background: transparent; border: 0; box-shadow: none; }
+.nx-app .communications-panel .chat-filters > label:focus-within { border-color: var(--nx-accent); }
+.nx-app .communications-panel :is(.li-record-note i, .li-model-progress > i, .li-audition-progress i, .li-level-meter > i[data-lit="true"]) { background: var(--nx-accent); }
+.nx-app .communications-panel :is(.li-range-handle, .li-people button[aria-pressed="true"] i, .li-phrase[aria-pressed="true"] .li-phrase-check, .chat-message-choice[aria-pressed="true"] > i) { background: var(--nx-accent); color: var(--nx-accent-ink); border-color: var(--nx-accent); }
+.nx-app .communications-panel .li-range-handle i { border-color: var(--nx-accent-ink); }
+.nx-app .communications-panel :is(.li-phrase[aria-pressed="true"], .chat-message-choice[aria-pressed="true"]) { background: var(--nx-accent-soft); }
+.nx-app .communications-panel :is(.li-model-status-title, .li-model-facts svg) { color: var(--nx-accent); }
+.nx-app .communications-panel :is(.li-muted-note, .li-lane-name, .li-time-ruler, .li-range-inputs small, .chat-message-meta time, .chat-message-meta > span) { color: var(--nx-muted); border-color: var(--nx-border); }
+.nx-app .communications-panel .li-lane-name { background: var(--nx-surface-raised); }
+.nx-listenin-settings { display: grid; gap: var(--nx-space-5); }
+.nx-listenin-settings > .nx-surface { margin: 0; }
+.nx-listenin-settings .nx-muted-note { text-align: left; margin: 0; }
+.nx-listenin-settings .li-retention-settings { padding: 0; }
+.nx-listenin-settings .li-model-download { margin-top: var(--nx-space-4); }
+
+/* Canvas editor chrome, selection tools and tree actions. */
+.nx-app .canvas-editor :is(.canvas-toolbar, .canvas-layer-actions, .canvas-group-form, .canvas-align-actions, .canvas-inspector, .studio-tool-header) button:not([role="switch"]) { background: var(--nx-surface-raised); color: var(--nx-text-soft); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); }
+.nx-app .canvas-editor .canvas-toolbar .canvas-save { background: var(--nx-accent); color: var(--nx-accent-ink); border-color: var(--nx-accent); }
+.nx-app .canvas-editor :is(.canvas-tool-palette button, .canvas-layer-row button, .canvas-panel-tabs button, .canvas-context-menu button) { color: var(--nx-text-soft); border-color: transparent; background: transparent; box-shadow: none; }
+.nx-app .canvas-editor :is(.canvas-tool-palette button, .canvas-layer-row button, .canvas-context-menu button):hover:not(:disabled) { color: var(--nx-text); background: var(--nx-surface-raised); }
+.nx-app .canvas-editor .canvas-tool-palette button[aria-pressed="true"] { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 30%, var(--nx-border)); color: var(--nx-accent); }
+.nx-app .canvas-editor .canvas-tool-palette button :is(b, span) { color: inherit; }
+.nx-app .canvas-editor .canvas-panel-tabs { border-color: var(--nx-border); }
+.nx-app .canvas-editor .canvas-panel-tabs button[aria-selected="true"] { color: var(--nx-accent); border-bottom-color: var(--nx-accent); }
+.nx-app .canvas-editor .canvas-layer-row.selected { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 30%, var(--nx-border)); }
+.nx-app .canvas-editor .canvas-layer-row.selected .canvas-layer-name { color: var(--nx-accent); }
+.nx-app .canvas-editor :is(.canvas-kind-badge, .canvas-source-badge) { color: var(--nx-muted); border-color: var(--nx-border); background: var(--nx-surface-raised); }
+.nx-app .canvas-editor :is(.canvas-layer-tree, .canvas-panel-handle, .canvas-node-metadata, .canvas-text-frame-fields) { border-color: var(--nx-border); }
+.nx-app .canvas-editor :is(.canvas-panel-handle small, .canvas-node-metadata summary, .canvas-show-deleted, .canvas-status, .canvas-text-frame-fields legend, .canvas-text-frame-fields label) { color: var(--nx-muted); }
+.nx-app .canvas-editor :is(.canvas-node-metadata code, .canvas-inspector > strong, .canvas-status b) { color: var(--nx-text-soft); }
+.nx-app .canvas-editor :is(.canvas-context-menu, .canvas-workflow-drawer, .canvas-schemes-drawer, .canvas-media-drawer, .studio-editor-options) { background: var(--nx-surface); color: var(--nx-text); border-color: var(--nx-border); }
+.nx-app .canvas-editor :is(.canvas-workflow-drawer, .canvas-schemes-drawer, .canvas-media-drawer) > header { background: var(--nx-surface-raised); color: var(--nx-text); border-color: var(--nx-border); }
+.nx-app .canvas-editor .canvas-link-control { background: var(--nx-accent-soft) !important; color: var(--nx-accent) !important; border-color: color-mix(in srgb, var(--nx-accent) 25%, var(--nx-border)); }
+
+/* Team forms and account summaries. */
+.nx-app .team-workspace :is(.team-avatar-upload, .team-guide-symbol, .team-space-avatar, .team-member-monogram, .team-card-icon) { background: var(--nx-surface-raised); color: var(--nx-text-soft); border-color: var(--nx-border); box-shadow: none; }
+.nx-app .team-workspace .team-avatar-upload > span { background: var(--nx-accent); color: var(--nx-accent-ink); }
+.nx-app .team-workspace :is(.team-avatar-picker strong, .team-setting-row strong, .team-sync-summary strong, .team-personal-note strong, .team-entry-guide h3) { color: var(--nx-text-soft); }
+.nx-app .team-workspace :is(.team-setting-row, .team-form-actions, .team-create-steps > i, .team-card-footer, .team-sync-details > div, .team-space-hero, .team-member-row, .team-member-table-head) { border-color: var(--nx-border-soft); }
+.nx-app .team-workspace :is(.team-create-steps, .team-sync-pill, .team-role-badge, .team-settings-help, .team-form-actions > span, .team-setting-row small, .team-avatar-picker small, .team-personal-note, .team-space-eyebrow, .team-member-name small) { color: var(--nx-muted); }
+.nx-app .team-workspace .team-create-steps > i { background: var(--nx-border); }
+.nx-app .team-workspace .team-create-steps li > span { border-color: var(--nx-border); color: var(--nx-muted); background: var(--nx-surface-raised); }
+.nx-app .team-workspace .team-create-steps li:is(.current, .complete), .nx-app .team-workspace .team-role-badge.admin { color: var(--nx-accent); }
+.nx-app .team-workspace .team-create-steps li:is(.current, .complete) > span { background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 30%, var(--nx-border)); color: var(--nx-accent); }
+.nx-app .team-workspace :is(.team-setting-row, .team-member-sync) .nx-switch { flex: none; }
+.nx-app .team-workspace :is(.team-setting-row, .team-member-sync) .nx-switch-thumb { pointer-events: none; }
+.nx-app .team-workspace .account-field > span { color: var(--nx-text-soft); }
+
+/* Local preview-only dialogs share the same surface as the rest of the client. */
+html[data-client-ui="next"] :is(.voice-modal, .li-modal) { background: var(--nx-surface); color: var(--nx-text); border-color: var(--nx-border); border-radius: var(--nx-radius); }
+html[data-client-ui="next"] :is(.voice-modal, .li-modal) :is(p, small) { color: var(--nx-muted); }

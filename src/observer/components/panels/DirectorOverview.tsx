@@ -1,4 +1,5 @@
 import React from "react";
+import { SwitchControl } from '../../../design/ui';
 import {
   Activity,
   Clapperboard,
@@ -104,25 +105,20 @@ export const DirectorOverview: React.FC<Props> = ({
               </div>
               <div className="master-switch-desc">
                 {autoSwitchEnabled
-                  ? "按 AI 击杀概率、防乒乓锁与交火后驻留规则自动切换 HLAE 观战选手"
+                  ? "根据击杀预测与保护规则自动切换观战选手。"
                   : "保留导播手动选择的观战视角。"}
               </div>
             </div>
           </div>
           <div className="master-toggle-wrap">
             <span className="master-toggle-state">{autoSwitchEnabled ? "ON" : "OFF"}</span>
-            <button
-              type="button"
-              role="switch"
+            <SwitchControl
               data-testid="home-toggle-kill-switch"
-              aria-label="自动击杀预测切人总开关"
-              aria-checked={autoSwitchEnabled}
-              className={`master-toggle ${autoSwitchEnabled ? "on-kill" : ""}`}
+              label="自动击杀预测切人总开关"
+              checked={autoSwitchEnabled}
               disabled={switchBusy}
-              onClick={() => void onToggleAutoSwitch()}
-            >
-              <i />
-            </button>
+              onCheckedChange={() => void onToggleAutoSwitch()}
+            />
           </div>
         </div>
 
@@ -140,25 +136,20 @@ export const DirectorOverview: React.FC<Props> = ({
               </div>
               <div className="master-switch-desc">
                 {cinematicEnabled
-                  ? "无高危交火且冷却就绪时，自动触发对应地图预设第三人称 3D 摄像机轨迹"
-                  : "已关闭自动触发：绝不自动切入运镜，但随时可手动试飞、预览与录制镜头"}
+                  ? "无高危交火且冷却结束时，播放地图运镜预设。"
+                  : "自动运镜已关闭，可手动试飞、预览和录制。"}
               </div>
             </div>
           </div>
           <div className="master-toggle-wrap">
             <span className="master-toggle-state">{cinematicEnabled ? "ON" : "OFF"}</span>
-            <button
-              type="button"
-              role="switch"
+            <SwitchControl
               data-testid="home-toggle-cine-switch"
-              aria-label="自动第三人称运镜总开关"
-              aria-checked={cinematicEnabled}
-              className={`master-toggle ${cinematicEnabled ? "on-cine" : ""}`}
+              label="自动第三人称运镜总开关"
+              checked={cinematicEnabled}
               disabled={switchBusy}
-              onClick={() => void onToggleCinematic()}
-            >
-              <i />
-            </button>
+              onCheckedChange={() => void onToggleCinematic()}
+            />
           </div>
         </div>
 
@@ -182,25 +173,20 @@ export const DirectorOverview: React.FC<Props> = ({
               </div>
               <div className="master-switch-desc">
                 {manualSuppressEnabled
-                  ? "每次手动切到另一名选手，暂停自动切人和自动运镜 1 秒。"
-                  : "已关闭：按 1–9/0 手切观战选手不会被保护，AI 可能下一帧立即切回预测目标"}
+                  ? "手动切人后，暂停自动切人与运镜 1 秒。"
+                  : "已关闭：手动切人可能被自动目标覆盖。"}
               </div>
             </div>
           </div>
           <div className="master-toggle-wrap">
             <span className="master-toggle-state">{manualSuppressEnabled ? "ON" : "OFF"}</span>
-            <button
-              type="button"
-              role="switch"
+            <SwitchControl
               data-testid="home-toggle-camera-suppression"
-              aria-label="摄像机抑制功能总开关"
-              aria-checked={manualSuppressEnabled}
-              className={`master-toggle ${manualSuppressEnabled ? "on-suppress" : ""}`}
+              label="摄像机抑制功能总开关"
+              checked={manualSuppressEnabled}
               disabled={switchBusy}
-              onClick={() => void onToggleManualSuppress?.()}
-            >
-              <i />
-            </button>
+              onCheckedChange={() => void onToggleManualSuppress?.()}
+            />
           </div>
         </div>
       </div>
@@ -209,9 +195,8 @@ export const DirectorOverview: React.FC<Props> = ({
         <div className="config-mode-banner" data-testid="config-mode-banner">
           <Film size={16} />
           <span style={{ flex: 1 }}>
-            <strong>配置模式已开启</strong> · 当前完全由你掌控视角：不会自动切人、不会自动触发运镜，按{" "}
-            <code>F4</code> 可直接进 HLAE 运镜打点模式，游戏内 <code>F7</code> / 面板「试飞选中镜头」及{" "}
-            <code>F9</code> 停止后均保持自由视角（不强制切回第一人称）。
+            <strong>配置模式</strong> · 自动切人与运镜已关闭。按{" "}
+            <code>F4</code> 进入打点；按 <code>F7</code> 试飞选中镜头，按 <code>F9</code> 停止。停止后保持自由视角。
           </span>
           {onToggleRecordingMode && (
             <button
@@ -237,10 +222,10 @@ export const DirectorOverview: React.FC<Props> = ({
         </span>
         <div className="session-score-pill">
           <span className="ct-text">CT {frame?.score.CT ?? 0}</span>
-          <span style={{ color: "#606b60" }}>:</span>
+          <span style={{ color: "var(--nx-muted)" }}>:</span>
           <span className="t-text">{frame?.score.T ?? 0} T</span>
         </div>
-        <span style={{ color: "#8c9a84", fontSize: 11 }}>
+        <span style={{ color: "var(--nx-muted)", fontSize: 11 }}>
           {mapName.toUpperCase()} · {isStandby ? "WAIT FOR CS2" : `ROUND ${frame?.round ?? 1} · ${frame?.elapsedSec ?? 0}s`}
           {!isStandby && frame?.roundPhase === "freezetime"
             ? " · FREEZETIME"
@@ -467,8 +452,8 @@ export const DirectorOverview: React.FC<Props> = ({
             <span>
               <i className={snapshot?.hlae?.connected ? "small-dot" : "small-dot dim"} />
               {snapshot?.hlae?.connected
-                ? "HLAE WebSocket 已连接 (严格受主页总开关门控)"
-                : "等待 HLAE · 请使用「一键启动 CS2 观战」"}
+                ? "HLAE WebSocket 已连接（受主页总开关控制）"
+                : "HLAE 未连接。请启动 CS2 观战。"}
             </span>
             <span>模型: {activeModelName || "FluentKillTransformer"}</span>
           </div>
@@ -526,9 +511,9 @@ export const DirectorOverview: React.FC<Props> = ({
           <div className="prob-list">
             {players.length === 0 ? (
               <div className="standby-empty-box">
-                <Radio size={20} style={{ color: "#85967e" }} />
+                <Radio size={20} style={{ color: "var(--nx-muted)" }} />
                 <strong>等待 CS2 真实 GSI / HLAE 数据接入</strong>
-                <span>请通过「一键启动 CS2 观战」连接游戏，或到「模型与 Demo 训练」载入录像。</span>
+                <span>启动 CS2 观战，或载入 Demo。</span>
                 <button type="button" className="button secondary" onClick={() => onNavigate("setup")}>
                   查看接入配置 →
                 </button>
@@ -542,7 +527,7 @@ export const DirectorOverview: React.FC<Props> = ({
                     key={p.steamid}
                     className={`prob-row ${isObs ? "is-observed" : ""} ${!p.alive ? "is-dead" : ""}`}
                   >
-                    <span style={{ color: "#6c7b64", fontFamily: "Oswald, sans-serif" }}>
+                    <span style={{ color: "var(--nx-muted)", fontFamily: "Oswald, sans-serif" }}>
                       #{idx + 1}
                     </span>
                     <div
@@ -557,7 +542,7 @@ export const DirectorOverview: React.FC<Props> = ({
                         {p.team}
                       </span>
                       <strong>{p.name}</strong>
-                      <span style={{ color: "#73826b", fontSize: 9, marginLeft: 6 }}>
+                      <span style={{ color: "var(--nx-muted)", fontSize: 9, marginLeft: 6 }}>
                         {p.alive ? p.weapon : "ELIMINATED"}
                       </span>
                       {p.alive && p.holdingUtility && (
@@ -676,7 +661,7 @@ export const DirectorOverview: React.FC<Props> = ({
               <div key={z.id} className="log-item">
                 <div>
                   <strong>{z.name}</strong>
-                  <span style={{ color: "#7f8f76", marginLeft: 6 }}>
+                  <span style={{ color: "var(--nx-muted)", marginLeft: 6 }}>
                     {z.triggerType === "zone_empty"
                       ? `${z.team === "ANY" ? "全场" : z.team}无人 · 占用 ${z.occupantCount ?? 0} 人 · 权重 ${z.effectiveWeight} (×2.5)`
                       : z.triggerType === "combat_third_person"
@@ -712,8 +697,8 @@ export const DirectorOverview: React.FC<Props> = ({
               </div>
             ))}
             {(!cineEval?.zoneScores || cineEval.zoneScores.length === 0) && (
-              <div style={{ color: "#687662", fontSize: 11, padding: 12 }}>
-                当前地图 ({mapName}) 暂无启用的运镜预设点位，可前往「位置运镜调度」添加或从 HLAE 录制。
+              <div style={{ color: "var(--nx-muted)", fontSize: 11, padding: 12 }}>
+                当前地图 ({mapName}) 没有启用的运镜预设。到“位置运镜调度”添加或录制。
               </div>
             )}
           </div>
@@ -760,7 +745,7 @@ export const DirectorOverview: React.FC<Props> = ({
                     切视角
                   </span>
                   <strong>{h.player}</strong>
-                  <span style={{ color: "#7f8f76", marginLeft: 6 }}>
+                  <span style={{ color: "var(--nx-muted)", marginLeft: 6 }}>
                     ({Math.round(h.prob * 100)}% · {h.reason})
                   </span>
                 </div>
@@ -768,7 +753,7 @@ export const DirectorOverview: React.FC<Props> = ({
               </div>
             ))}
             {!cineEval?.logs?.length && !killEval?.history?.length && (
-              <div style={{ color: "#687662", fontSize: 11, padding: 12 }}>
+              <div style={{ color: "var(--nx-muted)", fontSize: 11, padding: 12 }}>
                 <ShieldAlert size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />
                 导播决策日志将在此实时滚动显示…
               </div>
@@ -781,9 +766,9 @@ export const DirectorOverview: React.FC<Props> = ({
         <div className="section-inline-heading">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Keyboard size={15} className="cyan-text" />
-            <span className="eyebrow">CS2 / HLAE 快捷键与手切抑制速查表 (F1–F12 / [ ] \ / 1–0)</span>
+            <span className="eyebrow">CS2 / HLAE 快捷键</span>
             {recordingMode && (
-              <span className="badge cyan">打点模式激活中 (mirv_input camera) · 屏幕覆盖层已展开快捷键</span>
+              <span className="badge cyan">打点模式已启用 · 快捷菜单已展开</span>
             )}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -827,7 +812,7 @@ export const DirectorOverview: React.FC<Props> = ({
         </div>
 
         <div className="flight-controls-strip">
-          <span className="flight-strip-title">HLAE 自由运镜操控 (按 F4 进入后生效)：</span>
+          <span className="flight-strip-title">HLAE 自由运镜控制（按 F4 进入）：</span>
           {HLAE_CAMERA_CONTROLS.map((fk) => (
             <span key={fk.key} className="flight-key-chip">
               <kbd>{fk.key}</kbd>

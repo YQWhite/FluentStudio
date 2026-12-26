@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { SliderControl } from '../../../design/SliderControl';
 import React, { useEffect, useState } from "react";
 import { Camera, Copy, Crosshair, Keyboard, Play, Plus, Save, Square, Trash2, Video } from "lucide-react";
 import type {
@@ -223,10 +225,10 @@ export const HlaeRecorder: React.FC<Props> = ({
       <div className="feature-banner">
         <Video size={34} />
         <div>
-          <span className="eyebrow">HLAE IN-GAME 3D TRAJECTORY AUTHORING</span>
-          <h2>HLAE 游戏内第三人称摄像机轨迹录制工坊 · 支持单点多机位连录</h2>
+          <span className="eyebrow">HLAE CAMERA PATHS</span>
+          <h2>HLAE 第三人称运镜录制</h2>
           <p>
-            按 <code>F4</code> 进入自由运镜打点模式，覆盖层左侧自动展开交互菜单（<code>F1/F2/F3</code> 与 <code>[ ] \</code> 切换目标点位池与参数）；<code>F5</code> 逐点采样、<code>F8</code> 保存并自动锁定同点位连录机位 #2/#3、<code>F10</code> 清空航点开始下一条路径。
+            <code>F4</code> 进入打点；<code>F5</code> 采样；<code>F8</code> 保存并继续录制同点位机位；<code>F10</code> 清空并开始新路径。<code>F1–F3</code>、<code>[ ]</code> 和 <code>\</code> 切换目标或参数。
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -324,7 +326,7 @@ export const HlaeRecorder: React.FC<Props> = ({
             <Camera size={17} />
           </div>
 
-          <div style={{ marginBottom: 6, fontSize: 10.5, color: "#8ba6b0" }}>
+          <div style={{ marginBottom: 6, fontSize: 10.5, color: "var(--nx-muted)" }}>
             点击切换目标点位池（与游戏内 <kbd>[</kbd>/<kbd>]</kbd> 快捷键实时同步）：
           </div>
           <div className="recorder-zone-pills">
@@ -411,15 +413,15 @@ export const HlaeRecorder: React.FC<Props> = ({
           <div className="form-grid">
             <label className="field">
               <span>{targetZoneId ? "新追加机位名称" : "新建点位显示名称"}</span>
-              <input value={clipTitle} onChange={(e) => setClipTitle(e.target.value)} />
+              <Input value={clipTitle} onChange={(e) => setClipTitle(e.target.value)} />
             </label>
             <label className="field">
               <span>轨迹 ID (Preset / Camera ID)</span>
-              <input value={clipId} onChange={(e) => setClipId(e.target.value)} />
+              <Input value={clipId} onChange={(e) => setClipId(e.target.value)} />
             </label>
             <label className="field">
               <span>镜头随机抽取权重 <small>{cameraWeight}</small></span>
-              <input
+              <SliderControl
                 type="range"
                 min={5}
                 max={100}
@@ -435,7 +437,7 @@ export const HlaeRecorder: React.FC<Props> = ({
             <label className="field">
               <span>飞行时长 <small>{durationSec} s</small></span>
               <div className="duration-input-row">
-                <input
+                <SliderControl
                   type="range"
                   min={0.5}
                   max={60}
@@ -448,7 +450,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                   }}
                 />
                 <div className="duration-num-wrap">
-                  <input
+                  <Input
                     type="number"
                     min={0.3}
                     max={180}
@@ -563,7 +565,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                   ) : triggerType === "combat_third_person" ? (
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       <span className="badge cyan">CT≥</span>
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
@@ -572,7 +574,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                         style={{ width: 54, textAlign: "center" }}
                       />
                       <span className="badge warn">T≥</span>
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
@@ -597,7 +599,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                           0 人 · ×2.5
                         </span>
                       ) : (
-                        <input
+                        <Input
                           type="number"
                           min={1}
                           max={5}
@@ -611,7 +613,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                 </label>
                 <label className="field">
                   <span>新建点位权重 <small>{zoneWeight}</small></span>
-                  <input
+                  <SliderControl
                     type="range"
                     min={1}
                     max={100}
@@ -623,14 +625,14 @@ export const HlaeRecorder: React.FC<Props> = ({
                 <label className="field">
                   <span>回合时间范围标记 (秒) <small>{roundTimeMinSec}–{roundTimeMaxSec}s</small></span>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       max={115}
                       value={roundTimeMinSec}
                       onChange={(e) => setRoundTimeMinSec(Number(e.target.value) || 0)}
                     />
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       max={115}
@@ -775,7 +777,7 @@ export const HlaeRecorder: React.FC<Props> = ({
                 <td style={{ color: "var(--lime)", fontWeight: 700 }}>{idx + 1}</td>
                 {(["x", "y", "z", "rX", "rY", "rZ", "fov"] as const).map((field) => (
                   <td key={field}>
-                    <input
+                    <Input
                       type="number"
                       value={w[field]}
                       onChange={(e) => updateWp(idx, field, Number(e.target.value) || 0)}

@@ -1,8 +1,9 @@
+import { SliderControl } from '../../design/SliderControl';
 import { ChevronRight, Monitor } from "lucide-react";
 import { Card, SourceRow } from "../controls";
 import type { PanelContext } from "../types";
 import StudioPageSlots from '../StudioPageSlots';
-import { accountAllowed, useAccount } from '../../state/account';
+
 const layerLabels = {
   scoreboard: "顶部分数板",
   rosters: "双侧选手栏",
@@ -12,7 +13,7 @@ const layerLabels = {
   announcement: "赛事播报层",
 };
 export default function OutputSettings({ context }: { context: PanelContext }) {
-  const outputAllowed = accountAllowed(useAccount());
+  const outputAllowed = true;
   const {
     settings,
     status,
@@ -53,10 +54,8 @@ export default function OutputSettings({ context }: { context: PanelContext }) {
             </select>
           </label>
           <label className="field range-field">
-            <span>
-              比赛 HUD 边距<b>{settings.output.safeArea}px</b>
-            </span>
-            <input
+            <SliderControl
+              label="比赛 HUD 边距" formatValue={value => `${value}px`}
               aria-label="比赛 HUD 边距"
               type="range"
               min={0}

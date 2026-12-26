@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import maps from "../../../shared/maps.json";
@@ -70,7 +71,7 @@ function MapScore({
       <div>
         {(first === "B" ? [1, 0] : [0, 1]).map((teamIndex) => (
           <label key={teamIndex}>
-            <input
+            <Input
               title={teamIndex === 0 ? teams.A.short : teams.B.short}
               aria-label={`地图 ${index + 1} 队伍 ${teamIndex === 0 ? "A" : "B"} 比分`}
               type="number"

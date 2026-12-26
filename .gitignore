@@ -7,9 +7,11 @@ test-results/
 *.log
 build-online/
 build-replay/
+build-open-source/
 /native/**/bin/
 /native/**/obj/
 /native/**/__pycache__/
+__pycache__/
 
 .env
 .env.*

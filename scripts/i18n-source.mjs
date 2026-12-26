@@ -5,7 +5,7 @@ import ts from 'typescript';
 export const projectRoot = path.resolve(import.meta.dirname, '..');
 const chinese = /[\u3400-\u9fff]/u;
 const visibleAttributes = new Set(['label', 'title', 'subtitle', 'kicker', 'description', 'detail', 'hint', 'message', 'notice', 'placeholder', 'alt', 'aria-label', 'aria-description', 'aria-valuetext', 'en', 'heading', 'emptyText', 'helperText', 'success']);
-const excluded = /(?:^|\/)(?:node_modules|locales|test-results|tests)(?:\/|$)|\/src\/i18n\/(?:runtime\.ts|virtual\.d\.ts)$|\.(?:test|d)\.[cm]?[jt]sx?$|\/shared\/(?:i18n|native-i18n|language-preferences)\./;
+const excluded = /(?:^|\/)(?:node_modules|locales|test-results|tests)(?:\/|$)|\/src\/i18n\/(?:runtime\.ts|message\.ts|virtual\.d\.ts)$|\.(?:test|d)\.[cm]?[jt]sx?$|\/shared\/(?:i18n|native-i18n|language-preferences)\./;
 const labelModules = /\/shared\//;
 export function sourceFiles(root = projectRoot) {
   const files = [];
@@ -46,6 +46,7 @@ export function transformUiSource(code, filename, { native = false, collect = ()
   function forbiddenContext(node) {
     const parent = node.parent;
     if (!parent) return true;
+    if (ts.isJsxText(node)) return false;
     if ((ts.isPropertyAssignment(parent) || ts.isPropertyDeclaration(parent) || ts.isMethodDeclaration(parent)) && parent.name === node) return true;
     if (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent) || ts.isLiteralTypeNode(parent) || ts.isElementAccessExpression(parent) || ts.isTaggedTemplateExpression(parent)) return true;
     if (ts.isCallExpression(parent) && parent.arguments[0] === node && /^(?:JSON\.parse|require|fetch|api|request|import)$/.test(parent.expression.getText(file))) return true;
@@ -53,6 +54,8 @@ export function transformUiSource(code, filename, { native = false, collect = ()
     // JSX expressions also occur inside className, key, URLs and SVG paths.
     // These are program values, not labels, even when they use template literals.
     for (let ancestor = parent, depth = 0; ancestor && depth++ < 6; ancestor = ancestor.parent) {
+      if (ts.isPropertyAssignment(ancestor) && visibleAttributes.has(propertyName(ancestor.name))) break;
+      if (ts.isJsxExpression(ancestor) && (ts.isJsxElement(ancestor.parent) || ts.isJsxFragment(ancestor.parent))) break;
       if (ts.isJsxAttribute(ancestor)) return !visibleAttributes.has(propertyName(ancestor.name));
       if (ts.isCallExpression(ancestor) || ts.isFunctionLike(ancestor) || ts.isStatement(ancestor)) break;
     }
@@ -114,7 +117,9 @@ export function transformUiSource(code, filename, { native = false, collect = ()
   }]);
   try {
     if (!count || !rewrite) return null;
-    const prefix = native ? 'const __fluentText = require(' + JSON.stringify(path.join(projectRoot, 'shared/native-i18n.cjs')) + ').t;\n'
+    const relativeNative = path.relative(path.dirname(filename), path.join(projectRoot, 'shared/native-i18n.cjs')).replaceAll('\\', '/');
+    const nativeModule = relativeNative.startsWith('.') ? relativeNative : './' + relativeNative;
+    const prefix = native ? (/\.mjs$/.test(filename) ? 'import { t as __fluentText } from ' + JSON.stringify(nativeModule) + ';\n' : 'const __fluentText = require(' + JSON.stringify(nativeModule) + ').t;\n')
       : 'import { t as __fluentText } from "' + path.join(projectRoot, 'src/i18n/runtime.ts').replaceAll('\\', '/') + '";\n';
     return prefix + ts.createPrinter({ newLine: ts.NewLineKind.LineFeed }).printFile(result.transformed[0]);
   } finally { result.dispose(); }

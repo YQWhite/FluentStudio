@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import React, { useState } from "react";
 import {
   CheckCircle2,
@@ -120,10 +121,10 @@ export const ModelTraining: React.FC<Props> = ({
       <div className="feature-banner">
         <Cpu size={34} />
         <div>
-          <span className="eyebrow">GITHUB OPEN-SOURCE + PYTORCH DEMO TRAINING</span>
-          <h2>GitHub 开源模型库与本地 Demo 训练工坊</h2>
+          <span className="eyebrow">MODEL TRAINING</span>
+          <h2>模型训练</h2>
           <p>
-            已同步 GitHub 开源项目 <code>Gary2005/cs-net</code> 架构并预置基于真实 CS2 Demo 训练的 Transformer 权重；你也可以随时勾选任意本地 <code>.dem</code> 对局文件重新训练定制自己的导播风格。
+            使用开源模型或选择本地 CS2 Demo，训练自定义模型。
           </p>
         </div>
         <span className="feature-tag">PYTORCH + DEMOPARSER2</span>
@@ -154,21 +155,20 @@ export const ModelTraining: React.FC<Props> = ({
 
         <div className="preset-grid">
           {(githubState.checkpoints || []).map((ckpt) => (
-            <div key={ckpt.id} className="preset-card" style={{ padding: 14 }}>
+            <div key={ckpt.id} className="preset-card model-catalog-card" style={{ padding: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <strong style={{ fontSize: 13 }}>{ckpt.name}</strong>
                 <span className={`badge ${ckpt.installed ? "lime" : ""}`}>
                   {ckpt.installed ? "已下载" : `${ckpt.expected_mb} MB`}
                 </span>
               </div>
-              <small style={{ color: "#7f8f76", fontSize: 10, marginTop: 6, lineHeight: 1.5 }}>
+              <small style={{ color: "var(--nx-muted)", fontSize: 10, lineHeight: 1.5 }}>
                 {ckpt.description}
               </small>
-              <code style={{ fontSize: 9, color: "#687a5e", marginTop: 6 }}>{ckpt.source}</code>
+              <code style={{ fontSize: 9, color: "var(--nx-muted)" }}>{ckpt.source}</code>
               <button
                 type="button"
                 className="button secondary"
-                style={{ marginTop: 10 }}
                 disabled={downloadingBusy}
                 onClick={() => void onDownloadGithub(ckpt.id)}
               >
@@ -228,7 +228,7 @@ export const ModelTraining: React.FC<Props> = ({
 
           <label className="field" style={{ marginTop: 12, marginBottom: 0 }}>
             <span>额外指定 .dem 绝对路径 (可选)</span>
-            <input
+            <Input
               placeholder="例如 D:\demos\match.dem"
               value={customDemoPath}
               onChange={(e) => setCustomDemoPath(e.target.value)}
@@ -248,11 +248,11 @@ export const ModelTraining: React.FC<Props> = ({
           <div className="form-grid">
             <label className="field">
               <span>输出模型名称</span>
-              <input value={modelName} onChange={(e) => setModelName(e.target.value)} />
+              <Input value={modelName} onChange={(e) => setModelName(e.target.value)} />
             </label>
             <label className="field">
               <span>训练轮数 (Epochs)</span>
-              <input
+              <Input
                 type="number"
                 min={5}
                 max={80}
@@ -262,7 +262,7 @@ export const ModelTraining: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>提前预测窗口 (Ticks @64Hz)</span>
-              <input
+              <Input
                 type="number"
                 min={32}
                 max={256}
@@ -273,7 +273,7 @@ export const ModelTraining: React.FC<Props> = ({
             </label>
             <label className="field">
               <span>学习率 (AdamW LR)</span>
-              <input
+              <Input
                 type="number"
                 step={0.0002}
                 value={lr}
@@ -297,7 +297,7 @@ export const ModelTraining: React.FC<Props> = ({
 
           <div className="train-chart-box">
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, marginBottom: 6 }}>
-              <span style={{ color: "#90a084" }}>训练收敛曲线 (绿: Val AUC · 蓝: Top-2 命中率 · 橙: Loss)</span>
+              <span style={{ color: "var(--nx-muted)" }}>训练收敛曲线 (绿: Val AUC · 蓝: Top-2 命中率 · 橙: Loss)</span>
               {chartData.length > 0 && (
                 <span className="lime-text">
                   AUC {chartData[chartData.length - 1].val_auc} · Top2{" "}
@@ -359,7 +359,7 @@ export const ModelTraining: React.FC<Props> = ({
             <div key={c.filename} className="log-item" style={{ padding: "11px 14px" }}>
               <div>
                 <strong style={{ fontSize: 12 }}>{c.name}</strong>
-                <div style={{ fontSize: 10, color: "#7f8f76", marginTop: 4 }}>
+                <div style={{ fontSize: 10, color: "var(--nx-muted)", marginTop: 4 }}>
                   样本数: {c.samples} 帧 · ROC-AUC: <b className="lime-text">{c.bestAuc}</b> · Top-1 击杀命中:{" "}
                   <b>{Math.round(c.top1Acc * 100)}%</b> · Top-2 命中: <b>{Math.round(c.top2Acc * 100)}%</b> ·{" "}
                   <code>{c.filename}</code>

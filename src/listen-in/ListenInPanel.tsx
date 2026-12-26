@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, Check, ChevronRight, Ear, LoaderCircle, Pause, Play, Radio, RefreshCw, Settings2, Sparkles, Square, Volume2, X } from 'lucide-react';
 import { ListenInCard } from './ListenInCard';
@@ -7,7 +8,7 @@ import './listen-in-panel.css';
 import { useModalSlot } from '../state/modal-queue';
 import { useAudioSpectrum } from './audio-spectrum';
 
-export default function ListenInPanel({ request = listenRequest, mobile = false, active = true }: { request?: ListenRequest; mobile?: boolean; active?: boolean }) {
+export default function ListenInPanel({ request = listenRequest, mobile = false, active = true, embedded = false }: { request?: ListenRequest; mobile?: boolean; active?: boolean; embedded?: boolean }) {
   const [state, setState] = useState<ListenState>(), [error, setError] = useState(''), [busy, setBusy] = useState('');
   const [teamId, setTeamId] = useState(''), [players, setPlayers] = useState<string[]>([]), [phrases, setPhrases] = useState<string[]>([]);
   const [range, setRange] = useState<[number, number]>([Date.now() - 30000, Date.now()]), [label, setLabel] = useState<string>();
@@ -110,10 +111,10 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
   const programPosition = program ? Math.max(0, Math.min(program.duration, (now - program.startAt) / 1000)) : 0;
   const programActive = !!program && now >= program.startAt && now < program.endAt;
   return <div className={`listen-in-panel${mobile ? ' mobile' : ''}`}>
-    <header className="li-page-intro"><div><span className="li-eyebrow">TEAM COMMUNICATIONS</span><h2>让赛场里的声音，被听见。</h2><p>独立记录每一位选手，选取对话，多轨合成后送往直播。</p></div>
-      <button className="li-button" onClick={() => setSettingsOpen(true)}><Settings2 size={16} />{recognitionText}</button></header>
+    {!embedded && <header className="li-page-intro"><div><span className="li-eyebrow">TEAM COMMUNICATIONS</span><h2>选手语音回放</h2><p>分别录制选手语音，选取片段并混音输出。</p></div>
+      <button className="li-button" onClick={() => setSettingsOpen(true)}><Settings2 size={16} />{recognitionText}</button></header>}
     {(error || program?.outputError) && <div className="li-error" role="alert">{error || program?.outputError}<button aria-label="关闭提示" onClick={() => setError('')}><X size={15} /></button></div>}
-    {state?.preferences.recognition && <RecognitionModelStatus recognition={state.recognition} busy={!!busy}
+    {!embedded && state?.preferences.recognition && <RecognitionModelStatus recognition={state.recognition} busy={!!busy}
       onRetry={() => { void command({ action: 'preferences', recognition: true }, 'preferences'); }} />}
     <div className="li-top-grid">
       <section className="li-card li-source"><div className="li-section-heading"><span><AudioLines size={18} />语音来源</span><span className="li-count">{clips.length} 段独立录音</span></div>
@@ -124,23 +125,23 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
           const id = person.steamId || person.uid, selected = !players.length || players.includes(id);
           return <button key={id} aria-pressed={selected} onClick={() => { didSelect.current = false; setPlayers(players.length ? players.includes(id) ? players.length === 1 ? [] : players.filter(value => value !== id) : [...players, id] : [id]); setPhrases([]); }}>
             <i>{selected && <Check size={12} />}</i>{person.name}{person.isCoach && <small>COACH</small>}</button>;
-        }) : <p>在「语音捕获」中连接并绑定 OOPZ 成员，发言后自动生成独立音轨。</p>}</div>
+        }) : <p>在“语音捕获”绑定 OOPZ 成员。发言后生成独立音轨。</p>}</div>
         <div className="li-record-note"><i />每位选手独立录音 · 同步时间 · {state?.retentionMinutes === 0 ? '永久保存' : `记录保留 ${state?.retentionMinutes ?? 120} 分钟`}</div>
-        <RetentionSettings minutes={state?.retentionMinutes ?? 120} busy={!!busy} onSave={retentionMinutes => { void command({ action: 'preferences', retentionMinutes }, 'retention'); }} />
+        {!embedded && <RetentionSettings minutes={state?.retentionMinutes ?? 120} busy={!!busy} onSave={retentionMinutes => { void command({ action: 'preferences', retentionMinutes }, 'retention'); }}/>}
       </section>
       <section className="li-card li-preview-card"><div className="li-section-heading"><span><Radio size={17} />播出效果</span><span className={program ? 'li-live' : 'li-count'}>{program ? 'ON AIR' : 'PREVIEW'}</span></div>
         <div className="li-hud-preview"><ListenInCard team={selectedTeam && { ...selectedTeam, logo: mobile && selectedTeam.logo ? `/api/lan/voice-logo?team=${encodeURIComponent(selectedTeam.id)}` : selectedTeam.logo }} label={currentLabel}
           analyser={spectrum.analyser} /></div>
-        <label className="li-caption-field">窗口下方文字<input aria-label="Listen-in 下方文字" maxLength={70} value={currentLabel} onChange={event => setLabel(event.target.value)} placeholder="DURING HALFTIME" /></label>
+        <label className="li-caption-field">窗口下方文字<Input aria-label="Listen-in 下方文字" maxLength={70} value={currentLabel} onChange={event => setLabel(event.target.value)} placeholder="DURING HALFTIME" /></label>
       </section>
     </div>
     <div className="li-history-selector"><label>录音日期<select aria-label="录音日期" value={historyDay} onChange={event => { setHistoryDay(event.target.value); setHistoryBefore(undefined); historyBeforeId.current = undefined; }}><option value="">最近录音</option>{state?.recordingDays?.slice().reverse().map(day => <option value={day} key={day}>{day} · UTC</option>)}</select></label><small>每页显示最近 3000 段，历史录音按日期查看</small>{historyBefore !== undefined && <button className="li-button" onClick={() => { setHistoryBefore(undefined); historyBeforeId.current = undefined; }}>返回最新片段</button>}{state?.nextBefore != null && <button className="li-button" onClick={() => { historyBeforeId.current = state.nextBeforeId || undefined; setHistoryBefore(state.nextBefore!); }}>更早的录音</button>}</div>
     <VoiceTimeline key={`${state?.historyDay || 'recent'}:${state?.historyBefore || ''}`} clips={visible} range={range} onRange={next => { didSelect.current = true; setRange(next); setPhrases([]); }} progress={preview ? position : undefined}
       broadcastTime={programActive && program?.team.id === teamId ? program.sourceStart + programPosition * 1000 : undefined} />
     <section className="li-transport li-card"><div className="li-range-inputs">
-      <label>起始位置<span>{voiceTime(range[0])}<input aria-label="微调录音起点" type="number" step="0.1" value={((range[0] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
+      <label>起始位置<span>{voiceTime(range[0])}<Input aria-label="微调录音起点" type="number" step="0.1" value={((range[0] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
         onChange={event => { const value = (clips[0]?.start || range[0]) + Number(event.target.value) * 1000; if (value < range[1] && range[1] - value <= 180000) setRange([value, range[1]]); }} /><small>秒</small></span></label>
-      <ChevronRight size={16} /><label>结束位置<span>{voiceTime(range[1])}<input aria-label="微调录音终点" type="number" step="0.1" value={((range[1] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
+      <ChevronRight size={16} /><label>结束位置<span>{voiceTime(range[1])}<Input aria-label="微调录音终点" type="number" step="0.1" value={((range[1] - (clips[0]?.start || range[0])) / 1000).toFixed(1)}
         onChange={event => { const value = (clips[0]?.start || range[0]) + Number(event.target.value) * 1000; if (value > range[0] && value - range[0] <= 180000) setRange([range[0], value]); }} /><small>秒</small></span></label>
       <b>{selectedDuration.toFixed(1)}<small>秒</small></b></div>
       <div className="li-transport-actions"><button className="li-button" disabled={!available || !!busy} onClick={() => void audition()}>
@@ -154,7 +155,7 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
       <audio ref={audio} onTimeUpdate={event => setPosition(event.currentTarget.currentTime)} onEnded={() => { setPlaying(false); }} onPause={() => setPlaying(false)} />
     </section>
     <section className="li-card li-transcripts"><div className="li-section-heading"><span><Sparkles size={17} />语句剪选</span><span className="li-count">{phrases.length ? `已选 ${phrases.length} 句` : '选择语句，自动定位回放范围'}</span></div>
-      <div className="li-transcript-help"><span>识别文字和时间仅供粗略定位，可在时间轴继续微调。多人发言会按原始时间叠加回放。</span>
+      <div className="li-transcript-help"><span>识别结果用于定位，可在时间轴调整。多人语音按原时间叠加。</span>
         <button onClick={() => { setPhrases([]); }} disabled={!phrases.length}>清空选择</button></div>
       {sentences.length ? <div className="li-phrase-list">{sentences.map(sentence => <button className="li-phrase" key={sentence.id} aria-pressed={phrases.includes(sentence.id)} onClick={() => togglePhrase(sentence.id)}>
         <span className="li-phrase-check">{phrases.includes(sentence.id) && <Check size={14} />}</span><time>{voiceTime(sentence.start)}</time><strong>{sentence.name}{sentence.isCoach && <small>教练</small>}</strong>
@@ -165,15 +166,15 @@ export default function ListenInPanel({ request = listenRequest, mobile = false,
   </div>;
 }
 
-function RetentionSettings({ minutes, busy, onSave }: { minutes: number; busy: boolean; onSave: (minutes: number) => void }) {
+export function RetentionSettings({ minutes, busy, onSave }: { minutes: number; busy: boolean; onSave: (minutes: number) => void }) {
   const [value, setValue] = useState(minutes), [custom, setCustom] = useState(![0, 120, 1440, 10080, 43200].includes(minutes));
   useEffect(() => { setValue(minutes); setCustom(![0, 120, 1440, 10080, 43200].includes(minutes)); }, [minutes]);
   return <div className="li-retention-settings"><label>录音保留<select aria-label="录音保留方式" value={custom ? 'custom' : String(value)} onChange={event => {
     if (event.target.value === 'custom') { setCustom(true); setValue(value || 120); } else { setCustom(false); setValue(Number(event.target.value)); }
   }}><option value="120">2 小时</option><option value="1440">1 天</option><option value="10080">7 天</option><option value="43200">30 天</option><option value="0">永久保存</option><option value="custom">自定义时长</option></select></label>
-    {custom && <label>分钟<input aria-label="自定义录音保留分钟" type="number" min="1" max="5256000" step="1" value={value} onChange={event => setValue(Number(event.target.value))} /></label>}
+    {custom && <label>分钟<Input aria-label="自定义录音保留分钟" type="number" min="1" max="5256000" step="1" value={value} onChange={event => setValue(Number(event.target.value))} /></label>}
     <button className="li-button" disabled={busy || value === minutes || !Number.isInteger(value) || value < (custom ? 1 : 0) || value > 5256000} onClick={() => onSave(value)}><Check size={14} />保存</button>
-    {value === 0 && <small>录音持续保存在本机，不按时长、容量或段数自动删除。</small>}</div>;
+    {value === 0 && <small>录音永久保存在本机。</small>}</div>;
 }
 
 export function RecognitionModelStatus({ recognition, onRetry, busy = false }: {
@@ -203,9 +204,9 @@ export function RecognitionDialog({ state, onDecide, onClose, busy }: { state: L
   useEffect(() => { const element = dialog.current!; element.showModal(); return () => element.close(); }, []);
   return <dialog ref={dialog} className="li-modal" aria-modal="true" aria-label="启用轻量语音识别" onCancel={event => { event.preventDefault(); if (!busy) onClose ? onClose() : onDecide(false); }}>
     {onClose && <button className="li-modal-close" aria-label="关闭语音识别设置" onClick={onClose}><X size={18} /></button>}
-    <div className="li-modal-icon"><Sparkles size={26} /></div><span className="li-eyebrow">INTRODUCING LISTEN-IN</span><h2>把对话，变成可选取的片段。</h2>
-    <p>是否启用轻量语音识别？每位选手和教练的录音会分别在本机后台转成文字，附上大致时间，便于导播挑选。</p>
-    <div className="li-model-facts"><span><Check size={15} />首次下载约 36 MB，之后本机离线识别</span><span><Check size={15} />单线程、最低优先级，优先保障游戏与直播</span><span><Check size={15} />关闭后仍可独立录音、试听和手动剪选</span></div>
+    <div className="li-modal-icon"><Sparkles size={26} /></div><span className="li-eyebrow">语音识别</span><h2>语音转写与剪选</h2>
+    <p>启用语音识别？本机会分别转写选手和教练录音，并标注近似时间。</p>
+    <div className="li-model-facts"><span><Check size={15} />首次下载约 36 MB，之后离线识别</span><span><Check size={15} />低优先级单线程运行，不影响游戏和直播</span><span><Check size={15} />关闭后仍可录音、试听和手动剪选</span></div>
     {state.preferences.recognition && <RecognitionModelStatus recognition={state.recognition} busy={busy} onRetry={() => onDecide(true)} />}
     <div className="li-modal-actions"><button className="li-button" disabled={busy} onClick={() => onDecide(false)}>使用手动剪选</button>
       <button className="li-button li-primary" disabled={busy} onClick={() => onDecide(true)}>{busy ? <LoaderCircle className="li-spin" size={16} /> : <Sparkles size={16} />}{state.preferences.recognition ? '保持开启 / 重试下载' : '启用轻量识别'}</button></div>

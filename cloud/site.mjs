@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.mjs';
+import { listenService } from './graceful-server.mjs';
 import { serviceInfo } from './service-info.mjs';
 import { openDb, tx } from './db.mjs';
 import { httpApp, limiter, errorHandler } from './http.mjs';
 import { randomToken, sha256, keyedHash, encrypt, decrypt, timingEqual } from './crypto.mjs';
 import { policy, accountState } from './entitlements.mjs';
-import { initCheckin, checkinStatus } from './signin.mjs';
+
 import { releaseStorage } from './release-storage.mjs';
 import { promoStorageOrigin, promoVideoRedirect } from './promo-media.mjs';
 import { siteLogtoRoutes } from './logto-routes.mjs';
@@ -35,7 +36,6 @@ export function createSite(options = {}) {
   const fetchApi = options.fetchImpl || fetch;
   const videoStorage=options.promoStorage||releaseStorage();
   const videoEndpoint=options.promoEndpoint||process.env.FLUENT_S3_ENDPOINT||'https://cn-nb2.rains3.com';
-  initCheckin(db);
   db.exec(`CREATE TABLE IF NOT EXISTS site_sessions (
     id_hash TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), token_cipher TEXT,
     api_session_hash TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
@@ -99,7 +99,7 @@ export function createSite(options = {}) {
   function view(session) {
     if (!session?.user_id) return { authenticated: false, csrf: session.csrf, user: null, usage: null, policy: policy(db), capabilities: { canvas: false }, checkin: null };
     const state = accountState(db, session.user_id, session.api_session_hash);
-    return { authenticated: true, sso: !!cfg.logtoUser, csrf: session.csrf, ...state, checkin: checkinStatus(db, session.user_id) };
+    return { authenticated: true, sso: !!cfg.logtoUser, csrf: session.csrf, ...state, checkin: null };
   }
   async function proxy(route, { method = 'GET', body, session, clientIp } = {}) {
     const response = await fetchApi(new URL(route, upstream), { method, headers: { 'Content-Type': 'application/json', ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}), ...(session?.token_cipher ? { Authorization: 'Bearer ' + decrypt(cfg.key, session.token_cipher) } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), redirect: 'error', signal: AbortSignal.timeout(15000) });
@@ -217,6 +217,5 @@ export function createSite(options = {}) {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const service = createSite();
-  const server = service.app.listen(Number(process.env.FLUENT_SITE_PORT || 32102), process.env.FLUENT_SITE_HOST || '127.0.0.1', () => console.log('Fluent website ready'));
-  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => { service.close(); process.exit(0); }));
+  listenService(service, { port: Number(process.env.FLUENT_SITE_PORT || 32102), host: process.env.FLUENT_SITE_HOST || '127.0.0.1', onReady: () => console.log('Fluent website ready') });
 }

@@ -1,5 +1,7 @@
 import { io } from "socket.io-client";
 import type { CinematicPreset, DirectorSnapshot, HlaeStatus, MapMeta } from "./types";
+import { trackInputSave } from '../design/save-feedback';
+import { errorText } from '../i18n/message';
 
 export interface ObserverStatus {
   onboardingPending: boolean;
@@ -12,6 +14,7 @@ export interface ObserverStatus {
 
 // 导播服务可能在 HTTP 成功时返回业务失败，两层结果都需要检查。
 export async function observerApi<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
+  return trackInputSave(method, async () => {
   const response = await fetch(`/api/observer/${path}`, {
     method,
     cache: "no-store",
@@ -21,9 +24,10 @@ export async function observerApi<T>(path: string, method = "GET", body?: unknow
     signal,
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.error || "无法连接 AI 导播服务");
-  if (data.ok === false) throw new Error(data.error || "AI 导播操作失败");
+  if (!response.ok || !data) throw new Error(errorText(data?.error || "无法连接 AI 导播服务"));
+  if (data.ok === false) throw new Error(errorText(data.error || "AI 导播操作失败"));
   return data as T;
+  });
 }
 
 export function connectObserver() {

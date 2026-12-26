@@ -1,3 +1,5 @@
+import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group';
+import { Input } from '@/components/ui/input';
 import {
   ArrowDownToLine,
   Check,
@@ -11,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { isSteamId } from "../../../shared/library.mjs";
 import { api } from "../../state/store";
+import { SubpageLayout } from "../../design/ui";
 import "../../styles/library.css";
 import type { Library as LibraryData, PoolPlayer, PoolTeam } from "../../types";
 import { AssetField, Card, Toggle } from "../controls";
@@ -159,42 +162,16 @@ export default function Library({ context: c }: { context: PanelContext }) {
           `${t.name} ${t.short}`.toLowerCase().includes(search.toLowerCase()),
         );
   return (
+    <SubpageLayout label="战队与选手池分区" value={kind} onChange={next => {
+      if (dirty) { setNote('请先保存或取消修改。'); return; }
+      setKind(next as 'players' | 'teams'); setPlayer(null); setTeam(null); setSearch('');
+    }} items={[
+      { id: 'players', label: '选手池', description: String(data.players.length) + ' 位选手 · 头像与档案', icon: <UserRound size={17}/> },
+      { id: 'teams', label: '战队池', description: String(data.teams.length) + ' 支战队 · 常备阵容', icon: <UsersRound size={17}/> },
+    ]}>
     <div className="settings-layout">
       <div className="library-toolbar">
-        <div className="library-tabs">
-          <button
-            className={kind === "players" ? "selected" : ""}
-            onClick={() => {
-              if (dirty) {
-                setNote("请先保存或取消修改。");
-                return;
-              }
-              setKind("players");
-              setPlayer(null);
-              setTeam(null);
-              setSearch("");
-            }}
-          >
-            <UserRound size={15} />
-            选手池 <b>{data.players.length}</b>
-          </button>
-          <button
-            className={kind === "teams" ? "selected" : ""}
-            onClick={() => {
-              if (dirty) {
-                setNote("请先保存或取消修改。");
-                return;
-              }
-              setKind("teams");
-              setPlayer(null);
-              setTeam(null);
-              setSearch("");
-            }}
-          >
-            <UsersRound size={15} />
-            战队池 <b>{data.teams.length}</b>
-          </button>
-        </div>
+
         <button
           className="button secondary"
           onClick={() =>
@@ -230,9 +207,9 @@ export default function Library({ context: c }: { context: PanelContext }) {
       )}
       <div className="library-layout">
         <section className="card library-list">
-          <label className="library-search">
-            <Search size={15} />
-            <input
+          <InputGroup className="library-search">
+            <InputGroupAddon><Search size={15} /></InputGroupAddon>
+            <InputGroupInput
               aria-label="搜索池"
               placeholder={
                 kind === "players" ? "搜索 SteamID / 昵称" : "搜索战队名称"
@@ -240,7 +217,7 @@ export default function Library({ context: c }: { context: PanelContext }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-          </label>
+          </InputGroup>
           <div className="library-items">
             {list.length ? (
               list.map((entry) => {
@@ -312,24 +289,24 @@ export default function Library({ context: c }: { context: PanelContext }) {
                 </div>
               </div>
               <div className="form-grid">
-                <Input
+                <LibraryField
                   label="SteamID64"
                   value={player.steamId}
                   onChange={(v) => changePlayer({ steamId: v.trim() })}
                   disabled={!!editingId || pending}
                   placeholder="76561198000000000"
                 />
-                <Input
+                <LibraryField
                   label="比赛显示名"
                   value={player.name}
                   onChange={(v) => changePlayer({ name: v })}
                 />
-                <Input
+                <LibraryField
                   label="真实姓名（可选）"
                   value={player.realName}
                   onChange={(v) => changePlayer({ realName: v })}
                 />
-                <Input
+                <LibraryField
                   label="国家 / 地区（可选）"
                   value={player.country}
                   onChange={(v) => changePlayer({ country: v })}
@@ -385,12 +362,12 @@ export default function Library({ context: c }: { context: PanelContext }) {
                 onSave={(logo) => changeTeam({ logo })}
               />
               <div className="form-grid">
-                <Input
+                <LibraryField
                   label="完整队名"
                   value={team.name}
                   onChange={(v) => changeTeam({ name: v })}
                 />
-                <Input
+                <LibraryField
                   label="战队缩写"
                   value={team.short}
                   onChange={(v) => changeTeam({ short: v })}
@@ -482,9 +459,10 @@ export default function Library({ context: c }: { context: PanelContext }) {
         </Card>
       </div>
     </div>
+    </SubpageLayout>
   );
 }
-function Input({
+function LibraryField({
   label,
   value,
   onChange,
@@ -500,7 +478,7 @@ function Input({
   return (
     <label className="field">
       <span>{label}</span>
-      <input
+      <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}

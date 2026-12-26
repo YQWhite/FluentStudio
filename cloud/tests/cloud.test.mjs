@@ -121,43 +121,8 @@ test('passwords use salted scrypt and reject wrong credentials', async () => {
   assert.equal(await verifyPassword('wrong-password', a), false);
   await assert.rejects(() => hashPassword('short'));
 });
-test('server metering caps offline charges at lease expiry and rejects concurrent sessions', (t) => {
-  const { db } = fixture(t);
-  const id = addUser(db, { credit: 120 });
-  let state = startUsage(db, id, 'session-one', 'device-one', 100000);
-  assert.equal(state.usage.remainingSeconds, 120);
-  assert.equal(state.usage.leaseExpiresAt, 115000);
-  const leaseId = state.usage.leaseId;
-  const competing = startUsage(db, id, 'session-two', 'device-two', 105000);
-  assert.equal(competing.usage.allowed, false);
-  assert.equal(competing.usage.reason, 'concurrent_session');
-  assert.equal(competing.usage.leaseId, null);
-  state = heartbeat(db, id, 'session-one', leaseId, 110000);
-  assert.equal(state.usage.sessionUsedSeconds, 10);
-  assert.equal(state.usage.remainingSeconds, 110);
-  assert.equal(state.usage.leaseExpiresAt, 125000);
-  state = accountState(db, id, 'session-one', 900000);
-  assert.equal(state.usage.sessionUsedSeconds, 25);
-  assert.equal(state.usage.remainingSeconds, 95);
-  assert.equal(state.usage.leaseId, null);
-  const late = heartbeat(db, id, 'session-one', leaseId, 900000);
-  assert.equal(late.usage.allowed, false);
-  assert.equal(late.usage.reason, 'lease_expired');
-  assert.ok(startUsage(db, id, 'session-two', 'device-two', 901000).usage.leaseId);
-});
-test('new deployments default to short leases while stored administrator policy keeps its values', (t) => {
-  const { cfg, db } = fixture(t);
-  assert.equal(policy(db).leaseSeconds, 15);
-  assert.equal(policy(db).heartbeatSeconds, 5);
-  changePolicy(db, { leaseSeconds: 30, heartbeatSeconds: 10 }, 'admin', 100000);
-  const service = createApi({ db, config: cfg });
-  try {
-    assert.equal(policy(db).leaseSeconds, 30);
-    assert.equal(policy(db).heartbeatSeconds, 10);
-    const id = addUser(db, { credit: 120 });
-    assert.equal(startUsage(db, id, 's', 'device-one', 100000).usage.leaseExpiresAt, 130000);
-  } finally { service.close(); }
-});
+
+
 test('logged-in idle accounts and entitlement polling never create leases or consume credit', (t) => {
   const { db } = fixture(t);
   for (const tier of ['personal', 'professional', 'developer', 'flagship']) {
@@ -181,170 +146,13 @@ test('logged-in idle accounts and entitlement polling never create leases or con
   }
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM leases').get().n, 0);
 });
-test('manual stop settles fractional usage once; idle polls and stale heartbeats never continue debiting', (t) => {
-  const { db } = fixture(t);
-  const id = addUser(db, { credit: 5.5 });
-  const sessionHash = sha256(createSession(db, id, 100000));
-  let state = startUsage(db, id, sessionHash, 'device-one', 100000);
-  const leaseId = state.usage.leaseId;
-  assert.equal(state.usage.leaseExpiresAt, 105500);
-  state = heartbeat(db, id, sessionHash, leaseId, 100250);
-  assert.equal(state.usage.remainingSeconds, 5.25);
-  assert.equal(state.usage.sessionUsedSeconds, 0.25);
-  assert.equal(state.usage.leaseExpiresAt, 105500);
-  state = stopUsage(db, id, sessionHash, leaseId, 101234);
-  assert.equal(state.usage.remainingSeconds, 4.266);
-  assert.equal(state.usage.sessionUsedSeconds, 1.234);
-  assert.equal(state.usage.leaseId, null);
-  assert.equal(state.usage.leaseExpiresAt, null);
-  assert.equal(state.usage.allowed, true); // Entitled to start again; an active lease is still required for protected UI.
-  for (const now of [101235, 105500, 200000]) {
-    state = accountState(db, id, sessionHash, now);
-    assert.equal(state.usage.remainingSeconds, 4.266);
-    assert.equal(state.usage.sessionUsedSeconds, 1.234);
-    assert.equal(state.usage.leaseId, null);
-    const stale = heartbeat(db, id, sessionHash, leaseId, now);
-    assert.equal(stale.usage.allowed, false);
-    assert.equal(stale.usage.reason, 'lease_expired');
-    assert.equal(stale.usage.remainingSeconds, 4.266);
-  }
-  assert.equal(db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms, 4266);
-  state = startUsage(db, id, sessionHash, 'device-one', 200000);
-  assert.notEqual(state.usage.leaseId, leaseId);
-  assert.equal(state.usage.sessionUsedSeconds, 0);
-  assert.equal(state.usage.leaseExpiresAt, 204266);
-});
-test('fractional remaining credit keeps its exact deadline through poll and heartbeat to the final millisecond', (t) => {
-  const { db } = fixture(t);
-  const id = addUser(db, { credit: 1.5 });
-  let state = startUsage(db, id, 's', 'device-one', 100000);
-  const leaseId = state.usage.leaseId;
-  assert.equal(state.usage.leaseExpiresAt, 101500);
-  state = accountState(db, id, 's', 100600);
-  assert.equal(state.usage.remainingSeconds, 0.9);
-  assert.equal(state.usage.leaseExpiresAt, 101500);
-  state = heartbeat(db, id, 's', leaseId, 100700);
-  assert.equal(state.usage.remainingSeconds, 0.8);
-  assert.equal(state.usage.totalSeconds, 1.5);
-  assert.equal(state.usage.leaseExpiresAt, 101500);
-  state = heartbeat(db, id, 's', leaseId, 101499);
-  assert.equal(state.usage.remainingSeconds, 0.001);
-  assert.equal(state.usage.allowed, true);
-  assert.equal(state.usage.leaseExpiresAt, 101500);
-  state = accountState(db, id, 's', 101500);
-  assert.equal(state.usage.remainingSeconds, 0);
-  assert.equal(state.usage.sessionUsedSeconds, 1.5);
-  assert.equal(state.usage.allowed, false);
-  assert.equal(state.usage.reason, 'time_exhausted');
-  assert.equal(state.usage.leaseId, null);
-});
-test('developer recurring quota resets exactly at server period boundary and prepaid extras survive', (t) => {
-  const { db } = fixture(t);
-  changePolicy(db, { developerQuotaSeconds: 20, developerPeriodSeconds: 60, leaseSeconds: 120 }, 'test', 100000);
-  const id = addUser(db, { tier: 'developer', credit: 5 });
-  db.prepare('UPDATE users SET cycle_used_ms=10000 WHERE id=?').run(id);
-  let state = startUsage(db, id, 's', 'device-one', 159000);
-  assert.equal(state.usage.remainingSeconds, 15);
-  assert.equal(state.usage.resetAt, 160000);
-  state = heartbeat(db, id, 's', state.usage.leaseId, 161000);
-  assert.equal(state.usage.remainingSeconds, 24);
-  assert.equal(state.usage.resetAt, 220000);
-  assert.equal(state.usage.sessionUsedSeconds, 2);
-  assert.equal(db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms, 5000);
-});
-test('flagship is unlimited, role expiry falls back to server prepaid balance', (t) => {
-  const { db } = fixture(t);
-  const id = addUser(db, { tier: 'flagship', credit: 10, expiry: 110000 });
-  let state = startUsage(db, id, 's', 'device-one', 100000);
-  assert.equal(state.usage.unlimited, true);
-  assert.equal(state.usage.remainingSeconds, null);
-  assert.equal(state.usage.leaseExpiresAt, 110000);
-  state = heartbeat(db, id, 's', state.usage.leaseId, 115000);
-  assert.equal(state.user.tier, 'personal');
-  assert.equal(state.usage.remainingSeconds, 10);
-  assert.equal(state.usage.sessionUsedSeconds, 10);
-  assert.equal(state.usage.allowed, false);
-  state = startUsage(db, id, 's', 'device-one', 115000);
-  assert.equal(state.usage.remainingSeconds, 10);
-  state = heartbeat(db, id, 's', state.usage.leaseId, 120000);
-  assert.equal(state.usage.remainingSeconds, 5);
-});
-test('policy changes settle prior use before replacing quota and affect active accounts', (t) => {
-  const { db } = fixture(t);
-  const id = addUser(db, { tier: 'developer' });
-  const state = startUsage(db, id, 's', 'device-one', 100000);
-  heartbeat(db, id, 's', state.usage.leaseId, 110000);
-  changePolicy(db, { developerQuotaSeconds: 25 }, 'admin', 120000);
-  const changed = accountState(db, id, 's', 120000);
-  assert.equal(changed.usage.remainingSeconds, 5);
-  assert.equal(changed.usage.sessionUsedSeconds, 20);
-  assert.equal(changed.policy.developerQuotaSeconds, 25);
-  assert.ok(state.usage.leaseId);
-  assert.throws(() => changePolicy(db, { heartbeatSeconds: 30, leaseSeconds: 30 }, 'admin'));
-});
-test('CDK hashes are single-use, custom duration is atomic and same-tier developer CDK cannot refill quota', (t) => {
-  const { cfg, db } = fixture(t);
-  const id = addUser(db, { tier: 'developer', expiry: 200000 });
-  const other = addUser(db);
-  const sent = [];
-  const enqueue = (...args) => sent.push(args);
-  const batch = generateCdks(db, cfg.key, { kind: 'time', count: 2, seconds: 777 }, 'admin', 100000);
-  const row = db.prepare('SELECT * FROM cdk LIMIT 1').get();
-  assert.notEqual(row.code_hash, batch.codes[0]);
-  let state = redeemCdk(db, cfg.key, id, 's', batch.codes[0], enqueue, 100001);
-  assert.equal(db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms, 777000);
-  assert.equal(sent.length, 1);
-  assert.match(sent[0][2], /增加可用时长：00:12:57/);
-  assert.match(sent[0][2], /当前身份：开发者版/);
-  assert.match(sent[0][2], /剩余可用时长：/);
-  assert.doesNotMatch(sent[0][2], /\{|\}|credit_ms|cycle_used_ms|tierExpiresAt|developerQuotaSeconds/);
-  assert.throws(() => redeemCdk(db, cfg.key, other, 's2', batch.codes[0], enqueue, 100002));
-  assert.equal(db.prepare('SELECT credit_ms FROM users WHERE id=?').get(other).credit_ms, 0);
-  db.prepare('UPDATE users SET cycle_used_ms=10000 WHERE id=?').run(id);
-  const role = generateCdks(db, cfg.key, { kind: 'role', count: 2, tier: 'developer', roleDays: 2 }, 'admin', 100003);
-  state = redeemCdk(db, cfg.key, id, 's', role.codes[0], enqueue, 100004);
-  assert.equal(db.prepare('SELECT cycle_used_ms FROM users WHERE id=?').get(id).cycle_used_ms, 10000);
-  assert.equal(state.user.tier, 'developer');
-  assert.equal(state.user.tierExpiresAt, 200000 + 2 * 86400000);
-  const permanent = addUser(db, { tier: 'developer' });
-  assert.throws(() => redeemCdk(db, cfg.key, permanent, 's3', role.codes[1], enqueue, 100005));
-  assert.equal(db.prepare('SELECT redeemed_by FROM cdk WHERE code_hash=?').get(keyedHash(cfg.key, role.codes[1])).redeemed_by, null);
-});
-test('a short combination CDK grants both benefits once, keeps permanent roles, and rolls back together', (t) => {
-  const { cfg, db } = fixture(t);
-  const now = 100000;
-  const id = addUser(db, { credit: 300 });
-  const permanent = addUser(db, { tier: 'developer' });
-  const active = addUser(db, { tier: 'developer', expiry: now + 86400000 });
-  db.prepare('UPDATE users SET cycle_used_ms=45678 WHERE id=?').run(active);
-  const sent = [];
-  const enqueue = (...args) => sent.push(args);
-  const reward = { kind: 'combo', count: 3, seconds: 7200, tier: 'developer', roleDays: 7 };
-  assert.throws(() => generateCdks(db, cfg.key, { ...reward, tier: undefined }, 'admin', now), /身份组无效/);
-  assert.throws(() => generateCdks(db, cfg.key, { ...reward, seconds: 0 }, 'admin', now), /兑换时长无效/);
-  const { codes } = generateCdks(db, cfg.key, reward, 'admin', now);
-  assert.equal(new Set(codes).size, 3);
-  for (const code of codes) assert.match(code, /^[0-9A-HJKMNP-TV-Z]{5}(?:-[0-9A-HJKMNP-TV-Z]{5}){2}$/);
-  const user = db.prepare('SELECT tier,tier_expires_at,credit_ms,cycle_used_ms FROM users WHERE id=?');
-  const before = user.get(id);
-  assert.throws(() => redeemCdk(db, cfg.key, id, 's', codes[0], () => { throw new Error('mail queue write failed'); }, now + 1), /mail queue write failed/);
-  assert.deepEqual(user.get(id), before);
-  const compact = codes[0].replaceAll('-', '').toLowerCase();
-  const redeemed = redeemCdk(db, cfg.key, id, 's', compact, enqueue, now + 1);
-  assert.equal(redeemed.user.tier, 'developer');
-  assert.equal(redeemed.user.tierExpiresAt, now + 1 + 7 * 86400000);
-  assert.equal(redeemed.usage.prepaidSeconds, 7500);
-  assert.match(sent[0][2], /增加可用时长：02:00:00/);
-  assert.match(sent[0][2], /兑换身份：开发者版，有效期 7 天/);
-  assert.ok(!sent[0][2].includes(codes[0]));
-  assert.throws(() => redeemCdk(db, cfg.key, permanent, 's2', codes[0], enqueue, now + 2), /已兑换/);
-  const stillPermanent = redeemCdk(db, cfg.key, permanent, 's2', codes[1], enqueue, now + 2);
-  assert.equal(stillPermanent.user.tierExpiresAt, null);
-  assert.equal(stillPermanent.usage.prepaidSeconds, 7200);
-  const extended = redeemCdk(db, cfg.key, active, 's3', codes[2], enqueue, now + 3);
-  assert.equal(extended.user.tierExpiresAt, now + 8 * 86400000);
-  assert.equal(user.get(active).cycle_used_ms, 45678);
-});
+
+
+
+
+
+
+
 test('registration verification, login separation, reset and session revocation through API', async (t) => {
   const { cfg, db } = fixture(t);
   const inbox = [];
@@ -364,8 +172,8 @@ test('registration verification, login separation, reset and session revocation 
   assert.equal(r.data.user.nickname, '不同的昵称');
   const auth = { Authorization: `Bearer ${token}` };
   r = await call('/v1/me', undefined, auth);
-  assert.equal(r.data.usage.allowed, false);
-  assert.equal(r.data.usage.remainingSeconds, 0);
+  assert.equal(r.data.usage.allowed, true);
+  assert.equal(r.data.usage.remainingSeconds, null);
   r = await call('/v1/auth/login', { loginId: '不同的昵称', password });
   assert.equal(r.response.status, 401);
   r = await call('/v1/auth/login', { loginId: 'player@example.test', password });
@@ -409,8 +217,8 @@ test('admin setup is one-time with email+TOTP, secrets encrypted, recovery singl
   const cookie = login.response.headers.get('set-cookie').split(';')[0];
   const authenticated = { ...headers, Cookie: cookie };
   assert.equal((await call('/api/session', undefined, authenticated)).data.email, 'admin@example.test');
-  assert.equal((await call('/api/policy', { developerQuotaSeconds: 12345 }, authenticated, 'PATCH')).response.status, 403);
-  assert.equal((await call('/api/policy', { developerQuotaSeconds: 12345 }, { ...authenticated, 'X-CSRF-Token': login.data.csrf }, 'PATCH')).response.status, 200);
+  assert.equal((await call('/api/policy', { sessionDays: 45 }, authenticated, 'PATCH')).response.status, 403);
+  assert.equal((await call('/api/policy', { sessionDays: 45 }, { ...authenticated, 'X-CSRF-Token': login.data.csrf }, 'PATCH')).response.status, 200);
   const recoveryReplay = await call('/api/auth/login', { email: 'admin@example.test', password, code: finished.data.recoveryCodes[0] }, headers);
   assert.equal(recoveryReplay.response.status, 401);
   assert.equal((await call('/api/cdks', { kind: 'time', count: 1, seconds: 60 }, { ...authenticated, Origin: 'https://evil.example', 'X-CSRF-Token': login.data.csrf })).response.status, 403);
@@ -438,7 +246,7 @@ test('protected UI encryption and Ed25519 manifest validation', (t) => {
   decipher.setAuthTag(Buffer.from(meta.payload.tag, 'base64'));
   assert.deepEqual(Buffer.concat([decipher.update(encrypted), decipher.final()]), packed);
 });
-test('public prefetch exposes only signed manifest and ciphertext; UI key requires login and a live lease', async (t) => {
+test('public prefetch exposes only signed manifest and ciphertext; legacy UI key requires login without a billing lease', async (t) => {
   const { cfg, db } = fixture(t);
   const filename = path.join(cfg.dataDir, 'public-ui.bundle.gz');
   const original = zlib.gzipSync(Buffer.from(JSON.stringify({ version: '2.2.1', files: [{ path: 'index.html', data: Buffer.from('<h1>cloud protected UI</h1>').toString('base64') }] })));
@@ -466,7 +274,7 @@ test('public prefetch exposes only signed manifest and ciphertext; UI key requir
   assert.equal((await call('/v1/client/ui/key', { version: '2.2.1' })).response.status, 401);
   const id = addUser(db, { credit: 120, anchor: Date.now() });
   const auth = { Authorization: `Bearer ${createSession(db, id)}` };
-  assert.equal((await call('/v1/ui/key', { version: '2.2.1', leaseId: 'fake-lease' }, auth)).response.status, 403);
+  assert.equal((await call('/v1/ui/key', { version: '2.2.1', leaseId: 'fake-lease' }, auth)).response.status, 200);
   assert.equal((await call('/v1/client/ui/key', { version: '2.2.1' }, auth)).response.status, 404);
   const started = await call('/v1/usage/start', { deviceId: 'prefetch-device' }, auth);
   const leaseId = started.data.usage.leaseId;
@@ -478,11 +286,11 @@ test('public prefetch exposes only signed manifest and ciphertext; UI key requir
   decipher.setAuthTag(Buffer.from(manifest.data.payload.tag, 'base64'));
   assert.deepEqual(Buffer.concat([decipher.update(cipher.data), decipher.final()]), original);
   await call('/v1/usage/stop', { leaseId }, auth);
-  assert.equal((await call('/v1/ui/key', { version: '2.2.1', leaseId }, auth)).response.status, 403);
-  assert.equal((await call('/v1/ui/bundle?version=2.2.1', undefined, { ...auth, 'X-Fluent-Lease': leaseId })).response.status, 403);
+  assert.equal((await call('/v1/ui/key', { version: '2.2.1', leaseId }, auth)).response.status, 200);
+  assert.equal((await call('/v1/ui/bundle?version=2.2.1', undefined, { ...auth, 'X-Fluent-Lease': leaseId })).response.status, 200);
   assert.equal((await call('/v1/client/ui/manifest?version=2.2.1')).response.status, 200);
 });
-test('paid canvas asset access needs current membership but no lease, and never consumes idle balances', async (t) => {
+test('legacy canvas assets are available to every signed-in account without consuming balances', async (t) => {
   const { cfg, db } = fixture(t);
   const file = path.join(cfg.dataDir, 'editor-ui.bundle.gz');
   const original = zlib.gzipSync(Buffer.from(JSON.stringify({ version: '2.8.5', files: [{ path: 'index.html', data: Buffer.from('editor fixture').toString('base64') }] })));
@@ -491,7 +299,7 @@ test('paid canvas asset access needs current membership but no lease, and never 
   const call = await listen(service.app, t), route = '/v1/client/ui/editor-key';
   assert.equal((await call(route, { version: '2.8.5' })).response.status, 401);
   const personal = addUser(db, { tier: 'personal', credit: 1800, anchor: Date.now() });
-  assert.equal((await call(route, { version: '2.8.5' }, { Authorization: `Bearer ${createSession(db, personal)}` })).response.status, 403);
+  assert.equal((await call(route, { version: '2.8.5' }, { Authorization: `Bearer ${createSession(db, personal)}` })).response.status, 200);
   for (const tier of ['professional', 'developer', 'flagship']) {
     const id = addUser(db, { tier, credit: 0, anchor: Date.now() }), token = createSession(db, id), auth = { Authorization: `Bearer ${token}` };
     const before = db.prepare('SELECT credit_ms,cycle_used_ms FROM users WHERE id=?').get(id);
@@ -501,10 +309,10 @@ test('paid canvas asset access needs current membership but no lease, and never 
     const decipher = crypto.createDecipheriv('aes-256-gcm', Buffer.from(result.data.key, 'base64'), Buffer.from(meta.payload.iv, 'base64'));
     decipher.setAuthTag(Buffer.from(meta.payload.tag, 'base64'));
     assert.deepEqual(Buffer.concat([decipher.update(fs.readFileSync(path.join(cfg.dataDir, 'ui/2.8.5/bundle.enc'))), decipher.final()]), original);
-    assert.equal((await call('/v1/ui/key', { version: '2.8.5' }, auth)).response.status, 403, 'output asset key still requires a live lease');
+    assert.equal((await call('/v1/ui/key', { version: '2.8.5' }, auth)).response.status, 200, 'output asset key still requires a live lease');
     assert.deepEqual(db.prepare('SELECT credit_ms,cycle_used_ms FROM users WHERE id=?').get(id), before);
     db.prepare('UPDATE users SET tier_expires_at=? WHERE id=?').run(Date.now() - 1, id);
-    assert.equal((await call(route, { version: '2.8.5' }, auth)).response.status, 403, 'expired paid tier is denied');
+    assert.equal((await call(route, { version: '2.8.5' }, auth)).response.status, 200, 'expired paid tier is denied');
     db.prepare('UPDATE users SET disabled=1 WHERE id=?').run(id);
     assert.equal((await call(route, { version: '2.8.5' }, auth)).response.status, 403, 'disabled account is denied');
   }

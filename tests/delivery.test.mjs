@@ -33,7 +33,7 @@ test('Linux upgrade copies the complete production graph for every service witho
     const required = await productionModules(source, [program.entry, 'cli.mjs']);
     for (const filename of required) assert.ok(copied.includes(filename), `${program.name} requires ${filename}`);
   }
-  for (const filename of ['desktop-usage.mjs', 'admin-usage.mjs', 'service-info.mjs', 'logto-oidc.mjs', 'workspaces.mjs']) assert.ok(copied.includes(filename));
+  for (const filename of ['desktop-usage.mjs', 'open-source.mjs', 'graceful-server.mjs', 'service-info.mjs', 'logto-oidc.mjs', 'workspaces.mjs']) assert.ok(copied.includes(filename));
   assert.ok(!copied.some(filename => filename.startsWith('verify-') || filename.endsWith('.test.mjs')));
 });
 test('a promotion failure restores every old artifact and retains rejected candidates and recovery journal', t => {

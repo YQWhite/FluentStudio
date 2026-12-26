@@ -1,0 +1,44 @@
+/* shadcn controls are adapted to the existing Fluent Studio tokens. */
+html[data-client-ui="next"] { --input: var(--nx-border); --ring: var(--nx-accent); --foreground: var(--nx-text); --muted-foreground: var(--nx-muted); --background: var(--nx-surface); --primary: var(--nx-accent); --primary-foreground: var(--nx-accent-ink); --destructive: var(--nx-danger); }
+input[data-slot="input"], textarea[data-slot="textarea"] { box-sizing: border-box; display: block; width: 100%; min-width: 0; border: 1px solid var(--nx-border, #3a454f); border-radius: var(--nx-radius-sm, 7px); background: var(--nx-field, #12171b); color: var(--nx-text, #e8edf1); font: inherit; transition: border-color .15s, background-color .15s; }
+html[data-client-ui="next"] input[data-slot="input"] { min-height: 36px; height: 36px; padding: 8px 11px; font-size: 12px; background-color: var(--nx-field) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-border) !important; border-radius: var(--nx-radius-sm) !important; box-shadow: none; }
+html[data-client-ui="next"] textarea[data-slot="textarea"] { min-height: 80px; padding: 10px 11px; font-size: 12px; line-height: 1.7; resize: vertical; background-color: var(--nx-field) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-border) !important; border-radius: var(--nx-radius-sm) !important; }
+html[data-client-ui="next"] :is(input[data-slot="input"], textarea[data-slot="textarea"]):focus-visible { outline: none; border-color: var(--nx-accent) !important; box-shadow: 0 0 0 2px var(--nx-accent-soft); }
+html[data-client-ui="next"] :is(input[data-slot="input"], textarea[data-slot="textarea"])::placeholder { color: var(--nx-muted); opacity: .75; }
+html[data-client-ui="next"] :is(input[data-slot="input"], textarea[data-slot="textarea"])[aria-invalid="true"] { border-color: var(--nx-danger) !important; }
+[data-slot="input-group"] { --nx-input-height: 36px; position: relative; display: flex; align-items: center; gap: 0; min-width: 0; width: 100%; min-height: var(--nx-input-height); padding: 0 !important; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-field); color: var(--nx-muted); }
+[data-slot="input-group"]:focus-within { border-color: var(--nx-accent); box-shadow: 0 0 0 2px var(--nx-accent-soft); }
+[data-slot="input-group"]:has(>textarea) { align-items: stretch; }
+[data-slot="input-group-addon"] { display: flex; flex: none; align-items: center; justify-content: center; gap: 8px; padding: 0 11px; color: var(--nx-muted); font-size: 11px; }
+[data-slot="input-group-addon"][data-align="inline-start"] { order: -1; }
+[data-slot="input-group-addon"][data-align="inline-end"] { order: 1; }
+[data-slot="input-group-addon"] > svg { flex: none; width: 15px; height: 15px; }
+html[data-client-ui="next"] [data-slot="input-group"] > :is(input, textarea)[data-slot="input-group-control"] { flex: 1; width: 0; min-width: 0; min-height: calc(var(--nx-input-height) - 2px); height: calc(var(--nx-input-height) - 2px); margin: 0; padding: 8px 10px; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--nx-text) !important; box-shadow: none !important; outline: none !important; backdrop-filter: none; font: 12px var(--nx-font); }
+html[data-client-ui="next"] [data-slot="input-group"]:has([data-align="inline-start"]) > input { padding-left: 0; }
+.nx-search-field[data-slot="input-group"] { --nx-input-height: 44px; flex: none; width: auto; max-width: calc(100% - 40px); align-self: stretch; }
+.chat-filters > [data-slot="input-group"] { flex: 1; }
+[data-slot="field"] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+[data-slot="field-label"] { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--nx-text-soft); font: 11px/1.6 var(--nx-font); }
+[data-slot="field-label"] small, [data-slot="field-description"] { color: var(--nx-muted); font-size: 11px; line-height: 1.7; }
+[data-slot="field-error"] { color: var(--nx-danger); font-size: 11px; }
+[data-slot="field-group"], [data-slot="field-set"] { display: flex; flex-direction: column; gap: 16px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.nx-number-control { display: inline-flex; flex-direction: column; vertical-align: middle; width: 100%; min-width: 0; container-type: inline-size; }
+[data-slot="number-field-group"] { display: flex; align-items: stretch; box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; height: 36px; overflow: hidden; border: 1px solid var(--nx-border, #3a454f); border-radius: var(--nx-radius-sm, 7px); background: var(--nx-field, #12171b); color: var(--nx-text, #e8edf1); }
+[data-slot="number-field-group"]:focus-within { border-color: var(--nx-accent); }
+html[data-client-ui="next"] .nx-number-control [data-slot="number-field-input"] { flex: 1; width: 0; min-width: 0; min-height: 34px; height: 34px; padding: 6px 3px !important; margin: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: var(--nx-text) !important; outline: none !important; text-align: center; font: 12px var(--nx-font); font-variant-numeric: tabular-nums; backdrop-filter: none; }
+.nx-number-control :is([data-slot="number-field-increment"], [data-slot="number-field-decrement"]) { display: grid; place-items: center; flex: 0 0 27px; width: 27px; min-width: 0; min-height: 0; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--nx-muted); box-shadow: none; cursor: pointer; }
+.nx-number-control :is([data-slot="number-field-increment"], [data-slot="number-field-decrement"]):hover:not(:disabled) { background: var(--nx-accent-soft); color: var(--nx-accent); }
+.nx-number-control :is([data-slot="number-field-increment"], [data-slot="number-field-decrement"]) > svg { width: 13px; height: 13px; }
+.nx-number-control[data-disabled] { opacity: .5; }
+.nx-number-control [data-slot="number-field-group"][aria-invalid="true"] { border-color: var(--nx-danger); }
+.nx-app[data-client-controls="custom"] :is([data-slot="input-group"], [data-slot="number-field-group"]) { backdrop-filter: var(--client-controls-filter); }
+.nx-app .duration-input-row > .nx-number-control { flex: 0 1 92px; width: 92px; }
+.nx-app .li-range-inputs .nx-number-control { width: 100px; }
+.nx-app .media-control > .nx-number-control { height: 36px; }
+@container (max-width: 110px) {
+  [data-slot="number-field-group"] { position: relative; padding-right: 22px; }
+  .nx-number-control :is([data-slot="number-field-increment"], [data-slot="number-field-decrement"]) { position: absolute; right: 0; width: 22px; height: 17px; border-left: 1px solid var(--nx-border); }
+  .nx-number-control [data-slot="number-field-increment"] { top: 0; }
+  .nx-number-control [data-slot="number-field-decrement"] { bottom: 0; }
+  .nx-number-control :is([data-slot="number-field-increment"], [data-slot="number-field-decrement"]) > svg { width: 11px; height: 11px; }
+}

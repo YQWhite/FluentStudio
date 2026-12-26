@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { Download, Send, Save } from 'lucide-react';
 import { api } from '../state/store';
@@ -61,16 +62,16 @@ function ResultPushForm({ readOnly }: { readOnly: boolean }) {
     <div className="ds-intro"><Send size={25}/><div><p>按队伍整理选手总数据、逐回合统计和已采集的击杀明细，通过比赛 ID 推送到你的服务器。</p>
       <small>仅采集真实 GSI；中途接入或缺失的指标会标记不完整，不会用估算值补齐。</small></div></div>
     <fieldset disabled={disabled} className="ds-fields">
-      <label className="field ds-address">完赛数据推送地址<input aria-label="完赛数据推送地址" spellCheck={false}
+      <label className="field ds-address">完赛数据推送地址<Input aria-label="完赛数据推送地址" spellCheck={false}
         placeholder="https://your-server.example/api/matches/{matchId}/results" value={draft.url} onChange={e => change({ url: e.target.value })}/></label>
       <div className="ds-switch result-push-switch"><div><strong>每图完赛自动推送</strong><small>失败时保留本地记录，可自动重试或手动重推。</small></div>
         <Toggle label="每图完赛自动推送" checked={draft.enabled} onChange={enabled => change({ enabled })} disabled={disabled}/></div>
       <div className="ds-switch result-push-switch"><div><strong>沿用当前已加载比赛的 ID</strong><small>{state?.effectiveMatchId || '尚未获得比赛 ID'}</small></div>
         <Toggle label="沿用当前已加载比赛的 ID" checked={draft.usePulledMatchId} onChange={usePulledMatchId => change({ usePulledMatchId })} disabled={disabled}/></div>
       <div className="ds-avatar-fields">
-        <label className="field">比赛 ID<input aria-label="完赛推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e => change({ matchId: e.target.value })}/></label>
-        <label className="field">Bearer 鉴权令牌（可选）<input aria-label="完赛推送鉴权令牌" type="password" autoComplete="new-password" value={draft.token} onChange={e => change({ token: e.target.value })}/></label>
-        <label className="field">请求超时（秒）<input aria-label="完赛推送超时" type="number" min={5} max={120} value={draft.timeoutSeconds} onChange={e => change({ timeoutSeconds: Number(e.target.value) })}/></label>
+        <label className="field">比赛 ID<Input aria-label="完赛推送比赛 ID" disabled={draft.usePulledMatchId} value={draft.matchId} onChange={e => change({ matchId: e.target.value })}/></label>
+        <label className="field">Bearer 鉴权令牌（可选）<Input aria-label="完赛推送鉴权令牌" type="password" autoComplete="new-password" value={draft.token} onChange={e => change({ token: e.target.value })}/></label>
+        <label className="field">请求超时（秒）<Input aria-label="完赛推送超时" type="number" min={5} max={120} value={draft.timeoutSeconds} onChange={e => change({ timeoutSeconds: Number(e.target.value) })}/></label>
         <div className="ds-switch"><div><strong>失败自动重试</strong><small>断网时本地保存，联网后继续补传。</small></div><Toggle label="失败自动重试" checked={draft.retryOnFailure} onChange={retryOnFailure => change({ retryOnFailure })} disabled={disabled}/></div>
       </div>
       <p className="result-push-help">地址支持 {'{matchId}'}。请在开赛前确认比赛 ID；每张地图作为独立报告归入同一场比赛。</p>

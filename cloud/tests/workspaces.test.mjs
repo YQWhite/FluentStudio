@@ -45,10 +45,10 @@ async function fixture(t) {
 }
 function cryptoId() { return globalThis.crypto.randomUUID(); }
 
-test('workspace creation requires an eligible tier and an email code, creates the owner as admin, and allows an optional password', async t => {
+test('workspace creation requires login and an email code for every account, creates the owner as admin, and allows an optional password', async t => {
   const h = await fixture(t), personal = await h.addUser('personal');
-  assert.equal((await h.request(personal, '/v1/workspace/verification-code', {})).status, 403);
-  assert.equal((await h.request(personal, '/v1/workspace/create', { code: '000000', name: 'Nope' })).status, 403);
+  assert.equal((await h.request(personal, '/v1/workspace/verification-code', {})).status, 200);
+  assert.equal((await h.request(personal, '/v1/workspace/create', { code: '000000', name: 'Nope' })).status, 400);
 
   const owner = await h.addUser('professional');
   const created = await h.create(owner, { name: 'NEO 赛事转播', password: 'space-password-123' });

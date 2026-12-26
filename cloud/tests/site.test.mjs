@@ -53,50 +53,8 @@ test('website establishes signed host-only secure HttpOnly CSRF sessions; origin
   assert.equal((await h.request('/.secret')).response.status,404);
   assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,0);
 });
-test('website tokens remain encrypted server-side; login, polling, profile, CDK, checkin and logout preserve desktop session/lease',async t=>{
-  const h=await setup(t), {id,password}=await h.addUser();
-  const desktopToken=createSession(h.db,id), desktopHash=sha256(desktopToken);
-  await h.request('/portal-api/session'); const oldCsrf=h.getCsrf();
-  const login=await h.request('/portal-api/auth/login',{loginId:'playerone',password});
-  assert.equal(login.response.status,200); assert.equal(login.data.authenticated,true);assert.notEqual(login.data.csrf,oldCsrf);
-  assert.equal(login.data.usage.leaseId,null);assert.doesNotMatch(JSON.stringify(login.data),/"token"|token_cipher|api_session_hash/);
-  const row=h.db.prepare('SELECT * FROM site_sessions WHERE user_id=?').get(id), token=decrypt(h.cfg.key,row.token_cipher);
-  assert.notEqual(row.token_cipher,token);assert.equal(sha256(token),row.api_session_hash);assert.doesNotMatch(h.getCookie(),new RegExp(token));
-  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,0);
-  for(let i=0;i<3;i++){const state=await h.request('/portal-api/session');assert.equal(state.data.usage.remainingSeconds,120);assert.equal(state.data.usage.leaseId,null);}
-  const started=await fetch(h.apiBase+'/v1/usage/start',{method:'POST',headers:{Authorization:'Bearer '+desktopToken,'Content-Type':'application/json'},body:JSON.stringify({deviceId:'desktop-device-one'})}).then(r=>r.json());
-  const leaseId=started.usage.leaseId;assert.ok(leaseId);
-  const profile=await h.request('/portal-api/profile',{nickname:'独立显示名'}, {}, 'PATCH');assert.equal(profile.data.user.nickname,'独立显示名');
-  const code=generateCdks(h.db,h.cfg.key,{kind:'time',seconds:60},'test').codes[0];
-  assert.equal((await h.request('/portal-api/redeem',{code})).response.status,200);
-  const checkin=await h.request('/portal-api/checkin',{});assert.equal(checkin.data.credited,true);assert.equal(checkin.data.checkin.checkedIn,true);
-  assert.equal((await h.request('/portal-api/checkin',{})).data.credited,false);
-  const leaseBefore=h.db.prepare('SELECT * FROM leases WHERE id=?').get(leaseId);
-  const creditBefore=h.db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms;
-  const logout=await h.request('/portal-api/auth/logout',{});assert.equal(logout.data.authenticated,false);
-  const leaseAfter=h.db.prepare('SELECT * FROM leases WHERE id=?').get(leaseId);
-  assert.deepEqual(leaseAfter,leaseBefore,'Web logout does not settle, stop or change desktop lease');
-  assert.equal(h.db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms,creditBefore);
-  assert.ok(h.db.prepare('SELECT 1 FROM sessions WHERE token_hash=?').get(desktopHash));
-  assert.equal(h.db.prepare('SELECT 1 FROM sessions WHERE token_hash=?').get(row.api_session_hash),undefined);
-  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,1);
-});
-test('website redeems both benefits of a new code and still accepts an existing long code', async t=>{
-  const h=await setup(t), {password}=await h.addUser();
-  await h.request('/portal-api/session');
-  await h.request('/portal-api/auth/login',{loginId:'playerone',password});
-  const combo=generateCdks(h.db,h.cfg.key,{kind:'combo',tier:'professional',roleDays:3,seconds:1800},'test').codes[0];
-  const comboRedeemed=await h.request('/portal-api/redeem',{code:combo});
-  assert.equal(comboRedeemed.response.status,200);
-  assert.equal(comboRedeemed.data.user.tier,'professional');
-  assert.equal(comboRedeemed.data.usage.prepaidSeconds,1920);
-  const legacyCode='FS-01234-56789-ABCDE-F0123-45678-9ABCD-EF012-34567';
-  h.db.prepare(`INSERT INTO cdk(id,code_hash,preview,kind,seconds,created_at,batch_id)
-    VALUES (?,?,?,'time',60,?,?)`).run('legacy-cdk', keyedHash(h.cfg.key,legacyCode),'FS-01234…34567',Date.now(),'legacy-batch');
-  const legacyRedeemed=await h.request('/portal-api/redeem',{code:legacyCode});
-  assert.equal(legacyRedeemed.response.status,200);
-  assert.equal(legacyRedeemed.data.usage.prepaidSeconds,1980);
-});
+test('website tokens stay encrypted; profile and logout preserve independent desktop identity without billing',async t=>{const h=await setup(t),{id,password}=await h.addUser();const desktop=createSession(h.db,id);await h.request('/portal-api/session');const oldCsrf=h.getCsrf();const login=await h.request('/portal-api/auth/login',{loginId:'playerone',password});assert.equal(login.response.status,200);assert.equal(login.data.authenticated,true);assert.notEqual(login.data.csrf,oldCsrf);assert.doesNotMatch(JSON.stringify(login.data),/"token"|token_cipher|api_session_hash/);const row=h.db.prepare('SELECT * FROM site_sessions WHERE user_id=?').get(id),token=decrypt(h.cfg.key,row.token_cipher);assert.notEqual(row.token_cipher,token);assert.equal(sha256(token),row.api_session_hash);for(let i=0;i<3;i++)assert.equal((await h.request('/portal-api/session')).data.user.id,id);const profile=await h.request('/portal-api/profile',{nickname:'独立显示名'},{},'PATCH');assert.equal(profile.data.user.nickname,'独立显示名');assert.equal((await h.request('/portal-api/redeem',{code:'retired'})).response.status,410);assert.equal((await h.request('/portal-api/checkin',{})).response.status,410);assert.equal((await h.request('/portal-api/auth/logout',{})).data.authenticated,false);assert.ok(h.db.prepare('SELECT 1 FROM sessions WHERE token_hash=?').get(sha256(desktop)));assert.equal(h.db.prepare('SELECT 1 FROM sessions WHERE token_hash=?').get(row.api_session_hash),undefined);assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,0);});
+
 test('website uses real registration/reset mail flows and password reset invalidates web and desktop tokens',async t=>{
   const h=await setup(t);await h.request('/portal-api/session');
   const registration={loginId:'newplayer',nickname:'独立昵称',email:'newplayer@example.test',password:'initial-password-long-enough'};
@@ -118,10 +76,7 @@ test('website plans use server policy; absent release has no download and public
   let presignRequest;
   const storage={configured:true,presignedGet:async(key,options)=>{presignRequest={key,options};return 'https://fluentstudio.cn-nb2.rains3.com/private-setup.exe?X-Amz-Signature=fixture';}};
   const h=await setup(t,false,storage);
-  const plans=await h.request('/portal-api/plans');assert.equal(plans.data.policy.developerQuotaSeconds,3600);
-  assert.equal(plans.data.plans.find(p=>p.tier==='personal').canvas,false);
-  assert.equal(plans.data.plans.find(p=>p.tier==='personal').checkinRewardSeconds,1800);
-  for(const tier of ['professional','developer','flagship'])assert.equal(plans.data.plans.find(p=>p.tier===tier).canvas,true);
+  const plans=await h.request('/portal-api/plans');assert.equal(plans.data.openSource,true);assert.deepEqual(plans.data.plans,[]);
   assert.equal((await h.request('/portal-api/release')).response.status,204);
   assert.equal((await h.request('/portal-api/download')).response.status,404);
   const now=Date.now(), payload={version:'2.5.2',channel:'lts',platform:'win32',arch:'x64',packageFormat:'installer',sha256:'a'.repeat(64),size:500,publishedAt:now,notes:'官网安装程序',url:h.cfg.apiOrigin+'/v1/client/releases/download?version=2.5.2'};
@@ -192,7 +147,7 @@ test('website cloud-sync preference is authenticated, CSRF protected, shared acr
   const disabled=await h.request('/portal-api/sync/state',{enabled:false},{},'PATCH');assert.equal(disabled.data.enabled,false);
   assert.deepEqual(h.db.prepare('SELECT * FROM leases WHERE id=?').get(lease.usage.leaseId),before);
   assert.equal(h.db.prepare('SELECT credit_ms FROM users WHERE id=?').get(id).credit_ms,credit);
-  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,1);
+  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM leases').get().n,0);
   assert.equal((await h.request('/portal-api/sync/prepare',{files:[]})).response.status,404,'Website never proxies binary synchronization or upload preparation');
 });
 

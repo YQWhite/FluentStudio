@@ -43,11 +43,13 @@ import { useAccount } from '../state/account';
 import { ListenInOutput } from '../listen-in/ListenInOutput';
 import { ChatOutput } from '../listen-in/ChatOutput';
 import { ClutchPlayers } from './ClutchPlayers';
+import { useProgramPreviewReady } from '../app/useProgramPreviewReady';
 
 const noSubscription = () => () => {};
 
 export function Overlay({ preview = false }: { preview?: boolean }) {
   const account = useAccount();
+  useProgramPreviewReady(preview);
   return account?.deviceRole === 'replay' || new URLSearchParams(location.search).get('layer') === 'replay'
     ? <ReplayOverlay /> : <FullOverlay preview={preview} />;
 }
@@ -165,7 +167,7 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
       data-motion={s.broadcast.motion}
     >
       {preview && <div className="preview-backdrop" />}
-      {!standalone && <MediaController preview={preview} layer={layer}/>}
+      {/* Browser workbench does not play music or acquire media output leases. */}
       <div
         className="overlay-stage"
         style={

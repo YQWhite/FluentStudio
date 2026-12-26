@@ -1,0 +1,62 @@
+/* One shared subnavigation for every client page. Settings defines the reference layout. */
+.nx-section-tabs { min-width: 0; }
+.nx-tab-list { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 5px; margin: 0 0 23px; padding: 0; border-bottom: 1px solid var(--nx-border); overflow-x: auto; }
+.nx-tab-trigger { display: flex; align-items: center; gap: 8px; min-height: 41px; position: relative; border: 0; border-bottom: 2px solid transparent; padding: 9px 13px 11px; background: transparent; color: var(--nx-muted); white-space: nowrap; font-size: 12px; transition: color .15s, background .15s; }
+.nx-tab-trigger:hover { color: var(--nx-text); }
+.nx-tab-trigger[data-state="active"] { color: var(--nx-text); border-bottom-color: var(--nx-accent); }
+.nx-tab-trigger > svg { opacity: .8; flex-shrink: 0; }
+.nx-tab-trigger > span { display: block; min-width: 0; }
+.nx-tab-panels, .nx-tab-content { min-width: 0; }
+.nx-tab-content { outline: none; }
+.nx-tab-content > .nx-surface + .nx-surface { margin-top: 18px; }
+.nx-section-tabs-vertical { display: grid; grid-template-columns: 198px minmax(0, 1fr); gap: 30px; align-items: start; }
+.nx-section-tabs-vertical > .nx-tab-list { position: sticky; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; border: 0; margin: 0; padding: 0 17px 0 0; border-right: 1px solid var(--nx-border-soft); overflow: visible; }
+.nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger { text-align: left; white-space: normal; padding: 12px 11px; border: 1px solid transparent; border-radius: 8px; gap: 11px; min-height: 61px; }
+.nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger small { display: block; font-size: 9px; font-weight: 400; color: var(--nx-muted); margin-top: 3px; line-height: 1.5; }
+.nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger[data-state="active"] { color: var(--nx-accent); background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 12%, transparent); }
+.nx-section-tabs-vertical > .nx-tab-panels { container-type: inline-size; }
+.nx-subpage-content { display: grid; gap: var(--nx-space-5); align-content: start; }
+.nx-subpage-content > .fo-workspace-toolbar { margin-bottom: 0; justify-content: flex-end; }
+.nx-match-page > .nx-section-tabs { margin-top: var(--nx-space-5); }
+.nx-settings-page .nx-tab-content > * + * { margin-top: 19px; }
+.nx-tab-content.nx-subpage-content > .nx-surface + .nx-surface { margin-top: 0; }
+.nx-section-tabs .nx-section-tabs-vertical { grid-template-columns: 158px minmax(0, 1fr); gap: 22px; }
+.nx-app .account-workspace-settings { padding: 0; border: 0; margin: 0; background: transparent; box-shadow: none; }
+.nx-app .account-workspace-settings > .nx-section-tabs { margin-top: var(--nx-space-5); }
+/* Navigation and panel use separate scroll areas; the page heading stays put. */
+.nx-app .nx-main.studio-main:has(.nx-section-tabs-viewport) { overflow: clip; }
+.nx-main:has(.nx-section-tabs-viewport) .nx-page-footer { display: none; }
+.nx-app .nx-section-tabs-viewport { height: var(--nx-section-space, 500px); min-height: 0; align-items: stretch; }
+.nx-app .nx-section-tabs-viewport > .nx-tab-list { position: relative; top: auto; min-height: 0; max-height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-padding-block: 8px; }
+.nx-app .nx-section-tabs-viewport > .nx-tab-list > .nx-tab-trigger { flex: none; }
+.nx-app .nx-section-tabs-viewport > .nx-tab-panels { min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding: 12px; padding: 6px 10px 12px 6px; margin: -6px -10px -12px -6px; scrollbar-gutter: stable; }
+.nx-app .nx-section-tabs:not(.nx-section-tabs-viewport) > .nx-tab-list { gap: 4px; padding: 4px; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-surface); box-shadow: none; backdrop-filter: var(--client-controls-filter, none); }
+.nx-app .nx-section-tabs:not(.nx-section-tabs-viewport) > .nx-tab-list > .nx-tab-trigger { min-height: 35px; padding: 7px 12px; border: 1px solid transparent; border-radius: 5px; }
+.nx-app .nx-section-tabs:not(.nx-section-tabs-viewport) > .nx-tab-list > .nx-tab-trigger[data-state="active"] { color: var(--nx-accent); background: var(--nx-accent-soft); border-color: color-mix(in srgb, var(--nx-accent) 20%, var(--nx-border)); }
+@container (max-width: 1000px) {
+  .nx-broadcast-grid { grid-template-columns: minmax(0, 1fr); }
+  .library-layout, .team-entry-layout, .team-settings-grid, .team-overview-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 850px) {
+  .nx-program-grid { grid-template-columns: minmax(0, 1fr); }
+  .nx-live-controls .nx-layer-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .nx-tab-content .two-columns, .master-switches-grid { grid-template-columns: minmax(0, 1fr); }
+  .team-overview-side { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 500px) {
+  .nx-portrait-assets, .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .nx-section-tabs-vertical { grid-template-columns: 170px minmax(0, 1fr); gap: 22px; }
+  .nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger { padding: 10px 8px; gap: 9px; }
+  .nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger small { font-size: 8px; }
+}
+@media (max-width: 900px) {
+  .nx-section-tabs-vertical { display: block; }
+  .nx-section-tabs-vertical > .nx-tab-list { position: static; flex-direction: row; overflow-x: auto; border: 0; border-bottom: 1px solid var(--nx-border); padding: 0; margin-bottom: 23px; gap: 5px; }
+  .nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger { min-height: 41px; white-space: nowrap; border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 9px; }
+  .nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger small { display: none; }
+  .nx-section-tabs-vertical > .nx-tab-list > .nx-tab-trigger[data-state="active"] { background: none; border-color: var(--nx-accent); }
+  .nx-app .nx-section-tabs-viewport { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .nx-app .nx-section-tabs-viewport > .nx-tab-list { position: relative; min-width: 0; margin-bottom: 0; overflow-x: auto; overflow-y: hidden; }
+}

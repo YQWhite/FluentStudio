@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type ClientSurfaceGroup = 'navigation' | 'controls';
+export const seasonalThemesEnabled = false;
 export type ClientSurface = { color: string; opacity: number; blur: number; blurMode: 'clear' | 'soft' | 'frosted' };
 const appearanceKeys = ['default-dark', 'default-light', 'christmas-dark', 'christmas-light'];
 
@@ -97,7 +98,7 @@ export function clientAccent(appearance: ClientAppearance) {
   const key = accentKey(appearance.theme, appearance.mode);
   return appearance.accents[key] || (appearance.theme === 'christmas'
     ? appearance.mode === 'dark' ? '#d96570' : '#bd4250'
-    : appearance.mode === 'dark' ? '#dfff00' : '#168a72');
+    : appearance.mode === 'dark' ? '#a7d7c5' : '#286c59');
 }
 
 export function clientAccentInk(color: string) {

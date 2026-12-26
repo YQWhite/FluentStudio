@@ -1,3 +1,5 @@
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Download,
@@ -7,8 +9,14 @@ import {
   Trash2,
   Upload,
   X,
+  CalendarDays,
+  GitBranch,
+  LayoutDashboard,
+  Settings2,
+  UsersRound,
 } from "lucide-react";
 import { api } from "../../state/store";
+import { Modal as DialogSurface, SubpageLayout } from '../../design/ui';
 import type { PanelContext } from "../types";
 import { AssetField } from "../controls";
 import DataSourceSettings from "../DataSourceSettings";
@@ -39,11 +47,11 @@ const formatNames: Record<string, string> = {
   swiss: "瑞士轮",
 };
 const tabs = [
-  ["overview", "总览"],
-  ["schedule", "赛程"],
-  ["bracket", "对阵与积分"],
-  ["teams", "队伍与选手"],
-  ["settings", "设置与同步"],
+  { id: 'overview', label: '总览', description: '赛事进度 · 当前与下一场', icon: <LayoutDashboard size={17}/> },
+  { id: 'schedule', label: '赛程', description: '比赛安排 · 加载比赛配置', icon: <CalendarDays size={17}/> },
+  { id: 'bracket', label: '对阵与积分', description: '赛制图 · 晋级 · 积分榜', icon: <GitBranch size={17}/> },
+  { id: 'teams', label: '队伍与选手', description: '参赛名单 · 队伍位置', icon: <UsersRound size={17}/> },
+  { id: 'settings', label: '设置与同步', description: '赛事信息 · 网站数据', icon: <Settings2 size={17}/> },
 ];
 const copy = <T,>(value: T): T => structuredClone(value);
 const mapNames = Object.keys(maps).map((key) => {
@@ -77,30 +85,7 @@ function Modal({
   onClose: () => void;
   busy: boolean;
 }) {
-  return (
-    <div className="tournament-modal-backdrop">
-      <section
-        className="tournament-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
-        <header>
-          <h2>{title}</h2>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={onClose}
-            disabled={busy}
-            aria-label="关闭锦标赛编辑"
-          >
-            <X size={18} />
-          </button>
-        </header>
-        {children}
-      </section>
-    </div>
-  );
+  return <DialogSurface open onOpenChange={open => { if (!open && !busy) onClose(); }} title={title} description="编辑本地赛事信息，确认后保存到当前工作区。" className="nx-tournament-modal">{children}</DialogSurface>;
 }
 function localDate(value: string) {
   if (!value) return "";
@@ -624,18 +609,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
           </button>
         </div>
       )}
-      <nav className="tournament-tabs" aria-label="锦标赛分区">
-        {tabs.map(([id, label]) => (
-          <button
-            type="button"
-            key={id}
-            aria-pressed={tab === id}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <SubpageLayout label="锦标赛分区" value={tab} onChange={setTab} items={tabs}>
       {!tournament && tab !== "settings" && (
         <section className="tournament-empty">
           <h2>从一份赛程开始</h2>
@@ -763,7 +737,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                 ),
               )}
             </select>
-            <input
+            <Input
               aria-label="筛选小组"
               placeholder="筛选小组"
               value={groupFilter}
@@ -877,7 +851,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                 </option>
               ))}
             </select>
-            <input
+            <Input
               aria-label="积分榜小组"
               placeholder="小组，可留空"
               value={groupFilter}
@@ -1415,6 +1389,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
             ))}
           </section>
         )}
+      </SubpageLayout>
       {dialog && (
         <Modal
           title={dialogTitle[dialog.kind]}
@@ -1432,7 +1407,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                 <>
                   <label className="field">
                     锦标赛 ID
-                    <input
+                    <Input
                       aria-label="锦标赛 ID"
                       value={dialog.value.id}
                       disabled={!!dialog.original}
@@ -1442,7 +1417,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     锦标赛名称
-                    <input
+                    <Input
                       aria-label="锦标赛名称"
                       value={dialog.value.name}
                       onChange={(event) => edit({ name: event.target.value })}
@@ -1451,7 +1426,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     赛事简介
-                    <textarea
+                    <Textarea
                       value={dialog.value.description}
                       onChange={(event) =>
                         edit({ description: event.target.value })
@@ -1460,7 +1435,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     时区
-                    <input
+                    <Input
                       value={dialog.value.timeZone}
                       onChange={(event) =>
                         edit({ timeZone: event.target.value })
@@ -1479,7 +1454,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                 <>
                   <label className="field">
                     唯一 ID
-                    <input
+                    <Input
                       aria-label="条目 ID"
                       value={dialog.value.id}
                       disabled={!!dialog.original}
@@ -1489,7 +1464,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     名称
-                    <input
+                    <Input
                       aria-label="条目名称"
                       value={dialog.value.name || ""}
                       onChange={(event) => edit({ name: event.target.value })}
@@ -1581,7 +1556,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       小组
-                      <input
+                      <Input
                         value={dialog.value.group || ""}
                         onChange={(event) =>
                           edit({ group: event.target.value })
@@ -1590,7 +1565,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       轮次
-                      <input
+                      <Input
                         aria-label="比赛轮次"
                         type="number"
                         min="0"
@@ -1602,7 +1577,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       顺序
-                      <input
+                      <Input
                         type="number"
                         min="0"
                         value={dialog.value.order || 0}
@@ -1641,7 +1616,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       开赛时间（本机时区）
-                      <input
+                      <Input
                         aria-label="比赛开赛时间"
                         type="datetime-local"
                         value={localDate(dialog.value.scheduledAt || "")}
@@ -1656,7 +1631,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       直播线路
-                      <input
+                      <Input
                         aria-label="比赛直播线路"
                         value={dialog.value.streamId || "main"}
                         onChange={(event) =>
@@ -1697,7 +1672,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </div>
                   <label className="field">
                     比赛备注
-                    <textarea
+                    <Textarea
                       value={dialog.value.notes || ""}
                       onChange={(event) => edit({ notes: event.target.value })}
                     />
@@ -1803,7 +1778,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   <div className="tournament-form-grid">
                     <label className="field">
                       队伍简称
-                      <input
+                      <Input
                         aria-label="队伍简称"
                         value={dialog.value.short || ""}
                         maxLength={12}
@@ -1830,7 +1805,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   />
                   <label className="field">
                     阵容 SteamID64（每行一位，最多 10 人）
-                    <textarea
+                    <Textarea
                       aria-label="队伍阵容 SteamID"
                       value={dialog.value.rosterText || ""}
                       onChange={(event) =>
@@ -1840,7 +1815,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     教练 SteamID64（可留空）
-                    <input
+                    <Input
                       value={dialog.value.coachSteamId || ""}
                       onChange={(event) =>
                         edit({ coachSteamId: event.target.value })
@@ -1856,7 +1831,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                 <>
                   <label className="field">
                     SteamID64
-                    <input
+                    <Input
                       aria-label="选手 SteamID64"
                       disabled={!!dialog.original}
                       value={dialog.value.steamId}
@@ -1868,7 +1843,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     显示名称
-                    <input
+                    <Input
                       aria-label="选手显示名称"
                       value={dialog.value.name}
                       onChange={(event) => edit({ name: event.target.value })}
@@ -1876,7 +1851,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     真实姓名
-                    <input
+                    <Input
                       value={dialog.value.realName || ""}
                       onChange={(event) =>
                         edit({ realName: event.target.value })
@@ -1885,7 +1860,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   </label>
                   <label className="field">
                     国家 / 地区
-                    <input
+                    <Input
                       value={dialog.value.country || ""}
                       onChange={(event) =>
                         edit({ country: event.target.value })
@@ -1933,7 +1908,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   <div className="tournament-form-grid">
                     <label className="field">
                       显示顺序
-                      <input
+                      <Input
                         type="number"
                         min="0"
                         value={dialog.value.order}
@@ -1944,7 +1919,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       获胜积分
-                      <input
+                      <Input
                         type="number"
                         min="0"
                         max="100"
@@ -1956,7 +1931,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       平局积分
-                      <input
+                      <Input
                         type="number"
                         min="0"
                         max="100"
@@ -2028,7 +2003,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                   <div className="tournament-form-grid">
                     <label className="field">
                       A 队比分
-                      <input
+                      <Input
                         aria-label="赛果 A 队比分"
                         type="number"
                         min="0"
@@ -2041,7 +2016,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                     </label>
                     <label className="field">
                       B 队比分
-                      <input
+                      <Input
                         aria-label="赛果 B 队比分"
                         type="number"
                         min="0"
@@ -2099,7 +2074,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
                           </label>
                           <label className="field">
                             裁决原因
-                            <textarea
+                            <Textarea
                               aria-label="系列赛裁决原因"
                               required={dialog.value.status === "finished"}
                               maxLength={2000}

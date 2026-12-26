@@ -74,6 +74,7 @@ export async function startServer({
   dataDir = path.resolve(".local"),
   distDir = path.resolve("dist"),
   accountBridge = null,
+  controlOrigin = null,
   replayOnly = false,
   withConfigurationPackage = task => task(),
   readReplayPackageSettings,
@@ -117,8 +118,8 @@ export async function startServer({
       }
     } catch (e) {
       settingsReadOnly = true;
-      settingsCompatibility = { schemaVersion: SETTINGS_SCHEMA_VERSION, readOnly: true, backup: null, issues: [{ path: '', reason: `配置暂不可读取，已保留原文件并禁止覆盖：${e.message}` }] };
-      console.error("配置暂不可读取，原文件已保护为只读:", e.message);
+      settingsCompatibility = { schemaVersion: SETTINGS_SCHEMA_VERSION, readOnly: true, backup: null, issues: [{ path: '', reason: `无法读取配置文件，已保留原文件并禁止覆盖：${e.message}` }] };
+      console.error("无法读取配置文件，原文件已保护为只读模式:", e.message);
     }
   }
   settings = { ...settings, veto: stabilizeVeto(settings) };
@@ -146,8 +147,8 @@ export async function startServer({
   let publishedFinishedMapVersion = Symbol('not-published');
   const autoResults = createAutoResultsSwitch(() => settings, () => {
     try { persist({ ...settings, broadcast: { ...settings.broadcast, scene: 'results' } }); }
-    catch (error) { console.error('无法自动切换到赛后结算:', error.message); }
-  }, () => !settingsReadOnly && (!accountBridge || accountBridge.isAllowed()));
+    catch (error) { console.error('无法自动切换到赛后结算界面:', error.message); }
+  }, () => !settingsReadOnly);
   let demoSeries = null;
   let demoFinishedFrame = null;
   let rawGsi = {};
@@ -160,7 +161,7 @@ export async function startServer({
   }
   const replayEvents = new EventEmitter();
   const lanGame = replayOnly ? null : createLanGameLog();
-  const readLanGame = () => lanGame?.snapshot(frame, settings, status(), !accountBridge || accountBridge.isAllowed());
+  const readLanGame = () => lanGame?.snapshot(frame, settings, status(), true);
   // 先用当前帧更新道具生命周期，再补齐存活道具的归属与计时，最后统一解析炸弹和队伍阵营。
   const enrich = (next) => {
     utilityClock.push(next, Date.now());
@@ -191,49 +192,42 @@ export async function startServer({
   const server = http.createServer(app);
   const allowedOrigin = (value) =>
     !value ||
+    value === controlOrigin ||
     /^http:\/\/(127\.0\.0\.1|localhost):(3199|5173)$/.test(value) ||
     value === `http://127.0.0.1:${server.address()?.port}`;
   const io = new Server(server, {
     cors: { origin: (origin, cb) => cb(null, allowedOrigin(origin)) },
     allowRequest: (req, cb) => cb(null, allowedOrigin(req.headers.origin)),
   });
-  io.use((socket, next) => {
-    if (socket.handshake.auth?.scope === 'hud-state' && (!accountBridge || accountBridge.isResident() || accountBridge.isEditorAllowed?.())) return next();
-    if (socket.handshake.auth?.scope === 'editor') return !accountBridge || accountBridge.isEditorAllowed?.() ? next() : next(new Error('画布编辑需要专业版、开发者版或旗舰版账号'));
-    if (!accountBridge || accountBridge.isAllowed() || (accountBridge.isResident() && socket.handshake.auth?.scope === 'control')) return next();
-    next(new Error('需要开启 UI 使用授权'));
-  });
   function publishOutput(event, value) {
-    if (!accountBridge || accountBridge.isAllowed()) {
-      if (event === 'match') {
-        const snapshot = finishedMapChannel.snapshot();
-        if (snapshot.version === value.finishedMapVersion && publishedFinishedMapVersion !== snapshot.version) {
-          io.to('control').emit('finished-map', snapshot);
-          if (hudOutput.snapshot().enabled) io.to('output').emit('finished-map', snapshot);
-          publishedFinishedMapVersion = snapshot.version;
-        }
+    if (event === 'match') {
+      const snapshot = finishedMapChannel.snapshot();
+      if (snapshot.version === value.finishedMapVersion && publishedFinishedMapVersion !== snapshot.version) {
+        io.to('control').emit('finished-map', snapshot);
+        if (hudOutput.snapshot().enabled) io.to('output').emit('finished-map', snapshot);
+        publishedFinishedMapVersion = snapshot.version;
       }
-      io.to('control').emit(event, value);
-      if (hudOutput.snapshot().enabled) io.to('output').emit(event, value);
     }
+    io.to('control').emit(event, value);
+    if (hudOutput.snapshot().enabled) io.to('output').emit(event, value);
   }
   const hudOutput = createHudOutput(dataDir, value => {
     io.emit('hud-output', value);
     if (value.enabled) {
-      if (!accountBridge || accountBridge.isAllowed()) publishOutputSnapshot(io.to('output'));
+      publishOutputSnapshot(io.to('output'));
     } else { diagnosticSources.clear(); }
   });
   const listenIn = replayOnly ? null : createListenIn({
     directory: path.join(dataDir, 'listen-in'),
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
     settings: () => settings, match: () => frame,
     publish: value => publishOutput('listenin', value),
-    canOutput: () => !accountBridge || accountBridge.isAllowed(),
+    canOutput: () => true,
   });
   const chatDisplay = replayOnly ? null : createChatDisplay({
     settings: () => settings, match: () => frame,
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
-    canOutput: () => !accountBridge || accountBridge.isAllowed(),
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
+    canOutput: () => true,
     publish: value => publishOutput('chat-display', value),
   });
   let diagnosticsActive = false, diagnosticGsiAt = null, diagnosticGsiGap = null, diagnosticGsiWork = null;
@@ -251,7 +245,7 @@ export async function startServer({
     const source = sources.find(item => item.kind === 'obs' && item.fps !== null)
       || sources.find(item => item.kind === 'obs') || sources.find(item => item.kind === 'browser') || sources[0];
     return {
-      live: mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 6000 && !!source && (!accountBridge || accountBridge.isAllowed()),
+      live: mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 6000 && !!source,
       source, sourceCount: sources.length, sequence: packets, gsiGap: diagnosticGsiGap,
       gsiWork: diagnosticGsiWork, gsiAge: diagnosticGsiAt === null ? null : now - diagnosticGsiAt,
     };
@@ -269,7 +263,7 @@ export async function startServer({
     return event;
   }
   const closeBroadcastEvents = receiveBroadcastEvents(server, token, (event) => {
-    if (!replayOnly && mode === 'live' && (!accountBridge || accountBridge.isAllowed())) {
+    if (!replayOnly && mode === 'live') {
       if (event.type === 'player_chat') { chatDisplay?.add(event); return; }
       // Optional assist data should not discard an otherwise valid kill.
       if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
@@ -289,22 +283,17 @@ export async function startServer({
       return res.status(403).json({ error: "仅允许本地控制台操作" });
     if (replayOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/gsi' &&
         !['/api/account/logout', '/api/account/start'].includes(req.path))
-      return res.status(403).json({ error: "副机只读，比赛配置由主机同步。" });
+      return res.status(403).json({ error: "副机读取主机配置并自动同步" });
     next();
   });
   if (accountBridge) accountBridge.mount(app, io);
-  else app.get("/api/account", (_req, res) => res.json({ development: true, user: null, usage: { allowed: true }, policy: {} }));
-  const observerIdentity = () => {
-    if (!accountBridge) return 'development';
-    if (accountBridge.observerIdentity) return accountBridge.observerIdentity();
-    const user = accountBridge.snapshot().user;
-    return accountBridge.isEditorAllowed() && user?.tier === 'flagship' ? user.id : null;
-  };
+  else app.get("/api/account", (_req, res) => res.json({ development: true, user: null, cloudConfigured: false }));
+  const observerIdentity = () => accountBridge ? accountBridge.snapshot()?.user?.id || 'local' : 'development';
   const canAccessObserver = () => !replayOnly && !!observerResourcesDir && !!observerIdentity();
   const observer = !replayOnly && observerResourcesDir ? attachObserverEngine({
     app, io, server, resourcesDir: observerResourcesDir, rootDir: path.join(dataDir, 'observer'),
     canAccess: canAccessObserver, identity: observerIdentity, token,
-    accountIdentity: () => accountBridge ? accountBridge.snapshot()?.user?.id : 'development',
+    accountIdentity: () => accountBridge?.snapshot()?.user?.id || 'local',
     getConfiguration: () => configurationExtras.observer,
     getConfigurationOwner: () => observerConfigOwner,
     saveConfiguration: (observer, owner) => storeConfigurationExtras({ ...configurationExtras, observer }, owner),
@@ -328,13 +317,13 @@ export async function startServer({
     return { available: true, ...snapshot, observed };
   };
   const applyLanObserverSwitch = command => {
-    if (!observer) throw Object.assign(new Error("AI 导播仅对旗舰版开放"), { status: 403 });
+    if (!observer) throw Object.assign(new Error("自动导播资源尚未就绪"), { status: 403 });
     observer.applyPocketSwitch(command);
     return readLanObserver();
   };
   app.use((req, res, next) => {
-    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source|result-push|tournaments)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置由较新版本创建或暂不可读取，当前为只读模式；请使用匹配版本或先修复原文件。', code: 'SETTINGS_READ_ONLY' });
-    if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '不能导入较新版本的配置；请使用匹配版本，原配置未被修改。', code: 'SETTINGS_VERSION_TOO_NEW' });
+    if (settingsReadOnly && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && /^\/api\/(settings|library|customization|config|data-source|result-push|tournaments)(\/|$)/.test(req.path)) return res.status(409).json({ error: '配置与当前版本不兼容，已设为只读。', code: 'SETTINGS_READ_ONLY' });
+    if (req.path === '/api/settings' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && Number(req.body?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) return res.status(409).json({ error: '配置文件与当前版本不符，无法导入。', code: 'SETTINGS_VERSION_TOO_NEW' });
     next();
   });
   const status = () => ({
@@ -352,7 +341,7 @@ export async function startServer({
   function validateConfigurationExtras(input) {
     if (input === undefined) return undefined;
     if (!input || input.version !== 1 || typeof input !== 'object' || Array.isArray(input))
-      throw new Error('无法读取完整配置扩展');
+      throw new Error('无法读取完整配置扩展项');
     const result = { version: 1 };
     if (input.directorRadar !== undefined) result.directorRadar = validateDirectorRadar(input.directorRadar);
     if (input.observer !== undefined) result.observer = validateObserverConfiguration(input.observer);
@@ -371,7 +360,7 @@ export async function startServer({
     } finally { fs.rmSync(temporary, { force: true }); }
   }
   function storeConfigurationExtras(value, owner = observerConfigOwner) {
-    if (settingsReadOnly) throw new Error('当前配置为只读');
+    if (settingsReadOnly) throw new Error('当前配置为只读模式');
     const next = validateConfigurationExtras({ ...value, version: 1 });
     saveSettingsFile(settings, next, owner);
     configurationExtras = next;
@@ -381,7 +370,7 @@ export async function startServer({
   }
   // 先捕获当前布局并落盘，再更新内存和教练名单，供同步事件的订阅方读取。
   function writeSettings(next, extras = configurationExtras, owner = observerConfigOwner) {
-    if (settingsReadOnly) throw Object.assign(new Error('当前配置为只读，已阻止覆盖原文件。'), { status: 409 });
+    if (settingsReadOnly) throw Object.assign(new Error('当前配置为只读模式，已阻止覆盖原文件。'), { status: 409 });
     next = settingsValidation.capture({ ...next, schemaVersion: SETTINGS_SCHEMA_VERSION }, settings);
     next = settingsValidation.validate(next);
     saveSettingsFile(next, extras, owner);
@@ -444,12 +433,11 @@ export async function startServer({
   }
   app.get("/api/health", (_req, res) => res.json(status()));
   app.get("/api/state", (_req, res) =>
-    res.json({ settings, match: finishedMapChannel.fullFrame(frame), status: status(), gsi: !accountBridge || accountBridge.isAllowed() ? rawGsi : {} }),
+    res.json({ settings, match: finishedMapChannel.fullFrame(frame), status: status(), gsi: rawGsi }),
   );
   app.get("/api/settings", (_req, res) => res.json(settings));
   app.get('/api/hud-output', (_req, res) => res.set('Cache-Control', 'no-store').json(hudOutput.snapshot()));
   app.put('/api/hud-output', (req, res, next) => {
-    if (accountBridge && !accountBridge.isResident()) return res.status(403).json({ error: '请在本机控制台设置 HUD 输出' });
     try { res.json(hudOutput.configure(req.body)); } catch (error) { next(error); }
   });
   if (listenIn) {
@@ -472,7 +460,6 @@ export async function startServer({
   }
   const readDirectorRadar = () => configurationExtras.directorRadar || null;
   function saveDirectorRadar(input) {
-    if (accountBridge && !accountBridge.isEditorAllowed()) throw Object.assign(new Error('请先登录并完成授权'), { status: 403 });
     const directorRadar = validateDirectorRadar(input);
     if (!directorRadar) throw new Error('导播地图设置无效');
     storeConfigurationExtras({ ...configurationExtras, directorRadar });
@@ -523,7 +510,7 @@ export async function startServer({
     if (mode === "demo")
       return res.status(409).json({
         error:
-          "模拟对局使用演示 ID，不会写入真实选手池；请连接游戏后导入或手动添加 SteamID64",
+          "模拟数据不会写入真实选手池。",
       });
     try {
       const result = importPlayers(
@@ -564,9 +551,9 @@ export async function startServer({
   fs.mkdirSync(uploadDir, { recursive: true });
   const tournaments = replayOnly ? null : createTournamentManager({ directory: path.join(dataDir, 'tournaments'), uploadDir,
     getSettings: () => settings, applySettings: persist,
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
     scope: () => getWorkspaceContext()?.active ? getWorkspaceContext().workspace?.id || '' : '',
-    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching' && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching',
     matchActive: () => mode === 'live' && liveMatchStarted,
     onLoad: () => {
       resultsTracker.reset(); mapSeriesSync.reset(); demoSeriesSync.reset(); teamResolver.reset(); finishedMaps.resetTracking();
@@ -591,11 +578,11 @@ export async function startServer({
   const dataSource = replayOnly ? null : createDataSource({ directory: path.join(dataDir, 'data-sources'), uploadDir,
     getSettings: () => settings, applySettings: persist,
     matchActive: () => mode === 'live' && liveMatchStarted,
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
-    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching' && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
+    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching',
     importTournament: (input, options) => tournaments.importDocument(input, { ...options, preserveResults: true }),
     followTournament: (id, matchId) => tournaments.follow(id, matchId),
-    beforeMatchApply: matchId => { const current = tournaments.binding(); if (mode === 'live' && liveMatchStarted && current?.matchId && (current.tournamentId || current.matchId !== matchId)) throw new Error('比赛进行中，不能应用另一场比赛配置'); },
+    beforeMatchApply: matchId => { const current = tournaments.binding(); if (mode === 'live' && liveMatchStarted && current?.matchId && (current.tournamentId || current.matchId !== matchId)) throw new Error('比赛期间禁止切换比赛配置'); },
     onMatchLoaded: (matchId, url) => tournaments.standaloneLoaded(matchId, url),
     scope: () => getWorkspaceContext()?.active ? getWorkspaceContext().workspace?.id || '' : '',
   });
@@ -614,8 +601,8 @@ export async function startServer({
       signature: JSON.stringify([source?.config.url || '', source?.config.matchId || '']) };
   };
   const resultPush = replayOnly ? null : createResultPush({ directory: path.join(dataDir, 'result-push'),
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
-    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching' && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
+    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching',
     getPulledMatch: getPushMatch,
     onReport: (report, binding) => tournaments?.onReport(report, binding),
   });
@@ -629,8 +616,8 @@ export async function startServer({
     });
   }
   const realtimePush = replayOnly ? null : createRealtimePush({ directory: path.join(dataDir, 'realtime-push'),
-    identity: () => accountBridge ? accountBridge.snapshot()?.user?.id || null : 'development',
-    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching' && (!accountBridge || !!accountBridge.snapshot()?.user?.id && accountBridge.isResident()),
+    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
+    canWrite: () => !settingsReadOnly && !getWorkspaceContext()?.switching && getWorkspaceContext()?.phase !== 'switching',
     getPulledMatch: getPushMatch,
   });
   if (realtimePush) {
@@ -653,7 +640,7 @@ export async function startServer({
   app.get('/api/preflight', (_req, res, next) => {
     try {
       res.set('Cache-Control', 'no-store').json(buildPreflight({ settings, match: frame, status: status(),
-        hudEnabled: hudOutput.snapshot().enabled, authorized: !accountBridge || accountBridge.isAllowed(),
+        hudEnabled: hudOutput.snapshot().enabled, authorized: true,
         signedIn: !accountBridge || !!accountBridge.snapshot()?.user, events: closeBroadcastEvents.snapshot(),
         observer: observer?.readPreflightStatus(), source: dataSource?.snapshot(), result: resultPush?.snapshot(),
         realtime: realtimePush?.snapshot(), hasAllPlayers: Object.keys(rawGsi.allplayers || {}).length > 0, matchId: getPushMatch().matchId }));
@@ -663,13 +650,13 @@ export async function startServer({
   app.get('/api/layouts', (_req, res) => res.set('Cache-Control', 'no-store').json(layoutList()));
   app.post('/api/layouts', layoutAction(req => {
     const library = req.body.expectedWorkCopy ? workCopies.assertCurrent(req.body, undefined, false) : layoutList();
-    if (library.workCopy.switching) throw Object.assign(new Error('工作副本正在切换'), { status: 409, code: 'WORK_COPY_SWITCHING' });
+    if (library.workCopy.switching) throw Object.assign(new Error('正在切换工作副本'), { status: 409, code: 'WORK_COPY_SWITCHING' });
     const now = Date.now();
     let configuration = req.body.sourceId ? structuredClone(layoutItem(req.body.sourceId).configuration) : captureLayout(settings);
     if (req.body.recoveryConfiguration) {
       workCopies.assertCurrent(req.body, undefined, false);
       const source = req.body.sourceScope;
-      if (!source || source.userId !== library.workCopy.userId || source.workspaceId !== library.workCopy.workspaceId) throw Object.assign(new Error('请回到草稿原来的账号和工作空间后另存。'), { status: 409, code: 'DRAFT_OWNER_CONFLICT' });
+      if (!source || source.userId !== library.workCopy.userId || source.workspaceId !== library.workCopy.workspaceId) throw Object.assign(new Error('请返回创建草稿时的账号和工作空间后再次保存。'), { status: 409, code: 'DRAFT_OWNER_CONFLICT' });
       configuration = captureLayout(req.body.recoveryConfiguration);
     }
     const item = { id: 'layout-' + crypto.randomUUID(), name: String(req.body.name || '新布局').trim(), createdAt: now, updatedAt: now, configuration };
@@ -699,7 +686,7 @@ export async function startServer({
     persist({ ...applyLayoutConfiguration(settings, item.configuration), layoutLibrary: validateLayoutLibrary(library, validateSettings) }); return layoutList();
   }));
   app.delete('/api/layouts/:id', layoutAction(req => {
-    const library = req.body?.expectedWorkCopy ? workCopies.assertCurrent(req.body, req.params.id) : layoutList(); if (library.activeId === req.params.id) throw new Error('请先启用另一套布局，再删除当前启用的布局');
+    const library = req.body?.expectedWorkCopy ? workCopies.assertCurrent(req.body, req.params.id) : layoutList(); if (library.activeId === req.params.id) throw new Error('请先启用另一套布局，再删除当前布局');
     if (!library.items.some(item => item.id === req.params.id)) throw new Error('布局不存在');
     library.items = library.items.filter(item => item.id !== req.params.id); return storeLayouts(library);
   }));
@@ -711,7 +698,7 @@ export async function startServer({
       const requested = typeof req.query.ids === 'string' ? req.query.ids.split(',') : [library.activeId];
       const layouts = [...new Set(requested)].map(id => { const item = byId.get(id); if (!item) throw new Error('布局不存在'); return item; });
       const artifact = await exportLayoutPackage({ layouts, fileOutput: true, signal, readAsset: async reference => {
-        if (reference.startsWith('/uploads/')) { const file = path.resolve(uploadDir, reference.slice(9)), root = fs.realpathSync(uploadDir); if (!file.startsWith(path.resolve(uploadDir) + path.sep) || !fs.realpathSync(file).startsWith(root + path.sep) || fs.lstatSync(file).isSymbolicLink()) throw new Error('非法素材路径'); return { filename: file }; }
+        if (reference.startsWith('/uploads/')) { const file = path.resolve(uploadDir, reference.slice(9)), root = fs.realpathSync(uploadDir); if (!file.startsWith(path.resolve(uploadDir) + path.sep) || !fs.realpathSync(file).startsWith(root + path.sep) || fs.lstatSync(file).isSymbolicLink()) throw new Error('无效素材路径'); return { filename: file }; }
         const resident = accountBridge?.readLocalAsset(reference); if (resident) return resident;
         for (const base of [distDir, path.resolve('public')]) { const file = path.resolve(base, '.' + reference); if (file.startsWith(path.resolve(base) + path.sep) && fs.existsSync(file) && fs.realpathSync(file).startsWith(fs.realpathSync(base) + path.sep) && !fs.lstatSync(file).isSymbolicLink()) return { filename: file }; }
         return null;
@@ -732,7 +719,7 @@ export async function startServer({
     const imported = await importLayoutPackage(req.body, { validateConfiguration: validateSettings, uploadDir, baseSettings: settings, signal: request.signal });
     workCopies.assertCurrent({ expectedWorkCopy }, undefined, false);
     const now = Date.now(), additions = imported.map(item => ({ ...item, id: 'layout-' + crypto.randomUUID(), createdAt: now, updatedAt: now }));
-    if (library.items.length + additions.length > 30) throw new Error('导入后将超过 30 套布局，请先删除部分布局');
+    if (library.items.length + additions.length > 30) throw new Error('布局上限为 30 套。请先删除部分布局。');
     library.items.push(...additions); return { ...storeLayouts(library), importedIds: additions.map(item => item.id) };
     } finally { request.dispose(); }
     });
@@ -757,7 +744,7 @@ export async function startServer({
     let finishReplacement = () => {};
     const request = archiveRequest(req, res);
     try {
-      if (!Buffer.isBuffer(req.body)) throw new Error('请上传完整配置包文件');
+      if (!Buffer.isBuffer(req.body)) throw new Error('请上传完整配置包');
       const result = await runConfigPackage(() => {
         localWrites.assert(req);
         finishReplacement = workCopies.beginReplacement();
@@ -770,9 +757,9 @@ export async function startServer({
         readReplaySettings: readReplayPackageSettings,
         applyReplaySettings: applyReplayPackageSettings,
         validateConfiguration: input => {
-          if (Number(input?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) throw new Error('配置包来自较新版本，请先更新软件；当前配置未修改。');
+          if (Number(input?.schemaVersion || 0) > SETTINGS_SCHEMA_VERSION) throw new Error('配置包版本较新，请先更新软件。');
           const migration = migrateSettings(input);
-          if (migration.readOnly) throw new Error('此配置包需要更新版本才能读取；当前配置未修改。');
+          if (migration.readOnly) throw new Error('配置包版本较新，请先更新软件。');
           return validateCompleteSettings(migration.settings);
         },
         });
@@ -794,7 +781,7 @@ export async function startServer({
         /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
           req.body.data || "",
         );
-      if (!match) throw new Error("仅支持 PNG、JPEG、WebP 图片");
+      if (!match) throw new Error("仅支持 PNG、JPEG、WebP 格式");
       const bytes = Buffer.from(match[2], "base64");
       if (bytes.length > 1024 * 1024 || bytes.length < 12)
         throw new Error("图片应小于 1 MB");
@@ -831,7 +818,7 @@ export async function startServer({
   });
   app.post('/api/audio', async (req,res) => {
     try {
-      if (!req.is(['application/octet-stream','audio/*'])) throw new Error('无法读取音频上传');
+      if (!req.is(['application/octet-stream','audio/*'])) throw new Error('音频上传失败。');
       const uploaded = await storeFileUpload(req, uploadDir, source => inspectAudioFile(source, req.query.name === undefined ? '' : req.query.name));
       localWrites.assert(req);
       try { onConfigurationChanged(); } catch {}
@@ -840,8 +827,8 @@ export async function startServer({
   });
   app.post('/api/client-background', async (req,res) => {
     try {
-      if (settingsReadOnly) throw new Error('当前配置为只读');
-      if (!req.is(['application/octet-stream','image/*'])) throw new Error('无法读取背景图片上传');
+      if (settingsReadOnly) throw new Error('当前配置为只读模式');
+      if (!req.is(['application/octet-stream','image/*'])) throw new Error('背景图片上传失败。');
       const result = await storeFileUpload(req, uploadDir, inspectImageFile);
       localWrites.assert(req);
       if (req.query.migrate !== '1' || configurationExtras.clientBackground === undefined) storeConfigurationExtras({ ...configurationExtras, clientBackground: result.path });
@@ -1005,7 +992,7 @@ export async function startServer({
     if (scope !== 'control') {
       socket.emit('diagnostics:active', diagnosticsActive);
       socket.on('diagnostics:sample', sample => {
-        if (!diagnosticsActive || mode !== 'live' || (accountBridge && !accountBridge.isAllowed())) return;
+        if (!diagnosticsActive || mode !== 'live') return;
         const now = performance.now();
         if (now - (diagnosticSources.get(socket.id)?.at ?? -Infinity) < 150) return;
         if (!sample || !['obs', 'browser', 'native'].includes(sample.kind)) return;
@@ -1021,19 +1008,16 @@ export async function startServer({
     socket.emit("status", status());
   });
   function publishOutputSnapshot(socket) {
-    if (!accountBridge || accountBridge.isAllowed()) {
-      socket.emit('finished-map', finishedMapChannel.snapshot());
-      socket.emit('match', frame);
-      socket.emit('gsi', rawGsi);
-      socket.emit('events', events);
-      socket.emit('status', status());
-      socket.emit('voice', voiceState);
-      socket.emit('listenin', listenIn?.program?.() || null);
-      socket.emit('chat-display', chatDisplay?.program?.() || null);
-    }
+    socket.emit('finished-map', finishedMapChannel.snapshot());
+    socket.emit('match', frame);
+    socket.emit('gsi', rawGsi);
+    socket.emit('events', events);
+    socket.emit('status', status());
+    socket.emit('voice', voiceState);
+    socket.emit('listenin', listenIn?.program?.() || null);
+    socket.emit('chat-display', chatDisplay?.program?.() || null);
   }
   const demoTimer = setInterval(() => {
-    if (accountBridge && !accountBridge.isAllowed()) return;
     if (mode === "demo") {
       tick++;
       const simulated = syncSeries(enrich(scenario === 'results' ? demoResultsFrame(tick, settings) : demoFrame(tick, scenario, settings.teams, settings.matchRules)));
@@ -1092,7 +1076,7 @@ export async function startServer({
       };
     },
     ...(replayOnly ? {} : {
-      getDirectorState: () => directorSnapshot(settings, { outputActive: !accountBridge || accountBridge.isAllowed(), readOnly: settingsReadOnly }),
+      getDirectorState: () => directorSnapshot(settings, { outputActive: true, readOnly: settingsReadOnly }),
       applyDirectorCommand: command => persist(merge(settings, directorPatch(settings, command))),
       readLanGame,
       readDirectorRadar, saveDirectorRadar,
@@ -1169,7 +1153,7 @@ export async function startServer({
     try {
     const { configurationExtras: _extras, ...main } = input;
     const migration = migrateSettings(main);
-    if (migration.readOnly) throw Object.assign(new Error('配置来自较新版本，请先更新客户端。'), { status: 409 });
+    if (migration.readOnly) throw Object.assign(new Error('配置包版本较新，请先更新软件。'), { status: 409 });
     validateSettings(migration.settings);
     dataSource?.suspend();
     resultPush?.suspend();
@@ -1191,7 +1175,7 @@ export async function startServer({
 
   // 快照需要合并正在使用的导播、回放和 HLAE 设置，其中部分数据可能仍来自旧版存储。
   async function readCompleteConfiguration() {
-    if (settingsReadOnly) throw new Error('当前配置为只读，无法读取完整快照');
+    if (settingsReadOnly) throw new Error('当前配置为只读模式，无法读取完整快照');
     const ai = observer ? observer.readConfiguration() : configurationExtras.observer;
     const replay = await readReplayPackageSettings?.();
     const hlae = configurationExtras.hlae ?? await readLegacyHlaeOptions?.();
@@ -1205,10 +1189,10 @@ export async function startServer({
   async function applyCompleteConfiguration(input, { preserveMissing = false, replayFromManifest = false, invalidateDataSource = false } = {}) {
     const finishReplacement = workCopies.beginReplacement();
     try {
-    if (settingsReadOnly) throw new Error('当前配置为只读');
+    if (settingsReadOnly) throw new Error('当前配置为只读模式');
     const { configurationExtras: incoming, ...main } = input;
     const migration = migrateSettings(main);
-    if (migration.readOnly) throw new Error('此配置需要更新版本才能读取');
+    if (migration.readOnly) throw new Error('配置包版本较新，请先更新软件。');
     validateSettings(migration.settings);
     const received = validateConfigurationExtras(incoming);
     const previousReplay = await readReplayPackageSettings?.();
@@ -1247,7 +1231,6 @@ export async function startServer({
   }
 }
 if (
-  !(typeof __FLUENT_PROTECTED__ !== "undefined" && __FLUENT_PROTECTED__) &&
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {

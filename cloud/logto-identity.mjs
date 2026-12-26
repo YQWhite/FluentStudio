@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { tx, audit } from './db.mjs';
 import { emailAddress } from './auth.mjs';
-import { policy, revokeUserSessions, TIERS } from './entitlements.mjs';
+import { policy, revokeUserSessions } from './entitlements.mjs';
 import { ssoError } from './logto-oidc.mjs';
 
 // 持有 SQLite 写锁检查并补齐旧库字段，避免多个服务启动时重复迁移。
@@ -85,18 +85,10 @@ export function mergeLogtoAccounts(db, { primary, secondary, info, expectedSync 
     if (owned.length > 1 || new Set(memberships.map(member => member.workspace_id)).size > 1)
       throw new Error('Both accounts have different workspaces. Review ownership before merging.');
     for (const id of [primary, secondary]) revokeUserSessions(db, id, now);
-    const [keep, old] = accounts.map(account => db.prepare('SELECT * FROM users WHERE id=?').get(account.id));
-    const strongest = [keep, old].sort((a, b) => TIERS.indexOf(b.tier) - TIERS.indexOf(a.tier) ||
-      (b.tier_expires_at ?? Number.MAX_SAFE_INTEGER) - (a.tier_expires_at ?? Number.MAX_SAFE_INTEGER))[0];
-    const credit = keep.credit_ms + old.credit_ms;
-    if (!Number.isSafeInteger(credit)) throw new Error('Merged credit exceeds safe bounds');
-    db.prepare('UPDATE users SET tier=?,tier_expires_at=?,credit_ms=?,cycle_anchor_ms=?,cycle_used_ms=? WHERE id=?')
-      .run(strongest.tier, strongest.tier_expires_at, credit, strongest.cycle_anchor_ms,
-        strongest.tier === 'developer' ? Math.max(keep.cycle_used_ms, old.cycle_used_ms) : strongest.cycle_used_ms, primary);
-    db.prepare('UPDATE users SET disabled=1,credit_ms=0,sso_merged_into=? WHERE id=?').run(primary, secondary);
+    // Keep historical billing columns unchanged; only identity and cloud ownership are merged.
+    db.prepare('UPDATE users SET disabled=1,sso_merged_into=? WHERE id=?').run(primary, secondary);
     db.prepare('UPDATE cdk SET redeemed_by=? WHERE redeemed_by=?').run(primary, secondary);
     db.prepare('UPDATE leases SET user_id=? WHERE user_id=?').run(primary, secondary);
-    db.prepare('UPDATE daily_checkins SET user_id=? WHERE user_id=? AND day_key NOT IN (SELECT day_key FROM daily_checkins WHERE user_id=?)').run(primary, secondary, primary);
     if (memberships.find(member => member.user_id === secondary)) {
       const keepMember = memberships.find(member => member.user_id === primary);
       if (keepMember) {
@@ -116,7 +108,7 @@ export function mergeLogtoAccounts(db, { primary, secondary, info, expectedSync 
     updateProfile(db, primary, data);
     audit(db, primary, 'sso.merge', primary, { archivedUserId: secondary }, null, now);
     return {
-      creditMs: credit, tier: strongest.tier,
+      archivedUserId: secondary,
       snapshotRevisions: [primary, secondary].map(id => db.prepare('SELECT revision FROM cloud_sync_preferences WHERE user_id=?').get(id)?.revision || 0),
     };
   });

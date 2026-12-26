@@ -3,6 +3,7 @@ import { GsiInstallationPanel } from "../../../components/GsiInstallPrompt";
 import { HlaeSetupPanel } from "../../../components/HlaeSetup";
 import { OBSERVER_BOOTSTRAP_COMMAND } from "../../constants/shortcuts";
 import type { HlaeStatus } from "../../types";
+import { CodeBlock } from '../../../design/CodeBlock';
 
 interface Props {
   liveConnected: boolean;
@@ -33,13 +34,8 @@ export function ConnectionSetup({ liveConnected, hlae, onCopy, onDownloadGsi }: 
             <dt>脚本连接状态</dt><dd>{hlae.connected ? "已连接" : "等待连接"}</dd>
             <dt>当前路径点</dt><dd>{hlae.waypoints.length} 个</dd>
           </dl>
-          <div className="source-row">
-            <div><strong>重新加载广播配置</strong><span>通过 HLAE 启动 CS2 后，可在游戏控制台执行。</span></div>
-            <code>{OBSERVER_BOOTSTRAP_COMMAND}</code>
-            <button type="button" className="button secondary" onClick={() => onCopy(OBSERVER_BOOTSTRAP_COMMAND)}>
-              <Copy size={14} /> 复制
-            </button>
-          </div>
+          <p className="hint">HLAE 启动 CS2 后，在游戏控制台执行。</p>
+          <CodeBlock title="广播配置命令" language="Console" code={OBSERVER_BOOTSTRAP_COMMAND}/>
         </section>
       </div>
       <GsiInstallationPanel />

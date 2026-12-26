@@ -1,3 +1,4 @@
+import { SliderControl } from '../../design/SliderControl';
 import { Crosshair, Play } from "lucide-react";
 import { api } from "../../state/store";
 import { Card, Toggle } from "../controls";
@@ -79,10 +80,8 @@ export default function RadarSettings({ context }: { context: PanelContext }) {
         </Card>
         <Card title="雷达布局" kicker="LAYOUT">
           <label className="field range-field">
-            <span>
-              雷达尺寸<b>{settings.radar.size}px / 1080p 基准</b>
-            </span>
-            <input
+            <SliderControl
+              label="雷达尺寸" formatValue={value => `${value}px`}
               aria-label="雷达尺寸"
               type="range"
               min={240}
@@ -95,10 +94,8 @@ export default function RadarSettings({ context }: { context: PanelContext }) {
             />
           </label>
           <label className="field range-field">
-            <span>
-              底图透明度<b>{Math.round(settings.radar.opacity * 100)}%</b>
-            </span>
-            <input
+            <SliderControl
+              label="底图透明度" formatValue={value => `${Math.round(value * 100)}%`}
               aria-label="底图透明度"
               type="range"
               min={0.2}

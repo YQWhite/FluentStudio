@@ -66,6 +66,7 @@ const actions = new Set([
   "config-import-ack",
 ]);
 contextBridge.exposeInMainWorld("desktop", {
+  kind: "desktop",
   invoke(action, payload) {
     if (!actions.has(action))
       return Promise.reject(new Error("Unsupported action"));

@@ -1,8 +1,10 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Download, Play, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useModalSlot } from "../state/modal-queue";
 import "../styles/gsi-install.css";
 import "../styles/hlae-setup.css";
+import { trackInputSave } from '../design/save-feedback';
 
 type HlaeAction = "status" | "install" | "launch" | "save-options";
 interface HlaeStatus {
@@ -36,7 +38,7 @@ async function run(action: HlaeAction, extraOptions?: string) {
   if (!window.desktop || state.operation) return;
   update({ operation: action, error: "", message: "" });
   try {
-    const status: HlaeStatus = await window.desktop.invoke("hlae", { action, extraOptions });
+    const status: HlaeStatus = await trackInputSave(action === 'status' ? 'GET' : 'PATCH', () => window.desktop!.invoke("hlae", { action, extraOptions }));
     const message = status.launched
       ? "HLAE 已发出 CS2 启动请求。请在游戏中进入观战或打开录像。"
       : action === "install" ? "HLAE 已安装并校验。"
@@ -70,6 +72,10 @@ export function HlaeQuickLaunch({ openSetup, notify }: { openSetup: () => void; 
   if (!window.desktop || status?.supported === false) return null;
 
   async function launch() {
+    if (window.desktop?.kind === "browser-preview") {
+      notify("网页工作区仅供界面预览；启动 CS2 需要桌面客户端。HLAE 启动配置位于软件设置。" );
+      return;
+    }
     const current = status ?? await run("status");
     if (!current?.supported) {
       if (state.error) notify(state.error);
@@ -113,7 +119,7 @@ export function HlaeSetupPanel({ compact = false }: { compact?: boolean }) {
       {!compact && status?.fixedOptions && <form className="hlae-options" onSubmit={event => { event.preventDefault(); void save(); }}>
         <div className="hlae-fixed-options"><span>固定启动项</span><code>{status.fixedOptions}</code></div>
         <label>附加启动项
-          <input value={draft ?? saved} onChange={event => setDraft(event.target.value)}
+          <Input value={draft ?? saved} onChange={event => setDraft(event.target.value)}
             placeholder="例如 -console -windowed -w 1920 -h 1080" maxLength={1024}
             spellCheck={false} autoComplete="off" disabled={!!operation} />
         </label>
@@ -142,7 +148,8 @@ export function HlaeSetupPanel({ compact = false }: { compact?: boolean }) {
 export function HlaeStartupPrompt() {
   const { status } = useHlae();
   const [offerSetup, setOfferSetup] = useState<boolean | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem('fluent.hlae.prompt.dismissed') === '1');
+  function dismiss() { sessionStorage.setItem('fluent.hlae.prompt.dismissed', '1'); setDismissed(true); }
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (status && offerSetup === null) setOfferSetup(status.supported && status.installation !== "installed");
@@ -155,11 +162,11 @@ export function HlaeStartupPrompt() {
     return () => { element.close(); };
   }, [visible]);
   if (!visible) return null;
-  return <dialog ref={dialog} className="gsi-prompt-dialog hlae-prompt" aria-labelledby="hlae-prompt-title" data-testid="hlae-setup-prompt" onCancel={() => setDismissed(true)}>
-    <button type="button" className="gsi-prompt-close" aria-label="关闭 HLAE 安装提示" onClick={() => setDismissed(true)}><X size={19} /></button>
+  return <dialog ref={dialog} className="gsi-prompt-dialog hlae-prompt" aria-labelledby="hlae-prompt-title" data-testid="hlae-setup-prompt" onCancel={dismiss}>
+    <button type="button" className="gsi-prompt-close" aria-label="关闭 HLAE 安装提示" onClick={dismiss}><X size={19} /></button>
     <h2 id="hlae-prompt-title">安装 CS2 观战工具</h2>
     <p className="gsi-prompt-intro">安装 HLAE 后，可从 Fluent Studio 启动 CS2 并自动加载广播配置。也可以稍后在「连接与设置」安装。</p>
     <HlaeSetupPanel compact />
-    <div className="gsi-prompt-footer"><button type="button" className="button secondary" onClick={() => setDismissed(true)}>{status?.installation === "installed" ? "完成" : "稍后安装"}</button></div>
+    <div className="gsi-prompt-footer"><button type="button" className="button secondary" onClick={dismiss}>{status?.installation === "installed" ? "完成" : "稍后安装"}</button></div>
   </dialog>;
 }
