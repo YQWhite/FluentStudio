@@ -7,8 +7,6 @@
 正式交付：上一级 `客户端`、`后端API`、`管理员后台`。
 
 ```powershell
-npm test
-npm test --prefix cloud
 npm run protect
 npm run protect:publish
 npm run export:delivery

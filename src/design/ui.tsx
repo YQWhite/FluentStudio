@@ -14,9 +14,9 @@ export function Button({ variant = 'secondary', size = 'default', busy, classNam
 export function Badge({ children, tone = 'neutral', dot = false }: { children: ReactNode; tone?: 'neutral' | 'good' | 'warning' | 'danger'; dot?: boolean }) {
   return <span className={`nx-badge nx-badge-${tone}`}>{dot && <i/>}{children}</span>;
 }
-export function Surface({ title, description, action, children, className = '' }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Surface({ title, description, action, children, className = '', 'data-tour': tour }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; 'data-tour'?: string }) {
   const id = useId();
-  return <section className={`nx-surface ${className}`} aria-labelledby={title ? id : undefined}>{title && <header className="nx-surface-heading"><div><h2 id={id}>{title}</h2>{description && <p>{description}</p>}</div>{action}</header>}{children}</section>;
+  return <section data-tour={tour} className={`nx-surface ${className}`} aria-labelledby={title ? id : undefined}>{title && <header className="nx-surface-heading"><div><h2 id={id}>{title}</h2>{description && <p>{description}</p>}</div>{action}</header>}{children}</section>;
 }
 export function SwitchControl({ checked, onCheckedChange, label, disabled, id, onPointerDown, onPointerUp, onPointerCancel, onKeyDown, onKeyUp, onBlur, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onChange'> & { checked: boolean; onCheckedChange?: (value: boolean) => void; label: string; 'data-search-id'?: string; 'data-testid'?: string }) {
   const [pressed, setPressed] = useState(false), reduced = useReducedMotion();

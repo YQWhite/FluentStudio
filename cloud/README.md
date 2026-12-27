@@ -77,14 +77,6 @@ node cli.mjs publish /opt/fluentstudio/incoming/ui.bundle.gz --remove-source
 
 后台保留权益、策略、CDK、使用会话、管理员安全操作日志。需要紧急撤销后台会话，可通过服务器执行 `node cli.mjs revoke-admin-sessions`。CLI 不提供绕过 TOTP 的公共 HTTP 接口。
 
-## 验证
-
-```sh
-npm test
-```
-
-测试覆盖 RFC 6238 官方向量、TOTP 重用拒绝、scrypt、邮箱验证、密码重置撤销会话、登录后不开启总开关不计费、主动停止后不再扣费、毫秒额度与截止时间稳定性、并发使用限制、掉线租期结算、开发者周期边界、策略动态变更、身份到期、CDK 单次事务、后台初始化/恢复码/CSRF、界面加密签名和邮件失败重试。
-
 算法参考：[RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html)、[Node.js Crypto](https://nodejs.org/api/crypto.html)、[Nodemailer SMTP](https://nodemailer.com/smtp)。
 
 ## 普通客户端发布

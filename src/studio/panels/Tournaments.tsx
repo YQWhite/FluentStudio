@@ -467,7 +467,7 @@ export default function Tournaments({ context }: { context: PanelContext }) {
     map: "录入地图结果",
   };
   return (
-    <div className="tournament-page">
+    <div className="tournament-page" data-tour="tournament-management">
       <TournamentStatus
         settings={context.settings}
         state={state}

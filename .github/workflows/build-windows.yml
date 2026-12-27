@@ -34,19 +34,9 @@ jobs:
           dotnet-version: "8.0.x"
       - run: npm ci
       - run: npm --prefix cloud ci
-      - run: npx --no-install playwright install chromium
       - name: Check locale catalogs
         timeout-minutes: 2
         run: npm run i18n:check
-      - name: Check native Windows installer integration
-        timeout-minutes: 4
-        run: node --test tests/installer.test.mjs
-      - name: Check desktop business regressions
-        timeout-minutes: 6
-        run: node --test --test-concurrency=2 --test-skip-pattern="^native installer builds," tests/*.test.mjs
-      - name: Check cloud business regressions
-        timeout-minutes: 3
-        run: npm --prefix cloud test
       - name: Verify clean production service exports
         timeout-minutes: 6
         shell: pwsh

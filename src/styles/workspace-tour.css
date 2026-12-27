@@ -1,0 +1,103 @@
+.driver-popover.fluent-workspace-tour-popover {
+  max-width: 340px;
+  min-width: 280px;
+  padding: 17px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  box-shadow: 0 18px 52px #0007;
+  font-family: var(--nx-font);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-title {
+  padding-right: 24px;
+  color: var(--nx-text);
+  font-size: 15px;
+  font-weight: 650;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-description {
+  margin-top: 7px;
+  color: var(--nx-text-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-progress-text {
+  color: var(--nx-muted);
+  font-size: 11px;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-footer-btn {
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-raised);
+  color: var(--nx-text);
+  font: 500 11px/1.35 var(--nx-font);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-footer-btn:hover,
+.driver-popover.fluent-workspace-tour-popover .driver-popover-footer-btn:focus-visible {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-next-btn {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+  color: var(--nx-accent-ink);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-close-btn {
+  color: var(--nx-muted);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-close-btn:hover {
+  color: var(--nx-text);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-arrow {
+  border-color: var(--nx-surface);
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-arrow-side-left {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-arrow-side-right {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-arrow-side-top {
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+.driver-popover.fluent-workspace-tour-popover .driver-popover-arrow-side-bottom {
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-top-color: transparent;
+}
+.fluent-tour-choice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.fluent-tour-welcome .fluent-tour-welcome-brand {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 4px 0 18px;
+  text-align: center;
+}
+.fluent-tour-welcome-brand img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+.fluent-tour-welcome-brand strong {
+  color: var(--nx-text);
+  font-size: 17px;
+}
+.fluent-tour-welcome-brand span {
+  color: var(--nx-text-soft);
+}
+.fluent-tour-welcome > .nx-button {
+  width: 100%;
+}

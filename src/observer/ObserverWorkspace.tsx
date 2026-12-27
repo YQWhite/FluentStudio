@@ -245,7 +245,7 @@ export default function ObserverWorkspace({ observerHud, onToggleHud, onDownload
     notify(result.recordingMode ? "已进入 HLAE 打点模式" : "已退出 HLAE 打点模式");
   });
 
-  return <section className="fo-observer-workspace" aria-label="AI 导播工作区">
+  return <section className="fo-observer-workspace" data-tour="automatic-director" aria-label="AI 导播工作区">
     <SubpageLayout label="AI 导播面板" value={tab} onChange={next => setTab(next as TabId)} items={panels.map(({ icon: Icon, ...item }) => ({ ...item, icon: <Icon size={17}/> }))}>
     <div className="fo-workspace-toolbar">
       <div className="fo-workspace-actions">

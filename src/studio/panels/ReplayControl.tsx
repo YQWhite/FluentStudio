@@ -156,7 +156,7 @@ export default function ReplayControl() {
     if (account?.user && state?.configured && !state.waiting) void run('wait');
   }, [account?.user?.id, state?.configured, run]);
   const edit = (name: keyof ReplayConfig, value: string | number) => setDraft({ ...config, [name]: value });
-  return <section className="replay-page">
+  return <section className="replay-page" data-tour="kill-replay">
     <header className="replay-hero">
       <div><small>FLUENT STUDIO / INSTANT REPLAY</small><h2>副机击杀回放</h2><p>主机检测击杀后，副机预切到击杀者视角。片段由导播选择上屏。</p></div>
       <button type="button" className="button secondary" onClick={() => {

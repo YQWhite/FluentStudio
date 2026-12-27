@@ -90,7 +90,7 @@ export function HlaeQuickLaunch({ openSetup, notify }: { openSetup: () => void; 
     notify(state.error || state.message);
   }
 
-  return <button type="button" className="button primary hlae-quick-launch" disabled={!!operation} onClick={() => void launch()}>
+  return <button type="button" className="button primary hlae-quick-launch" data-tour="launch-cs2-observer" disabled={!!operation} onClick={() => void launch()}>
     {operation === "launch" ? <RefreshCw size={16} className="gsi-scanning" /> : <Play size={16} />}
     {operation === "launch" ? "正在启动 CS2…" : "一键启动 CS2 观战"}
   </button>;

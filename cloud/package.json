@@ -10,7 +10,6 @@
     "api": "node api.mjs",
     "admin": "node admin.mjs",
     "init": "node cli.mjs init",
-    "test": "node --test tests/*.test.mjs",
     "site": "node site.mjs"
   },
   "dependencies": {

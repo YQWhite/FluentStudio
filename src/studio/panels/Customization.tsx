@@ -113,7 +113,7 @@ export default function Customization({ context: c }: { context: PanelContext })
     } catch (issue) { setError(issue instanceof Error ? issue.message : "素材保存失败，请重试。"); }
     finally { setBusy(false); }
   }
-  return <div className="customization-page" data-testid="customization-page">
+  return <div className="customization-page" data-testid="customization-page" data-tour="assets-layout">
     <StudioPageSlots section="customize" settings={c.settings}>
     <div className="customization-intro"><div><span className="customization-kicker">CUSTOMIZATION / PLAYER ASSETS</span><h2>让每位选手都有自己的画面</h2><p>用 SteamID64 绑定头像与半身立绘，观战切人、换边和昵称变化时自动跟随选手。</p></div><ImagePlus size={27} /></div>
     <div className="customization-layout">

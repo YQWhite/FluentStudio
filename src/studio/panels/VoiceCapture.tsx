@@ -46,7 +46,7 @@ export default function VoiceCapture({ context: c, state: provided }: { context:
     const result = await run<{ account: unknown }>(resume ? 'resume' : 'login-sms');
     if (result) setWizard(selected);
   }
-  return <div className="voice-page">
+  return <div className="voice-page" data-tour="voice-capture">
     <section className="voice-intro">
       <div className="voice-intro-icon"><AudioLines size={28} /></div>
       <div><span className="voice-eyebrow">OOPZ / TEAM VOICE</span><h2>队伍语音捕获</h2><p>每队连接一个 BOT，绑定选手和教练；暂停画面显示发言人。</p></div>

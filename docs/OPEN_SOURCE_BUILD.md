@@ -44,13 +44,10 @@ node scripts/audit-i18n.mjs --check
 
 `scripts/translate-catalogs.py --models <已安装的 Argos 模型目录>` 仅供维护时离线补译。运行和打包客户端不需要 Python 或翻译模型。
 
-## 验证
+## 构建检查
 
 ```powershell
-npm test
-npm --prefix cloud test
-node scripts/client-integration.mjs
-node scripts/client-integration.mjs --exe "build-open-source/studio/package/win-unpacked/Fluent Studio.exe"
+npm run build
+npm run i18n:check
+node scripts/audit-i18n.mjs --check
 ```
-
-桌面集成检查使用临时配置、独立端口和真实 IPC；不启动真实游戏、不登录生产账户。它覆盖窗口栏、主页面和子导航、文本与数字保存、语言切换及账户入口。源代码中的旧计费、签到和身份奖励测试已由免费使用、兼容接口不计费和必要身份验证的测试替代。

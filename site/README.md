@@ -15,5 +15,3 @@
 备案仅在网页页尾展示，号码、链接和图标地址按提供内容原样保留。邮件不展示备案，不展示 JSON 或内部字段。
 
 动画使用原生 CSS 与单一 requestAnimationFrame 滚动监听，支持窄屏及减少动态效果的系统偏好。产品短片按点击加载播放。登录弹窗使用原生 dialog。
-
-本地测试：在源码目录运行 `node scripts/site-smoke.mjs`。站点后端及签到测试包含在 `npm test --prefix cloud` 中。

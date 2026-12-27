@@ -95,6 +95,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 7
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 19
     }
   ],
   "未登录": [
@@ -791,6 +795,10 @@
     {
       "file": "src/app/pages/ControlRoom.tsx",
       "line": 36
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 13
     }
   ],
   "预览加载失败": [
@@ -841,6 +849,10 @@
     {
       "file": "src/app/pages/ControlRoom.tsx",
       "line": 41
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 14
     }
   ],
   "查看节目画面，控制场景与播出状态。": [
@@ -859,6 +871,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 6
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 17
     },
     {
       "file": "shared/preflight.mjs",
@@ -893,6 +909,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 8
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 20
     }
   ],
   "关联队伍语音与选手身份。": [
@@ -911,6 +931,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 9
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 21
     }
   ],
   "管理语音片段、字幕和聊天信息。": [
@@ -929,6 +953,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 10
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 22
     },
     {
       "file": "src/studio/TournamentStatus.tsx",
@@ -969,6 +997,10 @@
     {
       "file": "src/app/StudioApp.tsx",
       "line": 74
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 23
     }
   ],
   "准备队伍、阵容、地图与赛事素材。": [
@@ -987,6 +1019,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 12
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 25
     }
   ],
   "画面制作": [
@@ -1027,6 +1063,10 @@
     {
       "file": "src/app/useStudioController.ts",
       "line": 14
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 24
     }
   ],
   "管理选手图片、摄像头和布局细节。": [
@@ -1085,6 +1125,10 @@
     {
       "file": "src/app/navigation.ts",
       "line": 16
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 26
     }
   ],
   "工作空间": [
@@ -2069,6 +2113,10 @@
     {
       "file": "src/app/pages/ControlRoom.tsx",
       "line": 52
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 15
     }
   ],
   "未设置赛事": [
@@ -2264,7 +2312,7 @@
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "正在使用本地模拟对局": [
@@ -2584,49 +2632,49 @@
   "云服务连接异常": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "云服务已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "云服务未登录": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 24
+      "line": 25
     }
   ],
   "本地配置": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 26
+      "line": 27
     }
   ],
   "跳到页面内容": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 69
+      "line": 70
     }
   ],
   "Fluent Studio 窗口标题栏": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 70
+      "line": 71
     }
   ],
   "Fluent Studio 导播工作台": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 71
+      "line": 72
     }
   ],
   "Fluent": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 71
+      "line": 72
     },
     {
       "file": "src/components/PresentationScene.tsx",
@@ -2644,99 +2692,99 @@
   " Studio": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 71
+      "line": 72
     }
   ],
   "GSI 已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "等待 GSI": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "使用帮助": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 75
+      "line": 76
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 75
+      "line": 76
     }
   ],
   "主导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 79
+      "line": 80
     }
   ],
   "搜索功能 Ctrl+K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "快速前往…": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "Ctrl K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "展开导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "收起导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 81
     }
   ],
   "切换浅色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     }
   ],
   "切换深色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     }
   ],
   "浅色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2750,7 +2798,7 @@
   "深色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 82
+      "line": 83
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2764,7 +2812,7 @@
   "有未保存修改": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
     },
     {
       "file": "src/studio/panels/Library.tsx",
@@ -2774,43 +2822,47 @@
   "关闭屏幕遮罩": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
     }
   ],
   "开启屏幕遮罩": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 29
     }
   ],
   "预览画面": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
     }
   ],
   "查看赛程": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
     }
   ],
   "设置保存在本机": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 87
+      "line": 88
     }
   ],
   "当前配置为只读。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 89
     }
   ],
   "FLUENT STUDIO": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 90
+      "line": 91
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2836,105 +2888,105 @@
   "CS2 赛事转播": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 90
+      "line": 91
     }
   ],
   "本地服务已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     }
   ],
   "正在连接本地服务": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     }
   ],
   "有未保存的修改": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     }
   ],
   " Ctrl K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 93
+      "line": 94
     }
   ],
   "使用工作空间": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "按照转播流程组织的客户端界面。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "准备赛事": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "在锦标赛中选择比赛，再到比赛配置确认队伍、阵容与地图。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "制作画面": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "使用画布编辑与素材设置，完成 HUD、图片和输出规格。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "控制播出": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "回到导播工作台，检查连接、预览画面并切换播出场景。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "本地配置与云同步": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "配置保存在本机。登录后可启用个人云同步或加入团队空间。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "搜索功能": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 96
+      "line": 98
     }
   ],
   "画布": [
@@ -5383,6 +5435,10 @@
   ],
   "完成": [
     {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 113
+    },
+    {
       "file": "src/components/GsiInstallPrompt.tsx",
       "line": 195
     },
@@ -5450,6 +5506,10 @@
     }
   ],
   "一键启动 CS2 观战": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 28
+    },
     {
       "file": "src/components/HlaeSetup.tsx",
       "line": 95
@@ -25039,6 +25099,10 @@
   ],
   "上一步": [
     {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 112
+    },
+    {
       "file": "src/studio/panels/VoiceCapture.tsx",
       "line": 180
     }
@@ -33881,6 +33945,10 @@
   ],
   "Fluent Studio": [
     {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 166
+    },
+    {
       "file": "electron/main.cjs",
       "line": 143
     }
@@ -37545,6 +37613,216 @@
     {
       "file": "server/work-copy-context.mjs",
       "line": 40
+    }
+  ],
+  "软件引导": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 162
+    }
+  ],
+  "重新查看各页面的用途和操作入口。": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    }
+  ],
+  "重新播放引导": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    }
+  ],
+  "查看 HUD 实时画面，检查场景和图层效果。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 13
+    }
+  ],
+  "切换播出场景、HUD 输出和画面图层。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 14
+    }
+  ],
+  "查看赛事、比分、连接和输出尺寸。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 15
+    }
+  ],
+  "其他工作台设置": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 16
+    }
+  ],
+  "这里可切换播出设置、音频和模拟演练。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 16
+    }
+  ],
+  "管理自动切人、自动运镜和导播状态。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 17
+    }
+  ],
+  "位置运镜与调度": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 18
+    }
+  ],
+  "设置镜头位置、路线和触发方式。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 18
+    }
+  ],
+  "配置击杀片段采集、延迟和上屏播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 19
+    }
+  ],
+  "关联语音 BOT、队伍和选手身份。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 20
+    }
+  ],
+  "剪选语音片段，管理字幕与聊天信息。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 21
+    }
+  ],
+  "管理赛程、队伍和比赛，加载下一场。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 22
+    }
+  ],
+  "准备双方阵容、地图 BP 和赛事包装。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 23
+    }
+  ],
+  "绑定选手头像、立绘和摄像头。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 24
+    }
+  ],
+  "调整 HUD 图层、位置和显示规则。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 25
+    }
+  ],
+  "管理连接、外观、语言、更新和引导。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 26
+    }
+  ],
+  "回到导播工作台": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 167
+    }
+  ],
+  "从这里检查节目画面和播出状态。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 27
+    }
+  ],
+  "使用 HLAE 配置启动 CS2 观战。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 28
+    }
+  ],
+  "需要遮挡桌面时开启；比赛画面继续输出。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 29
+    }
+  ],
+  "引导目标未显示：": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 38
+    }
+  ],
+  "先保存或放弃当前修改，再开始引导。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 88
+    }
+  ],
+  "下一步": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 111
+    }
+  ],
+  "跳过引导": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 114
+    }
+  ],
+  "按转播流程介绍主要页面。可跳过，也可在软件设置中重新播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 162
+    }
+  ],
+  "开始引导": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 163
+    }
+  ],
+  "跳过": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 163
+    }
+  ],
+  "欢迎使用 Fluent Studio": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 165
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 166
+    }
+  ],
+  "引导已完成；需要时可在软件设置中重新播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 165
+    }
+  ],
+  "QQ群：1141548689": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 166
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Database, FileBox, Globe, Link, Palette, Radio, ShieldCheck, Volume2, Wrench } from 'lucide-react';
+import { ArrowDownToLine, Database, FileBox, Globe, Link, Palette, Play, Radio, ShieldCheck, Volume2, Wrench } from 'lucide-react';
 import { Badge, Button, SectionTabs, Surface } from '../../design/ui';
 import { GsiInstallationPanel } from '../../components/GsiInstallPrompt';
 import { HlaeSetupPanel } from '../../components/HlaeSetup';
@@ -15,7 +15,7 @@ import type { PanelContext } from '../../studio/types';
 
 export default function SettingsPage({ context }: { context: PanelContext }) {
   const readOnly = !!context.status.settingsReadOnly;
-  return <StudioPageSlots section="setup" settings={context.settings}><div className="nx-settings-page"><SectionTabs vertical label="软件设置分区" items={[
+  return <StudioPageSlots section="setup" settings={context.settings}><div className="nx-settings-page" data-tour="software-settings"><SectionTabs vertical label="软件设置分区" items={[
     { id: 'connection', label: '游戏与连接', description: 'GSI · HLAE · 运行状态', icon: <Link size={17}/>, content: <>
       <Surface title="游戏数据连接" description="连接 CS2，接收选手、地图与比赛状态。" action={<Badge dot tone={context.status.mode === 'demo' ? 'neutral' : context.status.connected ? 'good' : 'warning'}>{context.status.mode === 'demo' ? '模拟数据' : context.status.connected ? '已连接' : '等待输入'}</Badge>}><div className="nx-connection-summary"><span><Radio size={24}/></span><div><h3>{context.status.mode === 'demo' ? '正在使用本地模拟对局' : 'CS2 Game State Integration'}</h3><p>HTTP · 127.0.0.1:{context.port}/gsi</p></div></div><GsiInstallationPanel/><div className="nx-card-footer"><p>安装 GSI 配置后，游戏将向本机发送比赛数据。</p><Button size="small" onClick={context.download}><ArrowDownToLine size={14}/>导出 GSI 配置</Button></div></Surface>
       <Surface title="运行状态"><dl className="nx-status-grid">{[
@@ -26,6 +26,6 @@ export default function SettingsPage({ context }: { context: PanelContext }) {
     { id: 'appearance', label: '客户端外观', description: '主题 · 透明度 · 背景图片', icon: <Palette size={17}/>, content: <ClientAppearanceSettings/> },
     { id: 'language', label: '语言与地区', description: '界面显示语言', icon: <Globe size={17}/>, content: <LanguageSettings/> },
     { id: 'configuration', label: '配置与素材', description: '导入 · 导出 · 迁移', icon: <FileBox size={17}/>, content: <><ConfigPackageCard desktop={context.desktop} readOnly={readOnly}/><Surface title="配置保存范围" description="比赛配置、画布与素材保存在本机。"><ul className="nx-check-list"><li><ShieldCheck size={16}/>使用配置包备份或迁移全部设置与素材。</li><li><ShieldCheck size={16}/>登录后可选择开启云同步。</li><li><ShieldCheck size={16}/>未登录时关闭云同步，仍可使用本地功能。</li></ul></Surface></> },
-    { id: 'advanced', label: '诊断与更新', description: '性能记录 · 版本信息', icon: <Wrench size={17}/>, content: <><PerformanceDiagnostics desktop={context.desktop}/><Surface title="软件更新" description="检查当前客户端版本和可用更新。"><UpdateSettings desktop={context.desktop}/></Surface></> },
+    { id: 'advanced', label: '诊断与更新', description: '性能记录 · 版本信息', icon: <Wrench size={17}/>, content: <><PerformanceDiagnostics desktop={context.desktop}/><Surface title="软件引导" description="重新查看各页面的用途和操作入口。"><Button variant="secondary" onClick={() => window.dispatchEvent(new Event('fluent-start-workspace-tour'))}><Play size={15}/>重新播放引导</Button></Surface><Surface title="软件更新" description="检查当前客户端版本和可用更新。"><UpdateSettings desktop={context.desktop}/></Surface></> },
   ]}/></div></StudioPageSlots>;
 }
