@@ -55,7 +55,7 @@ export async function prepareDelivery({ root, outputRoot = path.resolve(root, '.
   const cloud = path.join(root, 'cloud'), pkg = JSON.parse(fs.readFileSync(path.join(cloud, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(cloud, 'package-lock.json'), 'utf8'));
   let commit = null, dirty = null;
-  try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim(); dirty = !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim(); } catch {}
+  try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); dirty = !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch {}
   const stage = path.join(outputRoot, '.fluent-delivery-' + crypto.randomUUID()); fs.mkdirSync(stage, { recursive: true });
   const entries = [];
   for (const program of deliveryPrograms) {
@@ -80,7 +80,10 @@ export async function prepareDelivery({ root, outputRoot = path.resolve(root, '.
   const ops = path.join(stage, '部署资料'); fs.mkdirSync(ops);
   for (const file of ['nginx-api.conf', 'nginx-admin.conf', 'nginx-site.conf', 'fluentstudio-api.service', 'fluentstudio-admin.service']) fs.copyFileSync(path.join(root, 'deploy', file), path.join(ops, file));
   fs.copyFileSync(path.join(cloud, 'deploy/fluent-site.service'), path.join(ops, 'fluentstudio-site.service'));
-  fs.copyFileSync(path.join(root, '.local/cloud-public-key.pem'), path.join(ops, '界面签名公钥.pem'));
+  // Source-only checkouts need no deployment-specific key. Include an explicitly
+  // configured public key when exporting for an existing server.
+  const publicKeyFile = path.join(root, '.local/cloud-public-key.pem');
+  if (fs.existsSync(publicKeyFile)) fs.copyFileSync(publicKeyFile, path.join(ops, '界面签名公钥.pem'));
   entries.push({ stage: ops, target: path.join(outputRoot, '部署资料') });
   return { stage, entries, commit, dirty, version: pkg.version };
 }

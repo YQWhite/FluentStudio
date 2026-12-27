@@ -25,7 +25,7 @@ test('following a pulled tournament schedule keeps the local UI configuration', 
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-schedule-settings-'));
   const feed = { format: 'fluent-tournament-data', version: 1, tournamentId: 'cup', name: 'Remote Cup', broadcastMatchId: 'match-1',
     stages: [{ id: 'stage-1', name: 'Final' }], teams: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }],
-    matches: [{ id: 'match-1', stageId: 'stage-1', teamAId: 'a', teamBId: 'b', bestOf: 3 }] };
+    matches: ['match-1', 'match-2'].map(id => ({ id, stageId: 'stage-1', teamAId: 'a', teamBId: 'b', bestOf: 3 })) };
   const provider = http.createServer((_request, response) => { response.writeHead(200, { 'Content-Type': 'application/json' }); response.end(JSON.stringify(feed)); });
   provider.listen(0, '127.0.0.1'); await once(provider, 'listening');
   const service = await startServer({ port: 0, dataDir: path.join(directory, 'client') });
@@ -42,18 +42,36 @@ test('following a pulled tournament schedule keeps the local UI configuration', 
     broadcast: { ...defaults.broadcast, title: 'Local broadcast', sponsorLogo: '/assets/logos/g2.webp' } };
   const saved = await fetch(`http://127.0.0.1:${service.port}/api/settings`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(local) });
   assert.equal(saved.status, 200, await saved.text());
+  const created = await fetch(`http://127.0.0.1:${service.port}/api/layouts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Local spare layout' }) });
+  assert.equal(created.status, 200, await created.text());
   const before = structuredClone(service.getSettings());
+  assert.equal(before.layoutLibrary.items.length, 2);
+  const styles = settings => Object.fromEntries(['canvas', 'output', 'visible', 'focus', 'radar', 'media', 'logic', 'studio', 'sponsors'].map(key => [key, settings[key]]));
+  const assertLocal = () => {
+    const after = service.getSettings();
+    assert.deepEqual(styles(after), styles(before));
+    assert.equal(after.broadcast.title, before.broadcast.title);
+    assert.equal(after.broadcast.sponsorLogo, before.broadcast.sponsorLogo);
+    assert.equal(after.layoutLibrary.activeId, before.layoutLibrary.activeId);
+    assert.deepEqual(after.layoutLibrary.items.map(item => item.id), before.layoutLibrary.items.map(item => item.id));
+    for (const item of before.layoutLibrary.items) {
+      const current = after.layoutLibrary.items.find(row => row.id === item.id);
+      if (item.id === before.layoutLibrary.activeId) assert.deepEqual(styles(current.configuration), styles(item.configuration));
+      else assert.deepEqual(current, item);
+    }
+  };
   service.dataSource.configure({ ...dataSourceDefaults, sourceType: 'tournament', tournamentId: 'cup', url: `http://127.0.0.1:${provider.address().port}/schedule`, followBroadcastMatch: true });
   const result = await service.dataSource.pull();
   assert.equal(result.phase, 'success', result.error);
-  const after = service.getSettings();
-  assert.deepEqual(after.canvas, before.canvas);
-  assert.deepEqual(after.layoutLibrary, before.layoutLibrary);
-  assert.deepEqual(after.output, before.output);
-  assert.deepEqual(after.visible, before.visible);
-  assert.equal(after.broadcast.title, before.broadcast.title);
-  assert.equal(after.broadcast.sponsorLogo, before.broadcast.sponsorLogo);
+  assertLocal();
   assert.equal(service.tournaments.binding().matchId, 'match-1');
+  feed.broadcastMatchId = 'match-2';
+  feed.name = 'Updated Remote Cup';
+  const refreshed = await service.dataSource.pull({ force: false });
+  assert.equal(refreshed.phase, 'success', refreshed.error);
+  assertLocal();
+  assert.equal(service.tournaments.binding().matchId, 'match-2');
+  assert.equal(service.getSettings().event, feed.name);
 });
 
 test('feed baselines are scoped by account, workspace and source and preserve local edits on return and restart', async t => {

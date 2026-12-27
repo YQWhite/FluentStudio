@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { productionModules, prepareDelivery, verifyDeliveryDirectory, deliveryPrograms } from '../scripts/delivery-core.mjs';
 import { promoteArtifacts, recoverArtifactPromotion } from '../scripts/artifact-promotion.mjs';
@@ -11,7 +12,14 @@ const root = path.resolve(import.meta.dirname, '..');
 function temporary(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-delivery-unit-')); t.after(() => { assert.equal(path.dirname(dir), path.resolve(os.tmpdir())); assert.ok(path.basename(dir).startsWith('fluent-delivery-unit-')); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }); return dir; }
 
 test('production closures include startup, settlement, SSO, diagnostics and each shipped CLI dependency', async t => {
-  const output = temporary(t), prepared = await prepareDelivery({ root, outputRoot: output });
+  const output = temporary(t), cleanRoot = path.join(output, 'source');
+  fs.mkdirSync(cleanRoot);
+  for (const directory of ['cloud', 'site/public', 'deploy']) fs.cpSync(path.join(root, directory), path.join(cleanRoot, directory), {
+    recursive: true, filter: filename => !/^(?:node_modules|\.data|\.env|\.env\..+)$/.test(path.basename(filename)) || path.basename(filename) === '.env.example',
+  });
+  assert.equal(fs.existsSync(path.join(cleanRoot, '.local')), false);
+  const prepared = await prepareDelivery({ root: cleanRoot, outputRoot: output });
+  assert.equal(fs.existsSync(path.join(prepared.stage, '部署资料', '界面签名公钥.pem')), false);
   for (const program of deliveryPrograms) {
     const directory = path.join(prepared.stage, program.folder), manifest = await verifyDeliveryDirectory(directory);
     assert.ok(manifest.files['desktop-usage.mjs']); assert.ok(manifest.files['cli.mjs']); assert.ok(manifest.files['logto-oidc.mjs']);
@@ -20,6 +28,11 @@ test('production closures include startup, settlement, SSO, diagnostics and each
   }
   const api = path.join(prepared.stage, '后端API'); fs.unlinkSync(path.join(api, 'desktop-usage.mjs'));
   await assert.rejects(verifyDeliveryDirectory(api));
+  const publicKey = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' });
+  fs.mkdirSync(path.join(cleanRoot, '.local'));
+  fs.writeFileSync(path.join(cleanRoot, '.local/cloud-public-key.pem'), publicKey);
+  const configured = await prepareDelivery({ root: cleanRoot, outputRoot: output });
+  assert.equal(fs.readFileSync(path.join(configured.stage, '部署资料', '界面签名公钥.pem'), 'utf8'), publicKey);
 });
 test('missing transitive modules fail before replacing an existing delivery', async t => {
   const directory = temporary(t); fs.writeFileSync(path.join(directory, 'entry.mjs'), "import './required.mjs';\n");
