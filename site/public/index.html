@@ -1,30 +1,178 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0e0b"><meta name="description" content="FluentStudio，CS2 赛事转播工作台。实时 HUD、原生小地图、自由画布与 SteamID 选手素材，让每一场转播都有你的风格。"><title>FluentStudio — 为下一场转播做好准备</title><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
-<body>
-<a class="skip-link" href="#main">跳转到内容</a>
-<header class="site-header"><a class="brand" href="#" aria-label="FluentStudio 首页"><img src="/assets/brand-light.svg" width="224" height="40" alt="FluentStudio"></a><nav aria-label="主导航"><a href="#experience">产品体验</a><a href="#workflow">导播工作流</a><a href="#open-source">开源与协作</a><a href="#downloads">客户端下载</a></nav><div class="nav-actions"><button class="text-button" data-account>登录 / 注册</button><a href="/portal-api/download" class="button small download-link">下载客户端 <span aria-hidden="true">↗</span></a></div><button class="menu-toggle" aria-label="展开导航" aria-expanded="false">☰</button></header>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent Studio · 开源 CS2 赛事导播工作台</title>
+<meta name="theme-color" content="#090c10">
+<meta name="description" content="从赛前排阵到赛后战报，在 Fluent Studio 里完成 CS2 赛事转播。支持 AI 自动导播、自动运镜、双机击杀回放、队内语音和自定义 HUD。免费下载 Windows 主端和 Replay 副端。">
+<meta property="og:title" content="Fluent Studio · 开源 CS2 赛事导播工作台">
+<meta property="og:image" content="https://fluent.shamirocloud.cn/assets/studio-214/poster.webp">
+<link rel="icon" href="/assets/studio-214/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/studio-214/head.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" as="image" href="/assets/studio-214/train.jpg">
+<link rel="stylesheet" href="/assets/studio-214/home.css?v=2">
+<script type="module" src="/assets/studio-214/home.js?v=2"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+ <div class="bar">
+  <a class="brand" href="#top"><img width="35" height="35" src="/assets/studio-214/mark.svg" alt="">Fluent Studio</a>
+  <nav id="nav" aria-label="主导航">
+   <a href="#experience">产品预览</a><a href="#workflow">特色功能</a><a href="#downloads">客户端下载</a><a href="#faq">常见问题</a>
+  </nav>
+  <div class="links">
+   <a class="github" href="https://github.com/YQWhite/FluentStudio" rel="noopener noreferrer" target="_blank" aria-label="GitHub 源码"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg><span>GitHub</span></a>
+   <a class="sponsor" target="_blank" rel="noopener noreferrer" href="https://ifdian.net/a/fluentstudio"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>爱发电</a>
+   <button type="button" id="menu" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </div>
+ </div>
+</header>
 <main id="main">
-<section class="hero"><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="hero-grid"></div><div class="hero-copy"><p class="eyebrow"><i></i> BUILT FOR THE BROADCAST <span>WINDOWS · LTS</span></p><h1>让每场比赛<br>都有你的<span class="hero-word">主场。</span></h1><p class="hero-description">从第一份比赛数据，到最后一个关键回合。<br>把画面、选手与节奏，交给 FluentStudio。</p><div class="hero-actions"><a class="button primary download-link" href="/portal-api/download">下载 Windows 客户端 <span aria-hidden="true">↗</span></a><button class="button secondary" id="watch-film"><span class="play-icon" aria-hidden="true">▶</span>看 45 秒产品短片</button></div><p class="support-link"><a href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">前往爱发电 <span aria-hidden="true">↗</span></a><span>支持 FluentStudio 的持续开发</span></p><div class="hero-meta"><span class="release-version">LTS 长期支持</span><span>Windows x64</span><span>账号与配置持续保留</span></div></div>
-<div class="hero-product" aria-label="FluentStudio 导播总览演示"><div class="window-top"><span><i></i><i></i><i></i></span><small>FLUENT STUDIO / BROADCAST CONTROL</small><b>LIVE</b></div><img src="/assets/overview.png" width="1480" height="1000" alt="FluentStudio 导播总览，集中节目预览和画面控制" fetchpriority="high"><div class="floating-tag"><span class="status-pulse"></span>每一个关键时刻，尽在掌控。</div></div><div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-mark">↓</span><span>01 — BROADCAST YOUR WAY</span></div></section>
-<section class="intro-strip"><p>一套工作台，串起整场转播。</p><div><span>GSI 实时数据</span><i>＋</i><span>原生小地图</span><i>＋</i><span>OBS 透明输出</span><i>＋</i><span>自由画布</span></div></section>
-<section class="experience" id="experience"><div class="experience-sticky"><div class="experience-bg"></div><div class="experience-heading"><p class="eyebrow">YOUR BROADCAST. YOUR RULES.</p><h2>画面随比赛走，<br><em>风格由你决定。</em></h2><div class="scene-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div></div><div class="experience-stage"><article class="demo-scene active" data-scene="0"><img src="/assets/hud.png" width="1920" height="1080" loading="lazy" alt="比分、选手状态、血量和小地图组成的比赛 HUD"><span class="scene-label"><i></i> REAL-TIME HUD</span></article><article class="demo-scene" data-scene="1"><img src="/assets/canvas.png" width="1920" height="1080" loading="lazy" alt="画布编辑器内的图层树、选中元素和相对位置控制"><span class="scene-label"><i></i> YOUR CANVAS</span></article><article class="demo-scene" data-scene="2"><img src="/assets/identity.png" width="1480" height="1000" loading="lazy" alt="根据 SteamID 配置选手头像与半身立绘"><span class="scene-label"><i></i> PLAYER IDENTITY</span></article></div><div class="experience-caption"><div><span class="scene-number">01 / 03</span><h3 id="scene-title">读懂每一秒，呈现每一刻。</h3><p id="scene-description">比分、弹药、生命值与投掷物状态，随 GSI 数据实时更新。</p></div><span class="experience-rule"></span><p class="scene-note">演示画面使用模拟比赛数据</p></div><div class="scroll-progress"><i></i></div></div></section>
-<section class="workflow section-wrap" id="workflow"><div class="section-heading reveal"><p class="eyebrow">LESS SWITCHING. MORE CONTROL.</p><h2>从开播前，<br><em>一直顺手到赛点。</em></h2><p>把常用操作放在一起，让准备更清楚，让现场更从容。</p></div><div class="workflow-cards"><article class="feature-card reveal"><span class="feature-number">01</span><div class="feature-icon">⎘</div><h3>一次准备，整场就绪。</h3><p>队伍、阵容、赛制、地图 BP 与赛事素材，集中完成。</p><div class="mini-series"><span>BO3</span><span>MIRAGE</span><span>NUKE</span><span>ANCIENT</span></div></article><article class="feature-card reveal"><span class="feature-number">02</span><div class="feature-icon">⌘</div><h3>你的画面，由你编排。</h3><p>拖动、缩放、吸附对齐。文字、GSI 字段、图片与 CSS 都可自定义。</p><div class="mini-layers"><span>GSI 文字 <i></i></span><span>SteamID 图片 <i></i></span><span>自定义样式 <i></i></span></div></article><article class="feature-card reveal"><span class="feature-number">03</span><div class="feature-icon">↻</div><h3>选手换边，素材跟随。</h3><p>按 SteamID 绑定头像与半身像；观战目标变化时，自动匹配。</p><div class="mini-identity"><span>A</span><b>STEAMID</b><span>A</span></div></article></div></section>
-<section class="statement section-wrap"><div class="statement-orbit"></div><p class="eyebrow reveal">READY FOR THE LONG RUN</p><h2 class="reveal">安装是起点。<br><em>可靠，才是日常。</em></h2><div class="statement-features reveal"><p><b>原生 Windows 安装</b><span>选择位置，创建快捷方式，开始转播。</span></p><p><b>确认后自动更新</b><span>下载、校验、安装、重启，保留你的配置。</span></p><p><b>长期支持，持续维护</b><span>以稳定和兼容为先，照顾已有的每一套画面。</span></p></div></section>
-<section class="plans section-wrap" id="open-source"><div class="section-heading reveal"><p class="eyebrow">OPEN SOURCE</p><h2>免费开源，本地使用。</h2><p>全部本地功能无需登录，无版本与时长限制。</p></div><div class="plan-grid"><article class="plan-card reveal"><h3>本地制作</h3><p>编辑画布、准备比赛、自动导播与击杀回放。</p></article><article class="plan-card reveal"><h3>个人云同步</h3><p>登录后按需同步配置、画布与素材。</p></article><article class="plan-card reveal"><h3>团队空间</h3><p>与团队共享比赛配置和制作素材。</p></article></div></section>
-
-<section class="faq section-wrap"><div class="section-heading reveal"><p class="eyebrow">BEFORE YOU GO LIVE</p><h2>开播前，你可能想知道。</h2></div><div class="faq-list"><details class="reveal"><summary>网页能直接替代客户端采集游戏数据吗？<span>＋</span></summary><p>游戏 GSI 数据由 Windows 客户端在本机接收。网页提供产品展示、账户管理与云同步；正式转播请安装客户端并配置 GSI。</p></details><details class="reveal"><summary>本地使用需要登录吗？<span>＋</span></summary><p>不需要。登录用于云同步、团队协作和设备身份配对。</p></details><details class="reveal"><summary>画布与自动导播有使用限制吗？<span>＋</span></summary><p>没有版本与时长限制。游戏、OBS 和语音服务仍需按功能完成配置。</p></details><details class="reveal"><summary>更新后，我的画布和选手素材还在吗？<span>＋</span></summary><p>更新会保留账号、配置和上传素材。配置迁移前会保存备份；新版本启动失败时，更新器尝试恢复上一版本。</p></details></div></section>
-<section class="final-cta section-wrap" id="downloads"><div class="final-glow"></div><p class="eyebrow reveal">THE NEXT ROUND IS YOURS.</p><h2 class="reveal">为下一场转播<br><em>做好准备。</em></h2><div class="final-downloads">
-  <div>
-    <a class="button primary download-link" href="/portal-api/download">下载主机 LTS <span aria-hidden="true">↗</span></a>
-    <p class="final-meta">Windows x64 · 原生安装程序 · LTS 长期支持</p>
+ <section class="hero" aria-label="Fluent Studio">
+  <div class="scenery" aria-hidden="true"><div class="sky"></div><div class="shade"></div><div class="tracks"></div></div>
+  <div class="lead">
+   <a class="release" href="#downloads"><i></i><span data-version>Windows x64</span><b></b>长期支持版 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
+   <h1>Fluent <em>Studio</em></h1>
+   <p>免费开源的 CS2 赛事导播工作台</p>
+   <div class="actions">
+    <a class="button primary" href="#downloads"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>下载客户端</a>
+    <button class="button film" id="watch-film"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-play" aria-hidden="true"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"></path><circle cx="12" cy="12" r="10"></circle></svg>观看宣传片 <small>00:48</small></button>
+   </div>
   </div>
-  <div>
-    <a class="button secondary replay-download" role="link" aria-disabled="true" aria-describedby="replay-download-status">下载副机 Replay <span aria-hidden="true">↗</span></a>
-    <p class="final-meta" id="replay-download-status" role="status">副机安装程序暂不可用</p>
+  <div class="showcase wide" id="experience">
+   <div class="switcher">
+    <div class="tabs" role="tablist" aria-label="预览功能">
+     <button role="tab" id="tab-overview" aria-selected="true" aria-controls="panel" data-name="overview"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>导播工作台</button>
+     <button role="tab" id="tab-hud" aria-selected="false" aria-controls="panel" tabindex="-1" data-name="hud"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-play" aria-hidden="true"><path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"></path><path d="M12 17v4"></path><path d="M8 21h8"></path><rect x="2" y="3" width="20" height="14" rx="2"></rect></svg>比赛 HUD</button>
+     <button role="tab" id="tab-canvas" aria-selected="false" aria-controls="panel" tabindex="-1" data-name="canvas"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-frame" aria-hidden="true"><line x1="22" x2="2" y1="6" y2="6"></line><line x1="22" x2="2" y1="18" y2="18"></line><line x1="6" x2="6" y1="2" y2="22"></line><line x1="18" x2="18" y1="2" y2="22"></line></svg>画布编辑</button>
+     <button role="tab" id="tab-tournament" aria-selected="false" aria-controls="panel" tabindex="-1" data-name="tournament"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"></path><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"></path><path d="M18 9h1.5a1 1 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6 9H4.5a1 1 0 0 1 0-5H6"></path></svg>锦标赛管理</button>
+     <button role="tab" id="tab-listenin" aria-selected="false" aria-controls="panel" tabindex="-1" data-name="listenin"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-audio-lines" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg>局内互动</button>
+     <button role="tab" id="tab-result" aria-selected="false" aria-controls="panel" tabindex="-1" data-name="result"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-combined" aria-hidden="true"><path d="M12 16v5"></path><path d="M16 14v7"></path><path d="M20 10v11"></path><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"></path><path d="M4 18v3"></path><path d="M8 14v7"></path></svg>赛后战报</button>
+    </div>
+   </div>
+   <div class="screen" role="tabpanel" id="panel" aria-labelledby="tab-overview">
+    <button class="expand" aria-label="放大当前预览"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize2 lucide-maximize-2" aria-hidden="true"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg></button>
+    <img class="screen-image" width="1920" height="1230" fetchpriority="high" src="/assets/studio-214/overview.webp" alt="导播工作台，节目预览和播出控制并排显示">
+    <div id="program">
+     <div class="feed" hidden><img alt=""></div>
+     <div class="scenes" aria-label="模拟播出控制" role="group">
+      <button data-scene="hud" aria-pressed="true">比赛 HUD</button><button data-scene="veto" aria-pressed="false">地图 BP 展示</button>
+      <button data-scene="result" aria-pressed="false">赛后结算</button><button data-scene="lineup" aria-pressed="false">阵容介绍</button>
+      <button data-scene="break" aria-pressed="false">比赛待机</button>
+     </div>
+    </div>
+    <div class="modes" id="modes" hidden aria-label="切换比赛人数">
+     <button aria-pressed="true" data-view="hud">5v5</button><button aria-pressed="false" data-view="solo">1vN</button><button aria-pressed="false" data-view="duel">1v1</button>
+    </div>
+    <div class="modes" id="comms" hidden aria-label="切换互动方式"><button aria-pressed="true" data-view="listenin">队内语音</button><button aria-pressed="false" data-view="selected">局内聊天</button></div>
+   </div>
+   <label class="mobile-select">切换播出场景<select aria-label="切换播出场景">
+    <option value="hud">比赛 HUD</option><option value="veto">地图 BP 展示</option><option value="result">赛后结算</option>
+    <option value="lineup">阵容介绍</option><option value="break">比赛待机</option>
+   </select></label>
+   <div class="caption">
+    <p aria-live="polite" id="description">试试右侧的播出控制，切换左边的节目画面。</p>
+    <div class="arrows"><button aria-label="上一张预览" data-shift="-1"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button><span id="counter">01 / 06</span><button aria-label="下一张预览" data-shift="1"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+   </div>
   </div>
-</div><div class="support-actions"><a class="button secondary" href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">前往爱发电 <span aria-hidden="true">↗</span></a><a class="support-address" href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer">ifdian.net/a/fluentstudio</a></div></section>
+ </section>
+ <section class="feature wide" id="workflow">
+  <div class="kicker"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"></path><path d="M19.075 4.933a10 10 0 0 1 0 14.134"></path><path d="M4.925 19.067a10 10 0 0 1 0-14.134"></path><path d="M7.753 16.239a6 6 0 0 1 0-8.478"></path><circle cx="12" cy="12" r="2"></circle></svg> BROADCAST TOOLS</div>
+  <h2>这场比赛，<em>你来导。</em></h2>
+  <div class="duo">
+   <div class="options">
+    <details open name="tools" data-demo="director">
+     <summary><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-crosshair" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg>AI 自动导播与运镜 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+     <p>双方快碰面时，优先切到可能交火的选手。局势平稳时，自动播放地图运镜。想自己切视角，随时可以接手。</p>
+    </details>
+    <details name="tools" data-demo="clips">
+     <summary><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clapperboard" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"></path><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"></path><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m6.18 5.276 3.1 3.899"></path></svg>双机击杀回放 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+     <p>主端识别击杀，Replay 副端录下击杀者的视角。哪怕直播镜头在别处，回合结束也能挑出精彩片段播给观众看。</p>
+     <a href="#downloads" data-replay>获取 Replay 副端 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></a>
+    </details>
+    <details name="tools" data-demo="listenin">
+     <summary><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>Listen-in 与局内聊天 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+     <p>刚才那波怎么指挥的？选中一段队内录音，就能回放几位选手的对话。公屏上的精彩互动也能勾选上屏。</p>
+    </details>
+    <details name="tools" data-demo="canvas">
+     <summary><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>自定义画布与残局布局 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+     <p>拖动比分条，调整小地图，换上赛事标志。打开残局布局后，1vN 会突出最后一名队员，单挑时两人的血量并排显示。</p>
+     <a href="#experience" data-target="duel">试试 1v1 布局 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a>
+    </details>
+    <details name="tools" data-demo="result">
+     <summary><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg>锦标赛与网站联动 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+     <p>从赛程选中下一场，直接加载队伍、阵容和地图。接入赛事网站后，还能同步实时比分、击杀记录和赛后选手数据。</p>
+     <a href="#experience" data-target="tournament">查看赛程管理 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a>
+    </details>
+   </div>
+   <div class="demo">
+<div class="director" role="img" aria-label="Mirage 地图运镜与观战视角切换示意动画">
+     <svg viewBox="0 0 640 510" aria-hidden="true">
+      <defs>
+       <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0H28" fill="none" stroke="#8abaa4" stroke-opacity=".14" stroke-width=".9"/></pattern>
+       <filter id="cyan"><feColorMatrix type="matrix" values="0.52 0 0 0 .01 0 .83 0 0 .039 0 0 .8 0 .04 0 0 0 1 0"/></filter>
+      </defs>
+      <rect width="640" height="510" fill="url(#grid)"/>
+      <g class="arena">
+       <image href="/assets/studio-214/radar.png" x="-50" y="-73" width="740" height="740" opacity=".3" filter="url(#cyan)"/>
+       <image href="/assets/studio-214/radar.png" x="-50" y="-87" width="740" height="740" opacity=".47" filter="url(#cyan)"/>
+       <image href="/assets/studio-214/radar.png" x="-50" y="-101" width="740" height="740" filter="url(#cyan)"/>
+       <path d="M126 280 Q170 63 320 209 T551 240" stroke="#ddff34" fill="none" stroke-width="2.5" stroke-dasharray="6 8" class="route"/>
+       <g class="camera"><circle r="31" fill="#daff22" opacity=".25"/><circle r="24" fill="#daff22"/><rect x="-12" y="-8" width="17" height="16" rx="3" fill="#0c1115"/><path d="M7 -3l7 -5v16l-7 -5Z" fill="#0c1115"/></g>
+       <g fill="#86e7ff"><circle cx="167" cy="117" r="11"/><circle cx="360" cy="332" r="11"/><circle cx="395" cy="271" r="11"/></g>
+       <g fill="#ffc66f"><circle cx="440" cy="190" r="11"/><circle cx="443" cy="304" r="11"/><circle cx="230" cy="149" r="11"/></g>
+       <g class="focus">
+        <circle r="33" stroke="#daff22" stroke-width="2" fill="none"/>
+        <circle class="ping" r="46" stroke="#daff22" stroke-width="2" fill="none"/>
+        <path d="M-44-25v-19h19m50 0h19v19m0 50v19H25m-50 0h-19V25" stroke="#daff22" stroke-width="4" fill="none"/>
+       </g>
+      </g>
+     </svg>
+    </div>
+    <img hidden alt="">
+    <div class="demo-label"><span>Mirage · 运镜与切人示意</span><button aria-label="播放动画"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></button></div>
+   </div>
+  </div>
+ </section>
+ <section class="get" id="downloads">
+  <div class="wide">
+   <div class="kicker"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> DOWNLOAD</div>
+   <h2>下载 Fluent Studio</h2>
+   <p>一台电脑转播，安装主端就够了。需要双机回放，再给另一台电脑装 Replay。</p>
+   <fieldset>
+    <legend class="sr">选择客户端</legend>
+    <label><input type="radio" name="edition" value="lts" checked><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg><span><strong>Studio 主端</strong><small>导播、比赛 HUD 和画布编辑</small></span><i></i></label>
+    <label><input type="radio" name="edition" value="replay"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-film" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M7 3v18"></path><path d="M3 7.5h4"></path><path d="M3 12h18"></path><path d="M3 16.5h4"></path><path d="M17 3v18"></path><path d="M17 7.5h4"></path><path d="M17 16.5h4"></path></svg><span><strong>Replay 副端</strong><small>配合主端录制击杀片段</small></span><i></i></label>
+   </fieldset>
+   <div class="download-actions">
+    <a class="button primary" id="installer" href="/portal-api/download" aria-describedby="status"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span>下载 Studio 主端</span></a>
+    <p id="status" role="status">Windows x64 · LTS</p><button hidden id="retry">重新获取</button>
+   </div>
+  </div>
+ </section>
+ <section class="wide faq" id="faq">
+  <div><div class="kicker"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-question-mark" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> FAQ</div><h2>常见问题</h2></div>
+  <div class="options">
+   <details><summary>需要注册账号吗？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary><p>本地制作免费，不用登录，也没有使用时长限制。需要云同步、团队空间或设备配对时，再到客户端登录。</p></details>
+   <details><summary>怎么把比赛画面接入 OBS？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary><p>在主端完成 CS2 数据连接，打开 HUD 输出，从输出设置复制捕获地址。把它作为浏览器源放在 OBS 游戏画面上方，开播前可以先用模拟比赛数据预览。</p></details>
+   <details><summary>主端和 Replay 版本号不一样怎么办？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary><p>两个客户端分别发布更新。请在上方分别下载对应的最新版本，再按主端的击杀回放页面提示配对。</p></details>
+   <details><summary>2.14.1 无法自动更新怎么办？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary><p>请在本页选择 Studio 主端，下载最新版安装包，手动运行一次。更新到 2.14.2 或更高版本后，就可以继续使用客户端内的自动更新。</p></details>
+   <details><summary>换一台电脑，怎么带走做好的布局？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary><p>在软件设置里导出配置包，到新电脑上导入。也可以在客户端登录后开启个人云同步，或用团队空间共享配置和素材。</p></details>
+  </div>
+ </section>
 </main>
-<footer class="site-footer section-wrap"><div class="footer-main"><a href="#" aria-label="FluentStudio 首页"><img src="/assets/brand-light.svg" alt="FluentStudio" width="224" height="40"></a><p>CRAFTED FOR EVERY CLUTCH.</p><button class="text-button" data-account>账号中心 ↗</button></div><div class="footer-bottom"><span>© <span id="year">2026</span> ShamiroCloud · FluentStudio</span><span>CS2 赛事转播工作台</span></div><div class="beian-box"><a class="beian-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026059361号-1</a><span class="beian-separator" aria-hidden="true"></span><img class="beian-icon" src="https://shamirocloud.cn/beian.png" width="20" height="20" alt="公安备案图标"><a class="beian-link" href="https://beian.mps.gov.cn/#/query/webSearch?code=11010502062960" target="_blank" rel="noopener noreferrer">京公网安备11010502062960号</a></div></footer>
-<dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title"><button class="dialog-close" data-close="account-dialog" aria-label="关闭账号中心">×</button><div class="account-brand"><img src="/assets/icon.svg" width="39" height="39" alt=""><span>FLUENT / ACCOUNT</span></div><div id="account-content"></div><p class="form-message" id="account-message" role="status" aria-live="polite"></p></dialog>
-<dialog class="film-dialog" id="film-dialog" aria-label="FluentStudio 产品短片"><button class="dialog-close" data-close="film-dialog" aria-label="关闭短片"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><video controls playsinline preload="none" poster="/assets/product-film-poster-v3.jpg" src="/portal-api/film"></video></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer>
+ <div class="wide">
+  <div class="bottom">
+   <a class="brand" href="#top"><img src="/assets/studio-214/mark.svg" width="32" height="32" alt="">Fluent Studio</a>
+   <a href="https://github.com/YQWhite/FluentStudio" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>GitHub</a>
+   <a href="https://ifdian.net/a/fluentstudio" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>爱发电支持开发</a>
+   <a href="#top">返回顶部 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a>
+  </div>
+  <div class="legal"><span>© ShamiroCloud · Fluent Studio</span><div class="beian-box"><a class="beian-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026059361号-1</a><span class="beian-separator" aria-hidden="true"></span><img class="beian-icon" src="https://shamirocloud.cn/beian.png" width="20" height="20" alt="公安备案图标"><a class="beian-link" href="https://beian.mps.gov.cn/#/query/webSearch?code=11010502062960" target="_blank" rel="noopener noreferrer">京公网安备11010502062960号</a></div></div>
+ </div>
+</footer>
+<dialog id="viewer" aria-label="产品预览"><button class="close" aria-label="关闭"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><img alt="" hidden><video playsinline controls hidden preload="none" poster="/assets/studio-214/poster.webp" aria-label="Fluent Studio 48 秒产品宣传片"></video><p role="status" hidden>短片暂时无法加载，请稍后重试。</p></dialog>
 </body></html>
