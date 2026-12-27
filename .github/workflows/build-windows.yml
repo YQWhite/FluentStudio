@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "主机版 Release 版本号，例如 2.14.1"
+        description: "主机版 Release 版本号，例如 2.14.2"
         required: true
         type: string
 

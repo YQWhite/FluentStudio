@@ -2547,6 +2547,28 @@
       "line": 29
     }
   ],
+  "软件引导": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 157
+    }
+  ],
+  "重新查看各页面的用途和操作入口。": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    }
+  ],
+  "重新播放引导": [
+    {
+      "file": "src/app/pages/SettingsPage.tsx",
+      "line": 29
+    }
+  ],
   "软件更新": [
     {
       "file": "src/app/pages/SettingsPage.tsx",
@@ -3117,6 +3139,246 @@
     {
       "file": "src/app/WindowControls.tsx",
       "line": 10
+    }
+  ],
+  "查看 HUD 实时画面，检查场景和图层效果。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 13
+    }
+  ],
+  "切换播出场景、HUD 输出和画面图层。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 14
+    }
+  ],
+  "查看赛事、比分、连接和输出尺寸。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 15
+    }
+  ],
+  "其他工作台设置": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 16
+    }
+  ],
+  "这里可切换播出设置、音频和模拟演练。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 16
+    }
+  ],
+  "管理自动切人、自动运镜和导播状态。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 17
+    }
+  ],
+  "位置运镜与调度": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 18
+    }
+  ],
+  "设置镜头位置、路线和触发方式。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 18
+    }
+  ],
+  "配置击杀片段采集、延迟和上屏播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 19
+    }
+  ],
+  "关联语音 BOT、队伍和选手身份。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 20
+    }
+  ],
+  "剪选语音片段，管理字幕与聊天信息。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 21
+    }
+  ],
+  "管理赛程、队伍和比赛，加载下一场。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 22
+    }
+  ],
+  "准备双方阵容、地图 BP 和赛事包装。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 23
+    }
+  ],
+  "绑定选手头像、立绘和摄像头。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 24
+    }
+  ],
+  "调整 HUD 图层、位置和显示规则。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 25
+    }
+  ],
+  "管理连接、外观、语言、更新和引导。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 26
+    }
+  ],
+  "回到导播工作台": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 162
+    }
+  ],
+  "从这里检查节目画面和播出状态。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 27
+    }
+  ],
+  "一键启动 CS2 观战": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/HlaeSetup.tsx",
+      "line": 95
+    },
+    {
+      "file": "src/components/HlaeSetup.tsx",
+      "line": 138
+    }
+  ],
+  "使用 HLAE 配置启动 CS2 观战。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 28
+    }
+  ],
+  "需要遮挡桌面时开启；比赛画面继续输出。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 29
+    }
+  ],
+  "引导目标未显示：": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 38
+    }
+  ],
+  "先保存或放弃当前修改，再开始引导。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 84
+    }
+  ],
+  "下一步": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 107
+    }
+  ],
+  "上一步": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 180
+    }
+  ],
+  "完成": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 109
+    },
+    {
+      "file": "src/components/GsiInstallPrompt.tsx",
+      "line": 195
+    },
+    {
+      "file": "src/components/HlaeSetup.tsx",
+      "line": 170
+    },
+    {
+      "file": "src/studio/CanvasCssEditor.tsx",
+      "line": 221
+    }
+  ],
+  "跳过引导": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 110
+    }
+  ],
+  "按转播流程介绍主要页面。可跳过，也可在软件设置中重新播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 157
+    }
+  ],
+  "开始引导": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 158
+    }
+  ],
+  "跳过": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 158
+    }
+  ],
+  "欢迎使用 Fluent Studio": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 160
+    },
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 161
+    }
+  ],
+  "引导已完成；需要时可在软件设置中重新播放。": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 160
+    }
+  ],
+  "Fluent Studio": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 161
+    },
+    {
+      "file": "electron/main.cjs",
+      "line": 143
+    }
+  ],
+  "QQ群：1141548689": [
+    {
+      "file": "src/app/WorkspaceTour.tsx",
+      "line": 161
     }
   ],
   "正在读取同步设置…": [
@@ -5433,24 +5695,6 @@
       "line": 170
     }
   ],
-  "完成": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 113
-    },
-    {
-      "file": "src/components/GsiInstallPrompt.tsx",
-      "line": 195
-    },
-    {
-      "file": "src/components/HlaeSetup.tsx",
-      "line": 170
-    },
-    {
-      "file": "src/studio/CanvasCssEditor.tsx",
-      "line": 221
-    }
-  ],
   "HLAE 已发出 CS2 启动请求。请在游戏中进入观战或打开录像。": [
     {
       "file": "src/components/HlaeSetup.tsx",
@@ -5503,20 +5747,6 @@
     {
       "file": "src/components/HlaeSetup.tsx",
       "line": 95
-    }
-  ],
-  "一键启动 CS2 观战": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 28
-    },
-    {
-      "file": "src/components/HlaeSetup.tsx",
-      "line": 95
-    },
-    {
-      "file": "src/components/HlaeSetup.tsx",
-      "line": 138
     }
   ],
   "HLAE 观战启动": [
@@ -25097,16 +25327,6 @@
       "line": 180
     }
   ],
-  "上一步": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 112
-    },
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
-    }
-  ],
   "下一步 · 选择频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
@@ -33943,16 +34163,6 @@
       "line": 111
     }
   ],
-  "Fluent Studio": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 166
-    },
-    {
-      "file": "electron/main.cjs",
-      "line": 143
-    }
-  ],
   "Fluent · {p0}": [
     {
       "file": "electron/main.cjs",
@@ -34608,411 +34818,411 @@
   "更新安装器验证失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 42
+      "line": 45
     },
     {
       "file": "electron/updater.cjs",
-      "line": 823
+      "line": 826
     }
   ],
   "更新版本号无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 49
+      "line": 52
     },
     {
       "file": "electron/updater.cjs",
-      "line": 52
+      "line": 55
     }
   ],
   "更新清单格式无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 71
+      "line": 74
     }
   ],
   "更新签名校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 81
+      "line": 84
     }
   ],
   "更新包不适用于当前客户端": [
     {
       "file": "electron/updater.cjs",
-      "line": 89
+      "line": 92
     }
   ],
   "更新版本必须高于当前版本": [
     {
       "file": "electron/updater.cjs",
-      "line": 91
+      "line": 94
     }
   ],
   "更新下载地址无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 105
+      "line": 108
     }
   ],
   "更新清单内容无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 129
+      "line": 132
     }
   ],
   "更新策略无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 134
+      "line": 137
     }
   ],
   "差量更新清单无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 140
+      "line": 143
     }
   ],
   "更新临时路径无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 155
+      "line": 158
     }
   ],
   "更新 ZIP 包含不安全路径": [
     {
       "file": "electron/updater.cjs",
-      "line": 168
+      "line": 171
     },
     {
       "file": "electron/updater.cjs",
-      "line": 180
+      "line": 183
     }
   ],
   "当前安装目录不支持自动更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 187
+      "line": 190
     }
   ],
   "安装目录不可写，请将客户端放到可写文件夹后重试": [
     {
       "file": "electron/updater.cjs",
-      "line": 191
+      "line": 194
     },
     {
       "file": "electron/updater.cjs",
-      "line": 202
+      "line": 205
     }
   ],
   "更新 ZIP 文件数量无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 218
+      "line": 221
     }
   ],
   "更新 ZIP 包含重复路径、链接或不支持的文件": [
     {
       "file": "electron/updater.cjs",
-      "line": 234
+      "line": 237
     }
   ],
   "更新 ZIP 文件与目录冲突": [
     {
       "file": "electron/updater.cjs",
-      "line": 241
+      "line": 244
     },
     {
       "file": "electron/updater.cjs",
-      "line": 252
+      "line": 255
     }
   ],
   "更新 ZIP 解压大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 244
+      "line": 247
     }
   ],
   "更新 ZIP 缺少客户端程序或应用资源": [
     {
       "file": "electron/updater.cjs",
-      "line": 265
+      "line": 268
     }
   ],
   "更新 ZIP 文件大小与清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 284
+      "line": 287
     }
   ],
   "更新 ZIP 文件不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 288
+      "line": 291
     }
   ],
   "安装程序大小无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 299
+      "line": 302
     }
   ],
   "安装程序内部载荷无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 307
+      "line": 310
     }
   ],
   "安装程序缺少有效更新载荷": [
     {
       "file": "electron/updater.cjs",
-      "line": 309
+      "line": 312
     }
   ],
   "安装程序载荷过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 317
+      "line": 320
     }
   ],
   "安装程序内部载荷校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 319
+      "line": 322
     }
   ],
   "差量包内容超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 330
+      "line": 333
     },
-    {
-      "file": "electron/updater.cjs",
-      "line": 336
-    }
-  ],
-  "差量包内容不完整": [
     {
       "file": "electron/updater.cjs",
       "line": 339
     }
   ],
+  "差量包内容不完整": [
+    {
+      "file": "electron/updater.cjs",
+      "line": 342
+    }
+  ],
   "差量块索引无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 346
+      "line": 349
     }
   ],
   "差量块偏移无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 350
+      "line": 353
     }
   ],
   "差量块大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 354
+      "line": 357
     }
   ],
   "本地安装文件不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 372
+      "line": 375
     }
   ],
   "本地安装与差量包所需的基线不同": [
     {
       "file": "electron/updater.cjs",
-      "line": 387
+      "line": 390
     }
   ],
   "差量包不适用于当前版本": [
     {
       "file": "electron/updater.cjs",
-      "line": 398
+      "line": 401
     }
   ],
   "差量包文件信息无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 408
+      "line": 411
     }
   ],
   "差量包展开大小超出限制": [
     {
       "file": "electron/updater.cjs",
-      "line": 411
+      "line": 414
     }
   ],
   "差量包缺少变更文件": [
     {
       "file": "electron/updater.cjs",
-      "line": 416
+      "line": 419
     }
   ],
   "差量包文件清单不完整": [
     {
       "file": "electron/updater.cjs",
-      "line": 421
+      "line": 424
     }
   ],
   "差量包文件与目录冲突": [
     {
       "file": "electron/updater.cjs",
-      "line": 425
+      "line": 428
     }
   ],
   "差量包文件大小校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 444
+      "line": 447
     }
   ],
   "差量包文件完整性校验失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 452
+      "line": 455
     }
   ],
   "更新直连下载地址无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 459
+      "line": 462
     }
   ],
   "更新直连信息与签名清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 468
+      "line": 471
     }
   ],
   "更新下载服务配置无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 475
+      "line": 478
     }
   ],
   "无法获取更新直连地址 ({p0})": [
     {
       "file": "electron/updater.cjs",
-      "line": 483
+      "line": 486
     }
   ],
   "差量更新直连不可用": [
     {
       "file": "electron/updater.cjs",
-      "line": 488
+      "line": 491
     }
   ],
   "更新直连信息过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 491
+      "line": 494
     },
     {
       "file": "electron/updater.cjs",
-      "line": 493
+      "line": 496
     }
   ],
   "更新下载失败 ({p0})": [
     {
       "file": "electron/updater.cjs",
-      "line": 509
+      "line": 512
     }
   ],
   "更新下载长度与签名清单不符": [
     {
       "file": "electron/updater.cjs",
-      "line": 512
+      "line": 515
     }
   ],
   "更新下载超过签名大小": [
     {
       "file": "electron/updater.cjs",
-      "line": 520
+      "line": 523
     }
   ],
   "更新文件完整性校验失败，请重新下载": [
     {
       "file": "electron/updater.cjs",
-      "line": 526
+      "line": 529
     }
   ],
   "更新服务配置无效": [
     {
       "file": "electron/updater.cjs",
-      "line": 559
+      "line": 562
     }
   ],
   "无法读取更新信息": [
     {
       "file": "electron/updater.cjs",
-      "line": 612
+      "line": 615
     }
   ],
   "更新清单过大": [
     {
       "file": "electron/updater.cjs",
-      "line": 614
+      "line": 617
     }
   ],
   "检查更新失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 646
+      "line": 649
     }
   ],
   "请先检查是否有可用更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 657
+      "line": 660
     }
   ],
   "当前仍在直播输出，停止输出后再安装必要更新": [
     {
       "file": "electron/updater.cjs",
-      "line": 662
+      "line": 665
     }
   ],
   "原生更新辅助程序无效，请重新安装客户端": [
     {
       "file": "electron/updater.cjs",
-      "line": 776
+      "line": 779
     }
   ],
   "无法启动更新安装器（{p0}），请重试": [
     {
       "file": "electron/updater.cjs",
-      "line": 815
+      "line": 818
     }
   ],
   "更新失败": [
     {
       "file": "electron/updater.cjs",
-      "line": 846
+      "line": 849
     }
   ],
   "更新未完成，已恢复上一版本。{p0}可稍后重新检查更新。": [
     {
       "file": "electron/updater.cjs",
-      "line": 907
+      "line": 910
     }
   ],
   "原因：{p0}": [
     {
       "file": "electron/updater.cjs",
-      "line": 907
+      "line": 910
     },
     {
       "file": "electron/updater.cjs",
-      "line": 908
+      "line": 911
     }
   ],
   "上次更新未完成，当前客户端文件已保留。{p0}请重新检查更新。": [
     {
       "file": "electron/updater.cjs",
-      "line": 908
+      "line": 911
     }
   ],
   "账号已切换，请重新连接。": [
@@ -37613,216 +37823,6 @@
     {
       "file": "server/work-copy-context.mjs",
       "line": 40
-    }
-  ],
-  "软件引导": [
-    {
-      "file": "src/app/pages/SettingsPage.tsx",
-      "line": 29
-    },
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 162
-    }
-  ],
-  "重新查看各页面的用途和操作入口。": [
-    {
-      "file": "src/app/pages/SettingsPage.tsx",
-      "line": 29
-    }
-  ],
-  "重新播放引导": [
-    {
-      "file": "src/app/pages/SettingsPage.tsx",
-      "line": 29
-    }
-  ],
-  "查看 HUD 实时画面，检查场景和图层效果。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 13
-    }
-  ],
-  "切换播出场景、HUD 输出和画面图层。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 14
-    }
-  ],
-  "查看赛事、比分、连接和输出尺寸。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 15
-    }
-  ],
-  "其他工作台设置": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 16
-    }
-  ],
-  "这里可切换播出设置、音频和模拟演练。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 16
-    }
-  ],
-  "管理自动切人、自动运镜和导播状态。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 17
-    }
-  ],
-  "位置运镜与调度": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 18
-    }
-  ],
-  "设置镜头位置、路线和触发方式。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 18
-    }
-  ],
-  "配置击杀片段采集、延迟和上屏播放。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 19
-    }
-  ],
-  "关联语音 BOT、队伍和选手身份。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 20
-    }
-  ],
-  "剪选语音片段，管理字幕与聊天信息。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 21
-    }
-  ],
-  "管理赛程、队伍和比赛，加载下一场。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 22
-    }
-  ],
-  "准备双方阵容、地图 BP 和赛事包装。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 23
-    }
-  ],
-  "绑定选手头像、立绘和摄像头。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 24
-    }
-  ],
-  "调整 HUD 图层、位置和显示规则。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 25
-    }
-  ],
-  "管理连接、外观、语言、更新和引导。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 26
-    }
-  ],
-  "回到导播工作台": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 27
-    },
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 167
-    }
-  ],
-  "从这里检查节目画面和播出状态。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 27
-    }
-  ],
-  "使用 HLAE 配置启动 CS2 观战。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 28
-    }
-  ],
-  "需要遮挡桌面时开启；比赛画面继续输出。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 29
-    }
-  ],
-  "引导目标未显示：": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 38
-    }
-  ],
-  "先保存或放弃当前修改，再开始引导。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 88
-    }
-  ],
-  "下一步": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 111
-    }
-  ],
-  "跳过引导": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 114
-    }
-  ],
-  "按转播流程介绍主要页面。可跳过，也可在软件设置中重新播放。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 162
-    }
-  ],
-  "开始引导": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 163
-    }
-  ],
-  "跳过": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 163
-    }
-  ],
-  "欢迎使用 Fluent Studio": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 165
-    },
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 166
-    }
-  ],
-  "引导已完成；需要时可在软件设置中重新播放。": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 165
-    }
-  ],
-  "QQ群：1141548689": [
-    {
-      "file": "src/app/WorkspaceTour.tsx",
-      "line": 166
     }
   ]
 }

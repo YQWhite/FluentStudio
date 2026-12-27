@@ -672,14 +672,14 @@ if (locked)
             const replay = replayController?.state();
             return !replay?.recording && !replay?.playing && !replay?.busy;
           };
-          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible && !service.hudOutput?.snapshot().enabled;
+          const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible;
           const outputIdle = () => installationIdle() && (replayOnly || !service.hasRecentLiveInput());
           updater = createUpdater({
             apiUrl: cloudConfig.apiUrl, publicKey: cloudConfig.publicKey,
             currentVersion: app.getVersion(), appDir: path.dirname(process.execPath), dataDir,
             ...(replayOnly && { channel: 'replay', exeName: 'Fluent Studio Replay.exe' }),
             canInstall: installationIdle,
-            installBlockedMessage: replayOnly ? '请先停止副机录制和回放，再安装更新' : '请先关闭 UI 输出、结束回放并断开语音 BOT，再安装更新',
+            installBlockedMessage: replayOnly ? '请先停止副机录制和回放，再安装更新' : '请先结束回放并断开语音 BOT，再安装更新',
             canPromptRequired: outputIdle,
             canAutoInstall: () => outputIdle() && powerMonitor.getSystemIdleTime() >= 120,
             // An aborted update quit leaves sync settled; let the workspace context decide which

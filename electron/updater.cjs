@@ -3,6 +3,9 @@
 const fs = process.versions.electron
   ? require("original-fs")
   : require("node:fs");
+// original-fs is required for on-disk transaction files, while ordinary fs
+// must read packaged resources through Electron's app.asar-aware patch.
+const appFs = process.versions.electron ? require("fs") : fs;
 const fsp = fs.promises;
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -758,7 +761,7 @@ function createUpdater({
           helperText ||
           (typeof __FLUENT_UPDATE_HELPER__ !== "undefined"
             ? __FLUENT_UPDATE_HELPER__
-            : fs.readFileSync(
+            : appFs.readFileSync(
                 path.join(__dirname, "../scripts/update-helper.ps1"),
                 "utf8",
               ));
@@ -772,7 +775,7 @@ function createUpdater({
         if (!launchHelper) {
           const launcherBytes = typeof __FLUENT_UPDATE_LAUNCHER__ !== 'undefined'
             ? Buffer.from(__FLUENT_UPDATE_LAUNCHER__, 'base64')
-            : fs.readFileSync(path.join(__dirname, '../.local/update-launcher.exe'));
+            : appFs.readFileSync(path.join(__dirname, '../.local/update-launcher.exe'));
           if (launcherBytes.length < 1024 || launcherBytes.subarray(0,2).toString() !== 'MZ') throw updaterError('原生更新辅助程序无效，请重新安装客户端');
           await fsp.writeFile(launcherFile, launcherBytes, {flag:'wx',mode:0o700});
         }
