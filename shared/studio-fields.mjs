@@ -193,6 +193,7 @@ function metadata(parts, value) {
   const entry = { path, label: labels[path] || parts.map(part => wordLabels[part] || (/^\d{1,6}$/.test(part) ? `第 ${Number(part)+1} 项` : part)).join(' / '), type: typeof value === 'boolean' ? 'toggle' : typeof value === 'number' ? 'number' : 'text', value, section, readOnly: false };
   const mediaLabels={'broadcast.showGG':'比赛结束显示 GG','media.enabled':'音频总开关','media.volume':'总音量','media.fadeInMs':'音乐淡入时长（毫秒）','media.fadeOutMs':'音乐淡出时长（毫秒）','media.pause.fadeInMs':'暂停音乐淡入时长（毫秒）','media.pause.fadeOutMs':'暂停音乐淡出时长（毫秒）','media.pause.enabled':'暂停音乐','media.pause.splitKinds':'技术暂停与战术暂停使用不同音乐','media.pause.splitSides':'暂停音乐按阵营区分','media.pause.resume':'暂停音乐继续上次进度','media.roundWin.enabled':'回合胜利音乐','media.roundWin.splitMatchWin':'区分普通胜利与比赛结束胜利'};
   if(mediaLabels[path])entry.label=mediaLabels[path];
+  if (path === 'broadcast.technicalPauseDefaultUI') entry.label = '技术暂停使用默认UI';
   if (last === 'defaultAvatarCT') entry.label = 'CT 默认半身照';
   if (last === 'defaultAvatarT') entry.label = 'T 默认半身照';
   if (['logo','avatar','portrait','image','sponsorLogo','defaultAvatarCT','defaultAvatarT'].includes(last)) entry.type = 'image';

@@ -14,6 +14,7 @@ export const canvasLogicDefaults = Object.freeze({ version: 1, conditions: [] })
 export const canvasLogicStateFields = Object.freeze(Object.entries({
   always: '始终成立', connected: '已连接游戏数据', running: '比赛数据可用', game: '比赛画面场景', timeout: '暂停中',
   pauseSideCT: 'CT 阵营战术暂停', pauseSideT: 'T 阵营战术暂停', technical: '技术暂停',
+  defaultTechnicalPause: '技术暂停默认画面',
   roundOver: '本回合结束且胜方已知', gameOver: '本场比赛结束', matchWin: '本场比赛结束且胜方已知',
   hasObservedPlayer: '已有观战选手', announcementVisible: '公告开关已开启', sceneVeto: '地图 BP 场景', sceneLineup: '阵容场景', sceneBreak: '待机场景',
   sceneResults: '赛后结算场景', standaloneVeto: '独立地图 BP 输出',
@@ -153,6 +154,7 @@ export function createCanvasLogicContext({ settings = {}, match = {}, gsi = {}, 
   return { settings, match, gsi, state: {
     always: true, connected: !!online && status?.connected !== false, running: !!online && status?.connected !== false && players.length > 0,
     game, timeout: pause.active, technical: pause.technical, pauseSideCT: pause.side === 'CT', pauseSideT: pause.side === 'T',
+    defaultTechnicalPause: settings.broadcast?.technicalPauseDefaultUI === true && pause.active && !pause.side,
     roundOver: match.roundState === 'over' && ['CT', 'T'].includes(match.winner), gameOver: outcome.gameOver,
     matchWin: outcome.matchWin,
     hasObservedPlayer: players.some(player => player.id === match.observed), announcementVisible: settings.announcement?.visible === true,
@@ -170,7 +172,7 @@ export function createCanvasLogicContext({ settings = {}, match = {}, gsi = {}, 
 const flag = path => ({ kind: 'state', path, op: 'eq', value: true });
 const not = item => ({ kind: 'not', item });
 const all = (...items) => ({ kind: 'all', items });
-const gameVisible = all(flag('game'), not(flag('timeout')));
+const gameVisible = all(flag('game'), { kind: 'any', items: [not(flag('timeout')), flag('defaultTechnicalPause')] });
 const defaultWhen = {
   scoreboard: all(flag('visibleScoreboard'), flag('layerScoreboard'), gameVisible),
   radar: all(flag('visibleRadar'), flag('layerRadar'), flag('running'), gameVisible),
@@ -178,8 +180,8 @@ const defaultWhen = {
   rosterLeft: all(flag('visibleRosters'), flag('layerRosters'), flag('running'), gameVisible),
   rosterRight: all(flag('visibleRosters'), flag('layerRosters'), flag('running'), gameVisible),
   focus: all(flag('visibleFocus'), flag('layerFocus'), flag('running'), flag('hasObservedPlayer'), gameVisible),
-  round: all(flag('visibleScoreboard'), flag('layerScoreboard'), flag('running'), flag('roundOver'), gameVisible),
-  timeout: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), flag('timeout'), flag('game'), flag('connected')),
+  round: all(flag('visibleScoreboard'), flag('layerScoreboard'), flag('running'), flag('roundOver'), not(flag('timeout')), gameVisible),
+  timeout: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), flag('timeout'), not(flag('defaultTechnicalPause')), flag('game'), flag('connected')),
   presentation: all(flag('visibleAnnouncement'), flag('layerAnnouncement'), {kind:'any',items:[flag('sceneLineup'), flag('sceneBreak')]}),
   bp: {kind:'any',items:[flag('standaloneVeto'),all(flag('layerAnnouncement'), flag('sceneVeto'))]},
   results: all(flag('layerAnnouncement'), flag('sceneResults')),

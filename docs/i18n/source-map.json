@@ -2,13 +2,13 @@
   "账户操作失败": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 68
+      "line": 70
     }
   ],
   "登录确认码已过期": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 75
+      "line": 77
     },
     {
       "file": "server/account-bridge.cjs",
@@ -22,23 +22,23 @@
   "已登录": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 79
+      "line": 81
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "登录失败": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 80
+      "line": 82
     }
   ],
   "同步未完成": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 91
+      "line": 93
     },
     {
       "file": "src/app/useStudioController.ts",
@@ -48,49 +48,49 @@
   "已恢复本地配置": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 92
+      "line": 94
     }
   ],
   "已同步": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 93
+      "line": 95
     }
   ],
   "账户与设备": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 113
+      "line": 115
     }
   ],
   "账户与云同步": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 113
+      "line": 115
     }
   ],
   "本地工作区": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "击杀回放": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     },
     {
       "file": "src/app/navigation.ts",
@@ -100,71 +100,81 @@
   "未登录": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "未登录 · 云同步关闭": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 98
+      "line": 100
     }
   ],
   "账户与云同步设置": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 99
+      "line": 101
     }
   ],
   "关闭账户与云同步": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 114
+      "line": 116
+    }
+  ],
+  "团队空间": [
+    {
+      "file": "src/app/AccountControl.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/app/navigation.ts",
+      "line": 17
     }
   ],
   "本地": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 117
+      "line": 119
     }
   ],
   "确认码已复制，请在浏览器完成登录。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 119
+      "line": 121
     }
   ],
   "请在浏览器输入确认码。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 119
+      "line": 121
     }
   ],
   "登录确认码": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 119
+      "line": 121
     }
   ],
   "重新登录": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 120
+      "line": 122
     }
   ],
   "登录 ShamiroCloud": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 120
+      "line": 122
     }
   ],
   "请使用与直播主机相同的账号。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 122
+      "line": 124
     },
     {
       "file": "src/studio/panels/ReplayControl.tsx",
@@ -174,45 +184,45 @@
   "登录后可同步配置、画布与素材。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 122
+      "line": 124
     }
   ],
   "管理账户": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "退出登录": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     },
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "已退出登录": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "比赛配置由主机同步。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "登录用于云同步与团队协作，本地功能无需登录。": [
     {
       "file": "src/app/AccountControl.tsx",
-      "line": 125
+      "line": 127
     }
   ],
   "快速前往": [
@@ -1103,12 +1113,6 @@
       "line": 16
     }
   ],
-  "团队空间": [
-    {
-      "file": "src/app/navigation.ts",
-      "line": 17
-    }
-  ],
   "通过可选登录，与团队共享配置和素材。": [
     {
       "file": "src/app/navigation.ts",
@@ -1198,7 +1202,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 103
+      "line": 106
     }
   ],
   "显示赞助商横幅": [
@@ -1247,7 +1251,7 @@
       "line": 194
     }
   ],
-  "加时提示常驻": [
+  "技术暂停使用默认UI": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
       "line": 23
@@ -1255,92 +1259,112 @@
     {
       "file": "src/app/pages/BroadcastControls.tsx",
       "line": 23
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 196
+    }
+  ],
+  "技术暂停或归属不明的暂停显示常规画面。": [
+    {
+      "file": "src/app/pages/BroadcastControls.tsx",
+      "line": 23
+    }
+  ],
+  "加时提示常驻": [
+    {
+      "file": "src/app/pages/BroadcastControls.tsx",
+      "line": 24
+    },
+    {
+      "file": "src/app/pages/BroadcastControls.tsx",
+      "line": 24
     }
   ],
   "每回合开始前显示（秒）": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 25
+      "line": 26
     }
   ],
   "加时提示显示时长": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 25
+      "line": 26
     }
   ],
   "HUD 动效": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 28
+      "line": 29
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 29
+      "line": 30
     }
   ],
   "控制画面切换和信息层动画强度。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 28
+      "line": 29
     }
   ],
   "动效级别": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 29
+      "line": 30
     }
   ],
   "完整动效": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 29
+      "line": 30
     }
   ],
   "简化动效": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 29
+      "line": 30
     }
   ],
   "关闭动效": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 29
+      "line": 30
     }
   ],
   "高级转场参数": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 31
+      "line": 32
     }
   ],
   "转场方式": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 32
+      "line": 33
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 32
+      "line": 33
     }
   ],
   "品牌遮罩": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 32
+      "line": 33
     }
   ],
   "淡入淡出": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 32
+      "line": 33
     }
   ],
   "直接切换": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 32
+      "line": 33
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
@@ -1350,45 +1374,45 @@
   "时长（毫秒）": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 33
+      "line": 34
     }
   ],
   "转场时长": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 33
+      "line": 34
     }
   ],
   "遮罩颜色": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 34
+      "line": 35
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 34
+      "line": 35
     }
   ],
   "点缀色": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 35
+      "line": 36
     },
-    {
-      "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 35
-    }
-  ],
-  "转场标志（默认 Fluent）": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
       "line": 36
     }
   ],
+  "转场标志（默认 Fluent）": [
+    {
+      "file": "src/app/pages/BroadcastControls.tsx",
+      "line": 37
+    }
+  ],
   "当前观战选手": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 42
+      "line": 43
     },
     {
       "file": "src/lan/main.tsx",
@@ -1410,59 +1434,59 @@
   "PLAYER FOCUS": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 42
+      "line": 43
     }
   ],
   "CT 默认半身照": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 43
-    },
-    {
-      "file": "shared/studio-fields.mjs",
-      "line": 196
-    }
-  ],
-  "T 默认半身照": [
-    {
-      "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 43
+      "line": 44
     },
     {
       "file": "shared/studio-fields.mjs",
       "line": 197
     }
   ],
-  "仅替换未绑定头像选手的默认图；独立半身立绘仍使用选手档案。": [
+  "T 默认半身照": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
       "line": 44
+    },
+    {
+      "file": "shared/studio-fields.mjs",
+      "line": 198
+    }
+  ],
+  "仅替换未绑定头像选手的默认图；独立半身立绘仍使用选手档案。": [
+    {
+      "file": "src/app/pages/BroadcastControls.tsx",
+      "line": 45
     }
   ],
   "显示选手头像": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 46
+      "line": 47
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 46
+      "line": 47
     }
   ],
   "未接入摄像头时显示选手头像。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 46
+      "line": 47
     }
   ],
   "显示头像背景": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 47
+      "line": 48
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 47
+      "line": 48
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -1472,77 +1496,77 @@
   "仅在选手头像显示时生效。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 47
+      "line": 48
     }
   ],
   "无头像时隐藏默认图": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 48
+      "line": 49
     }
   ],
   "未绑定头像时，隐藏默认头像、背景和半身立绘。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 48
+      "line": 49
     }
   ],
   "无头像时自动隐藏默认头像": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 48
+      "line": 49
     }
   ],
   "同时隐藏侧栏默认头像": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 49
+      "line": 50
     }
   ],
   "跟随上方开关，仅隐藏未绑定头像选手的默认图。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 49
+      "line": 50
     }
   ],
   "同时隐藏侧边栏默认头像": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 49
+      "line": 50
     }
   ],
   "显示选手半身立绘": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 50
+      "line": 51
     },
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 50
+      "line": 51
     }
   ],
   "在信息条上方显示选手档案中的独立立绘。": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 50
+      "line": 51
     }
   ],
   "赛事播报内容": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 57
+      "line": 58
     }
   ],
   "ANNOUNCEMENT": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 57
+      "line": 58
     }
   ],
   "主标题": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 58
+      "line": 59
     },
     {
       "file": "src/lan/main.tsx",
@@ -1550,17 +1574,17 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 115
+      "line": 118
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 139
+      "line": 142
     }
   ],
   "副标题": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 58
+      "line": 59
     },
     {
       "file": "src/lan/main.tsx",
@@ -1568,25 +1592,25 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 117
+      "line": 120
     }
   ],
   "赛事播报操作": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 59
+      "line": 60
     }
   ],
   "撤下播报": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 59
+      "line": 60
     }
   ],
   "播出公告": [
     {
       "file": "src/app/pages/BroadcastControls.tsx",
-      "line": 59
+      "line": 60
     },
     {
       "file": "src/lan/main.tsx",
@@ -1696,7 +1720,7 @@
     },
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 273
+      "line": 276
     },
     {
       "file": "server/lan-game.mjs",
@@ -1717,6 +1741,10 @@
     {
       "file": "src/app/pages/ControlRoom.tsx",
       "line": 14
+    },
+    {
+      "file": "src/components/TechnicalPauseClock.tsx",
+      "line": 4
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -2606,7 +2634,7 @@
     },
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 243
+      "line": 245
     },
     {
       "file": "src/components/TimeoutBoard.tsx",
@@ -5788,7 +5816,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 131
+      "line": 134
     },
     {
       "file": "shared/program-scenes.mjs",
@@ -5920,7 +5948,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 223
+      "line": 226
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -5934,7 +5962,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 223
+      "line": 226
     }
   ],
   "死亡": [
@@ -5944,7 +5972,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 223
+      "line": 226
     }
   ],
   "助攻": [
@@ -5954,7 +5982,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 223
+      "line": 226
     }
   ],
   "未知选手": [
@@ -5976,7 +6004,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 212
+      "line": 215
     }
   ],
   "按回合显示两支战队的经济金额，缺失采样处断线": [
@@ -6068,7 +6096,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 213
+      "line": 216
     }
   ],
   "最近 {p0} 回合 · ": [
@@ -6174,7 +6202,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 189
+      "line": 192
     }
   ],
   "地图比分与系列赛总比分": [
@@ -6240,7 +6268,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 211
+      "line": 214
     }
   ],
   "K 击杀 / D 死亡 / A 助攻": [
@@ -6422,23 +6450,23 @@
   "GG": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 261
+      "line": 264
     }
   ],
   "G": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 261
+      "line": 264
     },
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 261
+      "line": 264
     }
   ],
   "炸弹已拆除": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 268
+      "line": 271
     },
     {
       "file": "server/lan-game.mjs",
@@ -6448,7 +6476,7 @@
   "正在拆除炸弹": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 270
+      "line": 273
     },
     {
       "file": "server/lan-game.mjs",
@@ -6458,37 +6486,37 @@
   "正在安放炸弹": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 272
+      "line": 275
     }
   ],
   "炸弹爆炸倒计时": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 338
+      "line": 341
     }
   ],
   "Overtime, first to {p0}": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 357
+      "line": 360
     }
   ],
   "OVERTIME": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 358
+      "line": 361
     }
   ],
   "FIRST TO ": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 358
+      "line": 361
     }
   ],
   "VS": [
     {
       "file": "src/components/Scoreboard.tsx",
-      "line": 368
+      "line": 371
     },
     {
       "file": "src/components/TimeoutBoard.tsx",
@@ -6613,6 +6641,18 @@
     {
       "file": "src/lan/Game.tsx",
       "line": 106
+    }
+  ],
+  "TECH": [
+    {
+      "file": "src/components/TechnicalPauseClock.tsx",
+      "line": 5
+    }
+  ],
+  "PAUSE": [
+    {
+      "file": "src/components/TechnicalPauseClock.tsx",
+      "line": 5
     }
   ],
   "不限时": [
@@ -7170,7 +7210,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 33
+      "line": 36
     }
   ],
   "赛事播报层": [
@@ -7258,7 +7298,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 106
+      "line": 109
     }
   ],
   "更新并播出": [
@@ -16090,15 +16130,15 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 49
+      "line": 52
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 92
+      "line": 95
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 127
+      "line": 130
     }
   ],
   "选手半身像": [
@@ -17516,7 +17556,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 201
+      "line": 204
     }
   ],
   "比赛阶段": [
@@ -17534,11 +17574,11 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 114
+      "line": 117
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 136
+      "line": 139
     }
   ],
   "当前观察的选手": [
@@ -19670,7 +19710,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 26
+      "line": 29
     }
   ],
   "赛后结算": [
@@ -19680,7 +19720,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 174
+      "line": 177
     },
     {
       "file": "shared/program-scenes.mjs",
@@ -21740,7 +21780,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 112
+      "line": 115
     }
   ],
   "EVENT IDENTITY": [
@@ -21760,15 +21800,15 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 113
+      "line": 116
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 135
+      "line": 138
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 180
+      "line": 183
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -21972,15 +22012,15 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 47
+      "line": 50
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 91
+      "line": 94
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 126
+      "line": 129
     }
   ],
   "PLAYER IDENTITY": [
@@ -23634,11 +23674,11 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 37
+      "line": 40
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 202
+      "line": 205
     }
   ],
   "积分": [
@@ -23714,7 +23754,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 181
+      "line": 184
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -24148,7 +24188,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 146
+      "line": 149
     }
   ],
   "队伍颜色": [
@@ -24332,7 +24372,7 @@
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 70
+      "line": 73
     }
   ],
   "系列赛获胜队伍": [
@@ -27797,638 +27837,656 @@
       "line": 21
     }
   ],
-  "炸弹 / 拆弹标志": [
+  "技术暂停状态": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 22
     }
   ],
-  "A 系列赛胜场": [
+  "暂停提示": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 23
     }
   ],
-  "B 系列赛胜场": [
+  "插头图标": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 24
     }
   ],
-  "存活人数提示": [
+  "炸弹 / 拆弹标志": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 25
     }
   ],
-  "加时标题": [
+  "A 系列赛胜场": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 26
+    }
+  ],
+  "B 系列赛胜场": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 27
     }
   ],
-  "制胜比分": [
+  "存活人数提示": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 28
     }
   ],
-  "炸弹爆炸进度": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 29
-    }
-  ],
-  "拆弹进度": [
+  "加时标题": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 30
     }
   ],
-  "比赛小地图": [
+  "制胜比分": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 31
     }
   ],
-  "地图与选手画面": [
+  "炸弹爆炸进度": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 32
     }
   ],
-  "地图 {p0}": [
+  "拆弹进度": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 33
+    }
+  ],
+  "比赛小地图": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 34
+    }
+  ],
+  "地图与选手画面": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 35
     }
   ],
+  "地图 {p0}": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 38
+    }
+  ],
   "地图名": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 36
+      "line": 39
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 160
+      "line": 163
     }
   ],
   "{p0} 队选手栏": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 41
+      "line": 44
     }
   ],
   "队伍名称": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 42
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 122
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 145
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 197
-    }
-  ],
-  "选手 {p0}": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 45
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 90
+      "line": 125
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 125
+      "line": 148
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 200
+    }
+  ],
+  "选手 {p0}": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 48
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 93
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 128
     }
   ],
   "选手编号": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 47
+      "line": 50
     }
   ],
   "击杀 / 死亡": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 48
+      "line": 51
     }
   ],
   "经济": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 48
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 94
-    }
-  ],
-  "生命值": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 49
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 65
-    }
-  ],
-  "主武器": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 50
-    }
-  ],
-  "副枪与投掷物": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 50
-    }
-  ],
-  "护甲 / 拆弹器": [
-    {
-      "file": "shared/canvas-layout.mjs",
       "line": 51
-    }
-  ],
-  "弹药": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 51
-    }
-  ],
-  "当前观战卡片": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 55
-    }
-  ],
-  "摄像头区域": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 56
-    }
-  ],
-  "观战选手头像": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 57
-    }
-  ],
-  "人物立绘": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 58
-    }
-  ],
-  "信息栏": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 59
-    }
-  ],
-  "观战选手名称": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 60
-    }
-  ],
-  "弹药区域": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 61
-    }
-  ],
-  "弹匣弹药": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 62
-    }
-  ],
-  "备用弹药": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 63
-    }
-  ],
-  "武器图标": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 64
-    }
-  ],
-  "回合胜利 / 表现": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 66
-    }
-  ],
-  "胜利面板": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 67
-    }
-  ],
-  "胜利标题": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 68
-    }
-  ],
-  "获胜队标": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 69
-    }
-  ],
-  "回合比分": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 71
-    }
-  ],
-  "回合最佳": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 72
-    }
-  ],
-  "最佳选手头像": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 73
-    }
-  ],
-  "最佳选手": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 74
-    }
-  ],
-  "暂停画面": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 75
-    }
-  ],
-  "暂停计时牌": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 76
-    }
-  ],
-  "暂停倒计时": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 77
-    }
-  ],
-  "暂停标签": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 78
-    }
-  ],
-  "暂停次数": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 79
-    }
-  ],
-  "暂停队标": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 80
-    }
-  ],
-  "{p0} 教练": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 83
-    }
-  ],
-  "教练名称": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 84
-    }
-  ],
-  "教练头像": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 85
-    }
-  ],
-  "{p0} 装备栏": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 87
-    }
-  ],
-  "武器 / 道具": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 93
-    }
-  ],
-  "经济总览": [
+    },
     {
       "file": "shared/canvas-layout.mjs",
       "line": 97
     }
   ],
-  "暂停队伍与比分": [
+  "生命值": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 98
-    }
-  ],
-  "暂停品牌区域": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 99
-    }
-  ],
-  "品牌标志": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 100
+      "line": 52
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 178
+      "line": 68
     }
   ],
-  "品牌标题": [
+  "主武器": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 53
+    }
+  ],
+  "副枪与投掷物": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 53
+    }
+  ],
+  "护甲 / 拆弹器": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 54
+    }
+  ],
+  "弹药": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 54
+    }
+  ],
+  "当前观战卡片": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 58
+    }
+  ],
+  "摄像头区域": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 59
+    }
+  ],
+  "观战选手头像": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 60
+    }
+  ],
+  "人物立绘": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 61
+    }
+  ],
+  "信息栏": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 62
+    }
+  ],
+  "观战选手名称": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 63
+    }
+  ],
+  "弹药区域": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 64
+    }
+  ],
+  "弹匣弹药": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 65
+    }
+  ],
+  "备用弹药": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 66
+    }
+  ],
+  "武器图标": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 67
+    }
+  ],
+  "回合胜利 / 表现": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 69
+    }
+  ],
+  "胜利面板": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 70
+    }
+  ],
+  "胜利标题": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 71
+    }
+  ],
+  "获胜队标": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 72
+    }
+  ],
+  "回合比分": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 74
+    }
+  ],
+  "回合最佳": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 75
+    }
+  ],
+  "最佳选手头像": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 76
+    }
+  ],
+  "最佳选手": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 77
+    }
+  ],
+  "暂停画面": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 78
+    }
+  ],
+  "暂停计时牌": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 79
+    }
+  ],
+  "暂停倒计时": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 80
+    }
+  ],
+  "暂停标签": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 81
+    }
+  ],
+  "暂停次数": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 82
+    }
+  ],
+  "暂停队标": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 83
+    }
+  ],
+  "{p0} 教练": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 86
+    }
+  ],
+  "教练名称": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 87
+    }
+  ],
+  "教练头像": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 88
+    }
+  ],
+  "{p0} 装备栏": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 90
+    }
+  ],
+  "武器 / 道具": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 96
+    }
+  ],
+  "经济总览": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 100
+    }
+  ],
+  "暂停队伍与比分": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 101
     }
   ],
-  "品牌副标题": [
+  "暂停品牌区域": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 102
     }
   ],
-  "赞助图片": [
+  "品牌标志": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 103
+    },
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 181
+    }
+  ],
+  "品牌标题": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 104
     }
   ],
-  "赛事水印": [
+  "品牌副标题": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 105
     }
   ],
-  "公告标志": [
+  "赞助图片": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 107
     }
   ],
-  "公告赛事名称": [
+  "赛事水印": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 108
     }
   ],
-  "公告标题": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 109
-    }
-  ],
-  "公告副标题": [
+  "公告标志": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 110
     }
   ],
-  "阵容 / 待机画面": [
+  "公告赛事名称": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 111
     }
   ],
+  "公告标题": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 112
+    }
+  ],
+  "公告副标题": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 113
+    }
+  ],
+  "阵容 / 待机画面": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 114
+    }
+  ],
   "标题文字": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 116
+      "line": 119
     }
   ],
   "地点": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 118
+      "line": 121
     }
   ],
   "{p0} 队阵容": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 121
+      "line": 124
     }
   ],
   "队伍标志": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 123
+      "line": 126
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 144
+      "line": 147
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 196
+      "line": 199
     }
   ],
   "页脚品牌": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 130
+      "line": 133
     }
   ],
   "背景": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 132
+      "line": 135
     },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 175
-    }
-  ],
-  "流体纹理": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 133
-    },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 176
-    }
-  ],
-  "赛事页眉": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 134
-    }
-  ],
-  "对阵区": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 137
-    }
-  ],
-  "标题区": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 138
-    }
-  ],
-  "赛制": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 140
-    }
-  ],
-  " 队": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 143
-    }
-  ],
-  "禁选卡片组": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 148
-    }
-  ],
-  "空状态": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 149
-    }
-  ],
-  "地图卡片 {p0}": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 152
-    }
-  ],
-  "卡面": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 153
-    }
-  ],
-  "地图图片": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 154
-    }
-  ],
-  "卡面遮罩": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 155
-    }
-  ],
-  "禁选顺序": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 156
-    }
-  ],
-  "地图操作": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 157
-    }
-  ],
-  "操作队标": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 158
-    }
-  ],
-  "操作标签": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 159
-    }
-  ],
-  "卡片底栏": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 161
-    }
-  ],
-  "操作队伍": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 162
-    }
-  ],
-  "比分或状态": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 163
-    }
-  ],
-  "页脚": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 165
-    }
-  ],
-  "顺序说明": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 166
-    }
-  ],
-  "地图数量": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 167
-    }
-  ],
-  "内置流体渐变": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 176
-    }
-  ],
-  "品牌页眉": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 177
-    }
-  ],
-  "Fluent Studio 标志": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 178
     }
   ],
-  "品牌文字": [
+  "流体纹理": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 136
+    },
     {
       "file": "shared/canvas-layout.mjs",
       "line": 179
+    }
+  ],
+  "赛事页眉": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 137
+    }
+  ],
+  "对阵区": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 140
+    }
+  ],
+  "标题区": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 141
+    }
+  ],
+  "赛制": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 143
+    }
+  ],
+  " 队": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 146
+    }
+  ],
+  "禁选卡片组": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 151
+    }
+  ],
+  "空状态": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 152
+    }
+  ],
+  "地图卡片 {p0}": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 155
+    }
+  ],
+  "卡面": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 156
+    }
+  ],
+  "地图图片": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 157
+    }
+  ],
+  "卡面遮罩": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 158
+    }
+  ],
+  "禁选顺序": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 159
+    }
+  ],
+  "地图操作": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 160
+    }
+  ],
+  "操作队标": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 161
+    }
+  ],
+  "操作标签": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 162
+    }
+  ],
+  "卡片底栏": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 164
+    }
+  ],
+  "操作队伍": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 165
+    }
+  ],
+  "比分或状态": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 166
+    }
+  ],
+  "页脚": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 168
+    }
+  ],
+  "顺序说明": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 169
+    }
+  ],
+  "地图数量": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 170
+    }
+  ],
+  "内置流体渐变": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 179
+    }
+  ],
+  "品牌页眉": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 180
+    }
+  ],
+  "Fluent Studio 标志": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 181
+    }
+  ],
+  "品牌文字": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 182
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -28438,1375 +28496,1393 @@
   "节目名称": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 182
+      "line": 185
     }
   ],
   "标题与用时": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 183
+      "line": 186
     }
   ],
   "标题色条": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 184
+      "line": 187
     }
   ],
   "战报标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 185
+      "line": 188
     }
   ],
   "英文标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 186
+      "line": 189
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 218
+      "line": 221
     }
   ],
   "数据状态": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 187
+      "line": 190
     }
   ],
   "用时标签": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 188
+      "line": 191
     }
   ],
   "队伍与比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 190
+      "line": 193
     }
   ],
   "地图背景图": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 191
+      "line": 194
     }
   ],
   "map.name → 地图封面": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 191
+      "line": 194
     }
   ],
   "{p0} 队标识": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 194
+      "line": 197
     }
   ],
   "队标底板": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 195
+      "line": 198
     }
   ],
   "队伍状态": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 198
+      "line": 201
     }
   ],
   "地图与比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 200
+      "line": 203
     }
   ],
   "A 队地图比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 203
+      "line": 206
     }
   ],
   "B 队地图比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 204
+      "line": 207
     }
   ],
   "比分分隔符": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 205
+      "line": 208
     }
   ],
   "系列赛总比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 206
+      "line": 209
     }
   ],
   "A 队系列赛比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 207
+      "line": 210
     }
   ],
   "系列赛分隔符": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 208
+      "line": 211
     }
   ],
   "B 队系列赛比分": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 209
+      "line": 212
     }
   ],
   "选手与经济数据": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 210
+      "line": 213
     }
   ],
   "标题栏": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 215
+      "line": 218
     }
   ],
   "标题编号": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 216
+      "line": 219
     }
   ],
   "面板标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 217
+      "line": 220
     }
   ],
   "{p0} 队图例": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 220
+      "line": 223
     }
   ],
   "{p0} 队选手": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 226
+      "line": 229
     }
   ],
   "队名": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 227
+      "line": 230
     }
   ],
   "选手人数": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 228
+      "line": 231
     }
   ],
   "表头": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 229
+      "line": 232
     }
   ],
   "{p0}列标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 230
+      "line": 233
     }
   ],
   "第 {p0} 位选手": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 233
+      "line": 236
     }
   ],
   "K/D/A 图例": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 237
+      "line": 240
     }
   ],
   "Rating 署名": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 238
+      "line": 241
     }
   ],
   "经济曲线图": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 239
+      "line": 242
     }
   ],
   "空状态标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 240
+      "line": 243
     }
   ],
   "空状态说明": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 241
+      "line": 244
     }
   ],
   "采样状态": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 242
+      "line": 245
     }
   ],
   "装备价值标签": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 243
+      "line": 246
     }
   ],
   "已记录回合数": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 244
+      "line": 247
     }
   ],
   "回合时间线": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 245
+      "line": 248
     }
   ],
   "第 {p0} 段标题": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 246
+      "line": 249
     }
   ],
   "第 {p0} 格": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 249
+      "line": 252
     }
   ],
   "回合编号": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 250
+      "line": 253
     }
   ],
   "回合结果": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 251
+      "line": 254
     }
   ],
   "胜方阵营": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 252
+      "line": 255
     }
   ],
   "战报页脚": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 254
+      "line": 257
     }
   ],
   "品牌署名": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 255
+      "line": 258
     }
   ],
   "页脚文字": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 256
+      "line": 259
     }
   ],
   "GSI 文字": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "SteamID 图片": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "配置文字": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "配置图片": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "设置字段": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "设计图形": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 259
+      "line": 262
     }
   ],
   "GSI 图形": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 260
+      "line": 263
     }
   ],
   "配置图形": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 260
+      "line": 263
     }
   ],
   "媒体": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 260
+      "line": 263
     }
   ],
   "组合图层": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 260
+      "line": 263
     }
   ],
   "游戏数据": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "选手 SteamID": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "配置数据": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "自定义字段": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "媒体素材": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "组合来源": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 262
+      "line": 265
     }
   ],
   "赛后战报的{p0}，可展开单独调整子图层。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 275
+      "line": 278
     }
   ],
   "随比赛数据更新的{p0}，可在画布调整位置和样式。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 276
+      "line": 279
     }
   ],
   "赛后战报的{p0}。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 277
+      "line": 280
     }
   ],
   "赛后战报的{p0}，可在画布内单独编辑。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 278
+      "line": 281
     }
   ],
   "来自比赛准备中配置的{p0}。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 282
+      "line": 285
     }
   ],
   "队伍位置固定为 A / B，换边不交换位置。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 282
+      "line": 285
     }
   ],
   "按比赛准备中的禁选顺序读取本卡片及子图层。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 286
+      "line": 289
     }
   ],
   "地图封面的渐变遮罩": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 287
+      "line": 290
     }
   ],
   "独立调整该地图卡面遮罩。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 287
+      "line": 290
     }
   ],
   "和比赛 HUD 共用地图比分；禁图不显示比分。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 288
+      "line": 291
     }
   ],
   "{p0}.map → 地图封面": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 289
+      "line": 292
     }
   ],
   "veto 顺序": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 289
+      "line": 292
     }
   ],
   "{p0}.pickerKey → teams / 品牌标志": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 289
+      "line": 292
     }
   ],
   "{p0}.pickerKey → teams / 决胜图": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 289
+      "line": 292
     }
   ],
   "按地图 BP 中的配置显示{p0}，可在画布内替换。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 290
+      "line": 293
     }
   ],
   "allplayers[A/B 队伍={p0}, 队内位置={p1}]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 294
+      "line": 297
     }
   ],
   "{p0} 队当前显示的第 {p1} 名选手；子元素跟随该选手的数据。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 296
+      "line": 299
     }
   ],
   "随 {p0} 队第 {p1} 个选手槽位的 SteamID 切换头像。请在自定义设置中分别配置每位选手。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 297
+      "line": 300
     }
   ],
   "weapons[主武器或手枪].name": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 298
+      "line": 301
     }
   ],
   "weapons[副枪和投掷物]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 298
+      "line": 301
     }
   ],
   "weapons[显示武器].ammo_clip / ammo_reserve": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 298
+      "line": 301
     }
   ],
   "显示 {p0} 队第 {p1} 名选手的比赛昵称；已配置的选手别名优先。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 299
+      "line": 302
     }
   ],
   "{p0} 队第 {p1} 名选手的{p2}，随比赛数据实时更新。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 299
+      "line": 302
     }
   ],
   "allplayers[A/B 队伍={p0}, 暂停装备行={p1}]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 303
+      "line": 306
     }
   ],
   "暂停画面 {p0} 队第 {p1} 名选手的装备行。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 304
+      "line": 307
     }
   ],
   "按暂停装备栏 {p0} 队第 {p1} 名选手的 SteamID 读取专属头像。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 305
+      "line": 308
     }
   ],
   "name（选手别名优先）": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 306
+      "line": 309
     }
   ],
   "暂停画面中对应选手的{p0}。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 306
+      "line": 309
     }
   ],
   "teams.{p0}.roster / allplayers[队伍={p1}]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 311
+      "line": 314
     }
   ],
   "{p0} 队阵容，优先使用已配置首发阵容，未配置时使用比赛选手。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 311
+      "line": 314
     }
   ],
   "{p0} 队的{p1}，在「比赛准备」中配置。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 312
+      "line": 315
     }
   ],
   "teams.{p0}.roster[{p1}]（或 GSI {p2} 队第 {p3} 人）→ library.players[steamId]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 314
+      "line": 317
     }
   ],
   "{p0} 队阵容中的第 {p1} 名选手。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 315
+      "line": 318
     }
   ],
   "阵容画面 {p0} 队第 {p1} 名选手的专属头像；通过 SteamID 匹配，不固定覆盖该槽位。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 316
+      "line": 319
     }
   ],
   "按阵容 SteamID 显示选手库昵称，未配置阵容时使用比赛选手名称。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 317
+      "line": 320
     }
   ],
   "地图 BP 中的第 {p0} 张地图。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 321
+      "line": 324
     }
   ],
   "地图 BP 配置的地图名称。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 322
+      "line": 325
     }
   ],
   "启用比分同步时读取比赛地图比分，否则显示手动配置的比分。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 322
+      "line": 325
     }
   ],
   "library.players[教练 SteamID].{p0}": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 326
+      "line": 329
     }
   ],
   "{p0} 队教练{p1}，跟随「比赛准备」选择的教练档案。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 326
+      "line": 329
     }
   ],
   "{p0} 队教练选手池档案；发言状态来自语音捕获。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 326
+      "line": 329
     }
   ],
   "赛事名称，来自「比赛准备」中的赛事设置。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 329
+      "line": 332
     }
   ],
   "比赛阶段和赛制说明，来自「比赛准备」中的赛事设置。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 330
+      "line": 333
     }
   ],
   "分数板赛事标志，可单独替换图片。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 331
+      "line": 334
     }
   ],
   "A 队配置的队标，换边后继续跟随同一支队伍。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 332
+      "line": 335
     }
   ],
   "B 队配置的队标，换边后继续跟随同一支队伍。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 333
+      "line": 336
     }
   ],
   "map.team_[A 队当前阵营].score": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 334
+      "line": 337
     }
   ],
   "A 队实时比分；阵营换边不会交换队伍身份。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 334
+      "line": 337
     }
   ],
   "map.team_[B 队当前阵营].score": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 335
+      "line": 338
     }
   ],
   "B 队实时比分；阵营换边不会交换队伍身份。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 335
+      "line": 338
     }
   ],
   "当前回合编号、冻结阶段或暂停标签。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 336
+      "line": 339
     }
   ],
   "回合或炸弹剩余时间；根据收到的比赛计时继续倒数。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 337
+      "line": 340
     }
   ],
   "本场比赛结束后在中央显示 GG，遵循开关和可编辑的显示规则。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 338
-    }
-  ],
-  "安包、已下包、拆包及成功拆除的动态图形。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 339
-    }
-  ],
-  "炸弹爆炸倒计时进度。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 340
-    }
-  ],
-  "拆弹剩余时间和进度。": [
-    {
-      "file": "shared/canvas-layout.mjs",
       "line": 341
     }
   ],
-  "按双方当前阵营统计存活人数，在人数变化时显示。": [
+  "技术暂停默认画面的顶栏状态。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 342
     }
   ],
-  "顶栏下方的加时提示，加时中显示，回合胜利面板出现时让位。": [
+  "技术暂停提示文字。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 343
     }
   ],
-  "加时提示标题": [
+  "技术暂停时循环连接与断开的插头。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 344
     }
   ],
-  "默认显示 OVERTIME，可在画布中覆盖文字。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 344
-    }
-  ],
-  "按当前加时轮次和赛制计算制胜比分。": [
+  "安包、已下包、拆包及成功拆除的动态图形。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 345
     }
   ],
-  "A 队的系列赛胜场标记，来自赛事配置。": [
+  "炸弹爆炸倒计时进度。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 346
     }
   ],
-  "B 队的系列赛胜场标记，来自赛事配置。": [
+  "拆弹剩余时间和进度。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 347
     }
   ],
-  "当前比赛地图、选手位置、炸弹和投掷物。": [
+  "按双方当前阵营统计存活人数，在人数变化时显示。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 348
     }
   ],
-  "随比赛数据绘制地图、选手与投掷物；不是可固定替换的选手图片。": [
+  "顶栏下方的加时提示，加时中显示，回合胜利面板出现时让位。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 349
     }
   ],
-  "当前观战选手的摄像头显示区域，按 SteamID 切换。未配置摄像头时显示下方独立头像图层。": [
+  "加时提示标题": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 350
     }
   ],
-  "当前观战选手的专属头像，随 SteamID 切换；有摄像头时按摄像头设置显示。": [
+  "默认显示 OVERTIME，可在画布中覆盖文字。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 350
+    }
+  ],
+  "按当前加时轮次和赛制计算制胜比分。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 351
     }
   ],
-  "当前观战选手的独立人物立绘；与头像、摄像头分别配置。": [
+  "A 队的系列赛胜场标记，来自赛事配置。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 352
     }
   ],
-  "player.name（library.players[steamId].name 别名优先）": [
+  "B 队的系列赛胜场标记，来自赛事配置。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 353
     }
   ],
-  "当前观战选手名称，随观战目标切换。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 353
-    }
-  ],
-  "当前观战选手实时生命值。": [
+  "当前比赛地图、选手位置、炸弹和投掷物。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 354
     }
   ],
-  "当前观战选手的武器、弹匣与备用弹药。": [
+  "随比赛数据绘制地图、选手与投掷物；不是可固定替换的选手图片。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 355
     }
   ],
-  "当前手持武器的弹匣剩余弹药。": [
+  "当前观战选手的摄像头显示区域，按 SteamID 切换。未配置摄像头时显示下方独立头像图层。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 356
     }
   ],
-  "当前手持武器的备用弹药。": [
+  "当前观战选手的专属头像，随 SteamID 切换；有摄像头时按摄像头设置显示。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 357
     }
   ],
-  "当前观战选手手持武器图标，随游戏状态更新。": [
+  "当前观战选手的独立人物立绘；与头像、摄像头分别配置。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 358
     }
   ],
-  "map.round + 固定标签 ROUND WINNER": [
+  "player.name（library.players[steamId].name 别名优先）": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 359
     }
   ],
-  "回合编号与回合胜利标题。": [
+  "当前观战选手名称，随观战目标切换。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 359
     }
   ],
-  "teams[本回合获胜队伍].logo": [
+  "当前观战选手实时生命值。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 360
     }
   ],
-  "按本回合获胜队伍选择其已配置队标。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 360
-    }
-  ],
-  "teams[本回合获胜队伍].short / name": [
+  "当前观战选手的武器、弹匣与备用弹药。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 361
     }
   ],
-  "按本回合获胜队伍显示其配置的简称和名称。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 361
-    }
-  ],
-  "胜利方和对手的当前比分。": [
+  "当前手持武器的弹匣剩余弹药。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 362
     }
   ],
-  "allplayers[获胜阵营按 roundKills、damage 排序首位].steamid → library.players[steamId].avatar": [
+  "当前手持武器的备用弹药。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 363
     }
   ],
-  "本回合获胜队伍中，优先击杀、其次伤害最高的选手头像。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 363
-    }
-  ],
-  "allplayers[回合最佳].name（选手别名优先）": [
+  "当前观战选手手持武器图标，随游戏状态更新。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 364
     }
   ],
-  "本回合表现最佳选手名称和队伍简称。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 364
-    }
-  ],
-  "战术暂停剩余秒数；技术暂停显示不限时标志。": [
+  "map.round + 固定标签 ROUND WINNER": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 365
     }
   ],
-  "根据比赛暂停状态显示战术暂停或技术暂停。": [
+  "回合编号与回合胜利标题。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 365
+    }
+  ],
+  "teams[本回合获胜队伍].logo": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 366
     }
   ],
-  "map.team_[暂停阵营].timeouts_remaining": [
+  "按本回合获胜队伍选择其已配置队标。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 366
+    }
+  ],
+  "teams[本回合获胜队伍].short / name": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 367
     }
   ],
-  "对应阵营剩余暂停次数。": [
+  "按本回合获胜队伍显示其配置的简称和名称。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 367
     }
   ],
-  "teams[当前暂停队伍].logo": [
+  "胜利方和对手的当前比分。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 368
     }
   ],
-  "按当前暂停阵营读取对应队伍的已配置队标。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 368
-    }
-  ],
-  "暂停画面的品牌标志，可单独替换图片。": [
+  "allplayers[获胜阵营按 roundKills、damage 排序首位].steamid → library.players[steamId].avatar": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 369
     }
   ],
-  "暂停画面的品牌标题。": [
+  "本回合获胜队伍中，优先击杀、其次伤害最高的选手头像。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 369
+    }
+  ],
+  "allplayers[回合最佳].name（选手别名优先）": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 370
     }
   ],
-  "暂停画面的副标题或地点。": [
+  "本回合表现最佳选手名称和队伍简称。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 370
+    }
+  ],
+  "战术暂停剩余秒数；技术暂停显示不限时标志。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 371
     }
   ],
-  "按「比赛准备」中的赞助素材列表和间隔轮播图片。": [
+  "根据比赛暂停状态显示战术暂停或技术暂停。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 372
     }
   ],
-  "sponsors.items[轮播中的项目].image": [
+  "map.team_[暂停阵营].timeouts_remaining": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 373
     }
   ],
-  "当前轮播的赞助图片；请在「比赛准备」中管理每张赞助素材。": [
+  "对应阵营剩余暂停次数。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 373
     }
   ],
-  "赛事画面的固定水印，可单独替换图片。": [
+  "teams[当前暂停队伍].logo": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 374
     }
   ],
-  "赛事公告中的品牌标志，可单独替换图片。": [
+  "按当前暂停阵营读取对应队伍的已配置队标。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 374
+    }
+  ],
+  "暂停画面的品牌标志，可单独替换图片。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 375
     }
   ],
-  "赛事公告显示的赛事名称。": [
+  "暂停画面的品牌标题。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 376
     }
   ],
-  "自定义公告标题。": [
+  "暂停画面的副标题或地点。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 377
     }
   ],
-  "自定义公告副标题。": [
+  "按「比赛准备」中的赞助素材列表和间隔轮播图片。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 378
     }
   ],
-  "内置渐变": [
+  "sponsors.items[轮播中的项目].image": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 379
     }
   ],
-  "全屏漂移的渐变色带，可替换为自定义背景图。": [
+  "当前轮播的赞助图片；请在「比赛准备」中管理每张赞助素材。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 379
     }
   ],
-  "来自比赛准备的赛事名称。": [
+  "赛事画面的固定水印，可单独替换图片。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 380
     }
   ],
-  "来自比赛准备的比赛阶段。": [
+  "赛事公告中的品牌标志，可单独替换图片。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 381
     }
   ],
-  "内置文案 / MAP VETO": [
+  "赛事公告显示的赛事名称。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 382
     }
   ],
-  "全屏地图 BP 的主标题。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 382
-    }
-  ],
-  "当前系列赛赛制。": [
+  "自定义公告标题。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 383
     }
   ],
-  "内置文案 / VETO PENDING": [
+  "自定义公告副标题。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 384
     }
   ],
-  "未配置禁选序列时显示。": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 384
-    }
-  ],
-  "内置文案 / VETO ORDER": [
+  "内置渐变": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 385
     }
   ],
-  "卡片排列顺序的说明。": [
+  "全屏漂移的渐变色带，可替换为自定义背景图。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 385
     }
   ],
-  "已配置的 BP 操作数。": [
+  "来自比赛准备的赛事名称。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 386
     }
   ],
-  "阵容和待机画面的赛事名称。": [
+  "来自比赛准备的比赛阶段。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 387
     }
   ],
-  "阵容和待机画面的比赛阶段。": [
+  "内置文案 / MAP VETO": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 388
     }
   ],
-  "阵容或待机画面的主标题。": [
+  "全屏地图 BP 的主标题。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 388
+    }
+  ],
+  "当前系列赛赛制。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 389
     }
   ],
-  "阵容或待机画面的副标题。": [
+  "内置文案 / VETO PENDING": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 390
     }
   ],
-  "阵容或待机画面的地点文字。": [
+  "未配置禁选序列时显示。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 390
+    }
+  ],
+  "内置文案 / VETO ORDER": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 391
     }
   ],
-  "对应队伍的已配置名称。": [
+  "卡片排列顺序的说明。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 391
+    }
+  ],
+  "已配置的 BP 操作数。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 392
+    }
+  ],
+  "阵容和待机画面的赛事名称。": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 393
+    }
+  ],
+  "阵容和待机画面的比赛阶段。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 394
     }
   ],
-  "allplayers[A 队当前阵营] / teams.A": [
+  "阵容或待机画面的主标题。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 398
+      "line": 395
     }
   ],
-  "allplayers[B 队当前阵营] / teams.B": [
+  "阵容或待机画面的副标题。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 398
+      "line": 396
     }
   ],
-  "player / allplayers[当前观战 SteamID] / library.players": [
+  "阵容或待机画面的地点文字。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 399
+      "line": 397
     }
   ],
-  "allplayers[本回合最佳]": [
+  "对应队伍的已配置名称。": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 400
     }
   ],
-  "phase_countdowns / map[暂停队伍]": [
+  "allplayers[A 队当前阵营] / teams.A": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 401
+      "line": 404
     }
   ],
-  "allplayers[A 队当前阵营]": [
+  "allplayers[B 队当前阵营] / teams.B": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 402
+      "line": 404
     }
   ],
-  "allplayers[B 队当前阵营]": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 402
-    }
-  ],
-  "默认设计背景": [
+  "player / allplayers[当前观战 SteamID] / library.players": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 405
     }
   ],
-  "内置文案 / matchRules.bestOf": [
+  "allplayers[本回合最佳]": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 406
     }
   ],
-  "veto.length / 内置文案": [
+  "phase_countdowns / map[暂停队伍]": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 406
+      "line": 407
     }
   ],
-  "broadcast.location / 品牌素材": [
+  "allplayers[A 队当前阵营]": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 408
     }
   ],
+  "allplayers[B 队当前阵营]": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 408
+    }
+  ],
+  "默认设计背景": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 411
+    }
+  ],
+  "内置文案 / matchRules.bestOf": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 412
+    }
+  ],
+  "veto.length / 内置文案": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 412
+    }
+  ],
+  "broadcast.location / 品牌素材": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 414
+    }
+  ],
   "{p0}包含多个可分别编辑的子元素，来源和绑定请展开子图层查看。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 410
+      "line": 416
     }
   ],
   "读取 Studio 自定义字段，控件值变化时自动更新。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 455
+      "line": 461
     }
   ],
   "读取所选配置字段，设置变化时自动更新。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 455
+      "line": 461
     }
   ],
   "尚未设置字段路径": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 458
+      "line": 464
     }
   ],
   "从游戏原始 GSI JSON 中按字段路径读取文字。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 458
+      "line": 464
     }
   ],
   " / 槽位 {p0}": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 460
+      "line": 466
     }
   ],
   "根据所选选手来源匹配 SteamID，并读取该选手头像或人物立绘。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 460
+      "line": 466
     }
   ],
   "自定义上传图片": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 461
+      "line": 467
     }
   ],
   "自定义固定图片，可在此元素属性中单独替换。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 461
+      "line": 467
     }
   ],
   "读取配置或自定义字段，文字与图片随设置实时更新。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 462
+      "line": 468
     }
   ],
   "自定义固定文字，不随比赛数据变化。": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 463
+      "line": 469
     }
   ],
   "画布设置无效：{p0}": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 470
+      "line": 476
     }
   ],
   "需要对象": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 474
+      "line": 480
     }
   ],
   "未知字段": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 475
+      "line": 481
     }
   ],
   "版本不支持": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 476
+      "line": 482
     }
   ],
   "图层列表无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 480
+      "line": 486
     },
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 482
-    }
-  ],
-  "未知图层 {p0}": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 484
-    }
-  ],
-  "位置超出范围": [
-    {
-      "file": "shared/canvas-layout.mjs",
-      "line": 487
-    }
-  ],
-  "缩放需要为 10%–500%": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 488
     }
   ],
-  "仅文字图层支持显示区域": [
+  "未知图层 {p0}": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 490
+    }
+  ],
+  "位置超出范围": [
     {
       "file": "shared/canvas-layout.mjs",
       "line": 493
     }
   ],
+  "缩放需要为 10%–500%": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 494
+    }
+  ],
+  "仅文字图层支持显示区域": [
+    {
+      "file": "shared/canvas-layout.mjs",
+      "line": 499
+    }
+  ],
   "仅文字和图片图层支持字段绑定": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 500
+      "line": 506
     }
   ],
   "层级无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 504
+      "line": 510
     }
   ],
   "开关无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 505
+      "line": 511
     }
   ],
   "文字无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 507
+      "line": 513
     }
   ],
   "未知图层属性 {p0}": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 509
+      "line": 515
     }
   ],
   "分组数量无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 515
+      "line": 521
     }
   ],
   "分组无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 518
+      "line": 524
     },
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 520
+      "line": 526
     }
   ],
   "分组图层无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 521
+      "line": 527
     }
   ],
   "分组层级无效": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 522
+      "line": 528
     }
   ],
   "无效的缩放参数": [
     {
       "file": "shared/canvas-layout.mjs",
-      "line": 609
+      "line": 615
     }
   ],
   "始终成立": [
@@ -29845,160 +29921,166 @@
       "line": 16
     }
   ],
-  "本回合结束且胜方已知": [
+  "技术暂停默认画面": [
     {
       "file": "shared/canvas-logic.mjs",
       "line": 17
+    }
+  ],
+  "本回合结束且胜方已知": [
+    {
+      "file": "shared/canvas-logic.mjs",
+      "line": 18
     }
   ],
   "本场比赛结束": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 17
+      "line": 18
     }
   ],
   "本场比赛结束且胜方已知": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 17
+      "line": 18
     }
   ],
   "已有观战选手": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 18
+      "line": 19
     }
   ],
   "公告开关已开启": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 18
+      "line": 19
     }
   ],
   "地图 BP 场景": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 18
+      "line": 19
     }
   ],
   "阵容场景": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 18
+      "line": 19
     }
   ],
   "待机场景": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 18
+      "line": 19
     }
   ],
   "赛后结算场景": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 19
+      "line": 20
     }
   ],
   "独立地图 BP 输出": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 19
+      "line": 20
     }
   ],
   "分数板开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 20
+      "line": 21
     }
   ],
   "小地图开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 20
+      "line": 21
     }
   ],
   "选手栏开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 20
+      "line": 21
     }
   ],
   "观战卡片开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 20
+      "line": 21
     }
   ],
   "地图 BP 开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 21
+      "line": 22
     }
   ],
   "包装画面开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 21
+      "line": 22
     }
   ],
   "比赛结束 GG 开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 21
+      "line": 22
     }
   ],
   "当前输出包含分数板": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 22
+      "line": 23
     }
   ],
   "当前输出包含小地图": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 22
+      "line": 23
     }
   ],
   "当前输出包含选手栏": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 22
+      "line": 23
     }
   ],
   "当前输出包含观战卡片": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 23
+      "line": 24
     }
   ],
   "当前输出包含地图 BP": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 23
+      "line": 24
     }
   ],
   "当前输出包含包装画面": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 23
+      "line": 24
     }
   ],
   "赞助轮播开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 24
+      "line": 25
     }
   ],
   "已有赞助素材": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 24
+      "line": 25
     }
   ],
   "音频总开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 24
+      "line": 25
     },
     {
       "file": "shared/studio-fields.mjs",
@@ -30008,163 +30090,163 @@
   "暂停背景音乐开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 25
+      "line": 26
     }
   ],
   "回合胜利音乐开关": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 25
+      "line": 26
     }
   ],
   "显示条件无效：": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 32
+      "line": 33
     }
   ],
   "仅支持规则字段和普通数据对象": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 35
+      "line": 36
     }
   ],
   "条件标识无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 37
+      "line": 38
     }
   ],
   "图层标识无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 38
+      "line": 39
     }
   ],
   "比较值需要有限数字、文字、开关或 null": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 42
+      "line": 43
     }
   ],
   "规则最多嵌套 8 层、包含 256 个条件": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 48
+      "line": 49
     }
   ],
   "条件需要对象": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 49
+      "line": 50
     }
   ],
   "条件组合需要 1–32 项": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 53
+      "line": 54
     }
   ],
   "控件标识无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 61
+      "line": 62
     }
   ],
   "图层判断方式无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 66
+      "line": 67
     }
   ],
   "图层不能引用自己的可见状态": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 67
+      "line": 68
     }
   ],
   "比较方式无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 73
+      "line": 74
     }
   ],
   "数据路径无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 74
+      "line": 75
     }
   ],
   "游戏字段仅支持安全属性路径": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 75
+      "line": 76
     }
   ],
   "存在判断无需比较值": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 76
+      "line": 77
     }
   ],
   "缺少比较值": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 77
+      "line": 78
     }
   ],
   "大小比较需要数字": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 79
+      "line": 80
     }
   ],
   "包含比较需要文字": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 80
+      "line": 81
     }
   ],
   "不支持的规则类型": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 83
+      "line": 84
     }
   ],
   "显示动作无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 91
+      "line": 92
     }
   ],
   "版本无效或条件超过 64 个": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 98
+      "line": 99
     }
   ],
   "条件名称或标识无效": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 103
+      "line": 104
     }
   ],
   "条件或图层之间存在循环引用": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 124
+      "line": 125
     }
   ],
   "遵循当前场景、游戏状态与对应显示开关；可在这里修改或恢复默认规则。": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 198
+      "line": 200
     }
   ],
   "跟随所属图层显示；没有额外条件。": [
     {
       "file": "shared/canvas-logic.mjs",
-      "line": 198
+      "line": 200
     }
   ],
   "CSS 必须是文本": [
@@ -30856,163 +30938,169 @@
   "配置必须为对象": [
     {
       "file": "shared/model.mjs",
-      "line": 278
+      "line": 279
     }
   ],
   "暂停音乐输出设置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 291
+      "line": 292
+    }
+  ],
+  "技术暂停显示设置无效": [
+    {
+      "file": "shared/model.mjs",
+      "line": 294
     }
   ],
   "赛制或换边参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 309
+      "line": 312
     }
   ],
   "赞助商图片或轮播参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 342
+      "line": 345
     }
   ],
   "队伍阵营或颜色无效": [
     {
       "file": "shared/model.mjs",
-      "line": 345
+      "line": 348
     }
   ],
   "队名过长": [
     {
       "file": "shared/model.mjs",
-      "line": 352
+      "line": 355
     }
   ],
   "队标必须使用本地素材或上传的图片": [
     {
       "file": "shared/model.mjs",
-      "line": 359
+      "line": 362
     }
   ],
   "两个队伍需要分属 CT 和 T": [
     {
       "file": "shared/model.mjs",
-      "line": 362
+      "line": 365
     }
   ],
   "雷达性能参数无效": [
     {
       "file": "shared/model.mjs",
-      "line": 367
+      "line": 370
     }
   ],
   "雷达尺寸或透明度超出范围": [
     {
       "file": "shared/model.mjs",
-      "line": 374
+      "line": 377
     }
   ],
   "请选择 1080p、1440p 或 4K": [
     {
       "file": "shared/model.mjs",
-      "line": 382
+      "line": 385
     }
   ],
   "安全边距无效": [
     {
       "file": "shared/model.mjs",
-      "line": 388
+      "line": 391
     }
   ],
   "图层开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 391
+      "line": 394
     }
   ],
   "特效开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 393
+      "line": 396
     }
   ],
   "观战选手显示开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 395
+      "line": 398
     }
   ],
   "观战选手默认半身照必须使用本地素材或上传的图片": [
     {
       "file": "shared/model.mjs",
-      "line": 399
+      "line": 402
     }
   ],
   "赛事文字过长": [
     {
       "file": "shared/model.mjs",
-      "line": 407
+      "line": 410
     }
   ],
   "地图序列无效": [
     {
       "file": "shared/model.mjs",
-      "line": 425
+      "line": 428
     }
   ],
   "地图比分自动同步开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 427
+      "line": 430
     }
   ],
   "播报文字无效": [
     {
       "file": "shared/model.mjs",
-      "line": 435
+      "line": 438
     }
   ],
   "转播包装配置无效": [
     {
       "file": "shared/model.mjs",
-      "line": 447
+      "line": 450
     }
   ],
   "暂停教练需要选择有效的选手池 SteamID": [
     {
       "file": "shared/model.mjs",
-      "line": 451
+      "line": 454
     }
   ],
   "教练姓名或本地头像路径无效": [
     {
       "file": "shared/model.mjs",
-      "line": 459
+      "line": 462
     }
   ],
   "系列赛胜场应为 0 到 3 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 462
+      "line": 465
     }
   ],
   "品牌文字或赞助图片无效": [
     {
       "file": "shared/model.mjs",
-      "line": 473
+      "line": 476
     }
   ],
   "GG 开关无效": [
     {
       "file": "shared/model.mjs",
-      "line": 474
+      "line": 477
     }
   ],
   "连胜与残局布局设置无效，连胜场数应为 2–30 的整数": [
     {
       "file": "shared/model.mjs",
-      "line": 477
+      "line": 480
     }
   ],
   "配置嵌套过深": [
@@ -32042,7 +32130,7 @@
     },
     {
       "file": "shared/studio-fields.mjs",
-      "line": 255
+      "line": 256
     }
   ],
   "新控件": [
@@ -32496,37 +32584,37 @@
   "设置取值类型不符": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 230
+      "line": 231
     }
   ],
   "设置文字": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 235
+      "line": 236
     }
   ],
   "设置数字超出允许范围": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 236
+      "line": 237
     }
   ],
   "设置路径必须指向普通配置对象": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 242
+      "line": 243
     }
   ],
   "配置包含原型字段": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 244
+      "line": 245
     }
   ],
   "取值数量超过控件上限": [
     {
       "file": "shared/studio-fields.mjs",
-      "line": 251
+      "line": 252
     }
   ],
   "锦标赛数据嵌套过深": [
@@ -32692,7 +32780,7 @@
     },
     {
       "file": "server/tournaments.mjs",
-      "line": 592
+      "line": 593
     }
   ],
   "旧版本记录未提供裁决原因": [
@@ -37336,49 +37424,49 @@
   "比赛正在进行，不能卸载": [
     {
       "file": "server/tournaments.mjs",
-      "line": 448
+      "line": 449
     }
   ],
   "比赛正在进行，不能加载另一场配置": [
     {
       "file": "server/tournaments.mjs",
-      "line": 460
+      "line": 461
     }
   ],
   "比赛正在进行，不能手动录入地图赛果": [
     {
       "file": "server/tournaments.mjs",
-      "line": 504
+      "line": 505
     }
   ],
   "找不到赛果对应的比赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 507
+      "line": 508
     }
   ],
   "当前比赛进行中，不能手动覆盖赛果": [
     {
       "file": "server/tournaments.mjs",
-      "line": 586
+      "line": 587
     }
   ],
   "找不到该场比赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 589
+      "line": 590
     }
   ],
   "弃权或判罚需要指定本场获胜队伍并填写裁决原因": [
     {
       "file": "server/tournaments.mjs",
-      "line": 603
+      "line": 604
     }
   ],
   "请先卸载当前比赛，再删除锦标赛": [
     {
       "file": "server/tournaments.mjs",
-      "line": 664
+      "line": 665
     }
   ],
   "录音日期无效": [

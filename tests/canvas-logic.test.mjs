@@ -107,6 +107,26 @@ test('watermark defaults to the game HUD scene while custom rules can show or hi
   }
 });
 
+test('the default technical-pause HUD keeps pause semantics and only replaces pauses without a confirmed side', () => {
+  for (const enabled of [false, true]) for (const phase of ['paused', 'technical', 'technical_timeout', 'timeout_technical', 'timeout', 'timeout_ct', 'timeout_t', 'live', 'freezetime']) {
+    const ctx = context({ settings: { broadcast: { ...defaults.broadcast, technicalPauseDefaultUI: enabled } }, match: { phase } });
+    const pause = ['paused', 'technical', 'technical_timeout', 'timeout_technical', 'timeout', 'timeout_ct', 'timeout_t'].includes(phase);
+    const replacement = enabled && pause && !['timeout_ct', 'timeout_t'].includes(phase);
+    assert.equal(ctx.state.timeout, pause, phase);
+    assert.equal(ctx.state.defaultTechnicalPause, replacement, phase);
+    assert.equal(resolveNodeVisibility('timeout', ctx), pause && !replacement, phase);
+    for (const id of ['scoreboard', 'radar', 'rosterLeft', 'rosterRight', 'focus', 'series']) assert.equal(resolveNodeVisibility(id, ctx), !pause || replacement, id + ': ' + phase);
+    assert.equal(resolveNodeVisibility('round', { ...ctx, state: { ...ctx.state, roundOver: true } }), !pause, phase);
+  }
+  const hidden = context({ settings: { broadcast: { ...defaults.broadcast, technicalPauseDefaultUI: true }, visible: { ...defaults.visible, scoreboard: false } }, match: { phase: 'paused' } });
+  assert.equal(resolveNodeVisibility('scoreboard', hidden), false);
+  for (const scene of ['lineup', 'veto', 'results']) {
+    const ctx = context({ settings: { broadcast: { ...defaults.broadcast, technicalPauseDefaultUI: true, scene } }, match: { phase: 'paused' } });
+    assert.equal(resolveNodeVisibility('scoreboard', ctx), false, scene);
+    assert.equal(resolveNodeVisibility('timeout', ctx), false, scene);
+  }
+});
+
 test('technical pauses from live GSI and demo activate pause-only canvas nodes', () => {
   const live = normalizeGsi({
     map: { name: 'de_mirage', phase: 'live' },

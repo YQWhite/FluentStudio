@@ -6,8 +6,23 @@ import test from 'node:test';
 import { startServer } from '../server/index.mjs';
 import { createCanvasLogicContext } from '../shared/canvas-logic.mjs';
 import { createMediaIntentResolver, mediaDefaults } from '../shared/media-control.mjs';
-import { normalizeGsi } from '../shared/model.mjs';
+import { defaults, normalizeGsi, validateSettings } from '../shared/model.mjs';
 import { createMatchPauseTracker } from '../shared/match-pause.mjs';
+import { migrateSettings } from '../shared/settings-migrations.mjs';
+import { captureLayout, upgradeLayoutConfiguration, validateLayoutLibrary } from '../shared/layout-library.mjs';
+
+test('the technical-pause option is validated and older settings and saved layouts remain compatible', () => {
+  assert.equal(defaults.broadcast.technicalPauseDefaultUI, false);
+  const legacy = structuredClone(defaults);
+  delete legacy.broadcast.technicalPauseDefaultUI;
+  assert.equal(migrateSettings(legacy).settings.broadcast.technicalPauseDefaultUI, false);
+  const configuration = captureLayout(legacy);
+  const library = { version: 2, activeId: 'layout-legacy', items: [{ id: 'layout-legacy', name: 'Legacy', configuration, createdAt: 0, updatedAt: 0 }] };
+  assert.doesNotThrow(() => validateLayoutLibrary(library, validateSettings));
+  assert.equal(upgradeLayoutConfiguration(configuration).broadcast.technicalPauseDefaultUI, false);
+  for (const value of ['true', 1, null, {}]) assert.throws(() => validateSettings({ broadcast: { technicalPauseDefaultUI: value } }));
+  for (const value of [false, true]) assert.doesNotThrow(() => validateSettings({ broadcast: { technicalPauseDefaultUI: value } }));
+});
 
 function packet(phase, countdown, ct, t, options = {}) {
   return {

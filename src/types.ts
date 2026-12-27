@@ -210,6 +210,7 @@ export interface Settings {
   library: Library;
   broadcast: {
     showGG: boolean;
+    technicalPauseDefaultUI: boolean;
     winStreakFlames: boolean;
     winStreakThreshold: number;
     clutch1vN: boolean;

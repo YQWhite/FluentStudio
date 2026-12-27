@@ -15,6 +15,7 @@ import { useSeriesCarousel } from '../hud/series-carousel';
 import { SERIES_VISIBLE_COUNT } from '../../shared/series-carousel.mjs';
 import { overtimeTarget } from '../../shared/round-display.mjs';
 import { StreakFlow } from './StreakFlow';
+import { TechnicalPauseClock } from './TechnicalPauseClock';
 type BombVisual = {
   round: string;
   state: "planting" | "planted" | "defusing" | "defused";
@@ -205,7 +206,8 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
   }
   // Preserve the complete last visual during a brief null GSI packet, including
   // its colour and keypad step. Recreating only the state could flash solid red.
-  const visual = heldBomb.current;
+  const technicalPause = logicContext.state.defaultTechnicalPause === true;
+  const visual = technicalPause ? null : heldBomb.current;
   const displayBomb = !!visual;
   const visualBombState = visual?.state || "";
   const planting = visualBombState === "planting";
@@ -257,8 +259,9 @@ export function Scoreboard({ roundBannerVisible = false }: { roundBannerVisible?
           className={`score-clock ${displayBomb && !gg ? "bomb" : ""}`}
           data-bomb-state={visualBombState}
           data-phase={m.phase}
+          data-technical-pause={technicalPause}
         >
-          {gg ? <div key={outcome.matchKey} className="score-gg" data-ui-node="scoreboard.gg" aria-label="GG"><span aria-hidden="true">G</span><span aria-hidden="true">G</span></div> : displayBomb ? (
+          {technicalPause ? <TechnicalPauseClock /> : gg ? <div key={outcome.matchKey} className="score-gg" data-ui-node="scoreboard.gg" aria-label="GG"><span aria-hidden="true">G</span><span aria-hidden="true">G</span></div> : displayBomb ? (
             <span
               key={bombRoundKey}
               className="bomb-arrival"

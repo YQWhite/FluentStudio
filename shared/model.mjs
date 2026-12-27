@@ -75,6 +75,7 @@ export const defaults = {
   library: { players: [], teams: [] },
   broadcast: {
     showGG: false,
+    technicalPauseDefaultUI: false,
     winStreakFlames: false,
     winStreakThreshold: 3,
     clutch1vN: false,
@@ -289,6 +290,8 @@ export function validateSettings(patch, { trusted, complete = false, onValidate 
   if (typeof merged.broadcast?.pauseBrowserAudio !== "boolean" ||
       typeof merged.broadcast?.pauseSystemAudio !== "boolean")
     throw new Error("暂停音乐输出设置无效");
+  if (merged.broadcast?.technicalPauseDefaultUI !== undefined && typeof merged.broadcast.technicalPauseDefaultUI !== 'boolean')
+    throw new Error('技术暂停显示设置无效');
   normalize('canvas', validateCanvas);
   normalize('tournaments', validateTournaments);
   normalize('layoutLibrary', value => validateLayoutLibrary(value, configuration => validateSettings(configuration, { trusted, onValidate }), { trusted }));

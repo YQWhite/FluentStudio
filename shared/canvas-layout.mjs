@@ -19,6 +19,9 @@ node('scoreboard.clock', '回合 / 炸弹时钟', '.score-clock', 'scoreboard.ma
 node('scoreboard.phase', '回合标签', '.score-clock > small', 'scoreboard.clock', true);
 node('scoreboard.time', '回合倒计时', '.score-clock > strong', 'scoreboard.clock', true);
 node('scoreboard.gg', '比赛结束 GG', '.score-gg', 'scoreboard.clock', true);
+node('scoreboard.technicalPause', '技术暂停状态', '.score-technical-pause', 'scoreboard.clock');
+node('scoreboard.technicalPause.label', '暂停提示', '.score-technical-label', 'scoreboard.technicalPause', true);
+node('scoreboard.technicalPause.plug', '插头图标', '.score-technical-plug', 'scoreboard.technicalPause');
 node('scoreboard.bomb', '炸弹 / 拆弹标志', '.bomb-arrival', 'scoreboard.clock');
 node('scoreboard.winsA', 'A 系列赛胜场', '.score-main > .series-pips:nth-of-type(1)', 'scoreboard.main');
 node('scoreboard.winsB', 'B 系列赛胜场', '.score-main > .series-pips:nth-of-type(2)', 'scoreboard.main');
@@ -336,6 +339,9 @@ function classify(entry) {
     'scoreboard.phase': gsi('map.round / phase_countdowns.phase', '当前回合编号、冻结阶段或暂停标签。'),
     'scoreboard.time': gsi('phase_countdowns.phase_ends_in / bomb.countdown', '回合或炸弹剩余时间；根据收到的比赛计时继续倒数。'),
     'scoreboard.gg': metadata('gsi', 'mixed', 'map.phase / matchRules / broadcast.showGG', '本场比赛结束后在中央显示 GG，遵循开关和可编辑的显示规则。'),
+    'scoreboard.technicalPause': group('phase_countdowns.phase / broadcast.technicalPauseDefaultUI', '技术暂停默认画面的顶栏状态。'),
+    'scoreboard.technicalPause.label': metadata('text', 'settings', 'TECH PAUSE', '技术暂停提示文字。'),
+    'scoreboard.technicalPause.plug': metadata('gsi-graphic', 'gsi', 'phase_countdowns.phase', '技术暂停时循环连接与断开的插头。'),
     'scoreboard.bomb': gsi('bomb.state', '安包、已下包、拆包及成功拆除的动态图形。'),
     'scoreboard.bombBar': gsi('bomb.state / bomb.countdown', '炸弹爆炸倒计时进度。'),
     'scoreboard.defuseBar': gsi('bomb.state / phase_countdowns.phase_ends_in', '拆弹剩余时间和进度。'),

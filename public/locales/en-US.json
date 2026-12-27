@@ -6216,6 +6216,18 @@
     "已恢复本地配置": "Local configuration restored",
     "旧配置备份": "Legacy configuration backups",
     "本地备份独立保留，不影响云同步。恢复会替换当前个人配置。": "Backups are stored separately and do not affect cloud sync. Restoring replaces your current personal configuration.",
-    "恢复配置": "Restore configuration"
+    "恢复配置": "Restore configuration",
+    "技术暂停使用默认UI": "Use default UI for technical pauses",
+    "技术暂停或归属不明的暂停显示常规画面。": "Keep the standard HUD during technical or unassigned pauses.",
+    "TECH": "TECH",
+    "PAUSE": "PAUSE",
+    "技术暂停状态": "Technical pause status",
+    "暂停提示": "Pause label",
+    "插头图标": "Plug icon",
+    "技术暂停默认画面的顶栏状态。": "Scoreboard status in the default technical pause HUD.",
+    "技术暂停提示文字。": "Technical pause label.",
+    "技术暂停时循环连接与断开的插头。": "A plug that repeatedly connects and disconnects during a technical pause.",
+    "技术暂停默认画面": "Default technical pause HUD",
+    "技术暂停显示设置无效": "Invalid technical pause display setting"
   }
 }

@@ -25,7 +25,7 @@ function requireComplete(value, template) {
   }
 }
 const optionalFocusSettings = ['hideDefaultAvatar', 'hideRosterDefaultAvatars', 'defaultAvatarCT', 'defaultAvatarT'];
-const optionalBroadcastSettings = ['autoResults','economyCurve','customScenes','transition','overtimePersistent','overtimeIntroSeconds','pauseBrowserAudio','pauseSystemAudio'];
+const optionalBroadcastSettings = ['autoResults','economyCurve','customScenes','transition','overtimePersistent','overtimeIntroSeconds','pauseBrowserAudio','pauseSystemAudio','technicalPauseDefaultUI'];
 const optionalPauseSettings = ['splitKinds', 'technical', 'tactical'];
 function configurationTemplate(configuration) {
   const template = copy(defaults);
