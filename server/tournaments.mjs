@@ -416,7 +416,8 @@ export function createTournamentManager({
     // 清理上一场的独立覆盖与比赛专属素材，缺省 BP 和教练不会继承上一场。
     const next = buildMatchImport(before, data).settings;
     next.announcement = { ...next.announcement, visible: false };
-    next.broadcast.sponsorLogo = tournament.logo;
+    if (!next.broadcast.sponsorLogo && tournament.logo)
+      next.broadcast.sponsorLogo = tournament.logo;
     const context = {
       kind: "tournament",
       tournamentId,

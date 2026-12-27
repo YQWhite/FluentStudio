@@ -332,6 +332,17 @@ test("live play blocks switching; background sync changes only cached fixtures a
     "semi-2",
   );
 });
+test("a tournament logo supplies a missing sponsor image without replacing local branding", (t) => {
+  const m = manager(t);
+  m.service.save({ ...fixture(), logo: "/assets/logos/g2.webp" });
+  m.settings().broadcast.sponsorLogo = "/assets/logos/falcons.webp";
+  m.service.load("cup-one", "semi-1");
+  assert.equal(m.settings().broadcast.sponsorLogo, "/assets/logos/falcons.webp");
+  m.service.unload();
+  m.settings().broadcast.sponsorLogo = "";
+  m.service.load("cup-one", "semi-1");
+  assert.equal(m.settings().broadcast.sponsorLogo, "/assets/logos/g2.webp");
+});
 test("active match stays local to the account and scope, persists across restart, and unloading suppresses legacy bindings", (t) => {
   let owner = "one",
     scope = "space-a";

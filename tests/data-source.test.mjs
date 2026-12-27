@@ -21,6 +21,41 @@ const document = () => ({ format: 'fluent-match-data', version: 1, matchId: 'mat
     B: { id: 'team-feed-b', name: 'BRAVO', short: 'BRV', side: 'T', series: 0, roster: [7, 8, 9, 10, 11].map(id), coachSteamId: id(12) } },
   veto: [{ map: 'Ancient', pickerKey: 'A', state: 'live', score: '8 : 7' }, { map: 'Mirage', pickerKey: 'B' }, { map: 'Nuke', pickerKey: 'decider' }] });
 
+test('following a pulled tournament schedule keeps the local UI configuration', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-schedule-settings-'));
+  const feed = { format: 'fluent-tournament-data', version: 1, tournamentId: 'cup', name: 'Remote Cup', broadcastMatchId: 'match-1',
+    stages: [{ id: 'stage-1', name: 'Final' }], teams: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }],
+    matches: [{ id: 'match-1', stageId: 'stage-1', teamAId: 'a', teamBId: 'b', bestOf: 3 }] };
+  const provider = http.createServer((_request, response) => { response.writeHead(200, { 'Content-Type': 'application/json' }); response.end(JSON.stringify(feed)); });
+  provider.listen(0, '127.0.0.1'); await once(provider, 'listening');
+  const service = await startServer({ port: 0, dataDir: path.join(directory, 'client') });
+  t.after(async () => {
+    await service.close();
+    await new Promise((resolve, reject) => provider.close(error => error ? reject(error) : resolve()));
+    assert.equal(path.dirname(directory), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(directory).startsWith('fluent-schedule-settings-'));
+    fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+  const canvas = structuredClone(defaults.canvas);
+  canvas.nodes.scoreboard = { x: 0.37, y: 0.18 };
+  const local = { canvas, output: { ...defaults.output, safeArea: 32 }, visible: { ...defaults.visible, radar: false },
+    broadcast: { ...defaults.broadcast, title: 'Local broadcast', sponsorLogo: '/assets/logos/g2.webp' } };
+  const saved = await fetch(`http://127.0.0.1:${service.port}/api/settings`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(local) });
+  assert.equal(saved.status, 200, await saved.text());
+  const before = structuredClone(service.getSettings());
+  service.dataSource.configure({ ...dataSourceDefaults, sourceType: 'tournament', tournamentId: 'cup', url: `http://127.0.0.1:${provider.address().port}/schedule`, followBroadcastMatch: true });
+  const result = await service.dataSource.pull();
+  assert.equal(result.phase, 'success', result.error);
+  const after = service.getSettings();
+  assert.deepEqual(after.canvas, before.canvas);
+  assert.deepEqual(after.layoutLibrary, before.layoutLibrary);
+  assert.deepEqual(after.output, before.output);
+  assert.deepEqual(after.visible, before.visible);
+  assert.equal(after.broadcast.title, before.broadcast.title);
+  assert.equal(after.broadcast.sponsorLogo, before.broadcast.sponsorLogo);
+  assert.equal(service.tournaments.binding().matchId, 'match-1');
+});
+
 test('feed baselines are scoped by account, workspace and source and preserve local edits on return and restart', async t => {
   for (const sourceType of ['match', 'tournament']) await t.test(sourceType, async t => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluent-source-scopes-'));

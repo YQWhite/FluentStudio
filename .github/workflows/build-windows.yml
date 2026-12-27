@@ -4,13 +4,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "主机版 Release 版本号，例如 2.14.1"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   verify:
@@ -22,11 +27,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: "8.0.x"
       - run: npm ci
       - run: npm --prefix cloud ci
       - run: npx --no-install playwright install chromium
@@ -56,7 +61,7 @@ jobs:
         include:
           - variant: studio
             output: build-open-source/studio
-            replay_arg: ''
+            replay_arg: ""
           - variant: replay
             output: build-open-source/replay
             replay_arg: --replay
@@ -67,12 +72,12 @@ jobs:
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: "8.0.x"
 
       - run: npm ci
 
@@ -110,3 +115,41 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
+
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: fluent-studio-win-x64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-assets/studio
+
+      - name: Publish versioned GitHub Release
+        shell: pwsh
+        env:
+          FLUENT_RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:FLUENT_RELEASE_VERSION.Trim()
+          if ($version -notmatch '\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z') { throw 'Release version must be major.minor.patch.' }
+          $sourceVersion = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          if ($sourceVersion -ne $version) { throw "Release version $version does not match package.json $sourceVersion." }
+          $filename = "Fluent-Studio-$version-open-source-win32-x64-Setup.exe"
+          $installer = Join-Path 'release-assets/studio' $filename
+          $metadataPath = "${installer}.json"
+          $notes = Join-Path 'docs' "UPDATE-$version.txt"
+          foreach ($file in @($installer, $metadataPath, $notes)) { if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Release file is missing: $file" } }
+          $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+          $actualHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($metadata.version -ne $version -or $metadata.sha256 -ne $actualHash -or $metadata.size -ne (Get-Item -LiteralPath $installer).Length) { throw 'Release installer metadata does not match the downloaded artifact.' }
+          gh release create "v$version" $installer $metadataPath --target $env:GITHUB_SHA --title "Fluent Studio $version" --notes-file $notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
