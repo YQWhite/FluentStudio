@@ -71,6 +71,13 @@ jobs:
 
       - run: npm ci
 
+      - name: Install the Electron runtime
+        shell: pwsh
+        run: |
+          npx --no-install install-electron --no
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path 'node_modules/electron/dist/electron.exe')) { throw 'Electron runtime download did not produce electron.exe.' }
+
       - name: Optional update verification public key
         shell: pwsh
         env:
