@@ -35360,49 +35360,61 @@
   "无法取得语音组件，请稍后重试。": [
     {
       "file": "electron/voice-runtime.cjs",
-      "line": 48
+      "line": 59
     }
   ],
   "语音组件下载失败。": [
     {
       "file": "electron/voice-runtime.cjs",
-      "line": 51
+      "line": 62
     }
   ],
   "语音组件大小校验失败": [
     {
       "file": "electron/voice-runtime.cjs",
-      "line": 58
+      "line": 69
     }
   ],
   "语音组件完整性校验失败，请重新下载。": [
     {
       "file": "electron/voice-runtime.cjs",
-      "line": 65
-    }
-  ],
-  "语音组件内容无效": [
-    {
-      "file": "electron/voice-runtime.cjs",
-      "line": 79
-    }
-  ],
-  "语音组件内容超出限制": [
-    {
-      "file": "electron/voice-runtime.cjs",
-      "line": 81
+      "line": 76
     }
   ],
   "语音组件安装校验失败": [
     {
       "file": "electron/voice-runtime.cjs",
+      "line": 80
+    }
+  ],
+  "语音组件目录被占用，旧版已保留。请完全退出 Fluent Studio 后重新打开。": [
+    {
+      "file": "electron/voice-runtime.cjs",
       "line": 92
+    }
+  ],
+  "语音组件内容无效": [
+    {
+      "file": "electron/voice-runtime.cjs",
+      "line": 147
+    }
+  ],
+  "语音组件内容超出限制": [
+    {
+      "file": "electron/voice-runtime.cjs",
+      "line": 149
     }
   ],
   "已取消语音组件安装": [
     {
       "file": "electron/voice-runtime.cjs",
-      "line": 95
+      "line": 160
+    }
+  ],
+  "语音组件被占用或没有写入权限。请稍后重试，仍失败请完全退出 Fluent Studio 后重新打开。": [
+    {
+      "file": "electron/voice-runtime.cjs",
+      "line": 161
     }
   ],
   "语音组件已停止，请重新连接 BOT。": [

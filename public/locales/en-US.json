@@ -5682,6 +5682,8 @@
     "跳过": "Skip",
     "欢迎使用 Fluent Studio": "Welcome to Fluent Studio",
     "引导已完成；需要时可在软件设置中重新播放。": "Tour complete. Replay it any time in Settings.",
-    "QQ群：1141548689": "QQ Group: 1141548689"
+    "QQ群：1141548689": "QQ Group: 1141548689",
+    "语音组件目录被占用，旧版已保留。请完全退出 Fluent Studio 后重新打开。": "The voice component folder is in use. The previous version has been kept. Quit Fluent Studio completely and reopen it.",
+    "语音组件被占用或没有写入权限。请稍后重试，仍失败请完全退出 Fluent Studio 后重新打开。": "The voice component is in use or write access was denied. Try again shortly. If the issue persists, quit Fluent Studio completely and reopen it."
   }
 }
