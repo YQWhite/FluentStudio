@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="56" viewBox="0 -5 216 56" role="img" aria-label="下载 Studio 主端">
+  <rect width="215" height="45" x=".5" y=".5" rx="9" fill="#dfff00" stroke="#b5cd05"/>
+  <g transform="translate(18 12)" fill="none" stroke="#131a17" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 2v12m-5-5 5 5 5-5M3 15v4h16v-4"/>
+  </g>
+  <text x="51" y="29" font-size="16" font-weight="600" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" fill="#131a17">下载 Studio 主端</text>
+  <g fill="#131a17" transform="translate(183 16)">
+    <path d="M0 1.8 6 1v5.5H0zM7 .9 14 0v6.5H7zM0 7.5h6V13l-6-.8zM7 7.5h7V14l-7-.9z"/>
+  </g>
+</svg>
