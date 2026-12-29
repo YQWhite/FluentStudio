@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Check, RotateCcw, X } from "lucide-react";
 import "../styles/crop-dialog.css";
 
@@ -63,8 +63,7 @@ export default function CropDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const image = useRef<HTMLImageElement>(null),
-    stage = useRef<HTMLDivElement>(null),
-    dialog = useRef<HTMLElement>(null);
+    stage = useRef<HTMLDivElement>(null);
   const active = useRef<{
     id: number;
     mode: string;
@@ -72,57 +71,11 @@ export default function CropDialog({
     y: number;
     crop: Rect;
   } | null>(null);
-  const closeLatest = useRef(onClose),
-    busyLatest = useRef(busy);
-  closeLatest.current = onClose;
-  busyLatest.current = busy;
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    dialog.current?.focus();
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        if (!busyLatest.current) closeLatest.current();
-      }
-      if (event.key !== "Tab") return;
-      const items = Array.from(
-        dialog.current?.querySelectorAll<HTMLElement>(
-          'button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex="0"]',
-        ) || [],
-      );
-      const first = items[0],
-        last = items.at(-1);
-      if (!first) {
-        event.preventDefault();
-        return;
-      }
-      if (
-        event.shiftKey &&
-        (document.activeElement === first ||
-          document.activeElement === dialog.current)
-      ) {
-        event.preventDefault();
-        last?.focus();
-      } else if (
-        !event.shiftKey &&
-        (document.activeElement === last ||
-          document.activeElement === dialog.current)
-      ) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("keydown", key);
-      if (previous?.isConnected) previous.focus();
-    };
-  }, []);
   const ratioFor = (value: string) =>
     value === "original" ? size.width / size.height : ratios[value] || 0;
   function choose(value: string) {
@@ -304,25 +257,19 @@ export default function CropDialog({
   const displayWidth = size.width
     ? Math.min(760, size.width, (430 * size.width) / size.height)
     : 760;
-  return createPortal(
-    <div
-      className="crop-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onClose();
+  // Join the parent dialog's layer stack so the cropper owns pointer events, focus and Escape.
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
       }}
     >
-      <section
-        ref={dialog}
-        className="crop-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="crop-title"
-        tabIndex={-1}
-      >
+      <CropLayer>
         <header>
           <div>
             <span>IMAGE CROP</span>
-            <h2 id="crop-title">裁剪{label}</h2>
+            <Dialog.Title>裁剪{label}</Dialog.Title>
           </div>
           <button
             type="button"
@@ -480,8 +427,33 @@ export default function CropDialog({
             {busy ? "正在处理…" : "应用裁剪并上传"}
           </button>
         </footer>
-      </section>
-    </div>,
-    document.body,
+      </CropLayer>
+    </Dialog.Root>
+  );
+}
+
+function CropLayer({ children }: { children: ReactNode }) {
+  const previousFocus = useRef<HTMLElement | null>(null);
+  return (
+    <Dialog.Portal>
+      <Dialog.Overlay className="crop-backdrop">
+        <Dialog.Content
+          className="crop-dialog"
+          aria-modal="true"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            previousFocus.current = document.activeElement as HTMLElement | null;
+            (event.currentTarget as HTMLElement).focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (previousFocus.current?.isConnected) previousFocus.current.focus();
+          }}
+        >
+          {children}
+        </Dialog.Content>
+      </Dialog.Overlay>
+    </Dialog.Portal>
   );
 }
