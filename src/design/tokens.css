@@ -79,7 +79,8 @@ html[data-client-ui="next"] [hidden]{display:none!important}
 /* The renderer owns the complete Electron titlebar. Keep controls clickable. */
 .nx-window-titlebar { -webkit-app-region: drag; app-region: drag; }
 .nx-window-titlebar button, .nx-window-titlebar a, .nx-native-window-controls { -webkit-app-region: no-drag; app-region: no-drag; }
-.nx-native-window-controls { display: flex; align-self: stretch; margin-left: 6px; }
-.nx-native-window-controls button { width: 44px; border: 0; border-radius: 0; background: transparent; color: var(--nx-text-soft); display: grid; place-items: center; cursor: default; }
+.nx-window-titlebar .nx-window-location { align-self: stretch; min-height: 0; }
+.nx-native-window-controls { display: flex; align-self: stretch; flex: none; margin-left: 6px; }
+.nx-native-window-controls button { width: 44px; height: auto; align-self: stretch; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; color: var(--nx-text-soft); display: grid; place-items: center; cursor: default; }
 .nx-native-window-controls button:hover { background: var(--nx-surface-raised); color: var(--nx-text); }
 .nx-native-window-controls .nx-window-close:hover { background: #c42b1c; color: white; }

@@ -52,6 +52,7 @@ import { normalizeLaunchOptions } from '../electron/hlae-launch.cjs';
 import { voiceActivity } from '../shared/voice.mjs';
 import { createListenIn } from './listen-in.mjs';
 import { createChatDisplay } from './chat-display.mjs';
+import { followChatLog, parseChatLine } from './game-chat-log.mjs';
 import { createDataSource } from './data-source.mjs';
 import { createResultPush } from './result-push.mjs';
 import { createRealtimePush } from './realtime-push.mjs';
@@ -70,6 +71,8 @@ export function gsiConfig(port, token) {
   return `"Fluent Observer"\n{\n  "uri" "http://127.0.0.1:${port}/gsi"\n  "timeout" "5.0"\n  "buffer" "0.05"\n  "throttle" "0.1"\n  "heartbeat" "5.0"\n  "auth" { "token" "${token}" }\n  "data"\n  {\n${["provider", "map", "round", "player_id", "player_state", "player_weapons", "player_match_stats", "player_position", "allplayers_id", "allplayers_state", "allplayers_match_stats", "allplayers_weapons", "allplayers_position", "phase_countdowns", "allgrenades", "bomb"].map((k) => `    "${k}" "1"`).join("\n")}\n  }\n}\n`;
 }
 export async function startServer({
+  asrStorage,
+  getChatLogPath,
   port = 3199,
   dataDir = path.resolve(".local"),
   distDir = path.resolve("dist"),
@@ -218,15 +221,36 @@ export async function startServer({
     } else { diagnosticSources.clear(); }
   });
   const listenIn = replayOnly ? null : createListenIn({
+    asrStorage,
     directory: path.join(dataDir, 'listen-in'),
     identity: () => accountBridge?.snapshot()?.user?.id || 'local',
     settings: () => settings, match: () => frame,
     publish: value => publishOutput('listenin', value),
     canOutput: () => true,
   });
+  const chatOwner = () => accountBridge?.snapshot()?.user?.id || 'local';
+  const chatLive = () => mode === 'live' && lastGsi > 0 && Date.now() - lastGsi < 6000;
+  const waitingChat = [];
+  function receiveChat(value, source) {
+    if (mode !== 'live' || !chatDisplay) return;
+    const event = source === 'log' ? parseChatLine(value, frame.players) : value;
+    if (chatLive() && event && chatDisplay.add(event, source)) return;
+    if (waitingChat.length >= 64) waitingChat.shift();
+    waitingChat.push({ value, source, at: Date.now(), owner: chatOwner() });
+  }
+  function flushChat() {
+    if (!waitingChat.length) return;
+    const now = Date.now(), owner = chatOwner();
+    for (const entry of waitingChat.splice(0)) {
+      if (entry.owner !== owner || entry.at < now - 4000 || mode !== 'live') continue;
+      const event = entry.source === 'log' ? parseChatLine(entry.value, frame.players) : entry.value;
+      if (!event || !chatDisplay.add(event, entry.source)) waitingChat.push(entry);
+    }
+  }
   const chatDisplay = replayOnly ? null : createChatDisplay({
     settings: () => settings, match: () => frame,
-    identity: () => accountBridge?.snapshot()?.user?.id || 'local',
+    identity: chatOwner,
+    sources: () => ({ mode, gsi: chatLive(), hlae: closeBroadcastEvents.snapshot().connected, log: chatLog?.status() || 'missing' }),
     canOutput: () => true,
     publish: value => publishOutput('chat-display', value),
   });
@@ -264,12 +288,14 @@ export async function startServer({
   }
   const closeBroadcastEvents = receiveBroadcastEvents(server, token, (event) => {
     if (!replayOnly && mode === 'live') {
-      if (event.type === 'player_chat') { chatDisplay?.add(event); return; }
+      if (event.type === 'player_chat') { receiveChat(event, 'hlae'); return; }
       // Optional assist data should not discard an otherwise valid kill.
       if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
       addKill(event, 'hlae');
     }
   });
+  const chatLog = chatDisplay && getChatLogPath ? followChatLog({ getPath: getChatLogPath,
+    onLine: line => receiveChat(line, 'log') }) : null;
   const localWrites = createLocalWriteGuard(() => workCopies.snapshot());
   app.use(localWrites.capture);
   app.use('/api/tournaments', express.json({ limit: '12mb' }));
@@ -867,6 +893,7 @@ export async function startServer({
     mode = req.body.mode;
     events = [];
     chatDisplay?.reset();
+    waitingChat.length = 0;
     lanGame?.reset();
     publishOutput("events", events);
     tick = 0;
@@ -966,6 +993,7 @@ export async function startServer({
     realtimePush?.observe(frame, settings, gsi);
     publishOutput("gsi", rawGsi);
     lastGsi = Date.now();
+    flushChat();
     packets++;
     publishOutput("match", frame);
     replayEvents.emit('frame', frame);
@@ -1136,6 +1164,8 @@ export async function startServer({
         clearInterval(demoTimer);
         clearInterval(healthTimer);
         listenIn?.close();
+        chatLog?.close();
+        waitingChat.length = 0;
         chatDisplay?.close();
         dataSource?.close();
         tournaments?.close();

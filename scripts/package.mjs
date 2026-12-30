@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { smallModel } from '../server/whisper-small.mjs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -7,11 +9,12 @@ import { prepareEasyTier } from './prepare-easytier.mjs';
 import { prepareReplayFfmpeg } from './prepare-replay-ffmpeg.mjs';
 import { buildUpdateLauncher } from './build-update-launcher.mjs';
 import { prepareDiagnostics } from './prepare-diagnostics.mjs';
+import { buildRecognizer } from './build-recognizer.mjs';
 const require = createRequire(import.meta.url), root = path.resolve(import.meta.dirname, '..');
 const args = new Set(process.argv.slice(2));
-for (const arg of args) if (!['--replay', '--release-only', '--skip-build', '--stage-only'].includes(arg)) throw new Error('Unsupported packaging option: ' + arg + '. Client publication is a separate operation.');
+for (const arg of args) if (!['--replay', '--release-only', '--skip-build', '--stage-only', '--unpacked-only'].includes(arg)) throw new Error('Unsupported packaging option: ' + arg + '. Client publication is a separate operation.');
 const replay = args.has('--replay'), variant = replay ? 'replay' : 'studio', productName = replay ? 'Fluent Studio Replay' : 'Fluent Studio';
-const directory = path.join(root, 'build-open-source', variant), stage = path.join(directory, 'app');
+const directory = path.join(root, 'build-open-source', args.has('--unpacked-only') ? variant + '-preview' : variant), stage = path.join(directory, 'app');
 function run(command, commandArgs, cwd = root) { return new Promise((resolve, reject) => { const child = spawn(command, commandArgs, { cwd, windowsHide: true, stdio: 'inherit', env: { ...process.env, NO_PROXY: process.env.NO_PROXY || '127.0.0.1,localhost' } }); child.once('error', reject); child.once('exit', code => code === 0 ? resolve() : reject(new Error(path.basename(command) + ' failed (' + code + ')'))); }); }
 if (!args.has('--skip-build')) {
   await run(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']);
@@ -36,6 +39,15 @@ const easyTier = await prepareEasyTier(path.join(directory, 'easytier'));
 const extraResources = [{ from: native, to: 'replay', filter: ['Fluent.ReplayWorker.exe'] }, { from: easyTier, to: 'easytier' }];
 if (replay) extraResources.push({ from: await prepareReplayFfmpeg(path.join(directory, 'ffmpeg')), to: 'replay' });
 else {
+  extraResources.push({ from: buildRecognizer(), to: 'voice-recognizer', filter: ['Fluent.Recognizer.exe'] });
+  if (process.env.FLUENT_WHISPER_SMALL_FILE) {
+    const from = path.resolve(process.env.FLUENT_WHISPER_SMALL_FILE);
+    const hash = createHash('sha256');
+    for await (const chunk of fs.createReadStream(from)) hash.update(chunk);
+    if (hash.digest('hex') !== smallModel.sha) throw new Error('Invalid Whisper Small model');
+    extraResources.push({ from, to: 'voice-recognizer/' + smallModel.filename });
+  }
+  extraResources.push({ from: path.join(root, 'vendor/whisper.cpp'), to: 'voice-recognizer', filter: ['LICENSE', 'LICENSE-Whisper.txt', 'NOTICE.md'] });
   const assets = path.join(root, 'observer-assets');
   for (const file of ['data/cinematics.json', 'data/datasets/default_pro_dataset.json', 'models/checkpoints/fluent_kill_transformer.json', 'models/checkpoints/fluent_kill_transformer.pt', 'models/checkpoints/yuzi_dual_112_192.json']) fs.accessSync(path.join(assets, file));
   extraResources.push({ from: assets, to: 'observer-assets', filter: ['data/cinematics.json', 'data/datasets/default_pro_dataset.json', 'models/checkpoints/fluent_kill_transformer.json', 'models/checkpoints/fluent_kill_transformer.pt', 'models/checkpoints/yuzi_dual_112_192.json', 'hlae/*.cfg', 'hlae/*.mjs', '**/LICENSE*', '**/NOTICE*'] });
@@ -49,7 +61,13 @@ await build({ projectDir: stage, targets: Platform.WINDOWS.createTarget(['dir'],
   files: ['package.json', 'dist/**', 'electron/**', 'server/**', 'shared/**', 'public/**', 'scripts/update-helper.ps1', '.local/update-launcher.exe', 'client/config.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt'], extraResources,
   win: { target: 'dir', icon: path.join(root, 'public/icon.ico'), signExecutable: false } } });
 const unpacked = path.join(directory, 'package/win-unpacked');
+if (!replay) {
+  const speech = path.join(unpacked, 'resources', 'voice-recognizer');
+  fs.accessSync(path.join(speech, 'Fluent.Recognizer.exe'));
+  if (process.env.FLUENT_WHISPER_SMALL_FILE) fs.accessSync(path.join(speech, smallModel.filename));
+}
 for (const file of ['layout-file.ico', 'config-package.ico', 'fluentcampath.ico']) fs.copyFileSync(path.join(root, 'public', file), path.join(unpacked, file));
+if (args.has('--unpacked-only')) { console.log(unpacked); process.exit(0); }
 const pkg = JSON.parse(fs.readFileSync(path.join(stage, 'package.json'))), releases = path.join(directory, 'releases'); fs.mkdirSync(releases, { recursive: true });
 const basename = (replay ? 'Fluent-Studio-Replay-' : 'Fluent-Studio-') + pkg.version + '-open-source-win32-x64';
 const candidate = path.join(directory, 'candidate-' + process.pid + '-' + Date.now()); fs.mkdirSync(candidate);

@@ -54,6 +54,7 @@ function launchProcess(filename, args, { timeout, ...options }) {
 
 function createHlaeService({
   dataDir,
+  chatLogging = false,
   getLaunchTarget,
   readSavedOptions,
   persistOptions,
@@ -63,6 +64,7 @@ function createHlaeService({
   launchFile = launchProcess,
 }) {
   const installer = createHlaeInstaller({ dataDir, fetchFile });
+  const fixedOptions = chatLogging ? GAME_OPTIONS.replace('+exec', '-condebug +exec') : GAME_OPTIONS;
   const supported = platform === 'win32';
   const optionsPath = path.join(dataDir, 'hlae-launch-options.json');
   const system32 = path.win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
@@ -100,7 +102,7 @@ function createHlaeService({
 
   async function status() {
     return {
-      supported, version: RELEASE.version, fixedOptions: GAME_OPTIONS,
+      supported, version: RELEASE.version, fixedOptions,
       installation: supported ? await installer.status() : 'missing',
       extraOptions: supported ? await readOptions() : '',
     };
@@ -148,7 +150,7 @@ function createHlaeService({
         '-noConfig', '-customLoader', '-autoStart', '-noGui',
         '-hookDllPath', installer.hook,
         '-programPath', executable,
-        '-cmdLine', extraOptions ? `${GAME_OPTIONS} ${extraOptions}` : GAME_OPTIONS,
+        '-cmdLine', extraOptions ? `${fixedOptions} ${extraOptions}` : fixedOptions,
       ], {
         cwd: installer.root,
         timeout: 60000,
@@ -164,7 +166,7 @@ function createHlaeService({
     } catch (error) {
       throw new Error('HLAE 未能启动 CS2。请确认 Steam 已启动并登录，然后重试。', { cause: error });
     }
-    return { supported, version: RELEASE.version, installation: 'installed', fixedOptions: GAME_OPTIONS, extraOptions, launched: true };
+    return { supported, version: RELEASE.version, installation: 'installed', fixedOptions, extraOptions, launched: true };
   }
 
   async function invoke(action, extraOptions) {

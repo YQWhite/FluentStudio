@@ -1,6 +1,6 @@
 import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group';
 import { Input } from '@/components/ui/input';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Circle, Headphones, LoaderCircle, LogIn, LogOut, Mic, Radio, RefreshCw, Search, ShieldCheck, Users, Volume2, X } from 'lucide-react';
 import type { PanelContext } from '../types';
 import type { VoiceBinding, VoiceBot, VoiceGsiPlayer, VoiceMember, VoiceRoom, VoiceState } from '../voice-types';
@@ -23,18 +23,41 @@ export default function VoiceCapture({ context: c, state: provided }: { context:
   const [selected, setSelected] = useState<'A' | 'B'>('A');
   const [wizard, setWizard] = useState<'A' | 'B' | null>(null), [error, setError] = useState('');
   const [pending, setPending] = useState(false), [gsi, setGsi] = useState<VoiceGsiPlayer[]>([]);
-  const teams = voiceTeams(c.settings);
+  const teams = useMemo(() => voiceTeams(c.settings), [c.settings]);
+  const saveBinding = useCallback(async (value: Pick<VoiceBinding, 'uid' | 'steamId' | 'teamId'>) => {
+    await invoke('binding', { id: selected, ...value });
+    setSnapshot(await invoke<VoiceState>('status'));
+  }, [selected]);
   const bot = state?.bots.find(bot => bot.id === selected);
   const connected = state?.bots.filter(bot => bot.phase === 'connected').length || 0;
   const runtimeBusy = ['downloading', 'installing'].includes(state?.runtime.phase || '');
   useEffect(() => {
     if (!window.desktop) return;
     let active = true;
-    void invoke<VoiceState>('status').then(value => { if (active) setSnapshot(value); }).catch(e => { if (active) setError(cleanError(e)); });
-    const off = window.desktop.onState((desktop: { voice?: VoiceState }) => { if (active && desktop.voice) setSnapshot(desktop.voice); });
-    const refresh = () => { void invoke<VoiceGsiPlayer[]>('gsi-players').then(value => { if (active) setGsi(value); }).catch(() => {}); };
+    // Keep the form mounted through a brief empty snapshot during an RTC
+    // refresh. Actual speaker state and recording always use the live roster.
+    let emptyTimer: ReturnType<typeof setTimeout> | undefined;
+    let previous: VoiceState | undefined, latest: VoiceState | undefined;
+    const receive = (value: VoiceState) => {
+      if (!active) return;
+      latest = value;
+      const bots = value.bots.map((item, i) => {
+        const old = previous?.bots[i];
+        return item.phase === 'connected' && !item.members.length && old?.members.length &&
+          item.channel?.id === old.channel?.id ? { ...item, members: old.members } : item;
+      });
+      if (bots.some((item, i) => item !== value.bots[i])) {
+        emptyTimer ??= setTimeout(() => { previous = latest; emptyTimer = undefined; setSnapshot(latest); }, 350);
+      } else { clearTimeout(emptyTimer); emptyTimer = undefined; }
+      previous = { ...value, bots }; setSnapshot(previous);
+    };
+    void invoke<VoiceState>('status').then(value => { if (!latest) receive(value); }).catch(e => { if (active) setError(cleanError(e)); });
+    const off = window.desktop.onVoice?.(receive) ?? window.desktop.onState((desktop: { voice?: VoiceState }) => { if (desktop.voice) receive(desktop.voice); });
+    const refresh = () => { void invoke<VoiceGsiPlayer[]>('gsi-players').then(value => {
+      if (active) setGsi(last => JSON.stringify(last) === JSON.stringify(value) ? last : value);
+    }).catch(() => {}); };
     refresh(); const timer = setInterval(refresh, 2000);
-    return () => { active = false; off(); clearInterval(timer); };
+    return () => { active = false; off(); clearInterval(timer); clearTimeout(emptyTimer); };
   }, []);
   async function run<T>(action: string, input: object = {}): Promise<T | undefined> {
     setError(''); setPending(true);
@@ -63,7 +86,7 @@ export default function VoiceCapture({ context: c, state: provided }: { context:
       {bot.error && <p className="voice-error" role="alert">{bot.error}</p>}
       <div className="voice-members-heading"><div><h3>频道成员与选手绑定 <span>{bot.members.length}</span></h3><p>从选手池或 GSI 选择，也可输入 SteamID。支持绑定教练。</p></div><div className="voice-live-label"><span className={bot.phase === 'connected' ? 'small-dot' : 'small-dot dim'} />实时发言</div></div>
       {bot.members.length > 0 ? <div className="voice-members"><div className="voice-member-columns"><span>OOPZ 成员</span><span>所属队伍</span><span>选手 / 教练</span><span>STEAMID64</span></div>{bot.members.map(member => <MemberRow key={`${bot.id}:${bot.channel?.id}:${member.uid || member.rtc}`} bot={bot} member={member} teams={teams} context={c} gsi={gsi}
-        onSave={async value => { await invoke('binding', { id: bot.id, ...value }); setSnapshot(await invoke<VoiceState>('status')); }} />)}</div>
+        onSave={saveBinding} />)}</div>
         : <div className="voice-empty"><Users size={32} /><strong>{bot.phase === 'connected' ? '等待频道成员加入' : bot.phase === 'selecting' ? '选择频道后，成员会出现在这里' : '正在连接队伍语音'}</strong><p>{bot.phase === 'connected' ? '名单会自动更新；发言后显示状态。' : 'BOT 入队后自动读取成员。'}</p></div>}
     </section> : <LoginCard key={selected} bot={bot} index={selected === 'A' ? 1 : 2} busy={pending || runtimeBusy || bot?.busy === true} login={login}
       cancel={() => { void invoke('cancel-login', { id: selected }).catch(issue => setError(cleanError(issue))); }} />}
@@ -90,7 +113,7 @@ function LoginCard({ bot, index, busy, login, cancel }: { bot?: VoiceBot; index:
     </div></section>;
 }
 
-function MemberRow({ bot, member, teams, context: c, gsi, onSave }: { bot: VoiceBot; member: VoiceMember; teams: TeamChoice[]; context: PanelContext; gsi: VoiceGsiPlayer[]; onSave: (value: Pick<VoiceBinding, 'uid' | 'steamId' | 'teamId'>) => Promise<void> }) {
+const MemberRow = memo(function MemberRow({ bot, member, teams, context: c, gsi, onSave }: { bot: VoiceBot; member: VoiceMember; teams: TeamChoice[]; context: PanelContext; gsi: VoiceGsiPlayer[]; onSave: (value: Pick<VoiceBinding, 'uid' | 'steamId' | 'teamId'>) => Promise<void> }) {
   const binding = bot.bindings.find(entry => entry.uid === member.uid);
   const [teamId, setTeam] = useState(binding?.teamId || bot.teamId), [steamId, setSteam] = useState(binding?.steamId || '');
   const [pending, setPending] = useState(false), [error, setError] = useState('');
@@ -107,21 +130,32 @@ function MemberRow({ bot, member, teams, context: c, gsi, onSave }: { bot: Voice
     catch (error) { setError(cleanError(error)); }
     finally { setPending(false); }
   }
-  const option = (player: typeof pool[number]) => <option key={player.steamId} value={player.steamId}>{player.name}{player.isCoach ? ' · 教练' : ''} · {player.steamId}</option>;
+  const playerOptions = useMemo(() => {
+    const option = (player: typeof pool[number]) => <option key={player.steamId} value={player.steamId}>{player.name}{player.isCoach ? ' · 教练' : ''} · {player.steamId}</option>;
+    return <>
+      <optgroup label="当前队伍阵容">{pool.filter(player => roster.includes(player.steamId)).map(option)}</optgroup>
+      <optgroup label="选手池其他成员">{pool.filter(player => !roster.includes(player.steamId)).map(option)}</optgroup>
+      <optgroup label="GSI · 游戏内名称 / SteamID">{gsi.map(player => <option key={player.steamId} value={player.steamId}>{player.name} · {player.steamId}</option>)}</optgroup>
+    </>;
+  }, [pool, roster, gsi]);
   return <div className="voice-member" data-speaking={member.speaking}>
     <div className="voice-person"><span className="voice-person-icon">{member.speaking ? <Volume2 size={19} /> : <Mic size={18} />}</span><div><strong>{member.name || (member.identityConflict ? '身份信息冲突' : '等待识别成员')}</strong><small>{member.uid || (member.identityConflict ? '身份信息冲突' : '等待识别成员')}</small><span>{member.speaking ? '正在说话' : member.micMuted === true ? '已静音' : '未发言'}{selected?.isCoach ? ' / 教练' : ''}</span></div></div>
     <label className="voice-sr-only">{member.name} 所属队伍</label><select aria-label={`${member.name} 所属队伍`} value={teamId} disabled={disabled} onChange={e => { setTeam(e.target.value); if (binding) void save(steamId, e.target.value); }}>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select>
     <select aria-label={`${member.name} 选手或教练`} value={steamId} disabled={disabled} onChange={e => { setSteam(e.target.value); void save(e.target.value); }}>
       <option value="">选择选手 / 教练</option>
-      <optgroup label="当前队伍阵容">{pool.filter(player => roster.includes(player.steamId)).map(option)}</optgroup>
-      <optgroup label="选手池其他成员">{pool.filter(player => !roster.includes(player.steamId)).map(option)}</optgroup>
-      <optgroup label="GSI · 游戏内名称 / SteamID">{gsi.map(player => <option key={player.steamId} value={player.steamId}>{player.name} · {player.steamId}</option>)}</optgroup>
+      {playerOptions}
       {steamId && !pool.some(player => player.steamId === steamId) && !gsi.some(player => player.steamId === steamId) && <option value={steamId}>手动绑定 · {steamId}</option>}
     </select>
     <div className="voice-steamid"><Input aria-label={`${member.name} SteamID64`} inputMode="numeric" maxLength={17} placeholder="也可直接输入 SteamID64" value={steamId} disabled={disabled} onChange={e => setSteam(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void save(); }} /><button type="button" className={`voice-save ${dirty ? 'dirty' : ''}`} aria-label={`保存 ${member.name} 的绑定`} title={dirty ? '保存绑定' : '已保存'} disabled={disabled || !dirty} onClick={() => void save()}>{pending ? <LoaderCircle size={15} className="voice-spin" /> : <Check size={16} />}</button></div>
     {error && <p className="voice-row-error" role="alert">{error}</p>}
   </div>;
-}
+}, (a, b) => {
+  if (a.teams !== b.teams || a.gsi !== b.gsi || a.onSave !== b.onSave || a.bot.teamId !== b.bot.teamId ||
+      a.member.uid !== b.member.uid || a.member.name !== b.member.name || a.member.identityConflict !== b.member.identityConflict ||
+      a.member.speaking !== b.member.speaking || a.member.micMuted !== b.member.micMuted) return false;
+  const before = a.bot.bindings.find(x => x.uid === a.member.uid), after = b.bot.bindings.find(x => x.uid === b.member.uid);
+  return before?.teamId === after?.teamId && before?.steamId === after?.steamId;
+});
 
 function ChannelWizard({ bot, teams, onClose, onJoined }: { bot: VoiceBot; teams: TeamChoice[]; onClose: () => void; onJoined: () => Promise<void> }) {
   const [step, setStep] = useState(0), [teamId, setTeam] = useState(bot.teamId || teams[0]?.id || '');

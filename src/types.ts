@@ -405,6 +405,7 @@ declare global {
       kind?: 'desktop' | 'browser-preview';
       invoke: (action: string, payload?: unknown) => Promise<any>;
       onState: (fn: (state: DesktopState) => void) => () => void;
+      onVoice?: (fn: (voice: import('./studio/voice-types').VoiceState) => void) => () => void;
     };
     __radarStats?: {
       fps: number;

@@ -93,7 +93,10 @@ export default function VoiceTimeline({ clips, range, onRange, progress, broadca
           {clips.filter(clip => (clip.steamId || clip.uid) === (person.steamId || person.uid)).map(clip => <div key={clip.id} className="li-wave-clip" title={`${clip.name} · ${voiceTime(clip.start)}`}
             style={{ left: (clip.start - min) * scale, width: Math.max(3, (clip.end - clip.start) * scale) }}>
             <svg preserveAspectRatio="none" viewBox={`0 0 ${Math.max(1, clip.peaks.length)} 44`} aria-hidden="true">
-              {clip.peaks.map((value, index) => <path key={index} d={`M${index + .5} ${22 - Math.sqrt(value) * 21}v${Math.max(2, Math.sqrt(value) * 42)}`} />)}
+              <path d={clip.peaks.map((value, index) => {
+                const amplitude = Math.sqrt(value) * 21;
+                return `M${index + .5} ${(22 - amplitude).toFixed(1)}v${Math.max(2, amplitude * 2).toFixed(1)}`;
+              }).join('')}/>
             </svg>
           </div>)}
         </div>)}

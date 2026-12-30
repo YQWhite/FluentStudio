@@ -6,7 +6,7 @@ const fail = message => Object.assign(new Error(message), { status: 400 });
 const clean = value => value.replace(/[\u0000-\u001f\u007f]/g, '').trim();
 
 // Raw game names are retained privately; every read resolves the same SteamID identity as the HUD.
-export function createChatDisplay({ settings, match, identity = () => 'development', canOutput = () => true, publish = () => {} }) {
+export function createChatDisplay({ settings, match, identity = () => 'development', canOutput = () => true, publish = () => {}, sources }) {
   let owner, messages = [], program = null, hideTimer, duration = 8;
   function hide() { clearTimeout(hideTimer); program = null; publish(null); }
   function sync() {
@@ -29,10 +29,10 @@ export function createChatDisplay({ settings, match, identity = () => 'developme
   function state() {
     sync(); prune();
     const current = settings();
-    return { messages: owner ? messages.map(visible) : [], program: currentProgram(), duration,
+    return { messages: owner ? messages.map(visible) : [], program: currentProgram(), duration, ...(sources && { sources: sources() }),
       colors: { CT: current.broadcast.ctColor, T: current.broadcast.tColor } };
   }
-  function add(input) {
+  function add(input, source = 'hlae') {
     sync(); prune();
     if (!owner || !input || input.type !== 'player_chat' || typeof input.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(input.id) ||
         !isSteamId(input.steamId) || typeof input.text !== 'string' || input.text.length > 512) return null;
@@ -42,8 +42,17 @@ export function createChatDisplay({ settings, match, identity = () => 'developme
     if (duplicate) return visible(duplicate);
     const text = clean(input.text);
     if (!text) return null;
+    // Pair at most one copy from the other feed. Repeating a callout twice
+    // on the same feed must still produce two selectable messages.
+    const counterpart = messages.find(entry => !entry.paired && entry.source !== source && entry.at >= Date.now() - 2500 &&
+      entry.steamId === input.steamId && entry.text === text);
+    if (counterpart) {
+      counterpart.paired = true;
+      counterpart.teamOnly ||= input.teamOnly === true;
+      return visible(counterpart);
+    }
     const message = { id: input.id, steamId: player.id, gameName: player.name, side: player.team, text,
-      teamOnly: input.teamOnly === true, at: Date.now(), round: frame.round };
+      teamOnly: input.teamOnly === true, at: Date.now(), round: frame.round, source };
     messages.push(message); prune();
     return visible(message);
   }

@@ -104,7 +104,10 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
     for (const bot of bots) bot.saved = !!value.bots.find(item => item.id === bot.id)?.session;
   }
   function publish() {
-    const value = bots.map(bot => ({ ...bot, updatedAt: bot.updatedAt && Math.floor(bot.updatedAt / 1000) * 1000 }));
+    // Mixer levels and heartbeats feed the HUD. The binding form only needs
+    // visible changes, and must not be rebuilt on each audio snapshot.
+    const value = bots.map(({ updatedAt, members, ...bot }) => ({ ...bot,
+      members: members.map(({ uid, name, speaking, micMuted, identityConflict }) => [uid, name, speaking, micMuted, identityConflict]) }));
     const next = JSON.stringify(value);
     if (next !== signature) { signature = next; notify(); }
     onActivity?.(bots);
@@ -162,7 +165,8 @@ function createVoiceController({ directory, safeStorage, identity = () => 'devel
       for (const entry of candidates) uidCounts.set(entry.uid, (uidCounts.get(entry.uid) || 0) + 1);
       const roster = Array.isArray(source.members) ? [...new Map(source.members.filter(entry => identifier(entry?.uid) && entry.inChannel === true)
         .map(entry => [entry.uid, entry])).values()] : candidates.filter(entry => uidCounts.get(entry.uid) === 1);
-      bot.members = roster.slice(0, 500).map(person => {
+      const order = new Map(bot.members.map((member, index) => [member.uid, index]));
+      bot.members = roster.slice(0, 500).sort((a, b) => (order.get(a.uid) ?? 500) - (order.get(b.uid) ?? 500)).map(person => {
         const tracks = candidates.filter(track => track.uid === person.uid);
         const confirmed = tracks.filter(track => track.identitySource === 'profile+stream');
         const live = tracks.filter(track => track.connected === true && track.published === true);

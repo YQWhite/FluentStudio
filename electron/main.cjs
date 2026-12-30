@@ -337,6 +337,7 @@ ipcMain.handle("desktop", async (event, action, payload) => {
       if (['ready', 'installing'].includes(updater?.getState().phase) && !['status', 'leave', 'logout', 'cancel-install'].includes(payload?.action))
         throw new Error('软件正在安装更新，请在重启后操作。');
       if (payload?.action === 'gsi-players') return service.getVoicePlayers();
+      if (payload?.action === 'asr-settings') return service.listenIn.asrSettings(payload);
       return voiceController.invoke(payload?.action, payload);
     case 'observer-hud':
     case 'toggle-observer-hud':
@@ -574,6 +575,12 @@ if (locked)
         });
         service = await startServer({
           dataDir,
+          asrStorage: { directory: path.join(app.getPath('userData'), 'asr'), storage: safeStorage },
+          getChatLogPath: () => {
+            const snapshot = gsiInstaller?.getSnapshot();
+            const game = snapshot?.candidates.find(item => item.id === snapshot.selectedId);
+            return game?.cfgDir ? path.resolve(game.cfgDir, '..', 'console.log') : undefined;
+          },
           distDir: path.join(__dirname, "../dist"),
           port: serverPort,
           accountBridge,
@@ -616,6 +623,7 @@ if (locked)
       const { createHlaeService } = require("./hlae-launch.cjs");
       hlaeService = createHlaeService({
         dataDir,
+        chatLogging: !replayOnly,
         getLaunchTarget: () => gsiInstaller.getLaunchTarget(),
         fetchFile: (url, options) => net.fetch(url, options),
         readSavedOptions: service.readHlaeOptions,
@@ -636,7 +644,11 @@ if (locked)
         voiceController = createVoiceController({ directory: path.join(app.getPath('userData'), 'voice'), safeStorage,
           loginWithCode: createOopzLogin({ BrowserWindow, session: require('electron').session, parent: () => control, icon: path.join(__dirname, 'icon.png') }),
           identity: () => accountBridge?.snapshot()?.user?.id || 'local',
-          settings: service.getSettings, onActivity: service.setVoiceBots, notify,
+          settings: service.getSettings, onActivity: service.setVoiceBots,
+          notify: () => {
+            if (!quitting && voiceController && control && !control.isDestroyed())
+              control.webContents.send('voice-state', voiceController.state());
+          },
           runtimeRecordings: () => service.listenIn.directory(),
           onRecording: (recording, owner) => service.listenIn.add(recording, owner),
           onCaptureError: error => service.listenIn.recognized({ phase: 'error', error }),

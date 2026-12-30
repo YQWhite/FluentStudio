@@ -5,6 +5,7 @@ import { createMediaLease } from './media-lease.mjs';
 import { voiceTeams } from '../shared/voice.mjs';
 import { resolveTeams } from '../shared/match-rules.mjs';
 import { createVoiceTranscriber } from './voice-transcriber.mjs';
+import { createAsrSettings } from './cloud-asr.mjs';
 import { createRecordingStore } from './voice-recordings.mjs';
 import { createTemporaryAudioStore, pruneTemporaryAudioAccounts } from './listen-in-temporary.mjs';
 
@@ -54,7 +55,7 @@ export function mixRecordings(recordings, start, end, read = item => readPcm(ite
   return { audio: wav(pcm), peaks, duration: (end - start) / 1000 };
 }
 
-export function createListenIn({ directory, identity = () => 'development', settings, match, publish = () => {}, canOutput = () => true, now = Date.now }) {
+export function createListenIn({ directory, asrStorage, identity = () => 'development', settings, match, publish = () => {}, canOutput = () => true, now = Date.now }) {
   directory = path.resolve(directory);
   fs.mkdirSync(directory, { recursive: true });
   const emptyRecognition = () => ({ phase: 'off', progress: 0, error: '', component: '', downloadedBytes: 0, totalBytes: 0 });
@@ -62,7 +63,10 @@ export function createListenIn({ directory, identity = () => 'development', sett
   const rootFor = account => path.join(directory, crypto.createHash('sha256').update(String(account || 'signed-out')).digest('hex').slice(0, 32));
   let program = null, hideTimer, revision = 0, lastPrune = 0, rendering = false, contextGeneration = 0, closed = false;
   const lease = createMediaLease();
+  let asr, cloudStart = Infinity;
   const transcriber = createVoiceTranscriber({ directory: path.join(directory, 'recognizer'),
+    preferences: () => preferences,
+    cloudConfig: () => asr?.active(),
     onState: event => recognized(event), onResult: (event, expectedOwner) => recognized(event, expectedOwner) });
   function stop() { clearTimeout(hideTimer); program = null; temporaryAudio?.prune(); lease.clear?.(); publish(null); }
   function save() {
@@ -76,13 +80,16 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (next === owner && root) return;
     contextGeneration++;
     transcriber.close();
+    asr?.close(); cloudStart = Infinity;
     temporaryAudio?.clear();
     stop(); owner = next;
     root = rootFor(next);
+    asr = asrStorage && createAsrSettings(asrStorage, path.basename(root));
     fs.mkdirSync(root, { recursive: true });
     store = createRecordingStore(root);
     temporaryAudio = createTemporaryAudioStore(root, now);
-    clips = []; preferences = { recognition: null, label: 'DURING HALFTIME', retentionMinutes: DEFAULT_RETENTION };
+    clips = []; preferences = { recognition: null, recognitionLanguage: 'auto', recognitionAdaptive: true, recognitionModel: 'tiny',
+      label: 'DURING HALFTIME', retentionMinutes: DEFAULT_RETENTION };
     recognition = emptyRecognition();
     try {
       const saved = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8'));
@@ -108,10 +115,40 @@ export function createListenIn({ directory, identity = () => 'development', sett
     store.prune(preferences.retentionMinutes ? now() - preferences.retentionMinutes * 60000 : -Infinity);
     clips = store.recent();
     revision++; lastPrune = 0;
-    if (preferences.recognition) {
-      transcriber.configure(true);
-      for (const clip of clips.filter(clip => !clip.text)) transcriber.enqueue({ id: clip.id, start: clip.start, directory: root, owner });
+    if (preferences.recognition) startRecognition();
+  }
+  function startRecognition() {
+    transcriber.configure(true);
+    if (asr?.active()) {
+      cloudStart = now();
+      // Recovered and cancelled jobs must neither be uploaded nor appear to
+      // be waiting for a cloud request that will never run.
+      for (const clip of clips) if (clip.recognition === 'queued') clip.recognition = 'off';
+      return;
     }
+    for (const clip of [...clips].reverse()) {
+      if (clip.text || clip.recognition === 'done') continue;
+      clip.recognition = 'queued';
+      transcriber.enqueue({ id: clip.id, start: clip.start, directory: root, owner, history: true });
+    }
+  }
+  // Accessible only from the main window via IPC, never through the LAN API.
+  async function asrSettings(input) {
+    sync();
+    if (!asr || closed) throw fail('请在主机语音捕获页面操作。');
+    const current = asr, wasCloud = !!asr.active();
+    const resumeCloud = wasCloud && input.operation === 'resume';
+    const result = await current.command(resumeCloud ? { operation: 'read' } : input);
+    if (closed || current !== asr || identity() !== owner) throw fail('账号已切换，请重试');
+    if (resumeCloud || input.operation === 'activate' || (wasCloud && ['local', 'clear'].includes(input.operation))) {
+      transcriber.close();
+      if (input.operation === 'activate' || resumeCloud) preferences.recognition = true;
+      if (input.operation === 'clear') preferences.recognition = false;
+      save();
+      if (preferences.recognition) startRecognition();
+      else recognition = emptyRecognition();
+    }
+    return result;
   }
   function prune() {
     if (now() - lastPrune < 30000) return;
@@ -132,7 +169,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
       return { id: team.id, name: team.name, logo: team.logo, side, brandColor, color: side === 'CT' ? current.broadcast.ctColor : current.broadcast.tColor };
     });
     const page = day || before !== undefined ? store.recent(3000, day, before, beforeId) : clips;
-    return { revision, preferences, recognition, clips: page, teams, program: publicProgram(), engineAvailable: true,
+    return { revision, preferences, recognition, cloudRecognition: !!asr?.active(), clips: page, teams, program: publicProgram(), engineAvailable: true,
       retentionMinutes: preferences.retentionMinutes, recordingDays: store.days(), historyDay: day || '', historyBefore: before,
       nextBefore: page.length >= 3000 ? page[0].start : null, nextBeforeId: page.length >= 3000 ? page[0].id : null };
   }
@@ -146,6 +183,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (targetStore.find(recording.id, recording.start)) { acknowledge(); return true; }
     const { id, start, end, bot, uid, steamId, teamId, name, isCoach } = recording;
     let recognitionEnabled = preferences.recognition;
+    if (asr?.active() && start < cloudStart) recognitionEnabled = false;
     if (!active) {
       try { recognitionEnabled = JSON.parse(fs.readFileSync(path.join(target, 'index.json'), 'utf8')).preferences?.recognition; }
       catch { recognitionEnabled = false; }
@@ -157,7 +195,7 @@ export function createListenIn({ directory, identity = () => 'development', sett
     if (!active) return true;
     clips.push(clip);
     clips.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)); clips = clips.slice(-3000); prune(); revision++;
-    if (preferences.recognition) transcriber.enqueue({ id, start, directory: root, owner });
+    if (recognitionEnabled) transcriber.enqueue({ id, start, directory: root, owner });
     return true;
   }
   function recognized(event, expectedOwner = identity()) {
@@ -209,17 +247,27 @@ export function createListenIn({ directory, identity = () => 'development', sett
     sync(); if (!owner) throw fail('请先登录 Fluent Studio');
     if (input.action === 'history') return state({ day: input.day, before: input.before, beforeId: input.beforeId });
     if (input.action === 'preferences') {
+      if (asr?.active() && input.recognition === true) throw fail('请在主机语音捕获页面操作。');
       if (input.retentionMinutes !== undefined) {
         if (!Number.isInteger(input.retentionMinutes) || input.retentionMinutes < 0 || input.retentionMinutes > 5256000) throw fail('录音保留时间应为 1–5256000 分钟，0 表示永久保存');
         preferences.retentionMinutes = input.retentionMinutes; save(); lastPrune = 0; prune();
       }
-      if (input.recognition !== undefined) {
-        if (typeof input.recognition !== 'boolean') throw fail('识别选项无效');
-        preferences.recognition = input.recognition; save();
-        transcriber.configure(input.recognition);
-        if (input.recognition) for (const clip of clips.filter(clip => !clip.text)) {
-          clip.recognition = 'queued'; transcriber.enqueue({ id: clip.id, start: clip.start, directory: root, owner });
+      if (input.recognitionModel !== undefined) {
+        if (!['tiny', 'small'].includes(input.recognitionModel)) throw fail('识别选项无效');
+        if (preferences.recognitionModel !== input.recognitionModel) {
+          preferences.recognitionModel = input.recognitionModel; save();
+          if (preferences.recognition && !asr?.active() && input.recognition !== false) {
+            transcriber.close(); recognition = emptyRecognition(); startRecognition();
+          }
         }
+      }
+      const keys = ['recognition', 'recognitionLanguage', 'recognitionAdaptive'].filter(key => input[key] !== undefined);
+      if (keys.length) {
+        if (keys.some(key => key === 'recognitionLanguage' ? !['auto', 'zh', 'en'].includes(input[key]) : typeof input[key] !== 'boolean')) throw fail('识别选项无效');
+        for (const key of keys) preferences[key] = input[key];
+        save();
+        if (input.recognition === true) startRecognition();
+        if (input.recognition === false) transcriber.configure(false);
       }
       if (input.label !== undefined) { preferences.label = String(input.label).slice(0, 70); save(); }
     } else if (input.action === 'preview') {
@@ -257,8 +305,8 @@ export function createListenIn({ directory, identity = () => 'development', sett
   maintenance.unref();
   pruneTemporaryAudioAccounts(directory, now);
   sync();
-  return { state, command, add, recognized, audio, program: publicProgram,
+  return { state, command, add, recognized, audio, asrSettings, program: publicProgram,
     directory: () => { sync(); return root; }, enabled: () => { sync(); return preferences.recognition === true; },
     claim(input) { return lease.claim(input.clientId, input.output); },
-    close() { closed = true; contextGeneration++; clearInterval(maintenance); stop(); temporaryAudio?.clear(); transcriber.close(); } };
+    close() { closed = true; contextGeneration++; clearInterval(maintenance); stop(); temporaryAudio?.clear(); transcriber.close(); asr?.close(); } };
 }

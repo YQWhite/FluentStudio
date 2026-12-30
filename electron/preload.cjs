@@ -67,6 +67,11 @@ const actions = new Set([
 ]);
 contextBridge.exposeInMainWorld("desktop", {
   kind: "desktop",
+  onVoice(fn) {
+    const listener = (_event, voice) => fn(voice);
+    ipcRenderer.on("voice-state", listener);
+    return () => ipcRenderer.removeListener("voice-state", listener);
+  },
   invoke(action, payload) {
     if (!actions.has(action))
       return Promise.reject(new Error("Unsupported action"));

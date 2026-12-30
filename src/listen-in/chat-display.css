@@ -57,3 +57,7 @@
   .chat-display-controls .li-button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .chat-display-output .chat-display-card { animation-duration: 1ms !important; } }
+.chat-input-status { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0 20px 14px; color: var(--li-muted); font-size: 12px; }
+.chat-input-status span { display: inline-flex; align-items: center; gap: 6px; }
+.chat-input-status span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chat-input-status span[data-active="true"] { color: var(--li-accent); }

@@ -28,6 +28,11 @@ export default function ChatPanel({ request = chatRequest, mobile = false, embed
   const visible = useMemo(() => [...messages].reverse().filter(message => (side === 'all' || message.side === side) &&
     `${message.name} ${message.text} ${message.steamId}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())), [state?.messages, side, search]);
   const colors = state?.colors || { CT: '#8dcee7', T: '#f3d98d' };
+  const source = state?.sources;
+  const hint = source?.mode === 'demo' ? '当前使用模拟数据。切换到实时数据后，再接收局内聊天。'
+    : !source?.gsi ? '等待 CS2 观战数据。收到选手名单后才能匹配发言人。'
+    : source.log !== 'reading' ? '若看不到聊天，请退出 CS2，再从导播工作台启动观战。手动启动请添加 -condebug。'
+    : '只显示能匹配到场上选手的新消息。选中后才能播出。';
   async function command(body: object) {
     setBusy(true); setError(''); revision.current++;
     try { setState(await request<ChatState>(body)); }
@@ -43,13 +48,17 @@ export default function ChatPanel({ request = chatRequest, mobile = false, embed
     {error && <div className="li-error" role="alert">{error}<button aria-label="关闭提示" onClick={() => setError('')}><X size={15} /></button></div>}
     <div className="chat-panel-grid">
       <section className="li-card chat-message-source"><div className="li-section-heading"><span><MessageSquare size={17} />局内聊天</span><span className="li-count">{messages.length} 条 · 已选 {selectedMessages.length} / 6</span></div>
+        {source && <div className="chat-input-status">
+          <span data-active={source.gsi}>GSI</span><span data-active={source.hlae}>HLAE</span>
+          <span data-active={source.log === 'reading'}>{source.log === 'reading' ? '正在读取游戏日志' : source.log === 'unavailable' ? '游戏日志不可读' : '等待游戏日志'}</span>
+        </div>}
         <div className="chat-filters"><InputGroup><InputGroupAddon><Search size={15} /></InputGroupAddon><InputGroupInput aria-label="搜索局内聊天" placeholder="搜索选手、SteamID 或聊天内容" value={search} onChange={event => setSearch(event.target.value)} /></InputGroup>
           <select aria-label="筛选聊天阵营" value={side} onChange={event => setSide(event.target.value)}><option value="all">全部阵营</option><option value="CT">CT · 防守方</option><option value="T">T · 进攻方</option></select></div>
         <div className="chat-selection-note"><span>按发送顺序显示，名称颜色对应阵营。</span><button disabled={!selected.length} onClick={() => setSelected([])}>取消选择</button></div>
         <div className="chat-message-list">{visible.length ? visible.map(message => <button className="chat-message-choice" key={message.id} aria-pressed={selected.includes(message.id)} onClick={() => toggle(message.id)}>
           <i className="li-phrase-check">{selected.includes(message.id) && <Check size={13} />}</i>
           <div><div className="chat-message-meta"><strong style={{ '--chat-player-color': colors[message.side], color: 'var(--chat-player-color)' } as CSSProperties}>{message.name}</strong><span>{message.teamOnly ? '队内' : '全体'}</span><time>{voiceTime(message.at)}</time></div><p>{message.text}</p><small>{message.steamId}</small></div>
-        </button>) : <div className="li-empty"><MessageSquare size={28} /><strong>{messages.length ? '没有符合筛选条件的聊天' : '等待局内聊天'}</strong><p>{messages.length ? '试试其他选手、关键词或阵营。' : 'HLAE 启动游戏后，局内聊天会显示在这里。'}</p></div>}</div>
+        </button>) : <div className="li-empty"><MessageSquare size={28} /><strong>{messages.length ? '没有符合筛选条件的聊天' : '等待局内聊天'}</strong><p>{messages.length ? '试试其他选手、关键词或阵营。' : hint}</p></div>}</div>
         <div className="li-record-note">保留 2 小时内最近 500 条消息。选择后才会播出。</div>
       </section>
       <section className="li-card chat-preview-card"><div className="li-section-heading"><span><Eye size={17} />播出效果</span><span className={state?.program ? 'li-live' : 'li-count'}>{state?.program ? 'ON AIR' : 'PREVIEW'}</span></div>

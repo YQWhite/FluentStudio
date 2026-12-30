@@ -173,3 +173,6 @@
   .li-model-download .li-model-help { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .li-model-progress > i { transition: none; animation: none !important; } }
+.li-asr-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+.li-asr-form .field { min-width:0; margin:0; display:grid; gap:8px; }
+.li-asr-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }

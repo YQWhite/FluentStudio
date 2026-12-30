@@ -68,7 +68,7 @@ function StudioPage({ controller }: { controller: StudioController }) {
     case 'radar': content = <Radar context={context}/>; break;
     case 'output': content = <Output context={context}/>; break;
     case 'replay': content = controller.replay ? <ReplayStation desktop={controller.desktop}/> : <Replay/>; break;
-    case 'voice': content = <Voice context={context} state={controller.desktop.voice}/>; break;
+    case 'voice': content = <Voice context={context}/>; break;
     case 'listenin': content = <ListenIn/>; break;
     case 'observer': content = <Observer observerHud={controller.desktop.observerHud === true} onToggleHud={controller.toggleObserverHud} onDownloadGsi={context.download} notify={message => toast(message)}/>; break;
     case 'workspace': content = account?.user ? <WorkspaceSettings desktop={controller.desktop} busy={controller.workspaceBusy} run={controller.runWorkspace}/> : <div className="nx-team-onboarding"><Surface><EmptyState icon={<Users size={29}/>} title="让团队使用同一套工作台" description="登录后创建或加入团队空间，共享比赛配置、画布和素材。你的本地工作区始终可以独立使用。" action={<Button variant="primary" onClick={() => openAccountDialog('login')}><Cloud size={16}/>登录云同步</Button>}/><div className="nx-team-benefits"><div><strong>比赛配置</strong><p>准备一次，团队共同使用。</p></div><div><strong>画布与素材</strong><p>成员间使用一致的播出画面。</p></div><div><strong>本地独立</strong><p>不登录也能完成本地制作。</p></div></div></Surface><p className="nx-muted-note">登录仅用于云同步与团队协作。</p></div>; break;

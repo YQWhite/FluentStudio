@@ -510,7 +510,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 470
+      "line": 471
     }
   ],
   "导入配置失败": [
@@ -520,11 +520,11 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 480
+      "line": 481
     },
     {
       "file": "electron/main.cjs",
-      "line": 739
+      "line": 751
     }
   ],
   "配置操作失败": [
@@ -732,7 +732,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 60
+      "line": 83
     },
     {
       "file": "src/studio/TeamRosterBinding.tsx",
@@ -3304,7 +3304,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
+      "line": 214
     }
   ],
   "完成": [
@@ -3812,7 +3812,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 176
+      "line": 210
     }
   ],
   "密码保护": [
@@ -6958,7 +6958,7 @@
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 127
+      "line": 136
     }
   ],
   "EQUIPMENT VALUE": [
@@ -6998,7 +6998,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
+      "line": 142
     }
   ],
   "未检测到发言": [
@@ -7092,7 +7092,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 121
+      "line": 149
     }
   ],
   "已保存并同步至云端": [
@@ -7644,7 +7644,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 358
+      "line": 359
     }
   ],
   "正在读取回放状态…": [
@@ -8130,7 +8130,7 @@
   "文字展示操作未完成": [
     {
       "file": "src/listen-in/chat-types.ts",
-      "line": 12
+      "line": 13
     }
   ],
   "局内聊天展示": [
@@ -8145,210 +8145,258 @@
       "line": 6
     }
   ],
+  "当前使用模拟数据。切换到实时数据后，再接收局内聊天。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 32
+    }
+  ],
+  "等待 CS2 观战数据。收到选手名单后才能匹配发言人。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 33
+    }
+  ],
+  "若看不到聊天，请退出 CS2，再从导播工作台启动观战。手动启动请添加 -condebug。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 34
+    }
+  ],
+  "只显示能匹配到场上选手的新消息。选中后才能播出。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 35
+    }
+  ],
   "最多选择 6 条聊天。": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 38
+      "line": 43
     }
   ],
   "IN-GAME MESSAGES": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 42
+      "line": 47
     }
   ],
   "局内聊天播出": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 42
+      "line": 47
     }
   ],
   "按 SteamID 显示选手名称，选择消息后发送到浏览器源。": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 42
+      "line": 47
     }
   ],
   "关闭提示": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 43
+      "line": 48
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 116
+      "line": 124
     }
   ],
   "局内聊天": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 45
+      "line": 50
     }
   ],
   " 条 · 已选 ": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
-      "line": 45
+      "line": 50
     }
   ],
-  "搜索局内聊天": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 46
-    }
-  ],
-  "搜索选手、SteamID 或聊天内容": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 46
-    }
-  ],
-  "筛选聊天阵营": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 47
-    }
-  ],
-  "全部阵营": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 47
-    }
-  ],
-  "CT · 防守方": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 47
-    }
-  ],
-  "T · 进攻方": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 47
-    }
-  ],
-  "按发送顺序显示，名称颜色对应阵营。": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 48
-    }
-  ],
-  "取消选择": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 48
-    }
-  ],
-  "队内": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 51
-    }
-  ],
-  "全体": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 51
-    }
-  ],
-  "没有符合筛选条件的聊天": [
+  "GSI": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 52
     }
   ],
-  "等待局内聊天": [
+  "HLAE": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 52
     }
   ],
-  "试试其他选手、关键词或阵营。": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 52
-    }
-  ],
-  "HLAE 启动游戏后，局内聊天会显示在这里。": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 52
-    }
-  ],
-  "保留 2 小时内最近 500 条消息。选择后才会播出。": [
+  "正在读取游戏日志": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 53
     }
   ],
-  "播出效果": [
+  "游戏日志不可读": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 53
+    }
+  ],
+  "等待游戏日志": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 53
+    }
+  ],
+  "搜索局内聊天": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 55
-    },
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 132
     }
   ],
-  "从左侧选择要展示的聊天": [
+  "搜索选手、SteamID 或聊天内容": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 55
+    }
+  ],
+  "筛选聊天阵营": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 56
     }
   ],
-  "展示时长": [
+  "全部阵营": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 56
+    }
+  ],
+  "CT · 防守方": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 56
+    }
+  ],
+  "T · 进攻方": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 56
+    }
+  ],
+  "按发送顺序显示，名称颜色对应阵营。": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 57
     }
   ],
-  "聊天展示时长": [
+  "取消选择": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 57
     }
   ],
-  "5 秒": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 58
-    }
-  ],
-  "8 秒": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 58
-    }
-  ],
-  "12 秒": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 58
-    }
-  ],
-  "20 秒": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 58
-    }
-  ],
-  "手动收起": [
-    {
-      "file": "src/listen-in/ChatPanel.tsx",
-      "line": 58
-    }
-  ],
-  "展示至浏览器源": [
+  "队内": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 60
     }
   ],
-  "收起聊天窗口": [
+  "全体": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 60
+    }
+  ],
+  "没有符合筛选条件的聊天": [
     {
       "file": "src/listen-in/ChatPanel.tsx",
       "line": 61
+    }
+  ],
+  "等待局内聊天": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 61
+    }
+  ],
+  "试试其他选手、关键词或阵营。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 61
+    }
+  ],
+  "保留 2 小时内最近 500 条消息。选择后才会播出。": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 62
+    }
+  ],
+  "播出效果": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 141
+    }
+  ],
+  "从左侧选择要展示的聊天": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 65
+    }
+  ],
+  "展示时长": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 66
+    }
+  ],
+  "聊天展示时长": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 66
+    }
+  ],
+  "5 秒": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 67
+    }
+  ],
+  "8 秒": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 67
+    }
+  ],
+  "12 秒": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 67
+    }
+  ],
+  "20 秒": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 67
+    }
+  ],
+  "手动收起": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 67
+    }
+  ],
+  "展示至浏览器源": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 69
+    }
+  ],
+  "收起聊天窗口": [
+    {
+      "file": "src/listen-in/ChatPanel.tsx",
+      "line": 70
     }
   ],
   "局内语音与文字子分页": [
@@ -8428,261 +8476,275 @@
   "所选语句跨度超过三分钟，请缩小选择范围。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 77
+      "line": 85
     }
   ],
   "试听未能播放": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 101
+      "line": 109
     }
   ],
   "手动剪选": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 104
+      "line": 112
     },
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 29
+      "line": 55
     }
   ],
   "下载模型 {p0}%": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 105
+      "line": 113
     }
   ],
   "正在校验识别组件": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 106
+      "line": 114
     }
   ],
   "正在安装识别程序": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 107
+      "line": 115
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 188
+      "line": 197
     }
   ],
   "后台逐人识别中": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 108
+      "line": 116
     }
   ],
   "识别暂不可用": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 109
+      "line": 117
+    }
+  ],
+  "云端识别": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 117
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 86
     }
   ],
   "轻量识别已开启": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 109
+      "line": 117
     }
   ],
   "TEAM COMMUNICATIONS": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 114
+      "line": 122
     }
   ],
   "选手语音回放": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 114
+      "line": 122
     }
   ],
   "分别录制选手语音，选取片段并混音输出。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 114
+      "line": 122
     }
   ],
   "语音来源": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 120
+      "line": 129
     }
   ],
   " 段独立录音": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 120
+      "line": 129
     }
   ],
   "参与合成的音轨": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 123
+      "line": 132
     }
   ],
   "选择整队": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 123
+      "line": 132
     }
   ],
   "在“语音捕获”绑定 OOPZ 成员。发言后生成独立音轨。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 128
+      "line": 137
     }
   ],
   "每位选手独立录音 · 同步时间 · ": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 129
+      "line": 138
     }
   ],
   "永久保存": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 129
+      "line": 138
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "记录保留 {p0} 分钟": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 129
+      "line": 138
     }
   ],
   "窗口下方文字": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 135
+      "line": 144
     }
   ],
   "Listen-in 下方文字": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 135
+      "line": 144
     }
   ],
   "DURING HALFTIME": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 135
+      "line": 144
     }
   ],
   "录音日期": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   "最近录音": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   " · UTC": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   "每页显示最近 3000 段，历史录音按日期查看": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   "返回最新片段": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   "更早的录音": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 138
+      "line": 147
     }
   ],
   "起始位置": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 142
+      "line": 151
     }
   ],
   "微调录音起点": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 142
+      "line": 151
     }
   ],
   "秒": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 143
-    },
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 145
-    },
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 146
-    }
-  ],
-  "结束位置": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 144
-    }
-  ],
-  "微调录音终点": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 144
-    }
-  ],
-  "暂停试听": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 148
-    }
-  ],
-  "本机试听": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 148
-    }
-  ],
-  "停止播出 · ": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 149
-    }
-  ],
-  "s": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 149
-    },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
       "line": 152
     },
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 162
+      "line": 154
+    },
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 155
+    }
+  ],
+  "结束位置": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 153
+    }
+  ],
+  "微调录音终点": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 153
+    }
+  ],
+  "暂停试听": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 157
+    }
+  ],
+  "本机试听": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 157
+    }
+  ],
+  "停止播出 · ": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 158
+    }
+  ],
+  "s": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 158
+    },
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 161
+    },
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 171
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
@@ -8712,67 +8774,67 @@
   "播放至浏览器源": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 151
+      "line": 160
     }
   ],
   "正在播出": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 152
+      "line": 161
     }
   ],
   "当前播出音量": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 153
+      "line": 162
     }
   ],
   "当前试听音量": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 153
+      "line": 162
     }
   ],
   "试听仅在当前设备播放，点击播出后才送往浏览器源": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 154
+      "line": 163
     }
   ],
   "语句剪选": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 157
+      "line": 166
     }
   ],
   "已选 {p0} 句": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 157
+      "line": 166
     }
   ],
   "选择语句，自动定位回放范围": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 157
+      "line": 166
     }
   ],
   "识别结果用于定位，可在时间轴调整。多人语音按原时间叠加。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 158
+      "line": 167
     }
   ],
   "清空选择": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 159
+      "line": 168
     }
   ],
   "教练": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 161
+      "line": 170
     },
     {
       "file": "src/studio/panels/Tournaments.tsx",
@@ -8786,91 +8848,91 @@
   "等待后台识别…": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 162
+      "line": 171
     }
   ],
   "此段识别未完成 · 可以试听定位": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 162
+      "line": 171
     }
   ],
   "未启用文字识别 · 点击选取这段录音": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 162
+      "line": 171
     }
   ],
   "对话从这里开始": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 163
+      "line": 172
     }
   ],
   "成员发言后，录音与识别结果会自动出现。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 163
+      "line": 172
     }
   ],
   "录音保留": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 172
+      "line": 181
     }
   ],
   "录音保留方式": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 172
+      "line": 181
     }
   ],
   "2 小时": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "1 天": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "7 天": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "30 天": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "自定义时长": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 174
+      "line": 183
     }
   ],
   "分钟": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 175
+      "line": 184
     }
   ],
   "自定义录音保留分钟": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 175
+      "line": 184
     }
   ],
   "保存": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 176
+      "line": 185
     },
     {
       "file": "src/studio/panels/Tournaments.tsx",
@@ -8880,239 +8942,463 @@
   "录音永久保存在本机。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 177
+      "line": 186
     }
   ],
   "语音识别模型已就绪": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 186
+      "line": 195
     }
   ],
   "语音识别暂不可用": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 186
+      "line": 195
     }
   ],
   "正在校验{p0}": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 187
+      "line": 196
     }
   ],
   "识别组件": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 187
+      "line": 196
     },
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 189
-    }
-  ],
-  "正在下载{p0}": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 189
-    }
-  ],
-  "正在检查识别组件": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 189
-    }
-  ],
-  "正在准备下载": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 190
-    }
-  ],
-  "语音识别模型状态": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 191
-    }
-  ],
-  "已完成": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 193
-    }
-  ],
-  "未完成": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 193
-    },
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 195
-    }
-  ],
-  "语音识别组件下载进度": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 194
-    }
-  ],
-  "下载并校验完成": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 195
-    }
-  ],
-  "已下载并通过校验，现在可在本机离线识别。": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 197
-    }
-  ],
-  "请检查网络后重试，已完成的组件会保留。": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 197
-    }
-  ],
-  "首次下载完成并通过校验后，会自动开始识别录音。": [
-    {
-      "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 197
-    }
-  ],
-  "重新下载 / 重试": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
       "line": 198
     }
   ],
-  "启用轻量语音识别": [
+  "正在下载{p0}": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 205
+      "line": 198
     }
   ],
-  "关闭语音识别设置": [
+  "正在检查识别组件": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 198
+    }
+  ],
+  "正在准备下载": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 199
+    }
+  ],
+  "语音识别模型状态": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 200
+    }
+  ],
+  "已完成": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 202
+    }
+  ],
+  "未完成": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 204
+    }
+  ],
+  "语音识别组件下载进度": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 203
+    }
+  ],
+  "下载并校验完成": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 204
+    }
+  ],
+  "已下载并通过校验，现在可在本机离线识别。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
       "line": 206
     }
   ],
-  "语音识别": [
+  "请检查网络后重试，已完成的组件会保留。": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 206
+    }
+  ],
+  "首次下载完成并通过校验后，会自动开始识别录音。": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 206
+    }
+  ],
+  "重新下载 / 重试": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
       "line": 207
+    }
+  ],
+  "启用轻量语音识别": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 214
+    }
+  ],
+  "关闭语音识别设置": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 215
+    }
+  ],
+  "语音识别": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 216
     },
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 29
+      "line": 55
     }
   ],
   "语音转写与剪选": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 207
+      "line": 216
+    }
+  ],
+  "启用后，新录音会发送给所选服务商，可能产生费用。请先征得队员同意。密钥只加密保存在这台电脑上。": [
+    {
+      "file": "src/listen-in/ListenInPanel.tsx",
+      "line": 217
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 86
     }
   ],
   "启用语音识别？本机会分别转写选手和教练录音，并标注近似时间。": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 208
+      "line": 218
     }
   ],
   "首次下载约 36 MB，之后离线识别": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 209
+      "line": 219
     }
   ],
-  "低优先级单线程运行，不影响游戏和直播": [
+  "在本机后台识别，不使用显卡": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 209
+      "line": 219
     }
   ],
   "关闭后仍可录音、试听和手动剪选": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 209
+      "line": 219
     }
   ],
   "使用手动剪选": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 211
+      "line": 222
     }
   ],
   "保持开启 / 重试下载": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 212
+      "line": 223
     }
   ],
   "启用轻量识别": [
     {
       "file": "src/listen-in/ListenInPanel.tsx",
-      "line": 212
-    }
-  ],
-  "读取设置失败": [
-    {
-      "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 14
+      "line": 223
     }
   ],
   "保存设置失败": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 23
-    }
-  ],
-  "文字识别": [
-    {
-      "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 29
+      "line": 10
     },
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 30
+      "line": 49
     }
   ],
-  "转写录音并标注时间；关闭后仍可手动剪选。": [
+  "接口已响应，测试只发送了 1 秒静音。": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 30
+      "line": 28
     }
   ],
-  "启用语音文字识别": [
+  "已清除本机接口配置": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
       "line": 31
     }
   ],
-  "首次启用需下载约 36 MB 模型，之后在本机识别。": [
+  "已切回本地识别": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 33
+      "line": 31
+    }
+  ],
+  "已启用云端识别": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 31
+    }
+  ],
+  "读取设置失败": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 40
+    }
+  ],
+  "本地识别": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 55
+    }
+  ],
+  "文字识别": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 56
+    }
+  ],
+  "转写录音并标注时间；关闭后仍可手动剪选。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 56
+    }
+  ],
+  "启用语音文字识别": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 57
+    }
+  ],
+  "本地模型": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 62
+    }
+  ],
+  "Tiny 出字快。Small 更适合中文报点，占用的 CPU 和内存也更多。切换后保留已识别的文字。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 61
+    }
+  ],
+  "Tiny · 32 MB": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 64
+    }
+  ],
+  "Small · 190 MB": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 64
+    }
+  ],
+  "OpenAI 兼容接口": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 92
+    }
+  ],
+  "DeepSeek 自动判断语种。只发送新录音。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 68
+    }
+  ],
+  "只发送新录音，历史录音留在本机。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 68
+    }
+  ],
+  "切回本地": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 69
+    }
+  ],
+  "识别语言": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 72
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 73
+    }
+  ],
+  "队伍只说一种语言时，直接选好，出字更快。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 72
+    }
+  ],
+  "自动判断": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 75
+    }
+  ],
+  "中文": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 75
+    }
+  ],
+  "英语": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 75
+    }
+  ],
+  "自动调节识别线程": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 80
+    }
+  ],
+  "CPU 空闲时最多用两个线程，忙时用一个。直播掉帧时可以关掉，固定用一个线程。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 79
+    }
+  ],
+  "识别服务": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 88
+    }
+  ],
+  "DeepSeek ASR": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 92
+    }
+  ],
+  "接口地址": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 93
+    }
+  ],
+  "转写模型": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 95
+    }
+  ],
+  "whisper-1": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 95
+    }
+  ],
+  "API Key": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 97
+    }
+  ],
+  "已保存，留空沿用": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 98
+    }
+  ],
+  "填写服务商提供的密钥": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 98
+    }
+  ],
+  "DeepSeek 自动判断语种，无需填写模型。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 101
+    }
+  ],
+  "可填 /v1 地址或完整转写地址。请确认服务商支持音频转写。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 101
+    }
+  ],
+  "无法读取原密钥，请重新填写。": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 102
+    }
+  ],
+  "测试接口（1 秒静音）": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 104
+    }
+  ],
+  "保存并启用云端识别": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 105
+    }
+  ],
+  "清除配置": [
+    {
+      "file": "src/listen-in/ListenInSettings.tsx",
+      "line": 106
     }
   ],
   "录音保存": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 36
+      "line": 110
     }
   ],
   "设置本机录音的保留时间。": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
-      "line": 36
+      "line": 110
     }
   ],
   "语音操作未完成": [
     {
       "file": "src/listen-in/types.ts",
-      "line": 17
+      "line": 19
     }
   ],
   "录音时间轴": [
@@ -9158,7 +9444,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 110
+      "line": 134
     }
   ],
   "{p0} · {p1}": [
@@ -9174,25 +9460,25 @@
   "拖动录音起点": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 101
+      "line": 104
     }
   ],
   "拖动录音终点": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 102
+      "line": 105
     }
   ],
   "浏览器源正在播放": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 105
+      "line": 108
     }
   ],
   "等待队伍语音，录音按选手显示。": [
     {
       "file": "src/listen-in/VoiceTimeline.tsx",
-      "line": 106
+      "line": 109
     }
   ],
   "无法连接 AI 导播服务": [
@@ -24726,7 +25012,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 57
+      "line": 80
     }
   ],
   "等待选择频道": [
@@ -24760,7 +25046,7 @@
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 77
+      "line": 100
     }
   ],
   "正在加入": [
@@ -24796,547 +25082,547 @@
   "OOPZ / TEAM VOICE": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 52
+      "line": 75
     }
   ],
   "队伍语音捕获": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 52
+      "line": 75
     }
   ],
   "每队连接一个 BOT，绑定选手和教练；暂停画面显示发言人。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 52
+      "line": 75
     }
   ],
   "频道监听中": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 53
+      "line": 76
     }
   ],
   "OOPZ BOT 切换": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 55
+      "line": 78
     }
   ],
   "尚未分配队伍": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 57
+      "line": 80
     }
   ],
   "正在下载语音组件": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 60
+      "line": 83
     }
   ],
   "正在校验并安装语音组件": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 60
+      "line": 83
     }
   ],
   "首次连接需要准备运行环境，安装后可直接使用。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 60
+      "line": 83
     }
   ],
   "选择监听队伍": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   "为 BOT 选择一个语音频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   " · 登录成功，接着关联队伍和频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   "更换频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   "选择频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 175
+      "line": 209
     }
   ],
   "停止监听": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   "退出此 BOT": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 62
+      "line": 85
     }
   ],
   "频道成员与选手绑定 ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 64
+      "line": 87
     }
   ],
   "从选手池或 GSI 选择，也可输入 SteamID。支持绑定教练。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 64
+      "line": 87
     }
   ],
   "实时发言": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 64
+      "line": 87
     }
   ],
   "OOPZ 成员": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 65
+      "line": 88
     }
   ],
   "所属队伍": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 65
+      "line": 88
     }
   ],
   "选手 / 教练": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 65
+      "line": 88
     }
   ],
   "STEAMID64": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 65
+      "line": 88
     }
   ],
   "等待频道成员加入": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 67
+      "line": 90
     }
   ],
   "选择频道后，成员会出现在这里": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 67
+      "line": 90
     }
   ],
   "正在连接队伍语音": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 67
+      "line": 90
     }
   ],
   "名单会自动更新；发言后显示状态。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 67
+      "line": 90
     }
   ],
   "BOT 入队后自动读取成员。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 67
+      "line": 90
     }
   ],
   "发言时亮灯，未说话不亮。账号会话加密保存在本机。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 70
+      "line": 93
     }
   ],
   "OOPZ SDK ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 70
+      "line": 93
     }
   ],
   " FLUENT VOICE": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 70
+      "line": 93
     }
   ],
   "ONE TEAM. ONE CHANNEL.": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 83
+      "line": 106
     }
   ],
   "连接队伍语音": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 83
+      "line": 106
     }
   ],
   "连接 OOPZ 账号，绑定队伍选手和教练。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 83
+      "line": 106
     }
   ],
   "双队独立监听": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 83
+      "line": 106
     }
   ],
   "实际发言检测": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 83
+      "line": 106
     }
   ],
   "SMS VERIFICATION / 0": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 85
+      "line": 108
     }
   ],
   "继续使用 {p0}": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 85
+      "line": 108
     }
   ],
   "使用验证码连接 OOPZ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 85
+      "line": 108
     }
   ],
   "在 OOPZ 登录窗口验证手机号，完成后返回此页。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 85
+      "line": 108
     }
   ],
   "连接已保存的账号": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "使用验证码登录其他账号": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "打开官方窗口，输入 BOT 手机号": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "获取短信验证码并完成登录": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "返回软件，选择队伍和语音频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "等待官方窗口完成登录…": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "正在准备连接…": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "使用短信验证码登录": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 86
+      "line": 109
     }
   ],
   "取消本次登录": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 88
+      "line": 111
     }
   ],
   "验证由 OOPZ 页面处理；登录会话加密保存在本机。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 89
-    }
-  ],
-  "身份信息冲突": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
       "line": 112
-    },
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    }
-  ],
-  "等待识别成员": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    },
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    }
-  ],
-  "已静音": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    }
-  ],
-  "未发言": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    }
-  ],
-  " / 教练": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 112
-    }
-  ],
-  " 所属队伍": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 113
-    }
-  ],
-  "{p0} 所属队伍": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 113
-    }
-  ],
-  "{p0} 选手或教练": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 114
-    }
-  ],
-  "选择选手 / 教练": [
-    {
-      "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 115
     }
   ],
   "当前队伍阵容": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 116
+      "line": 136
     }
   ],
   "选手池其他成员": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 117
+      "line": 137
     }
   ],
   "GSI · 游戏内名称 / SteamID": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 118
+      "line": 138
+    }
+  ],
+  "身份信息冲突": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    },
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    }
+  ],
+  "等待识别成员": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    },
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    }
+  ],
+  "已静音": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    }
+  ],
+  "未发言": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    }
+  ],
+  " / 教练": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 142
+    }
+  ],
+  " 所属队伍": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 143
+    }
+  ],
+  "{p0} 所属队伍": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 143
+    }
+  ],
+  "{p0} 选手或教练": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 144
+    }
+  ],
+  "选择选手 / 教练": [
+    {
+      "file": "src/studio/panels/VoiceCapture.tsx",
+      "line": 145
     }
   ],
   "手动绑定 · ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 119
+      "line": 147
     }
   ],
   "{p0} SteamID64": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 121
+      "line": 149
     }
   ],
   "也可直接输入 SteamID64": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 121
+      "line": 149
     }
   ],
   "保存 {p0} 的绑定": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 121
+      "line": 149
     }
   ],
   "保存绑定": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 121
+      "line": 149
     }
   ],
   " / OOPZ BOT ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 174
+      "line": 208
     }
   ],
   "这个 BOT 监听哪支队伍？": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 174
+      "line": 208
     }
   ],
   "选择队伍所在的语音频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 174
+      "line": 208
     }
   ],
   "关闭频道选择": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 174
+      "line": 208
     }
   ],
   "关联队伍": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 175
+      "line": 209
     }
   ],
   "比赛队伍 {p0}": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 176
+      "line": 210
     }
   ],
   "战队资料库": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 176
+      "line": 210
     }
   ],
   "成员默认加入此队伍，选手和教练可单独绑定。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 176
+      "line": 210
     }
   ],
   "搜索域或语音频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 177
+      "line": 211
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 177
+      "line": 211
     }
   ],
   "刷新频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 177
+      "line": 211
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 177
+      "line": 211
     }
   ],
   "选择域 ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "此账号尚未加入任何域。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "语音频道 ": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "正在获取频道…": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "先从左侧选择一个域": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "此域暂无可加入的语音频道。": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 178
+      "line": 212
     }
   ],
   "1 / 2 · 先关联队伍": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
+      "line": 214
     }
   ],
   "2 / 2 · 选择一个语音频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
+      "line": 214
     }
   ],
   "下一步 · 选择频道": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
+      "line": 214
     }
   ],
   "加入并监听": [
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
-      "line": 180
+      "line": 214
     }
   ],
   "性能诊断": [
@@ -31156,7 +31442,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 530
+      "line": 556
     }
   ],
   "Approximate Rating": [
@@ -33140,7 +33426,7 @@
     },
     {
       "file": "server/index.mjs",
-      "line": 570
+      "line": 596
     }
   ],
   "晋级更正会影响已开赛的下游比赛，请先处理下游比赛": [
@@ -33864,43 +34150,43 @@
   "无法检查 CS2 是否正在运行，请稍后重试。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 116
+      "line": 118
     }
   ],
   "请先关闭正在运行的 CS2，再启动观战模式。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 118
+      "line": 120
     }
   ],
   "请先安装并校验 HLAE。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 138
+      "line": 140
     }
   ],
   "HLAE 未能启动 CS2。请确认 Steam 已启动并登录，然后重试。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 165
+      "line": 167
     }
   ],
   "未知 HLAE 操作": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 172
+      "line": 174
     }
   ],
   "HLAE 观战启动仅支持 Windows 桌面客户端。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 173
+      "line": 175
     }
   ],
   "HLAE 正在处理上一项操作，请稍候。": [
     {
       "file": "electron/hlae-launch.cjs",
-      "line": 174
+      "line": 176
     }
   ],
   "回放操作未完成，请在桌面检查回放状态": [
@@ -33974,7 +34260,7 @@
     },
     {
       "file": "electron/main.cjs",
-      "line": 362
+      "line": 363
     }
   ],
   "请先完成回放设备配对": [
@@ -34221,6 +34507,14 @@
     {
       "file": "electron/main.cjs",
       "line": 336
+    },
+    {
+      "file": "server/listen-in.mjs",
+      "line": 138
+    },
+    {
+      "file": "server/listen-in.mjs",
+      "line": 250
     }
   ],
   "软件正在安装更新，请在重启后操作。": [
@@ -34232,175 +34526,175 @@
   "运镜打点覆盖层需要在主机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 344
+      "line": 345
     }
   ],
   "随身控制台需要在主机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 349
+      "line": 350
     }
   ],
   "未知随身控制台操作": [
     {
       "file": "electron/main.cjs",
-      "line": 355
+      "line": 356
     }
   ],
   "请在击杀回放页面配置网络": [
     {
       "file": "electron/main.cjs",
-      "line": 360
+      "line": 361
     }
   ],
   "请在主应用下载副机": [
     {
       "file": "electron/main.cjs",
-      "line": 365
+      "line": 366
     }
   ],
   "性能诊断暂不可用": [
     {
       "file": "electron/main.cjs",
-      "line": 372
+      "line": 373
     }
   ],
   "统一认证服务尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 377
+      "line": 378
     },
     {
       "file": "electron/main.cjs",
-      "line": 389
+      "line": 390
     }
   ],
   "请从正式客户端检查更新": [
     {
       "file": "electron/main.cjs",
-      "line": 412
+      "line": 413
     }
   ],
   "更新服务尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 415
+      "line": 416
     }
   ],
   "云同步尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 431
+      "line": 432
     }
   ],
   "工作空间尚未就绪": [
     {
       "file": "electron/main.cjs",
-      "line": 453
+      "line": 454
     }
   ],
   "导出 Fluent Studio 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 466
+      "line": 467
     }
   ],
   "Fluent Studio 配置包": [
     {
       "file": "electron/main.cjs",
-      "line": 466
+      "line": 467
     },
     {
       "file": "electron/main.cjs",
-      "line": 474
+      "line": 475
     }
   ],
   "导入 Fluent Studio 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 474
+      "line": 475
     }
   ],
   "配置包无效或超过 256 MiB": [
     {
       "file": "electron/main.cjs",
-      "line": 477
+      "line": 478
     }
   ],
   "GSI 检测服务尚未准备好": [
     {
       "file": "electron/main.cjs",
-      "line": 503
+      "line": 504
     }
   ],
   "GSI 安装服务尚未准备好": [
     {
       "file": "electron/main.cjs",
-      "line": 506
+      "line": 507
     },
-    {
-      "file": "electron/main.cjs",
-      "line": 509
-    }
-  ],
-  "选择 CS2 游戏目录或 Steam 库": [
     {
       "file": "electron/main.cjs",
       "line": 510
     }
   ],
+  "选择 CS2 游戏目录或 Steam 库": [
+    {
+      "file": "electron/main.cjs",
+      "line": 511
+    }
+  ],
   "HLAE 需要在本机 Studio 中操作": [
     {
       "file": "electron/main.cjs",
-      "line": 516
+      "line": 517
     }
   ],
   "仅允许打开本地捕获页面": [
     {
       "file": "electron/main.cjs",
-      "line": 524
+      "line": 525
     }
   ],
   "导出 CS2 GSI 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 530
+      "line": 531
     }
   ],
   "无法导出配置": [
     {
       "file": "electron/main.cjs",
-      "line": 537
+      "line": 538
     }
   ],
   "未知桌面操作": [
     {
       "file": "electron/main.cjs",
-      "line": 544
+      "line": 545
     }
   ],
   "无法读取本地 GSI 配置": [
     {
       "file": "electron/main.cjs",
-      "line": 613
+      "line": 620
     }
   ],
   "镜头配置导入失败": [
     {
       "file": "electron/main.cjs",
-      "line": 742
+      "line": 754
     }
   ],
   "Fluent Observer 启动失败": [
     {
       "file": "electron/main.cjs",
-      "line": 838
+      "line": 850
     }
   ],
   "{p0}\n请确认端口 {p1} 未被其他实例占用。": [
     {
       "file": "electron/main.cjs",
-      "line": 839
+      "line": 851
     }
   ],
   "打点覆盖层需要使用本机服务": [
@@ -35232,129 +35526,129 @@
     },
     {
       "file": "electron/voice-controller.cjs",
-      "line": 185
+      "line": 189
     }
   ],
   "语音组件正在退出": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 213
+      "line": 217
     }
   ],
   "请先登录 Fluent Studio。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 214
+      "line": 218
     }
   ],
   "最多配置两个 OOPZ BOT。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 218
+      "line": 222
     }
   ],
   "请等待此 BOT 当前操作完成。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 220
+      "line": 224
     }
   ],
   "请等待 OOPZ 确认此频道成员。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 223
+      "line": 227
     }
   ],
   "请选择有效的队伍。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 224
+      "line": 228
     }
   ],
   "请输入有效的 17 位 SteamID64。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 225
+      "line": 229
     }
   ],
   "此 SteamID 已绑定另一位频道成员，请先解除原绑定。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 227
+      "line": 231
     }
   ],
   "保存的登录已过期，请重新使用短信验证码登录。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 243
+      "line": 247
     }
   ],
   "请更新桌面客户端以使用 OOPZ 验证码登录。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 245
+      "line": 249
     }
   ],
   "Fluent Studio 账号已切换。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 253
+      "line": 257
     },
     {
       "file": "electron/voice-controller.cjs",
-      "line": 263
+      "line": 267
     },
     {
       "file": "electron/voice-controller.cjs",
-      "line": 289
+      "line": 293
     }
   ],
   "此 OOPZ 账号已由另一个 BOT 使用，请登录不同的账号。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 255
+      "line": 259
     }
   ],
   "OOPZ 验证码已验证，但语音组件读取账号资料失败：{p0}": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 260
+      "line": 264
     }
   ],
   "保存的 OOPZ 会话恢复失败，请重新使用验证码登录。{p0}": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 261
+      "line": 265
     }
   ],
   "请先登录此 OOPZ BOT。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 274
+      "line": 278
     }
   ],
   "请选择域。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 277
+      "line": 281
     }
   ],
   "请先选择队伍、域和语音频道。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 285
+      "line": 289
     }
   ],
   "两个 BOT 需要选择不同的语音频道。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 286
+      "line": 290
     }
   ],
   "未知的语音捕获操作。": [
     {
       "file": "electron/voice-controller.cjs",
-      "line": 295
+      "line": 299
     }
   ],
   "无法取得语音组件，请稍后重试。": [
@@ -35485,6 +35779,10 @@
     {
       "file": "electron/workspace-context.cjs",
       "line": 291
+    },
+    {
+      "file": "server/listen-in.mjs",
+      "line": 142
     }
   ],
   "请先退出当前工作空间，或等待工作空间状态恢复后再试。": [
@@ -35768,51 +36066,131 @@
   "请先登录 Fluent Studio": [
     {
       "file": "server/chat-display.mjs",
-      "line": 52
+      "line": 61
     },
     {
       "file": "server/listen-in.mjs",
-      "line": 209
+      "line": 247
     }
   ],
   "文字展示操作无效": [
     {
       "file": "server/chat-display.mjs",
-      "line": 53
+      "line": 62
     }
   ],
   "请先启用 UI 输出": [
     {
       "file": "server/chat-display.mjs",
-      "line": 55
+      "line": 64
     },
     {
       "file": "server/listen-in.mjs",
-      "line": 228
+      "line": 276
     }
   ],
   "请选择 1 至 6 条局内聊天": [
     {
       "file": "server/chat-display.mjs",
-      "line": 58
+      "line": 67
     }
   ],
   "部分聊天已过期，请重新选择": [
     {
       "file": "server/chat-display.mjs",
-      "line": 60
+      "line": 69
     }
   ],
   "展示时长应为 3 至 60 秒，或选择手动收起": [
     {
       "file": "server/chat-display.mjs",
-      "line": 63
+      "line": 72
     }
   ],
   "未知的文字展示操作": [
     {
       "file": "server/chat-display.mjs",
-      "line": 73
+      "line": 82
+    }
+  ],
+  "请选择识别服务": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 7
+    }
+  ],
+  "请填写有效的识别接口地址": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 10
+    }
+  ],
+  "请使用 HTTPS 地址，不要在网址里填写密钥或参数": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 13
+    }
+  ],
+  "请填写语音转写模型名称": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 18
+    }
+  ],
+  "请为这个接口填写 API Key": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 21
+    }
+  ],
+  "识别选项无效": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 55
+    },
+    {
+      "file": "server/listen-in.mjs",
+      "line": 256
+    },
+    {
+      "file": "server/listen-in.mjs",
+      "line": 266
+    }
+  ],
+  "系统无法安全保存密钥": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 58
+    }
+  ],
+  "无法连接识别服务，请检查地址和网络": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 80
+    }
+  ],
+  "识别服务拒绝访问，请检查 API Key 和权限": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 83
+    }
+  ],
+  "识别请求过多，请稍后重试": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 84
+    }
+  ],
+  "识别服务请求失败，HTTP ": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 85
+    }
+  ],
+  "接口没有返回有效的转写结果": [
+    {
+      "file": "server/cloud-asr.mjs",
+      "line": 97
     }
   ],
   "回放时长配置无效": [
@@ -36310,249 +36688,249 @@
   "无法读取配置文件，已保留原文件并禁止覆盖：{p0}": [
     {
       "file": "server/index.mjs",
-      "line": 121
+      "line": 124
     }
   ],
   "无效的本机服务地址": [
     {
       "file": "server/index.mjs",
-      "line": 281
+      "line": 307
     }
   ],
   "仅允许本地控制台操作": [
     {
       "file": "server/index.mjs",
-      "line": 283
+      "line": 309
     }
   ],
   "副机读取主机配置并自动同步": [
     {
       "file": "server/index.mjs",
-      "line": 286
+      "line": 312
     }
   ],
   "导播地图设置无效": [
     {
       "file": "server/index.mjs",
-      "line": 307
+      "line": 333
     },
     {
       "file": "server/index.mjs",
-      "line": 464
+      "line": 490
     }
   ],
   "自动导播资源尚未就绪": [
     {
       "file": "server/index.mjs",
-      "line": 320
+      "line": 346
     }
   ],
   "配置与当前版本不兼容，已设为只读。": [
     {
       "file": "server/index.mjs",
-      "line": 325
+      "line": 351
     }
   ],
   "配置文件与当前版本不符，无法导入。": [
     {
       "file": "server/index.mjs",
-      "line": 326
+      "line": 352
     }
   ],
   "无法读取完整配置扩展项": [
     {
       "file": "server/index.mjs",
-      "line": 344
+      "line": 370
     }
   ],
   "当前配置为只读模式": [
     {
       "file": "server/index.mjs",
-      "line": 363
+      "line": 389
     },
     {
       "file": "server/index.mjs",
-      "line": 830
+      "line": 856
     },
     {
       "file": "server/index.mjs",
-      "line": 1192
+      "line": 1222
     }
   ],
   "当前配置为只读模式，已阻止覆盖原文件。": [
     {
       "file": "server/index.mjs",
-      "line": 373
+      "line": 399
     }
   ],
   "模拟数据不会写入真实选手池。": [
     {
       "file": "server/index.mjs",
-      "line": 513
+      "line": 539
     }
   ],
   "比赛期间禁止切换比赛配置": [
     {
       "file": "server/index.mjs",
-      "line": 585
+      "line": 611
     }
   ],
   "布局不存在": [
     {
       "file": "server/index.mjs",
-      "line": 638
+      "line": 664
     },
     {
       "file": "server/index.mjs",
-      "line": 690
+      "line": 716
     },
     {
       "file": "server/index.mjs",
-      "line": 699
+      "line": 725
     }
   ],
   "当前配置为只读，无法修改布局": [
     {
       "file": "server/index.mjs",
-      "line": 649
+      "line": 675
     }
   ],
   "正在切换工作副本": [
     {
       "file": "server/index.mjs",
-      "line": 653
+      "line": 679
     }
   ],
   "请返回创建草稿时的账号和工作空间后再次保存。": [
     {
       "file": "server/index.mjs",
-      "line": 659
+      "line": 685
     }
   ],
   "请先启用另一套布局，再删除当前布局": [
     {
       "file": "server/index.mjs",
-      "line": 689
+      "line": 715
     }
   ],
   "无效素材路径": [
     {
       "file": "server/index.mjs",
-      "line": 701
+      "line": 727
     }
   ],
   "最多保存 30 套布局": [
     {
       "file": "server/index.mjs",
-      "line": 718
+      "line": 744
     }
   ],
   "布局上限为 30 套。请先删除部分布局。": [
     {
       "file": "server/index.mjs",
-      "line": 722
+      "line": 748
     }
   ],
   "当前配置为只读，无法导出完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 736
+      "line": 762
     }
   ],
   "请上传完整配置包": [
     {
       "file": "server/index.mjs",
-      "line": 747
+      "line": 773
     }
   ],
   "配置包版本较新，请先更新软件。": [
     {
       "file": "server/index.mjs",
-      "line": 760
+      "line": 786
     },
     {
       "file": "server/index.mjs",
-      "line": 762
+      "line": 788
     },
     {
       "file": "server/index.mjs",
-      "line": 1156
+      "line": 1186
     },
     {
       "file": "server/index.mjs",
-      "line": 1195
+      "line": 1225
     }
   ],
   "仅支持 PNG、JPEG、WebP 格式": [
     {
       "file": "server/index.mjs",
-      "line": 784
+      "line": 810
     }
   ],
   "图片应小于 1 MB": [
     {
       "file": "server/index.mjs",
-      "line": 787
+      "line": 813
     }
   ],
   "图片文件内容与格式不一致": [
     {
       "file": "server/index.mjs",
-      "line": 797
+      "line": 823
     }
   ],
   "音频上传失败。": [
     {
       "file": "server/index.mjs",
-      "line": 821
+      "line": 847
     }
   ],
   "背景图片上传失败。": [
     {
       "file": "server/index.mjs",
-      "line": 831
+      "line": 857
     }
   ],
   "无效的数据源": [
     {
       "file": "server/index.mjs",
-      "line": 866
+      "line": 892
     }
   ],
   "无效的场景": [
     {
       "file": "server/index.mjs",
-      "line": 921
+      "line": 948
     }
   ],
   "GSI token 无效，请重新导出配置": [
     {
       "file": "server/index.mjs",
-      "line": 936
+      "line": 963
     }
   ],
   "无效的 GSI 数据": [
     {
       "file": "server/index.mjs",
-      "line": 938
+      "line": 965
     }
   ],
   "AI 导播脚本缺少本机连接配置": [
     {
       "file": "server/index.mjs",
-      "line": 1072
+      "line": 1100
     }
   ],
   "仅副机可应用回放配置": [
     {
       "file": "server/index.mjs",
-      "line": 1098
+      "line": 1126
     }
   ],
   "当前配置为只读模式，无法读取完整快照": [
     {
       "file": "server/index.mjs",
-      "line": 1178
+      "line": 1208
     }
   ],
   "已开启随身控制台": [
@@ -36784,105 +37162,99 @@
     },
     {
       "file": "server/listen-in.mjs",
-      "line": 251
+      "line": 299
     }
   ],
   "录音格式不可读取": [
     {
       "file": "server/listen-in.mjs",
-      "line": 28
+      "line": 29
     }
   ],
   "录音缺少音频数据": [
     {
       "file": "server/listen-in.mjs",
-      "line": 35
+      "line": 36
     }
   ],
   "录音分页位置无效": [
     {
       "file": "server/listen-in.mjs",
-      "line": 126
+      "line": 163
     }
   ],
   "请选择 0.1 至 180 秒的回放范围": [
     {
       "file": "server/listen-in.mjs",
-      "line": 186
+      "line": 224
     }
   ],
   "请选择队伍和选手": [
     {
       "file": "server/listen-in.mjs",
-      "line": 187
+      "line": 225
     }
   ],
   "所选范围内没有这些选手的录音": [
     {
       "file": "server/listen-in.mjs",
-      "line": 190
+      "line": 228
     }
   ],
   "正在合成音轨，请稍候": [
     {
       "file": "server/listen-in.mjs",
-      "line": 191
+      "line": 229
     }
   ],
   "账号已切换": [
     {
       "file": "server/listen-in.mjs",
-      "line": 197
+      "line": 235
     },
     {
       "file": "server/listen-in.mjs",
-      "line": 202
+      "line": 240
     },
-    {
-      "file": "server/listen-in.mjs",
-      "line": 208
-    }
-  ],
-  "录音保留时间应为 1–5256000 分钟，0 表示永久保存": [
-    {
-      "file": "server/listen-in.mjs",
-      "line": 213
-    }
-  ],
-  "识别选项无效": [
-    {
-      "file": "server/listen-in.mjs",
-      "line": 217
-    }
-  ],
-  "当前 Listen-in 正在播出，请先停止": [
-    {
-      "file": "server/listen-in.mjs",
-      "line": 229
-    }
-  ],
-  "其他导播已经开始播出": [
-    {
-      "file": "server/listen-in.mjs",
-      "line": 231
-    }
-  ],
-  "队伍已变更，请重新选择": [
-    {
-      "file": "server/listen-in.mjs",
-      "line": 233
-    }
-  ],
-  "未知的 Listen-in 操作": [
     {
       "file": "server/listen-in.mjs",
       "line": 246
     }
   ],
+  "录音保留时间应为 1–5256000 分钟，0 表示永久保存": [
+    {
+      "file": "server/listen-in.mjs",
+      "line": 252
+    }
+  ],
+  "当前 Listen-in 正在播出，请先停止": [
+    {
+      "file": "server/listen-in.mjs",
+      "line": 277
+    }
+  ],
+  "其他导播已经开始播出": [
+    {
+      "file": "server/listen-in.mjs",
+      "line": 279
+    }
+  ],
+  "队伍已变更，请重新选择": [
+    {
+      "file": "server/listen-in.mjs",
+      "line": 281
+    }
+  ],
+  "未知的 Listen-in 操作": [
+    {
+      "file": "server/listen-in.mjs",
+      "line": 294
+    }
+  ],
   "录音已过期": [
     {
       "file": "server/listen-in.mjs",
-      "line": 253
+      "line": 301
     }
   ],
   "工作副本已更换，当前草稿未写入。请下载草稿、回到原工作副本另存，或重新加载。": [
@@ -37768,61 +38140,103 @@
   "识别程序": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 10
+      "line": 22
     }
   ],
   "语音识别模型": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 12
+      "line": 24
     }
   ],
   "模型下载未完成，请检查网络后重试": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 53
+      "line": 69
     }
   ],
   "识别组件校验失败，请重试": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 55
+      "line": 71
+    },
+    {
+      "file": "server/voice-transcriber.mjs",
+      "line": 115
     }
   ],
   "轻量识别组件需要 Windows 桌面客户端": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 68
+      "line": 96
     }
   ],
   "识别组件内容无效": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 80
+      "line": 109
     }
   ],
-  "语音识别程序缺失，请重新下载组件": [
+  "录音格式无效": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 88
+      "line": 127
+    },
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 52
     }
   ],
   "此段识别超时，可继续手动试听": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 103
+      "line": 138
     }
   ],
   "此段识别未完成，可继续手动试听": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 105
+      "line": 140
+    },
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 41
     }
   ],
   "无法降低识别任务优先级，已停止以保留直播性能": [
     {
       "file": "server/voice-transcriber.mjs",
-      "line": 108
+      "line": 143
+    }
+  ],
+  "云端识别暂停或排队过多，录音已保存在本机": [
+    {
+      "file": "server/voice-transcriber.mjs",
+      "line": 223
+    }
+  ],
+  "识别已停止": [
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 9
+    }
+  ],
+  "识别超时，请重试": [
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 19
+    }
+  ],
+  "本地识别程序已退出，请重试": [
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 24
+    }
+  ],
+  "本地识别程序未就绪": [
+    {
+      "file": "server/whisper-worker.mjs",
+      "line": 49
     }
   ],
   "工作副本正在切换，请稍后重试。草稿已保留。": [
