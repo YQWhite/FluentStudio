@@ -38,44 +38,54 @@ function createClientNotices({ apiUrl, publicKey, dataDir, onState = () => {}, f
         const next = Array.isArray(result?.announcements) ? result.announcements.slice(0, 50) : [];
         if (current()) {
           announcements = next;
-          active = next[0] || null;
+          active = next.find(item => !item.read) || next[0] || null;
           unread = next.some(item => !item.read);
           notify();
         }
         return getState();
       }
-      const response = await fetchImpl(new URL('/v1/client/announcement', origin), { signal: AbortSignal.timeout(15000), redirect: 'error', headers: { Accept: 'application/json' } });
+      const response = await fetchImpl(new URL('/v1/client/announcement?list=1', origin), { signal: AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!current()) return getState();
       if (response.status === 204) { active = null; announcements = []; unread = false; notify(); return getState(); }
       if (!response.ok) throw new Error('暂时无法读取公告');
-      const raw = await response.text(); if (Buffer.byteLength(raw) > 512000) throw new Error('公告内容过大');
-      const next = validateAnnouncement(JSON.parse(raw), publicKey);
-      if (current()) { next.read = Number(seen[next.id] || 0) >= next.revision; active = next; announcements = [next]; unread = !next.read; notify(); }
+      const raw = await response.text(); if (Buffer.byteLength(raw) > 12 * 512000) throw new Error('公告内容过大');
+      const data = JSON.parse(raw);
+      const next = (Array.isArray(data.announcements) ? data.announcements.slice(0, 12) : [data]).map(envelope => {
+        const item = validateAnnouncement(envelope, publicKey);
+        return { ...item, read: Number(seen[item.id] || 0) >= item.revision };
+      });
+      if (current()) {
+        active = next.find(item => !item.read) || next[0] || null;
+        announcements = next; unread = !!active && !active.read; notify();
+      }
       return getState();
     })().finally(() => { if (current()) { flight = null; checked = true; notify(); } }).then(() => getState());
     flight = { promise, generation: requestGeneration };
     return promise;
   }
   async function dismiss(id = active?.id) {
+    if (scope !== identity() || !id || !announcements.some(item => item.id === id)) return getState();
     if (cloudRequest && getAccount()?.user?.id && id) {
       const accountId = identity();
       await cloudRequest(`/v1/client/announcements/${encodeURIComponent(id)}/read`, {}, 'POST', AbortSignal.timeout(15000));
       if (accountId !== identity() || closed) return getState();
       announcements = announcements.map(item => item.id === id ? { ...item, read: true } : item);
-      active = announcements[0] || null; unread = announcements.some(item => !item.read); notify();
+      active = announcements.find(item => !item.read) || announcements[0] || null; unread = announcements.some(item => !item.read); notify();
       // 不能复用点击“已读”之前发出的轮询，否则旧结果会把刚读过的公告重新显示。
       generation++; flight = null;
       return check().catch(() => getState());
     }
-    if (active) {
-      const next = { ...seen, [active.id]: active.revision };
+    const item = announcements.find(entry => entry.id === id);
+    if (item) {
+      const next = { ...seen, [item.id]: item.revision };
       const entries = Object.entries(next).slice(-200);
       fs.mkdirSync(dataDir, { recursive: true });
       const tmp = `${seenPath}.tmp`; fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(entries)), { mode: 0o600 }); fs.renameSync(tmp, seenPath);
       seen = Object.fromEntries(entries);
-      active = { ...active, read: true }; announcements = [active];
+      announcements = announcements.map(entry => entry.id === id ? { ...entry, read: true } : entry);
+      active = announcements.find(entry => !entry.read) || announcements[0] || null;
     }
-    unread = false; notify(); return getState();
+    unread = !!active && !active.read; notify(); return getState();
   }
   async function claim(id = active?.id) {
     if (!cloudRequest || !getAccount()?.user?.id || !id) throw new Error('领取身份需要登录账号');
@@ -83,6 +93,16 @@ function createClientNotices({ apiUrl, publicKey, dataDir, onState = () => {}, f
     await check();
     return result;
   }
-  return { getState, check, dismiss, claim, accountChanged() { reset(identity()); notify(); return check(); }, start() { if (timer) return; void check().catch(() => {}); timer = setInterval(() => { void check().catch(() => {}); }, 60000); timer.unref?.(); }, close() { closed = true; generation++; clearInterval(timer); } };
+  let failures = 0, started = false;
+  async function poll() {
+    if (closed) return;
+    try { await check(); failures = 0; } catch { failures++; }
+    if (closed) return;
+    timer = setTimeout(poll, failures ? Math.min(60000, 5000 * 2 ** Math.min(failures - 1, 4)) : 60000);
+    timer.unref?.();
+  }
+  return { getState, check, dismiss, claim, accountChanged() { reset(identity()); notify(); return check(); },
+    start() { if (!started) { started = true; void poll(); } },
+    close() { closed = true; generation++; clearTimeout(timer); } };
 }
 module.exports = { createClientNotices, validateAnnouncement };

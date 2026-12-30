@@ -18,6 +18,8 @@ function extract(filename) {
 for (const file of ['/dist/index.html', '/dist/lan-console/index.html', '/electron/main.cjs', '/server/index.mjs', '/server/archive-worker.mjs', '/shared/native-i18n.cjs', '/THIRD_PARTY_LICENSES.txt', '/.local/update-launcher.exe']) assert.ok(files.includes(file), file);
 assert.equal(files.some(file => /\.jsc$|\/ui\.enc$|bytecode-loader|client\/bootstrap/.test(file)), false);
 const pkg = JSON.parse(asar.extractFile(archive, 'package.json').toString());
+assert.equal(extract('client/release-notes.txt').toString(), fs.readFileSync(path.join(root, 'docs', `UPDATE-${replay ? 'REPLAY-' : ''}${pkg.version}.txt`), 'utf8').trim());
+assert.ok(!fs.existsSync(path.join(unpacked, 'resources/voice-recognizer/ggml-small-q5_1.bin')));
 assert.equal(pkg.productName, replay ? 'Fluent Studio Replay' : 'Fluent Studio'); assert.equal(pkg.license, 'MIT');
 assert.ok(!pkg.dependencies.bytenode && !pkg.dependencies['javascript-obfuscator']);
 const main = asar.extractFile(archive, 'electron/main.cjs').toString(), bridge = asar.extractFile(archive, 'server/account-bridge.cjs').toString();

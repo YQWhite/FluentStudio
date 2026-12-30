@@ -26,7 +26,7 @@ export function PlayerCameraDeck({
     >
       {showAvatar && (
         <div className="camera-fallback">
-          <img className="camera-view-avatar" src={avatar} alt="" />
+          <img className="camera-view-avatar" data-ui-node="focus.avatar" src={avatar} alt="" />
         </div>
       )}
       {players.map((player) => {

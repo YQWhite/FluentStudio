@@ -375,12 +375,16 @@ function eligible(row, userId) {
   // Historical group notices stay hidden until an administrator chooses a new audience.
   return row.audience === 'all';
 }
+function publicAnnouncements(db, cfg, now, limit) {
+  const rows = db.prepare(`SELECT * FROM client_announcements WHERE enabled=1 AND audience='all' AND reward_tier IS NULL
+    AND (starts_at IS NULL OR starts_at<=?) AND (ends_at IS NULL OR ends_at>?) ORDER BY published_at DESC,id LIMIT ?`).all(now, now, limit);
+  return rows.map(row => {
+    const content = clientAnnouncementContent(row);
+    return signClientPayload(cfg, { id: row.id, revision: row.revision, title: row.title, body: content.body, css: content.css, html: true, publishedAt: row.published_at });
+  });
+}
 export function activeAnnouncement(db, cfg, now = Date.now()) {
-  const row = db.prepare(`SELECT * FROM client_announcements WHERE enabled=1 AND audience='all' AND reward_tier IS NULL
-    AND (starts_at IS NULL OR starts_at<=?) AND (ends_at IS NULL OR ends_at>?) ORDER BY published_at DESC,id LIMIT 1`).get(now, now);
-  if (!row) return null;
-  const content = clientAnnouncementContent(row);
-  return signClientPayload(cfg, { id: row.id, revision: row.revision, title: row.title, body: content.body, css: content.css, html: true, publishedAt: row.published_at });
+  return publicAnnouncements(db, cfg, now, 1)[0] || null;
 }
 export function pendingClientAnnouncements(db, userId, now = Date.now()) {
   const { user } = settleUser(db, userId, now);
@@ -421,8 +425,9 @@ export function publicClientContentRoutes(app, { db, cfg, storage }) {
     if (!release) return res.status(204).end();
     res.json(release);
   });
-  app.get('/v1/client/announcement', (_req, res) => {
+  app.get('/v1/client/announcement', (req, res) => {
     res.set('Cache-Control', 'no-store');
+    if (req.query.list === '1') return res.json({ announcements: publicAnnouncements(db, cfg, Date.now(), 12) });
     const announcement = activeAnnouncement(db, cfg);
     if (!announcement) return res.status(204).end();
     res.json(announcement);

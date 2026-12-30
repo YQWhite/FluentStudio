@@ -1,71 +1,34 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Bell, Gift, X } from 'lucide-react';
-import type { ClientAnnouncement, DesktopState } from '../types';
-import { useModalSlot } from '../state/modal-queue';
-import ClientAnnouncementContent from './ClientAnnouncementContent';
+import { Bell, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
+import type { DesktopState } from '../types';
 import './client-announcement-button.css';
 
 export default function ClientAnnouncementButton({ desktop }: { desktop: DesktopState }) {
-  const announcements = desktop.announcement?.announcements || (desktop.announcement?.active ? [desktop.announcement.active] : []);
-  const unread = announcements.filter(item => !item.read);
-  const claimable = announcements.filter(item => item.claim && !item.claim.claimed);
-  const target = unread[0] || claimable[0] || null;
-  const [opened, setOpened] = useState<ClientAnnouncement | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const visible = useModalSlot('client-announcement', !!opened, 2);
-
+  const notice = desktop.announcement;
+  const count = notice?.announcements?.filter(item => !item.read).length ?? Number(!!notice?.unread);
+  const [checking, setChecking] = useState(false);
   useEffect(() => {
-    if (opened && !announcements.some(item => item.id === opened.id)) setOpened(null);
-  }, [announcements, opened]);
-  useEffect(() => {
-    if (!visible) return;
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault(); event.stopImmediatePropagation();
-      void closeAnnouncement();
-    };
-    window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
-  }, [visible, opened, busy]);
-
-  async function closeAnnouncement() {
-    const item = opened;
-    if (busy) return;
-    setError('');
-    if (!item || item.read) { setOpened(null); return; }
-    setBusy(true);
-    try { await window.desktop?.invoke('announcement-dismiss', { id: item.id }); setOpened(null); }
-    catch (issue) { setError(issue instanceof Error ? issue.message : '阅读状态暂时无法保存'); }
-    finally { setBusy(false); }
+    const retry = () => { void window.desktop?.invoke('announcement-check').catch(() => {}); };
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, []);
+  if (!notice) return null;
+  async function open() {
+    if (checking) return;
+    const show = () => window.dispatchEvent(new Event('fluent-show-announcement'));
+    if (count) { show(); return; }
+    setChecking(true);
+    try {
+      const result = await window.desktop?.invoke('announcement-check');
+      if (result?.active) show();
+      else toast.info('暂无新公告');
+    } catch { toast.error('暂时无法获取公告，请稍后重试'); }
+    finally { setChecking(false); }
   }
-  async function claim() {
-    if (!opened?.claim || busy) return;
-    setBusy(true); setError('');
-    try { await window.desktop?.invoke('announcement-claim', { id: opened.id }); setOpened(null); }
-    catch (issue) { setError(issue instanceof Error ? issue.message : '身份领取失败，请重试'); }
-    finally { setBusy(false); }
-  }
-
-  const launcher = target && createPortal(<button type="button" className="client-notice-launcher" aria-label={unread.length ? `${unread.length} 条新公告` : `领取身份：${target.title}`} onClick={() => { setError(''); setOpened(target); }}>
-    {claimable.length > 0 && !unread.length ? <Gift size={17}/> : <Bell size={17}/>}
-    <span>{unread.length ? `公告 · ${unread.length}` : `领取身份 · ${claimable.length}`}</span>
-  </button>, document.body);
-  const modal = visible && opened && createPortal(<div className="client-modal-backdrop">
-    <section className="client-modal client-announcement-modal" role="dialog" aria-modal="true" aria-label={opened.title} aria-busy={busy}>
-      <button type="button" aria-label="关闭公告" className="client-modal-close" disabled={busy} onClick={() => void closeAnnouncement()}><X size={19}/></button>
-      <div className="client-modal-icon"><Bell size={27}/></div>
-      <small>FLUENT STUDIO / ANNOUNCEMENT</small>
-      <h2>{opened.title}</h2>
-      <p className="client-modal-description">{new Date(opened.publishedAt).toLocaleString()}</p>
-      <ClientAnnouncementContent announcement={opened}/>
-      {opened.claim && <p className="client-announcement-reward">{opened.claim.claimed ? `已领取：${opened.claim.tierLabel}` : `领取 ${opened.claim.tierLabel}${opened.claim.days ? ` · ${opened.claim.days} 天` : ' · 长期有效'}`}</p>}
-      {error && <p role="alert" className="client-update-error">{error}</p>}
-      <div className="client-modal-actions">
-        {opened.claim && !opened.claim.claimed && <button type="button" className="button primary" disabled={busy} onClick={() => void claim()}><Gift size={15}/>{busy ? '正在领取…' : opened.claim.label}</button>}
-        <button type="button" className="button secondary" disabled={busy} onClick={() => void closeAnnouncement()}>{opened.read ? '关闭' : '我知道了'}</button>
-      </div>
-    </section>
-  </div>, document.body);
-  return <>{launcher}{modal}</>;
+  return <button type="button" className="client-notice-launcher" data-unread={count > 0}
+    title={count ? notice.active?.title : '刷新公告'} disabled={checking} onClick={() => void open()}>
+    {checking ? <RefreshCw size={15}/> : <Bell size={15}/>}<span>公告</span>
+    {count > 0 && <b aria-live="polite">{count}</b>}
+  </button>;
 }

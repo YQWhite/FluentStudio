@@ -1,6 +1,4 @@
 import fs from 'node:fs';
-import { createHash } from 'node:crypto';
-import { smallModel } from '../server/whisper-small.mjs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -40,13 +38,6 @@ const extraResources = [{ from: native, to: 'replay', filter: ['Fluent.ReplayWor
 if (replay) extraResources.push({ from: await prepareReplayFfmpeg(path.join(directory, 'ffmpeg')), to: 'replay' });
 else {
   extraResources.push({ from: buildRecognizer(), to: 'voice-recognizer', filter: ['Fluent.Recognizer.exe'] });
-  if (process.env.FLUENT_WHISPER_SMALL_FILE) {
-    const from = path.resolve(process.env.FLUENT_WHISPER_SMALL_FILE);
-    const hash = createHash('sha256');
-    for await (const chunk of fs.createReadStream(from)) hash.update(chunk);
-    if (hash.digest('hex') !== smallModel.sha) throw new Error('Invalid Whisper Small model');
-    extraResources.push({ from, to: 'voice-recognizer/' + smallModel.filename });
-  }
   extraResources.push({ from: path.join(root, 'vendor/whisper.cpp'), to: 'voice-recognizer', filter: ['LICENSE', 'LICENSE-Whisper.txt', 'NOTICE.md'] });
   const assets = path.join(root, 'observer-assets');
   for (const file of ['data/cinematics.json', 'data/datasets/default_pro_dataset.json', 'models/checkpoints/fluent_kill_transformer.json', 'models/checkpoints/fluent_kill_transformer.pt', 'models/checkpoints/yuzi_dual_112_192.json']) fs.accessSync(path.join(assets, file));
@@ -58,13 +49,12 @@ else {
 const { build, Platform, Arch } = await import('electron-builder');
 await build({ projectDir: stage, targets: Platform.WINDOWS.createTarget(['dir'], Arch.x64), config: { appId: replay ? 'studio.fluent.observer.replay' : 'studio.fluent.observer.online', productName,
   electronVersion: require('electron/package.json').version, electronDist: path.join(root, 'node_modules/electron/dist'), directories: { app: stage, output: path.join(directory, 'package') }, npmRebuild: false, asar: true,
-  files: ['package.json', 'dist/**', 'electron/**', 'server/**', 'shared/**', 'public/**', 'scripts/update-helper.ps1', '.local/update-launcher.exe', 'client/config.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt'], extraResources,
+  files: ['package.json', 'dist/**', 'electron/**', 'server/**', 'shared/**', 'public/**', 'scripts/update-helper.ps1', '.local/update-launcher.exe', 'client/config.json', 'client/release-notes.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt'], extraResources,
   win: { target: 'dir', icon: path.join(root, 'public/icon.ico'), signExecutable: false } } });
 const unpacked = path.join(directory, 'package/win-unpacked');
 if (!replay) {
   const speech = path.join(unpacked, 'resources', 'voice-recognizer');
   fs.accessSync(path.join(speech, 'Fluent.Recognizer.exe'));
-  if (process.env.FLUENT_WHISPER_SMALL_FILE) fs.accessSync(path.join(speech, smallModel.filename));
 }
 for (const file of ['layout-file.ico', 'config-package.ico', 'fluentcampath.ico']) fs.copyFileSync(path.join(root, 'public', file), path.join(unpacked, file));
 if (args.has('--unpacked-only')) { console.log(unpacked); process.exit(0); }

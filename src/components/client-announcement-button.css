@@ -1,1 +1,10 @@
-.client-notice-launcher{position:fixed;z-index:490;right:24px;bottom:88px;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid #657a28;border-radius:999px;background:#202625;color:#e0e8dd;box-shadow:0 12px 36px #0008;font:600 12px inherit;cursor:pointer;-webkit-app-region:no-drag}.client-notice-launcher svg{color:#dfff00}.client-notice-launcher:hover{background:#29322a;border-color:#dfff00}.client-announcement-content{white-space:normal}.client-announcement-content p{margin:0 0 12px}.client-announcement-content pre{white-space:pre-wrap;overflow-wrap:anywhere}.client-announcement-content a{color:#dfff00;text-decoration:underline}.client-announcement-reward{color:#cfdbbb;font-size:12px;margin:17px 0 0}@media(max-width:650px){.client-notice-launcher{right:12px;bottom:86px;padding:0 12px}}
+.nx-window-actions .client-notice-launcher {
+  display:flex; align-items:center; gap:6px; min-height:30px; padding:0 9px;
+  white-space:nowrap; font:inherit; font-size:12px; font-weight:600;
+  border:1px solid var(--nx-border); border-radius:7px; color:var(--nx-text);
+  background:transparent; cursor:pointer; -webkit-app-region:no-drag;
+}
+.client-notice-launcher:hover { background:var(--nx-border); }
+.nx-window-actions .client-notice-launcher[data-unread="true"] { background:#b4e6d2; color:#112e24; border-color:#8fc8b3; }
+.client-notice-launcher b { background:#143c31; color:#fff; min-width:18px; padding:0 4px; line-height:18px; border-radius:9px; text-align:center; }
+.client-notice-launcher:disabled { cursor:progress; opacity:.65; }

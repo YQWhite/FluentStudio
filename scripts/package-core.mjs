@@ -34,6 +34,10 @@ export function stageApplication({ root, stage, replay = false, publicKey = '' }
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json')));
   const dependencies = Object.fromEntries(['express', 'socket.io', 'unzipper', 'css-tree', 'ws'].map(name => [name, pkg.dependencies[name]]));
   const application = { name: replay ? 'fluent-studio-replay' : 'fluent-studio', productName: replay ? 'Fluent Studio Replay' : 'Fluent Studio', version: clientVersion(root, replay ? 'replay' : 'lts'), main: 'electron/main.cjs', author: 'Fluent Studio contributors', description: 'Open source CS2 broadcast workspace', license: 'MIT', type: 'module', dependencies };
+  const notesPath = path.join(root, 'docs', `UPDATE-${replay ? 'REPLAY-' : ''}${application.version}.txt`);
+  const notes = fs.readFileSync(notesPath, 'utf8').trim();
+  if (!notes || notes.length > 30000) throw new Error('Missing or invalid client release notes: ' + notesPath);
+  fs.writeFileSync(path.join(stage, 'client/release-notes.txt'), notes, 'utf8');
   fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify(application, null, 2));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   lock.name = application.name; lock.version = application.version;

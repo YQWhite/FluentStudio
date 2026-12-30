@@ -31,6 +31,14 @@ export const broadcastAssets = [
     sha256: 'd824b1e37599f882b396e73f1ee0bfd5d0529f700314c48311dcbd00b803321d',
   },
   {
+    route: `${prefix}/whisper-small-q5-1`,
+    directory: 'voice-recognition/models/whisper-small-q5_1',
+    filename: 'ggml-small-q5_1.bin',
+    contentType: 'application/octet-stream',
+    size: 190085487,
+    sha256: 'ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb',
+  },
+  {
     route: `${prefix}/whisper-tiny-q5-1`,
     directory: 'voice-recognition/models/whisper-tiny-q5_1',
     filename: 'ggml-tiny-q5_1.bin',

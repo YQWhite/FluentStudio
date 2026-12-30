@@ -49,11 +49,12 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
     const resize = new ResizeObserver(() => schedule(true));
     resize.observe(stage);
     // 逻辑父层与 DOM 父层可能不同；只监听定位相关的节点及其实际布局容器。
-    function observeGeometry(nodes: Map<string, HTMLElement>) {
+    function observeGeometry(nodes: [string, HTMLElement][]) {
       const next = new Set<HTMLElement>();
-      for (const id of geometryIds) {
-        let element = nodes.get(id);
-        while (element && element !== stage) { next.add(element); element = element.parentElement || undefined; }
+      for (const [id, node] of nodes) {
+        if (!geometryIds.has(id)) continue;
+        let element: HTMLElement | null = node;
+        while (element && element !== stage) { next.add(element); element = element.parentElement; }
       }
       for (const element of observedGeometry) if (!next.has(element)) { resize.unobserve(element); observedGeometry.delete(element); }
       for (const element of next) if (!observedGeometry.has(element)) { resize.observe(element); observedGeometry.add(element); }
@@ -142,12 +143,23 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
       layoutDirty = false;
       const logicContext = createCanvasLogicContext({ settings: settingsStore.get(), match: matchStore.get(), gsi: gsiStore.get(), status: statusStore.get(), connected: connectionStore.get(), layer: new URLSearchParams(location.search).get('layer') || 'all' });
       const nodes = new Map<string, HTMLElement>();
+      const instances: [string, HTMLElement][] = [];
       for (const entry of entries) {
+        // Clutch layouts retain a card per player. The first may be hidden or on the opposite side.
+        if (entry.id.startsWith('focus.')) {
+          for (const element of stage!.querySelectorAll<HTMLElement>(entry.selector)) {
+            attribute(element, 'data-ui-node', entry.id);
+            if (!nodes.has(entry.id)) nodes.set(entry.id, element);
+            instances.push([entry.id, element]);
+          }
+          continue;
+        }
         const element = stage!.querySelector<HTMLElement>(entry.selector); if (!element) continue;
         attribute(element, 'data-ui-node', entry.id); nodes.set(entry.id, element);
+        instances.push([entry.id, element]);
       }
-      observeGeometry(nodes);
-      for (const [id, element] of nodes) {
+      observeGeometry(instances);
+      for (const [id, element] of instances) {
         const entry = canvasNodeMap[id], item = config.nodes?.[id];
         const effectiveZ = effectivePriorities.get(id);
         if (effectiveZ !== undefined) {
@@ -174,7 +186,8 @@ export function useCanvasRuntime(host: RefObject<HTMLDivElement | null>, configu
           if (!originalDisplay.has(element)) originalDisplay.set(element, { value: element.style.getPropertyValue('display'), priority: element.style.getPropertyPriority('display') });
           if (element.style.getPropertyValue('display') !== 'none' || element.style.getPropertyPriority('display') !== 'important') element.style.setProperty('display', 'none', 'important');
         }
-        const parent = (entry.parent ? nodes.get(entry.parent) : stage) || stage!;
+        const localParent = entry.parent && id.startsWith('focus.') ? element.parentElement?.closest<HTMLElement>(canvasNodeMap[entry.parent].selector) : null;
+        const parent = localParent || (entry.parent ? nodes.get(entry.parent) : stage) || stage!;
         property(element, '--canvas-parent-w', `${parent.offsetWidth || 1920}px`);
         property(element, '--canvas-parent-h', `${parent.offsetHeight || 1080}px`);
         if (item.z !== undefined && getComputedStyle(element).position === 'static') attribute(element, 'data-canvas-relative', 'true');

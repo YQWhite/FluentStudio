@@ -12,6 +12,7 @@ import { legacyAccountEnvelope, pairingIdentityRoutes } from './open-source.mjs'
 import { uiRoutes, publicUiRoutes } from './ui-bundle.mjs';
 import { initClientContent, publicClientContentRoutes, clientAnnouncementRoutes } from './client-content.mjs';
 import { broadcastAssetRoutes } from './broadcast-assets.mjs';
+import { readmeMediaRoutes } from './readme-media.mjs';
 import { releaseStorage } from './release-storage.mjs';
 import { syncStorage } from './sync-storage.mjs';
 import { initSync, syncRoutes, workspaceSyncRoutes } from './sync.mjs';
@@ -49,6 +50,7 @@ export function createApi(options = {}) {
   replayCompatibilityRoutes(app);
   app.use('/v1/client/broadcast-assets', limiter(30));
   broadcastAssetRoutes(app, storage);
+  readmeMediaRoutes(app, storage);
   app.get('/v1/plans', (_req, res) => res.json({ openSource: true, plans: [], capabilities: { canvas: true, observer: true, workspace: true } }));
   publicWorkspaceRoutes(app, { db });
   app.use('/v1', requireUser(db));

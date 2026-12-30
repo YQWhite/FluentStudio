@@ -58,7 +58,7 @@ export default function ListenInSettings({ request = listenRequest }: { request?
             if (recognition && state.cloudRecognition) void configure('resume'); else void save({ recognition });
           }}/>
         </SettingRow>
-        {!state.cloudRecognition && <SettingRow title="本地模型" description="Tiny 出字快。Small 更适合中文报点，占用的 CPU 和内存也更多。切换后保留已识别的文字。">
+        {!state.cloudRecognition && <SettingRow title="本地模型" description="Tiny 出字快。Small 更适合中文报点，首次使用需下载约 190 MB，占用的 CPU 和内存也更多。切换后保留已识别的文字。">
           <select aria-label="本地模型" disabled={busy} value={state.preferences.recognitionModel ?? 'tiny'}
             onChange={event => { void save({ recognitionModel: event.target.value }); }}>
             <option value="tiny">Tiny · 32 MB</option><option value="small">Small · 190 MB</option>

@@ -21,20 +21,30 @@ export function ClientNotifications({ desktop, replay = false, suppressAnnouncem
   const showWhatsNew = !showRecovery && !busy && !required && !!whatsNew?.visible;
   const showUpdate = !showRecovery && !showWhatsNew && !!update?.release && !update.deferred &&
     (required || forced || (!silent && (busy || (['available', 'error'].includes(update.phase) && dismissed !== update.release.version))));
-  const announcement = !suppressAnnouncements && !showUpdate && !showRecovery && !showWhatsNew && notice?.unread ? notice.active : null;
-  const startupChecked = whatsNew !== undefined && notice?.checked !== false && !!update && !['idle', 'checking'].includes(update.phase);
+  const [laterNotice, setLaterNotice] = useState(''), [manualNotice, setManualNotice] = useState(false);
+  const noticeKey = notice?.active ? [account?.user?.id, notice.active.id, notice.active.revision].join('/') : '';
+  const announcement = !suppressAnnouncements && !showUpdate && !showRecovery && !showWhatsNew &&
+    (manualNotice || (notice?.unread && laterNotice !== noticeKey)) ? notice?.active : null;
+  const startupChecked = whatsNew !== undefined && notice?.checked !== false && (!update || !['idle', 'checking'].includes(update.phase));
   const showSyncConsent = !showRecovery && !showWhatsNew && !showUpdate && !announcement && startupChecked && !!account?.user && !!sync?.prompt;
   // 云同步提示在启动检查期间先占用弹窗队列，等更新和公告状态就绪后再决定是否展示。
   const waitingForStartup = !showRecovery && !showWhatsNew && !showUpdate && !announcement && !startupChecked && !!account?.user && !!sync?.prompt;
   const visible = useModalSlot('notifications', !!(showRecovery || showWhatsNew || showUpdate || announcement || showSyncConsent || waitingForStartup), 0);
   useEffect(() => {
     const open = () => { setForced(true); setDismissed(''); setError(''); };
+    const openNotice = () => { setManualNotice(true); setLaterNotice(''); setError(''); };
     window.addEventListener('fluent-show-update', open);
-    return () => window.removeEventListener('fluent-show-update', open);
+    window.addEventListener('fluent-show-announcement', openNotice);
+    return () => {
+      window.removeEventListener('fluent-show-update', open);
+      window.removeEventListener('fluent-show-announcement', openNotice);
+    };
   }, []);
   const later = () => { if (!busy && !required) { setDismissed(update?.release?.version || ''); setForced(false); setError(''); } };
+  const postponeNotice = () => { setLaterNotice(noticeKey); setManualNotice(false); setError(''); };
   const dismissNotice = async () => {
-    try { await window.desktop?.invoke('announcement-dismiss'); setError(''); }
+    if (!announcement || announcement.read) { postponeNotice(); return; }
+    try { await window.desktop?.invoke('announcement-dismiss', { id: announcement.id }); setManualNotice(false); setError(''); }
     catch (issue) { setError(issue instanceof Error ? issue.message : '无法保存公告阅读状态'); }
   };
   const dismissWhatsNew = async () => {
@@ -66,7 +76,7 @@ export function ClientNotifications({ desktop, replay = false, suppressAnnouncem
       }
       if (event.key !== 'Escape') { event.stopImmediatePropagation(); return; }
       event.preventDefault(); event.stopImmediatePropagation();
-      if (showRecovery) setRecoveryDismissed(true); else if (showUpdate) later(); else if (showWhatsNew) void dismissWhatsNew(); else if (showSyncConsent) void decideSync(false); else void dismissNotice();
+      if (showRecovery) setRecoveryDismissed(true); else if (showUpdate) later(); else if (showWhatsNew) void dismissWhatsNew(); else if (showSyncConsent) void decideSync(false); else postponeNotice();
     };
     window.addEventListener('keydown', key, true);
     return () => { window.removeEventListener('keydown', key, true); if (!activeModal() && previous?.isConnected) previous.focus(); };
@@ -93,7 +103,7 @@ export function ClientNotifications({ desktop, replay = false, suppressAnnouncem
   }
   const percent = update?.totalBytes ? Math.min(100, Math.round(update.downloadedBytes / update.totalBytes * 100)) : 0;
   return createPortal(<div className="client-modal-backdrop"><section className="client-modal" role="dialog" aria-modal="true" aria-label={showUpdate ? '软件更新' : '软件公告'}>
-    {!(showUpdate && required) && <button type="button" aria-label="关闭弹窗" className="client-modal-close" disabled={showUpdate && busy} onClick={() => { if (showUpdate) later(); else void dismissNotice(); }}><X size={19}/></button>}
+    {!(showUpdate && required) && <button type="button" aria-label="关闭弹窗" className="client-modal-close" disabled={showUpdate && busy} onClick={() => { if (showUpdate) later(); else postponeNotice(); }}><X size={19}/></button>}
     <div className="client-modal-icon">{showUpdate ? <Download size={28}/> : <Bell size={28}/>}</div>
     <small>FLUENT STUDIO / {showUpdate ? replay ? 'REPLAY UPDATE' : 'LTS UPDATE' : 'ANNOUNCEMENT'}</small>
     <h2>{showUpdate ? required ? `请更新至 ${update!.release!.version}` : `发现新版本 ${update!.release!.version}` : announcement!.title}</h2>
@@ -104,7 +114,10 @@ export function ClientNotifications({ desktop, replay = false, suppressAnnouncem
       {busy && <div className="client-update-progress"><div role="progressbar" aria-label="更新下载进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ width: `${update!.phase === 'downloading' ? percent : 100}%` }}/></div><span>{update!.phase === 'downloading' ? `正在下载 ${percent}% · ${size(update!.downloadedBytes)} / ${size(update!.totalBytes)}` : update!.phase === 'installing' ? '正在安装，即将重启…' : '正在校验并准备更新…'}</span></div>}
       {(error || update!.error) && <p role="alert" className="client-update-error">{error || update!.error}</p>}
       <div className="client-modal-actions">{busy ? (!required && <button type="button" className="button secondary" disabled={!update!.canCancel} onClick={() => { void window.desktop?.invoke('updater-cancel').catch(issue => setError(issue.message)); }}>取消下载</button>) : <>{!required && <button type="button" className="button secondary" onClick={later}>稍后再说</button>}<button type="button" className="button primary" onClick={() => void install()}><Download size={15}/>立即更新并重启</button></>}</div>
-    </> : <><p className="client-modal-description">{new Date(announcement!.publishedAt).toLocaleString()}</p><ClientAnnouncementContent announcement={announcement!}/>{error && <p role="alert" className="client-update-error">{error}</p>}<div className="client-modal-actions"><button type="button" className="button primary" onClick={() => void dismissNotice()}>我知道了</button></div></>}
+    </> : <><p className="client-modal-description">{new Date(announcement!.publishedAt).toLocaleString()}</p><ClientAnnouncementContent announcement={announcement!}/>{error && <p role="alert" className="client-update-error">{error}</p>}<div className="client-modal-actions">
+      {!announcement!.read && <button type="button" className="button secondary" onClick={postponeNotice}>稍后再看</button>}
+      <button type="button" className="button primary" onClick={() => void dismissNotice()}>我知道了</button>
+    </div></>}
   </section></div>, document.body);
 }
 

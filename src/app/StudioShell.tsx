@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, CircleHelp, Command, ExternalLink, Monitor, Moon, 
 import { clientChromeStyle, updateClientAppearance, useClientAppearance } from '../client-appearance';
 import { useClientBackground } from '../state/store';
 import { AccountControl } from './AccountControl';
+import ClientAnnouncementButton from '../components/ClientAnnouncementButton';
 import { Badge, Button, Modal } from '../design/ui';
 import { CommandMenu } from './CommandMenu';
 import { usePopoverPresence } from './usePopoverPresence';
@@ -19,6 +20,7 @@ import { useAccount } from '../state/account';
 import { cloudSyncStatus } from '../components/Account';
 import { WorkspaceTour } from './WorkspaceTour';
 
+const productName = 'FluentStudio';
 export function StudioShell({ controller, children }: { controller: StudioController; children: ReactNode }) {
   const { tab, context, hasDraft, navigate } = controller;
   const account = useAccount();
@@ -69,11 +71,15 @@ export function StudioShell({ controller, children }: { controller: StudioContro
     <div className="studio-shell nx-app" data-client-mode={appearance.mode} data-client-theme={appearance.theme} data-client-controls={appearance.surfaces[`${appearance.theme}-${appearance.mode}`]?.controls ? 'custom' : 'default'} data-client-navigation={appearance.surfaces[`${appearance.theme}-${appearance.mode}`]?.navigation ? 'custom' : 'default'} data-wallpaper={!!backgroundImage} data-collapsed={collapsed} data-sidebar-transition={sidebarTransition} onTransitionEnd={event => { if (event.target === event.currentTarget && event.propertyName === 'grid-template-columns' && sidebarTransition === 'resizing') { sidebarTimers.current.forEach(clearTimeout); sidebarTimers.current = []; setSidebarTransition('idle'); } }} style={style}>
     <a className="nx-skip-link" href="#main-content" onClick={event => { event.preventDefault(); content.current?.focus(); }}>跳到页面内容</a>
     <header className="nx-window-titlebar" aria-label="Fluent Studio 窗口标题栏">
-      <button className="nx-window-brand" aria-label="Fluent Studio 导播工作台" onClick={() => navigate('overview')}><img className="nx-window-logo" src="/assets/branding/fluentstudio.svg" alt=""/><span className="nx-brand-wordmark"><strong>Fluent<span> Studio</span></strong></span></button>
+      <button className="nx-window-brand" aria-label={productName} onClick={() => navigate('overview')}><img className="nx-window-logo" src="/assets/branding/fluentstudio.svg" alt=""/><span className="nx-brand-wordmark" translate="no"><strong>{productName}</strong></span></button>
       <span className="nx-window-separator" aria-hidden="true"/>
       <div className="nx-window-location">
       <strong className="nx-window-caption">{current.label}</strong>
-      <div className="nx-window-actions"><Badge tone={context.status.mode === 'demo' ? 'neutral' : context.status.connected ? 'good' : 'warning'} dot>{context.status.mode === 'demo' ? '模拟数据' : context.status.connected ? 'GSI 已连接' : '等待 GSI'}</Badge><Button size="icon" variant="ghost" title="使用帮助" aria-label="使用帮助" onClick={() => setHelpOpen(true)}><CircleHelp size={17}/></Button></div>
+      <div className="nx-window-actions">
+        {!controller.replay && <ClientAnnouncementButton desktop={controller.desktop}/>}
+        <Badge tone={context.status.mode === 'demo' ? 'neutral' : context.status.connected ? 'good' : 'warning'} dot>{context.status.mode === 'demo' ? '模拟数据' : context.status.connected ? 'GSI 已连接' : '等待 GSI'}</Badge>
+        <Button size="icon" variant="ghost" title="使用帮助" aria-label="使用帮助" onClick={() => setHelpOpen(true)}><CircleHelp size={17}/></Button>
+      </div>
       <WindowControls maximized={controller.desktop.maximized}/>
       </div>
     </header>

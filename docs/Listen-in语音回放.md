@@ -31,9 +31,7 @@ Studio 的「局内语音与文字」和手机随身控制台的「语音文字�
 
 Windows 主端的识别进程优先级低于正常。开启自动调节后，至少有 8 个逻辑处理器且 CPU 空闲时最多使用两个推理线程，负载升高后从下一段开始降到一个。关掉自动调节可固定单线程。开发环境先运行 `node scripts/build-recognizer.mjs` 编译常驻进程，需要 Visual Studio C++ x64 工具。缺少该程序的开发环境或手动指定 `FLUENT_WHISPER_BINARY` 时使用单线程命令行模式。
 
-Tiny 与运行库从 Fluent Studio 的 S3 依赖存储下载。Small 优先使用随客户端提供的文件，未附带时从 Hugging Face 的 ggerganov/whisper.cpp 下载。所有模型均校验 SHA-256。下载失败时可重试，已校验完成的组件可复用。
-
-打包主端时，可将环境变量 `FLUENT_WHISPER_SMALL_FILE` 指向本地的 `ggml-small-q5_1.bin`。构建脚本会校验文件后再打包。未设置时按需下载，Replay 不包含识别组件。
+Tiny、Small 与运行库通过 Fluent Studio 的下载接口按需获取。首次启用本地识别时只下载所选模型，校验 SHA-256 后保存在本地。下载失败可以重试。切换模型时会复用通过校验的文件，安装包不含模型。
 
 ### 云端识别
 

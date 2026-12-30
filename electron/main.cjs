@@ -686,7 +686,7 @@ if (locked)
           };
           const installationIdle = () => replayOnly ? replayIdle() : replayIdle() && (!voiceController || voiceController.idle()) && !overlayVisible;
           const outputIdle = () => installationIdle() && (replayOnly || !service.hasRecentLiveInput());
-          updater = createUpdater({
+          if (cloudConfig.publicKey) updater = createUpdater({
             apiUrl: cloudConfig.apiUrl, publicKey: cloudConfig.publicKey,
             currentVersion: app.getVersion(), appDir: path.dirname(process.execPath), dataDir,
             ...(replayOnly && { channel: 'replay', exeName: 'Fluent Studio Replay.exe' }),
@@ -707,14 +707,14 @@ if (locked)
             quit: () => { quitting = true; app.quit(); },
           });
           if (process.env.FLUENT_BACKGROUND_NETWORK !== '0') {
-            updater.start();
+            updater?.start();
             clientNotices?.start();
           }
           // 主页面成功加载后才确认更新，避免未完成启动的版本被标记为可用。
           void controlLoadPromise.then(async () => {
             try {
               if (control && !control.isDestroyed() && new URL(control.webContents.getURL()).origin === origin) {
-                const acknowledged = await updater.acknowledgeStartup();
+                const acknowledged = await updater?.acknowledgeStartup();
                 if (replayOnly) {
                   if (acknowledged) controlPresentation.updated();
                   const uninstaller = path.join(path.dirname(process.execPath), 'Uninstall Fluent Studio Replay.exe');
@@ -733,7 +733,7 @@ if (locked)
                     if (installed.currentVersion === app.getVersion()) previousVersion = installed.previousVersion;
                   }
                 } catch {}
-                const notes = typeof __FLUENT_RELEASE_NOTES__ !== 'undefined' ? __FLUENT_RELEASE_NOTES__ : '';
+                const notes = fs.readFileSync(path.join(path.dirname(distributionPath), 'release-notes.txt'), 'utf8').trim();
                 versionNotice = createVersionNotice({ currentVersion: app.getVersion(), dataDir, notes, previousVersion, updated: acknowledged });
                 if (acknowledged) controlPresentation.updated();
                 const uninstall = path.join(path.dirname(process.execPath), 'Uninstall Fluent Studio.exe');

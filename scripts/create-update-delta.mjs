@@ -40,9 +40,13 @@ async function digest(input, output) {
   } finally { await output?.close(); }
   return { size, sha256: sha256.digest('hex') };
 }
-const bundledSetup = path.join(releases, `${product}-${version}-open-source-win32-x64-Setup.exe`);
-const setup = options['--target'] ? path.resolve(options['--target']) : fs.existsSync(bundledSetup) ? bundledSetup : installer(version);
-const baseline = options['--base'] ? path.resolve(options['--base']) : installer(from);
+function resolveInstaller(value, explicit) {
+  if (explicit) return path.resolve(explicit);
+  const packaged = path.join(releases, `${product}-${value}-open-source-win32-x64-Setup.exe`);
+  return fs.existsSync(packaged) ? packaged : installer(value);
+}
+const setup = resolveInstaller(version, options['--target']);
+const baseline = resolveInstaller(from, options['--base']);
 const setupInfo = await fsp.stat(setup);
 const temp = await fsp.mkdtemp(path.join(os.tmpdir(), 'fluent-delta-'));
 try {

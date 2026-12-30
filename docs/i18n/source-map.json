@@ -435,12 +435,8 @@
       "line": 54
     },
     {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 66
-    },
-    {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 85
     },
     {
       "file": "src/studio/CanvasElementProperties.tsx",
@@ -2312,7 +2308,7 @@
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 76
+      "line": 80
     }
   ],
   "正在使用本地模拟对局": [
@@ -2576,7 +2572,7 @@
     },
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 95
+      "line": 105
     }
   ],
   "检查当前客户端版本和可用更新。": [
@@ -2654,159 +2650,129 @@
   "云服务连接异常": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 25
+      "line": 27
     }
   ],
   "云服务已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 25
+      "line": 27
     }
   ],
   "云服务未登录": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 25
+      "line": 27
     }
   ],
   "本地配置": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 27
+      "line": 29
     }
   ],
   "跳到页面内容": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 70
+      "line": 72
     }
   ],
   "Fluent Studio 窗口标题栏": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 71
-    }
-  ],
-  "Fluent Studio 导播工作台": [
-    {
-      "file": "src/app/StudioShell.tsx",
-      "line": 72
-    }
-  ],
-  "Fluent": [
-    {
-      "file": "src/app/StudioShell.tsx",
-      "line": 72
-    },
-    {
-      "file": "src/components/PresentationScene.tsx",
-      "line": 15
-    },
-    {
-      "file": "src/components/Scoreboard.tsx",
-      "line": 245
-    },
-    {
-      "file": "src/components/TimeoutBoard.tsx",
-      "line": 154
-    }
-  ],
-  " Studio": [
-    {
-      "file": "src/app/StudioShell.tsx",
-      "line": 72
+      "line": 73
     }
   ],
   "GSI 已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 76
+      "line": 80
     }
   ],
   "等待 GSI": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 76
+      "line": 80
     }
   ],
   "使用帮助": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 76
+      "line": 81
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 76
+      "line": 81
     }
   ],
   "主导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 80
+      "line": 86
     }
   ],
   "搜索功能 Ctrl+K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     }
   ],
   "快速前往…": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     }
   ],
   "Ctrl K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     }
   ],
   "展开导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     }
   ],
   "收起导航": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 81
+      "line": 87
     }
   ],
   "切换浅色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     }
   ],
   "切换深色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     }
   ],
   "浅色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2820,7 +2786,7 @@
   "深色模式": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 83
+      "line": 89
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2834,7 +2800,7 @@
   "有未保存修改": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     },
     {
       "file": "src/studio/panels/Library.tsx",
@@ -2844,13 +2810,13 @@
   "关闭屏幕遮罩": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     }
   ],
   "开启屏幕遮罩": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     },
     {
       "file": "src/app/WorkspaceTour.tsx",
@@ -2860,31 +2826,31 @@
   "预览画面": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     }
   ],
   "查看赛程": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     }
   ],
   "设置保存在本机": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 88
+      "line": 94
     }
   ],
   "当前配置为只读。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 89
+      "line": 95
     }
   ],
   "FLUENT STUDIO": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 91
+      "line": 97
     },
     {
       "file": "src/components/ClientWelcome.tsx",
@@ -2910,105 +2876,105 @@
   "CS2 赛事转播": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 91
+      "line": 97
     }
   ],
   "本地服务已连接": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     }
   ],
   "正在连接本地服务": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     },
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     }
   ],
   "有未保存的修改": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     }
   ],
   " Ctrl K": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 94
+      "line": 100
     }
   ],
   "使用工作空间": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "按照转播流程组织的客户端界面。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "准备赛事": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "在锦标赛中选择比赛，再到比赛配置确认队伍、阵容与地图。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "制作画面": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "使用画布编辑与素材设置，完成 HUD、图片和输出规格。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "控制播出": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "回到导播工作台，检查连接、预览画面并切换播出场景。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "本地配置与云同步": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "配置保存在本机。登录后可启用个人云同步或加入团队空间。": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "搜索功能": [
     {
       "file": "src/app/StudioShell.tsx",
-      "line": 98
+      "line": 104
     }
   ],
   "画布": [
@@ -4705,222 +4671,162 @@
       "line": 274
     }
   ],
-  "阅读状态暂时无法保存": [
+  "暂无新公告": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 39
+      "line": 25
     }
   ],
-  "身份领取失败，请重试": [
+  "暂时无法获取公告，请稍后重试": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 46
+      "line": 26
     }
   ],
-  "{p0} 条新公告": [
+  "刷新公告": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 50
+      "line": 30
     }
   ],
-  "领取身份：{p0}": [
+  "公告": [
     {
       "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 50
-    }
-  ],
-  "公告 · {p0}": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 52
-    }
-  ],
-  "领取身份 · {p0}": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 52
-    }
-  ],
-  "关闭公告": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 56
-    }
-  ],
-  "FLUENT STUDIO / ANNOUNCEMENT": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 58
-    }
-  ],
-  "已领取：{p0}": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 62
-    }
-  ],
-  "领取 {p0}{p1}": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 62
-    }
-  ],
-  " · {p0} 天": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 62
-    }
-  ],
-  " · 长期有效": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 62
-    }
-  ],
-  "正在领取…": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 65
-    }
-  ],
-  "我知道了": [
-    {
-      "file": "src/components/ClientAnnouncementButton.tsx",
-      "line": 66
+      "line": 31
     },
     {
-      "file": "src/components/ClientNotifications.tsx",
-      "line": 107
+      "file": "src/studio/panels/CanvasEditor.tsx",
+      "line": 53
     }
   ],
   "无法保存公告阅读状态": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 38
+      "line": 48
     }
   ],
   "无法保存版本说明阅读状态": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 42
+      "line": 52
     }
   ],
   "无法保存同步选择，请重试": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 48
+      "line": 58
     }
   ],
   "更新恢复提示": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 85
     }
   ],
   "FLUENT STUDIO / UPDATE RECOVERY": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 85
     }
   ],
   "更新未完成": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 85
     }
   ],
   "重新检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 75
+      "line": 85
     }
   ],
   "本次更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 76
+      "line": 86
     }
   ],
   "关闭弹窗": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 77
+      "line": 87
     },
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 96
+      "line": 106
     }
   ],
   "FLUENT STUDIO / WHAT’S NEW": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 78
+      "line": 88
     }
   ],
   "已更新至 ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 78
+      "line": 88
     }
   ],
   "本次更新内容": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 79
+      "line": 89
     }
   ],
   "开始使用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 80
+      "line": 90
     }
   ],
   "开启云同步": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 82
+      "line": 92
     }
   ],
   "FLUENT STUDIO / CLOUD SYNC": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 83
+      "line": 93
     }
   ],
   "让你的工作台随账号同行。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 83
+      "line": 93
     }
   ],
   "是否开启云同步？": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 84
+      "line": 94
     }
   ],
   "自动保存比赛配置、画布布局和上传素材。换设备登录后，可继续使用你的工作台。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 84
+      "line": 94
     }
   ],
   "你可以随时在左上角「个人资料」中开启或关闭。关闭后，本机配置和云端已有内容都会保留。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 85
+      "line": 95
     }
   ],
   "暂不启用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 86
+      "line": 96
     }
   ],
   "正在保存…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 86
+      "line": 96
     },
     {
       "file": "src/components/DefaultCameraCleanup.tsx",
@@ -4954,157 +4860,169 @@
   "开启自动同步": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 86
+      "line": 96
     }
   ],
   "更新失败，请稍后重试": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 92
+      "line": 102
     }
   ],
   "软件公告": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 95
+      "line": 105
     }
   ],
   "FLUENT STUDIO / ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 98
+      "line": 108
     }
   ],
   "请更新至 {p0}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 99
+      "line": 109
     }
   ],
   "发现新版本 {p0}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 99
+      "line": 109
     }
   ],
   "当前版本 ": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 101
+      "line": 111
     }
   ],
   "副机应用": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 101
+      "line": 111
     }
   ],
   "LTS 长期支持": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 101
+      "line": 111
     }
   ],
   "本次更新包含维护与兼容性改进。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 102
+      "line": 112
     }
   ],
   "更新会保留账号、比赛配置和上传素材。安装时将停止当前输出，并自动重启软件。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 103
+      "line": 113
     }
   ],
   "更新下载进度": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 104
+      "line": 114
     }
   ],
   "正在下载 {p0}% · {p1} / {p2}": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 104
+      "line": 114
     }
   ],
   "正在安装，即将重启…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 104
+      "line": 114
     }
   ],
   "正在校验并准备更新…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 104
+      "line": 114
     }
   ],
   "取消下载": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 106
+      "line": 116
     }
   ],
   "稍后再说": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 106
+      "line": 116
     }
   ],
   "立即更新并重启": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 106
+      "line": 116
+    }
+  ],
+  "稍后再看": [
+    {
+      "file": "src/components/ClientNotifications.tsx",
+      "line": 118
+    }
+  ],
+  "我知道了": [
+    {
+      "file": "src/components/ClientNotifications.tsx",
+      "line": 119
     }
   ],
   "停止副机录制和回放后将提示安装必要更新。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 117
+      "line": 130
     }
   ],
   "直播输出停止后将提示安装必要更新。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 117
+      "line": 130
     }
   ],
   "副机应用已是最新版本。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 119
+      "line": 132
     }
   ],
   "当前已是最新 LTS 版本。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 119
+      "line": 132
     }
   ],
   "暂时无法检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 120
+      "line": 133
     }
   ],
   "启动时自动检查副机版本。停止录制和回放后可安装。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 123
+      "line": 136
     }
   ],
   "启动时自动检查新版本。更新会保留现有配置和素材。": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 123
+      "line": 136
     }
   ],
   "正在检查…": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 123
+      "line": 136
     },
     {
       "file": "src/studio/PreflightCheck.tsx",
@@ -5114,7 +5032,7 @@
   "检查更新": [
     {
       "file": "src/components/ClientNotifications.tsx",
-      "line": 123
+      "line": 136
     }
   ],
   "无法保存选择，请重试": [
@@ -6647,6 +6565,20 @@
     {
       "file": "src/components/PlayerSmoke.tsx",
       "line": 160
+    }
+  ],
+  "Fluent": [
+    {
+      "file": "src/components/PresentationScene.tsx",
+      "line": 15
+    },
+    {
+      "file": "src/components/Scoreboard.tsx",
+      "line": 245
+    },
+    {
+      "file": "src/components/TimeoutBoard.tsx",
+      "line": 154
     }
   ],
   "先在战队池关联 SteamID 阵容": [
@@ -9203,7 +9135,7 @@
       "line": 62
     }
   ],
-  "Tiny 出字快。Small 更适合中文报点，占用的 CPU 和内存也更多。切换后保留已识别的文字。": [
+  "Tiny 出字快。Small 更适合中文报点，首次使用需下载约 190 MB，占用的 CPU 和内存也更多。切换后保留已识别的文字。": [
     {
       "file": "src/listen-in/ListenInSettings.tsx",
       "line": 61
@@ -20301,12 +20233,6 @@
     {
       "file": "shared/program-scenes.mjs",
       "line": 4
-    }
-  ],
-  "公告": [
-    {
-      "file": "src/studio/panels/CanvasEditor.tsx",
-      "line": 53
     }
   ],
   "阵容": [
@@ -33564,7 +33490,7 @@
   "领取身份需要登录账号": [
     {
       "file": "electron/client-notices.cjs",
-      "line": 81
+      "line": 91
     }
   ],
   "配置嵌套层数过多": [
