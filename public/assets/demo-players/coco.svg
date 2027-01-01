@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="#e5f86b">
+  <path d="M100 6 183 54v92l-83 48-83-48V54Z"/>
+  <path fill="#101820" d="M100 25 166 63v74l-66 38-66-38V63Z"/>
+  <path fill-rule="evenodd" d="M83 60h55l-14 20H92l-17 19 17 19h32l14 20H83l-33-39Zm27 28h26l10 11-10 11h-26l-9-11Z"/>
+  <text x="101" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">COCO</text>
+</svg>

@@ -10,7 +10,7 @@ export function demoResultsFrame(tick, settings) {
     score: { CT: 13, T: 9 }, roundState: 'over', winner: 'CT',
     teamSides: { A: 'CT', B: 'T' }, countdown: 0, bomb: null, grenades: [],
   };
-  return { ...match, results: demoMatchResults({ ...match, players: [] }, settings) };
+  return { ...match, results: demoMatchResults(match, settings) };
 }
 
 export function createAutoResultsSwitch(getSettings, switchScene, canSwitch) {

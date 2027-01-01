@@ -22,6 +22,7 @@ export const canvasLogicStateFields = Object.freeze(Object.entries({
   visibleSeries: '地图 BP 开关', visibleAnnouncement: '包装画面开关', showGG: '比赛结束 GG 开关',
   layerScoreboard: '当前输出包含分数板', layerRadar: '当前输出包含小地图', layerRosters: '当前输出包含选手栏',
   layerFocus: '当前输出包含观战卡片', layerSeries: '当前输出包含地图 BP', layerAnnouncement: '当前输出包含包装画面',
+  visibleKillfeed: '击杀信息开关', layerKillfeed: '当前输出包含击杀信息',
   sponsorsEnabled: '赞助轮播开关', hasSponsors: '已有赞助素材', mediaEnabled: '音频总开关',
   mediaPauseEnabled: '暂停背景音乐开关', mediaRoundWinEnabled: '回合胜利音乐开关',
 }).map(([path, label]) => Object.freeze({ path, label, type: 'boolean' })));
@@ -162,6 +163,7 @@ export function createCanvasLogicContext({ settings = {}, match = {}, gsi = {}, 
     sceneResults: settings.broadcast?.scene === 'results', standaloneVeto: layer === 'veto',
     visibleScoreboard: visible.scoreboard !== false, visibleRadar: visible.radar !== false, visibleRosters: visible.rosters !== false,
     visibleFocus: visible.focus !== false, visibleSeries: visible.series !== false, visibleAnnouncement: visible.announcement !== false,
+    visibleKillfeed: visible.killfeed === true, layerKillfeed: includes('killfeed'),
     showGG: settings.broadcast?.showGG === true, sponsorsEnabled: settings.sponsors?.enabled === true,
     hasSponsors: !!settings.broadcast?.sponsorLogo || !!settings.sponsors?.items?.some(item => item.image),
     layerScoreboard: includes('scoreboard'), layerRadar: includes('radar'), layerRosters: includes('rosters'), layerFocus: includes('focus'), layerSeries: includes('series'), layerAnnouncement: includes('announcement'),
@@ -176,6 +178,7 @@ const gameVisible = all(flag('game'), { kind: 'any', items: [not(flag('timeout')
 const defaultWhen = {
   scoreboard: all(flag('visibleScoreboard'), flag('layerScoreboard'), gameVisible),
   radar: all(flag('visibleRadar'), flag('layerRadar'), flag('running'), gameVisible),
+  killfeed: all(flag('visibleKillfeed'), flag('layerKillfeed'), flag('running'), gameVisible),
   series: all(flag('visibleSeries'), flag('layerSeries'), gameVisible),
   rosterLeft: all(flag('visibleRosters'), flag('layerRosters'), flag('running'), gameVisible),
   rosterRight: all(flag('visibleRosters'), flag('layerRosters'), flag('running'), gameVisible),

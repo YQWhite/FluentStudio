@@ -64,9 +64,22 @@ function steamId(index) {
 }
 
 function gameEvent(event) {
-  if (event.name !== 'player_death' && event.name !== 'player_chat') return;
+  if (!['player_death', 'player_chat', 'player_disconnect', 'player_team'].includes(event.name)) return;
   try {
     const data = JSON.parse(event.data);
+    if (event.name === 'player_disconnect' || event.name === 'player_team') {
+      if (event.name === 'player_team' && data.disconnect !== true && data.disconnect !== 1) return;
+      if (data.isbot || data.ever_fully_connected === false) return;
+      // Read uint64 from the original JSON before a JS number can lose precision.
+      const xuid = /"xuid"\\s*:\\s*"?(7656119[0-9]{10})"?(?=\\s*[,}])/.exec(event.data);
+      const id = xuid?.[1] || (typeof data.networkid === 'string' && /^7656119[0-9]{10}$/.test(data.networkid)
+        ? data.networkid : steamId(data.userid));
+      if (!id) return;
+      const payload = JSON.stringify({ type: 'player_disconnect', id: 'hlae-' + session + '-' + ++sequence, steamId: id });
+      if (queue.length >= 32) queue.shift();
+      queue.push({ at: Date.now(), payload });
+      return;
+    }
     if (event.name === 'player_chat') {
       const id = steamId(data.userid);
       const text = typeof data.text === 'string' ? data.text.slice(0, 512) : '';

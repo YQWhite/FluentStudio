@@ -1,4 +1,5 @@
 import { normalizeGsi, defaults } from "../shared/model.mjs";
+import { demoPlayers } from "../shared/demo-players.mjs";
 import { unproject } from "../shared/radar-math.mjs";
 import { ruleSides } from "../shared/match-rules.mjs";
 const meta = { resolution: 5.02, offset: { x: 3240, y: 3410 } };
@@ -13,18 +14,6 @@ const points = [
   [0.83, 0.69],
   [0.63, 0.48],
   [0.46, 0.55],
-];
-const names = [
-  "huNter-",
-  "m0NESY",
-  "NiKo",
-  "malbsMd",
-  "Snax",
-  "NiKo",
-  "kyousuke",
-  "TeSeS",
-  "m0NESY",
-  "karrigan",
 ];
 // Dedicated, deterministic tour: both solo sides, dead POV, each survivor, free camera and round reset.
 export function clutchLayoutDemo(tick, teams = defaults.teams, matchRules = defaults.matchRules) {
@@ -83,6 +72,22 @@ function overtimeDemoFrame(tick, teams, matchRules) {
 }
 
 // 以每秒 10 tick 推进可重复的预览场景，再走正常的 GSI 归一化流程生成帧。
+// Ticks are 100 ms. Both the canvas sample and the live rehearsal use these plays.
+export const killfeedCycle = 156;
+export const demoDisconnect = { tick: 78, playerId: 'demo-6' };
+export const killfeedPlays = [
+  { tick: 5, attackerSteamId: 'demo-1', victimSteamId: 'demo-9', weapon: 'awp', wallbang: true },
+  { tick: 14, attackerSteamId: 'demo-6', victimSteamId: 'demo-3', weapon: 'ak47', airborne: true, headshot: true },
+  { tick: 22, attackerSteamId: 'demo-0', assistSteamId: 'demo-1', victimSteamId: 'demo-5', weapon: 'm4a1_silencer', flashAssist: true, headshot: true },
+  { tick: 29, attackerSteamId: 'demo-6', victimSteamId: 'demo-4', weapon: 'ak47', throughSmoke: true },
+  { tick: 36, attackerSteamId: 'demo-1', victimSteamId: 'demo-7', weapon: 'awp', noScope: true, headshot: true },
+  // Fill the five-row window, then roll it four times before the first kill would expire.
+  { tick: 44, attackerSteamId: 'demo-8', victimSteamId: 'demo-0', weapon: 'awp' },
+  { tick: 51, attackerSteamId: 'demo-2', victimSteamId: 'demo-8', weapon: 'deagle', headshot: true },
+  { tick: 58, attackerSteamId: 'demo-6', victimSteamId: 'demo-2', weapon: 'ak47', headshot: true },
+  { tick: 65, attackerSteamId: 'demo-1', victimSteamId: 'demo-6', weapon: 'awp' },
+];
+
 export function demoFrame(
   tick = 0,
   scenario = "normal",
@@ -91,6 +96,22 @@ export function demoFrame(
 ) {
   if (scenario === "overtime") return overtimeDemoFrame(tick, teams, matchRules);
   if (scenario === 'clutch-layouts') return clutchLayoutDemo(tick, teams, matchRules);
+  if (scenario === 'killfeed') {
+    const frame = demoFrame(tick, 'normal', teams, matchRules);
+    if (tick % killfeedCycle >= demoDisconnect.tick) {
+      frame.players = frame.players.filter(p => p.id !== demoDisconnect.playerId);
+    }
+    const plays = killfeedPlays.filter(play => play.tick <= tick % killfeedCycle);
+    for (const player of frame.players) {
+      const dead = plays.some(play => play.victimSteamId === player.id);
+      player.hp = dead ? 0 : 100;
+      player.roundKills = plays.filter(play => play.attackerSteamId === player.id).length;
+      player.kills += player.roundKills;
+      player.deaths += Number(dead);
+      player.assists += plays.filter(play => play.assistSteamId === player.id).length;
+    }
+    return frame;
+  }
   const second = Math.floor(tick / 10),
     cycle = second % 30,
     motion = scenario === "motion";
@@ -126,9 +147,9 @@ export function demoFrame(
         -100,
       );
       return [
-        `demo-${i}`,
+        demoPlayers[i].id,
         {
-          name: names[i],
+          name: demoPlayers[i].name,
           team: i < 5 ? "CT" : "T",
           observer_slot: i,
           position: pos.join(", "),
@@ -144,7 +165,7 @@ export function demoFrame(
                   : i >= 5 && ended
                     ? 0
                     : 100
-              : i === 4 || i === 8
+              : scenario !== 'normal' && (i === 4 || i === 8)
                 ? 0
                 : i === 2
                   ? 46
@@ -168,7 +189,7 @@ export function demoFrame(
             money: [3250, 1450, 650, 3100, 200, 4200, 800, 1700, 950, 2300][i],
             defusekit: i < 3,
             round_totaldmg: 89,
-            round_kills: i === 1 ? 3 : i === 6 ? 1 : 0,
+            round_kills: scenario === 'normal' ? 0 : i === 1 ? 3 : i === 6 ? 1 : 0,
             equip_value: [
               4950, 5750, 4200, 3900, 1850, 4500, 5300, 2750, 1100, 2100,
             ][i],

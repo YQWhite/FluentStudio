@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="#8ddcff">
+  <path d="M100 6 183 54v92l-83 48-83-48V54Z"/>
+  <path fill="#101820" d="M100 25 166 63v74l-66 38-66-38V63Z"/>
+  <path fill-rule="evenodd" d="M59 61h19v14h13V61h18v14h13V61h19v27l-14 13v25h9v13H64v-13h9v-25L59 88Zm32 65h18v-20l-9-9-9 9Z"/>
+  <text x="101" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">ROOK</text>
+</svg>

@@ -250,13 +250,27 @@ export interface Status {
   uptime: number;
   gsiPort: number;
 }
+export type KillfeedEvent = KillEvent | {
+  type: 'disconnect';
+  id: string;
+  player: KillEvent['attacker'];
+  time: number;
+  expiresAt: number;
+};
 export interface KillEvent {
+  type?: 'player_death';
   id: string;
   attacker: { id: string; name: string; team: Side };
   victim: { id: string; name: string; team: Side };
   assist: { id: string; name: string; team: Side } | null;
   weapon: string;
   headshot: boolean;
+  wallbang: boolean;
+  noScope: boolean;
+  throughSmoke: boolean;
+  attackerBlind: boolean;
+  flashAssist: boolean;
+  airborne: boolean;
   time: number;
   expiresAt: number;
 }

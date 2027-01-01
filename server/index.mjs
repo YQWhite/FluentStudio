@@ -14,7 +14,8 @@ import {
   normalizeGsi,
   validateSettings,
 } from "../shared/model.mjs";
-import { demoFrame } from "./demo.mjs";
+import { demoFrame, demoDisconnect, killfeedCycle, killfeedPlays } from "./demo.mjs";
+import { demoTeams } from "../shared/demo-players.mjs";
 import { isFinishedMap, MatchResultsTracker } from "../shared/match-results.mjs";
 import { createAutoResultsSwitch, demoResultsFrame } from "./post-match.mjs";
 import { createFinishedMapStore, snapshotFinishedMap } from './finished-map.mjs';
@@ -37,6 +38,7 @@ import { MapSeriesSync, stabilizeVeto } from "../shared/map-series.mjs";
 import { BombCarrierResolver } from "../shared/bomb-carrier.mjs";
 import { UtilityClock, grenadeOwner } from "../shared/radar-utility.mjs";
 import { normalizeKill } from "./events.mjs";
+import { createDisconnectTracker } from "./disconnects.mjs";
 import { captureLayout, currentLayoutLibrary, captureActiveLayout, validateLayoutLibrary, applyLayoutConfiguration } from '../shared/layout-library.mjs';
 import { exportLayoutPackage, importLayoutPackage } from './layout-package.mjs';
 import { createWorkCopyContext } from './work-copy-context.mjs';
@@ -164,7 +166,12 @@ export async function startServer({
   }
   const replayEvents = new EventEmitter();
   const lanGame = replayOnly ? null : createLanGameLog();
-  const readLanGame = () => lanGame?.snapshot(frame, settings, status(), true);
+  const programSettings = () => mode === 'demo' ? { ...settings, teams: demoTeams(settings.teams) } : settings;
+  function simulationFrame(at) {
+    const config = programSettings();
+    return scenario === 'results' ? demoResultsFrame(at, config) : demoFrame(at, scenario, config.teams, config.matchRules);
+  }
+  const readLanGame = () => lanGame?.snapshot(frame, programSettings(), status(), true);
   // 先用当前帧更新道具生命周期，再补齐存活道具的归属与计时，最后统一解析炸弹和队伍阵营。
   const enrich = (next) => {
     utilityClock.push(next, Date.now());
@@ -184,7 +191,7 @@ export async function startServer({
         }),
     };
     return teamResolver.resolve(
-      settings,
+      programSettings(),
       bombClock.apply(carrierResolver.apply(tracked)),
     );
   };
@@ -274,21 +281,34 @@ export async function startServer({
       gsiWork: diagnosticGsiWork, gsiAge: diagnosticGsiAt === null ? null : now - diagnosticGsiAt,
     };
   }
+  function appendFeed(event) {
+    events = [...events, event].slice(-5);
+    publishOutput("events", events);
+  }
+  function showDisconnect({ id, name, team }) {
+    const time = Date.now();
+    appendFeed({ type: 'disconnect', id: 'disconnect-' + crypto.randomUUID(),
+      player: { id, name, team }, time, expiresAt: time + 6500 });
+  }
+  const disconnects = createDisconnectTracker(showDisconnect);
   function addKill(input, source = 'manual') {
     const event = normalizeKill(input, frame, { mode });
     if (events.some((e) => e.id === event.id)) return event;
-    events = [...events, event].slice(-5);
     if (mode === 'live') {
       resultPush?.event(event, frame, source);
       realtimePush?.event(event, frame, settings, source);
     }
-    lanGame?.exact(event, settings);
-    publishOutput("events", events);
+    lanGame?.exact(event, programSettings());
+    appendFeed(event);
     return event;
   }
   const closeBroadcastEvents = receiveBroadcastEvents(server, token, (event) => {
     if (!replayOnly && mode === 'live') {
       if (event.type === 'player_chat') { receiveChat(event, 'hlae'); return; }
+      if (event.type === 'player_disconnect') {
+        if (!coachIds.has(event.steamId)) disconnects.confirm(event.steamId);
+        return;
+      }
       // Optional assist data should not discard an otherwise valid kill.
       if (event.assistSteamId && !frame.players.some(player => player.id === event.assistSteamId)) delete event.assistSteamId;
       addKill(event, 'hlae');
@@ -453,7 +473,8 @@ export async function startServer({
     // A settings edit or workspace import must not apply a cached GSI frame
     // to the newly written BP configuration.
     frame = withFinishedMap(syncSeries(enrich(frame), { observe: false }));
-    io.emit("settings", settings);
+    io.to('control').to('editor').emit('settings', settings);
+    io.to('output').emit('settings', programSettings());
     publishOutput("match", frame);
     return settings;
   }
@@ -584,8 +605,9 @@ export async function startServer({
     onLoad: () => {
       resultsTracker.reset(); mapSeriesSync.reset(); demoSeriesSync.reset(); teamResolver.reset(); finishedMaps.resetTracking();
       resultPush?.reset(); realtimePush?.reset(); autoResults.reset(); demoFinishedFrame = null; demoSeries = null;
+      disconnects.reset();
       events = []; publishOutput('events', events); rawGsi = {}; lastGsi = 0;
-      frame = withFinishedMap(enrich(mode === 'demo' ? demoFrame(0, scenario, settings.teams, settings.matchRules) : emptyMatch()));
+      frame = withFinishedMap(enrich(mode === 'demo' ? simulationFrame(0) : emptyMatch()));
       publishOutput('gsi', rawGsi); publishOutput('match', frame);
     },
   });
@@ -891,6 +913,8 @@ export async function startServer({
     if (!["live", "demo"].includes(req.body.mode))
       return res.status(400).json({ error: "无效的数据源" });
     mode = req.body.mode;
+    io.to('output').emit('settings', programSettings());
+    disconnects.reset();
     events = [];
     chatDisplay?.reset();
     waitingChat.length = 0;
@@ -914,10 +938,10 @@ export async function startServer({
     autoResults.reset();
     const next = syncSeries(
       enrich(
-        mode === "demo" ? (scenario === 'results' ? demoResultsFrame(0, settings) : demoFrame(0, scenario, settings.teams, settings.matchRules)) : emptyMatch(),
+        mode === "demo" ? simulationFrame(0) : emptyMatch(),
       ),
     );
-    if (mode === 'demo' && isFinishedMap(next)) demoFinishedFrame = snapshotFinishedMap(next, settings);
+    if (mode === 'demo' && isFinishedMap(next)) demoFinishedFrame = snapshotFinishedMap(next, programSettings());
     frame = withFinishedMap(next);
     if (mode === 'demo' && scenario === 'results') autoResults.observe(frame);
     if (mode === "live") lastGsi = 0;
@@ -943,9 +967,14 @@ export async function startServer({
         "defuse",
         "results",
         "clutch-layouts",
+        "killfeed",
       ].includes(req.body.scenario)
     )
       return res.status(400).json({ error: "无效的场景" });
+    if (mode === 'demo' && events.length) {
+      events = [];
+      publishOutput('events', events);
+    }
     scenario = req.body.scenario;
     tick = 0;
     autoResults.reset();
@@ -976,6 +1005,7 @@ export async function startServer({
       .map(([id, player]) => ({ steamId: id, name: String(player?.name || '').slice(0, 100), side: player?.team === 'CT' ? 'CT' : player?.team === 'T' ? 'T' : null }));
     const gsi = excludeGsiCoaches(req.body, coachIds);
     const next = enrich(pauseTracker.resolve(normalizeGsi(gsi), gsi));
+    if (!replayOnly) disconnects.observe(next, req.body.allplayers, coachIds);
     if (observer && canAccessObserver()) {
       try { observer.ingestGsi(gsi, next.phase); }
       catch (error) { if (packets % 100 === 0) console.error('AI 导播未能读取本次 GSI', error.message); }
@@ -1015,7 +1045,7 @@ export async function startServer({
     if (scope === 'hud-state') return;
     socket.join(scope === 'editor' ? 'editor' : scope === 'control' ? 'control' : 'output');
     if (scope === 'control') socket.emit('client-background', configurationExtras.clientBackground ?? null);
-    socket.emit("settings", settings);
+    socket.emit("settings", scope === 'control' || scope === 'editor' ? settings : programSettings());
     if (scope === 'editor') return; // The iframe owns one coherent match/status/GSI simulation clock.
     if (scope !== 'control') {
       socket.emit('diagnostics:active', diagnosticsActive);
@@ -1048,14 +1078,21 @@ export async function startServer({
   const demoTimer = setInterval(() => {
     if (mode === "demo") {
       tick++;
-      const simulated = syncSeries(enrich(scenario === 'results' ? demoResultsFrame(tick, settings) : demoFrame(tick, scenario, settings.teams, settings.matchRules)));
-      if (isFinishedMap(simulated)) demoFinishedFrame = snapshotFinishedMap(simulated, settings);
+      const dropped = scenario === 'killfeed' && tick % killfeedCycle === demoDisconnect.tick
+        ? frame.players.find(p => p.id === demoDisconnect.playerId) : undefined;
+      const simulated = syncSeries(enrich(simulationFrame(tick)));
+      if (isFinishedMap(simulated)) demoFinishedFrame = snapshotFinishedMap(simulated, programSettings());
       frame = withFinishedMap(simulated);
-      lanGame?.update(frame, settings);
+      lanGame?.update(frame, programSettings());
       autoResults.observe(frame);
       rawGsi = gsiFromMatch(frame);
       publishOutput("gsi", rawGsi);
       publishOutput("match", frame);
+      if (scenario === 'killfeed') {
+        const play = killfeedPlays.find(item => item.tick === tick % killfeedCycle);
+        if (play) addKill({ ...play, id: `demo-kill-${tick}` });
+        if (dropped) showDisconnect(dropped);
+      }
       if (scenario === "motion" && tick % 300 === 50)
         addKill({
           id: `demo-${Math.floor(tick / 300)}`,

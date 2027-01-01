@@ -1,4 +1,5 @@
 import { sideSwapCount } from "./match-rules.mjs";
+import { demoPlayers } from "./demo-players.mjs";
 
 /** @typedef {"CT" | "T"} Side */
 /** @typedef {"A" | "B"} Slot */
@@ -283,7 +284,6 @@ export class MatchResultsTracker {
 }
 
 const demoWinners = "AABABBAAABABBABAABABAA";
-const demoNames = ["Rook", "Vector", "Tempo", "Fable", "Iris", "Orbit", "Slate", "Echo", "Nova", "Flux"];
 const demoKills = [23, 19, 16, 14, 11, 21, 17, 15, 13, 10];
 const demoDeaths = [13, 14, 15, 17, 17, 14, 15, 17, 18, 19];
 const demoAssists = [7, 4, 9, 6, 7, 6, 8, 3, 6, 4];
@@ -322,7 +322,7 @@ export function demoMatchResults(match = {}, settings) {
       let id = p?.id || `preview-result-${i}`;
       while (seen.has(id)) id = `${id}-preview`;
       seen.add(id);
-      const player = { id, name: p?.name || demoNames[i], team, kills: demoKills[i], deaths: demoDeaths[i], assists: demoAssists[i] };
+      const player = { id, name: p?.name || demoPlayers[i].name, team, kills: demoKills[i], deaths: demoDeaths[i], assists: demoAssists[i] };
       return { ...player, rating: rating(player, rounds.length) };
     });
   });

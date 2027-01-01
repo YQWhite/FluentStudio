@@ -1,0 +1,125 @@
+@import url("/assets/fonts/barlow/700.css");
+
+.killfeed {
+  position: absolute;
+  right: max(12px, calc(16px + var(--offset)));
+  top: calc(max(var(--watermark-y) + var(--watermark-h), var(--sponsor-y) + var(--sponsor-h)) + 16px + max(0px, var(--offset)));
+  width: 548px;
+  height: 214px;
+  z-index: 85;
+  pointer-events: none;
+  contain: layout style;
+  clip-path: inset(-12px -10px -8px);
+}
+.killfeed-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: 44px;
+}
+.killfeed-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  max-width: 100%;
+  padding: 0 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 5px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--killer) 23%, transparent), transparent 44% 58%, color-mix(in srgb, var(--victim) 19%, transparent)),
+    linear-gradient(180deg, #0d192af5, #07111ef5);
+  box-shadow: 0 2px 6px #0004, inset 0 1px #ffffff24, inset 0 -1px #0004;
+  font: 700 20px/1.2 "Barlow Semi Condensed", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: normal;
+}
+.killfeed-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/assets/marks/contours.svg") center / 240px auto;
+  mask-image: linear-gradient(90deg, black, transparent 43% 57%, black);
+  opacity: .17;
+}
+.killfeed-name {
+  color: var(--killer);
+  max-width: 158px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #0006;
+  line-height: 1.4;
+}
+.killfeed-assist { max-width: 110px; font-size: 17px; }
+.killfeed-victim { color: var(--victim); }
+.killfeed-plus { color: #fffc; font: 600 14px/1 Arial, sans-serif; }
+.killfeed-action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 7px;
+}
+.killfeed-weapon, .killfeed-flag { flex: none; object-fit: contain; filter: brightness(0) invert(1); }
+.killfeed-weapon { width: auto; min-width: 22px; max-width: 72px; height: 21px; }
+.killfeed-flag { width: 19px; height: 19px; }
+.killfeed-unknown { max-width: 82px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+
+.killfeed-disconnect .killfeed-name { max-width: 300px; }
+.killfeed-slot.is-leaving {
+  height: 0;
+  visibility: hidden;
+  transition: height .20s cubic-bezier(.36,0,.16,1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .killfeed-row {
+    --feed-enter: 300ms;
+    /* Keep the same clip through the last frame and the later fade-out. */
+    clip-path: inset(-10px);
+    will-change: opacity, clip-path;
+  }
+  [data-motion="full"] .killfeed-row[data-wait-for-space] { --feed-delay: 350ms; }
+  [data-motion="full"] .killfeed-slot.is-present .killfeed-row {
+    animation: killfeed-reveal var(--feed-enter) cubic-bezier(.34,.72,.19,1) var(--feed-delay, 0ms) both;
+  }
+  [data-motion="full"] .killfeed-slot.is-present .killfeed-row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: linear-gradient(105deg, transparent 22%, #ffffff20 50%, transparent 78%);
+    animation: killfeed-glint var(--feed-enter) ease-out var(--feed-delay, 0ms) both;
+  }
+  /* Resolve the weapon width before revealing the stationary row. */
+  [data-motion="full"] .killfeed-slot.is-present .killfeed-row:has([data-loading]),
+  [data-motion="full"] .killfeed-slot.is-present .killfeed-row:has([data-loading])::after {
+    animation-play-state: paused;
+  }
+  [data-motion="full"] .killfeed-slot.is-leaving {
+    visibility: visible;
+    transition-delay: .21s;
+  }
+  [data-motion="full"] .killfeed-slot.is-leaving .killfeed-row {
+    animation: killfeed-clear .21s ease-in forwards;
+  }
+}
+/* Only the mask travels. Include the shadow so it cannot pop in on the last frame. */
+@keyframes killfeed-reveal {
+  from { clip-path: inset(-10px -10px -10px calc(100% + 10px)); }
+  to { clip-path: inset(-10px); }
+}
+@keyframes killfeed-glint {
+  from { transform: translateX(100%); opacity: 0; }
+  24% { opacity: .9; }
+  82%, to { transform: translateX(-100%); opacity: 0; }
+}
+@keyframes killfeed-clear {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

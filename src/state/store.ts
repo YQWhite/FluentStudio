@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { io } from "socket.io-client";
 import { defaults, emptyMatch, merge } from "../../shared/model.mjs";
-import type { KillEvent, Match, Settings, Status } from "../types";
+import type { KillfeedEvent, Match, Settings, Status } from "../types";
 import { resolveTeams } from "../hud/identity";
 import type { ListenProgram } from '../listen-in/types';
 import type { ChatProgram } from '../listen-in/chat-types';
@@ -109,7 +109,7 @@ export function setEditorPreview(next: { settings?: Partial<Settings> | null; ma
   if (next.status) statusStore.set({ ...statusStore.get(), ...next.status });
   });
 }
-const eventsStore = atom<KillEvent[]>([]);
+const eventsStore = atom<KillfeedEvent[]>([]);
 export const useEvents = () =>
   useSyncExternalStore(eventsStore.subscribe, eventsStore.get);
 // Settings/status are independent from the 10Hz position stream.

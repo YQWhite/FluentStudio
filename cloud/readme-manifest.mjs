@@ -14,6 +14,6 @@ export const readmeAssets = [
   {"filename":"en-studio-download.svg","contentType":"image/svg+xml","sha256":"0b030cf2430ed5a0121753db325507492ce8ba6161a90906400cb4c6cc222342","size":713},
   {"filename":"replay-download.svg","contentType":"image/svg+xml","sha256":"61bad5bafb8a7f57c82f61e89c0e554893dbabfb39fb94c812989989b720e792","size":783},
   {"filename":"en-replay-download.svg","contentType":"image/svg+xml","sha256":"b4765a0046808badc6b571bdd7b3bac3273c98fe42ce421917cad79ea558a7c4","size":773},
-  {"filename":"version.svg","contentType":"image/svg+xml","sha256":"59316929c5ce2679f6ad5f284fe7d39e51eaf3bea2cd761e9f568b0a8c784ce5","size":300},
-  {"filename":"stars.svg","contentType":"image/svg+xml","sha256":"9429cefeb17c9b30f13192b2a1f20375ffa74d3e50e186a9a8966b4f4a36f2e4","size":650},
+  {"filename":"version.svg","contentType":"image/svg+xml","sha256":"dd3181d47ab58fc4f1d9c0d7eba206693ee4edd35ca2f53aa163fc53742aed87","size":300},
+  {"filename":"stars.svg","contentType":"image/svg+xml","sha256":"bead38b9c665da39e490a06a4a20c381f9f84cd6ba4c45b7c716cfd4d64aded9","size":672},
 ];

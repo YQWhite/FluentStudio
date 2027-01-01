@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Activity, ArrowUpRight, Copy, Eye, EyeOff, ExternalLink, Film, Layers3, Monitor, Play, Radio, SlidersHorizontal, Sparkles, Volume2 } from 'lucide-react';
 import { stockProgramScenes } from '../../../shared/program-scenes.mjs';
+import { demoTeams } from '../../../shared/demo-players.mjs';
 import { api, patchSettings, useHudOutput } from '../../state/store';
 import { Badge, Button, SectionTabs, Surface, SwitchControl } from '../../design/ui';
 import BroadcastDesk from '../../studio/panels/BroadcastDesk';
@@ -11,7 +12,7 @@ import type { PanelContext } from '../../studio/types';
 import { ProgramPreview } from '../features/ProgramPreview';
 
 const layers = [['scoreboard', '顶部分数板'], ['rosters', '双侧选手栏'], ['radar', '小地图'], ['focus', '观战选手'], ['series', '地图序列'], ['announcement', '赛事播报'], ['killfeed', '击杀信息']] as const;
-const scenarios = [['normal', '正常对局'], ['plant', '下包与烟雾'], ['bomb', '炸弹已安放'], ['pause', '战术暂停'], ['technical', '技术暂停'], ['round', '回合结束'], ['overtime', '加时赛'], ['results', '完赛结果']];
+const scenarios = [['normal', '正常对局'], ['plant', '下包与烟雾'], ['bomb', '炸弹已安放'], ['pause', '战术暂停'], ['technical', '技术暂停'], ['round', '回合结束'], ['overtime', '加时赛'], ['results', '完赛结果'], ['killfeed', '击杀播报']];
 
 export default function ControlRoom({ context }: { context: PanelContext }) {
   const { settings, status, match, save, run, copy, setTab } = context;
@@ -19,7 +20,7 @@ export default function ControlRoom({ context }: { context: PanelContext }) {
   const [section, setSection] = useState('program'), [preview, setPreview] = useState(true);
 
   const activeLayers = Object.values(settings.visible).filter(Boolean).length;
-  const teamA = settings.teams.A, teamB = settings.teams.B;
+  const { A: teamA, B: teamB }: typeof settings.teams = status.mode === 'demo' ? demoTeams(settings.teams) : settings.teams;
   const scenes = [...stockProgramScenes, ...settings.broadcast.customScenes];
   const currentScene = scenes.find(scene => scene.id === settings.broadcast.scene)?.name || '未选择';
   const setHud = (enabled: boolean) => void run(() => api('hud-output', 'PUT', { enabled }), enabled ? '已开启 HUD 输出' : '已关闭 HUD 输出');
@@ -60,7 +61,7 @@ export default function ControlRoom({ context }: { context: PanelContext }) {
     <div data-tour="overview-settings"><SectionTabs label="导播工作台分区" value={section} onChange={setSection} vertical={false} items={[
       { id: 'program', label: '播出设置', description: '转场 · 显示 · 赛事播报', icon: <Monitor size={17}/>, content: <BroadcastDesk context={context}/> },
       { id: 'audio', label: '播出音频', description: '暂停音乐 · 音量 · 淡入淡出', icon: <Volume2 size={17}/>, content: <MediaSettings settings={settings} onChange={patchSettings}/> },
-      { id: 'rehearsal', label: '模拟演练', description: '比赛场景 · 连胜与残局示例', icon: <Sparkles size={17}/>, content: <Surface title="开播前，先演练" description="使用本地示例验证场景与画面逻辑。"><div className="nx-scenario-grid">{scenarios.map(([id, label]) => <button type="button" className={`nx-scenario${context.scenario === id ? ' selected' : ''}`} key={id} aria-pressed={context.scenario === id} onClick={() => void run(async () => { await api('demo', 'POST', { scenario: id }); if (status.mode !== 'demo') await api('mode', 'POST', { mode: 'demo' }); context.setScenario(id); })}><Play size={17}/><strong>{label}</strong><ArrowUpRight size={14}/></button>)}</div><div className="nx-inline-notice"><SlidersHorizontal size={17}/><div><strong>连胜与残局布局演示</strong><p>依次展示 1vN、1v1、阵亡观战对象和回合恢复等情况。</p></div><Button size="small" onClick={() => void run(async () => { await patchSettings({ broadcast: { winStreakFlames: true, winStreakThreshold: 3, clutch1vN: true, duel1v1: true } }); await api('demo', 'POST', { scenario: 'clutch-layouts' }); await api('mode', 'POST', { mode: 'demo' }); context.setScenario('clutch-layouts'); }, '已开启残局布局演示')}>运行示例</Button></div></Surface> },
+      { id: 'rehearsal', label: '模拟演练', description: '比赛场景 · 连胜与残局示例', icon: <Sparkles size={17}/>, content: <Surface title="开播前，先演练" description="使用本地示例验证场景与画面逻辑。"><div className="nx-scenario-grid">{scenarios.map(([id, label]) => <button type="button" className={`nx-scenario${context.scenario === id ? ' selected' : ''}`} key={id} aria-pressed={context.scenario === id} onClick={() => void run(async () => { if (id === 'killfeed') await patchSettings({ visible: { killfeed: true }, broadcast: { scene: 'game' } }); await api('demo', 'POST', { scenario: id }); if (status.mode !== 'demo') await api('mode', 'POST', { mode: 'demo' }); context.setScenario(id); })}><Play size={17}/><strong>{label}</strong><ArrowUpRight size={14}/></button>)}</div><div className="nx-inline-notice"><SlidersHorizontal size={17}/><div><strong>连胜与残局布局演示</strong><p>依次展示 1vN、1v1、阵亡观战对象和回合恢复等情况。</p></div><Button size="small" onClick={() => void run(async () => { await patchSettings({ broadcast: { winStreakFlames: true, winStreakThreshold: 3, clutch1vN: true, duel1v1: true } }); await api('demo', 'POST', { scenario: 'clutch-layouts' }); await api('mode', 'POST', { mode: 'demo' }); context.setScenario('clutch-layouts'); }, '已开启残局布局演示')}>运行示例</Button></div></Surface> },
     ]}/></div>
   </div></StudioPageSlots>;
 }

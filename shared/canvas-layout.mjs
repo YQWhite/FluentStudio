@@ -106,6 +106,7 @@ node('timeout.brand.location', '品牌副标题', '.timeout-brand > small', 'tim
 node('sponsor', '赞助商轮播', '.sponsor-banner');
 node('sponsor.image', '赞助图片', '.sponsor-carousel', 'sponsor');
 node('watermark', '赛事水印', '.broadcast-watermark');
+node('killfeed', '击杀信息', '.killfeed');
 node('announcement', '赛事公告', '.iem-announcement');
 node('announcement.brand', '公告标志', '.announcement-brand', 'announcement');
 node('announcement.event', '公告赛事名称', '.announcement-event', 'announcement', true);
@@ -378,6 +379,7 @@ function classify(entry) {
     sponsor: metadata('media', 'media', 'sponsors.items / sponsors.interval', '按「比赛准备」中的赞助素材列表和间隔轮播图片。'),
     'sponsor.image': metadata('media', 'media', 'sponsors.items[轮播中的项目].image', '当前轮播的赞助图片；请在「比赛准备」中管理每张赞助素材。'),
     watermark: configured('/assets/marks/fluent-tight.svg', '赛事画面的固定水印，可单独替换图片。'),
+    killfeed: group('player_death', '在导播工作台打开「击杀信息」。画布中使用示例，比赛时显示最近五条击杀。'),
     'announcement.brand': configured('/assets/marks/fluent-tight.svg', '赛事公告中的品牌标志，可单独替换图片。'),
     'announcement.event': configured('event', '赛事公告显示的赛事名称。'),
     'announcement.title': configured('announcement.title', '自定义公告标题。'),
@@ -417,7 +419,7 @@ function classify(entry) {
 }
 // Explicit design priorities. These are metadata until a sibling layer order is
 // edited; an untouched live HUD keeps its native CSS and animation contexts.
-const defaultRootZ = Object.freeze({ scoreboard: 30, series: 40, rosterLeft: 50, rosterRight: 60, focus: 70, radar: 80, round: 90, timeout: 100, presentation: 110, bp: 115, results: 116, announcement: 120, sponsor: 130, watermark: 140 });
+const defaultRootZ = Object.freeze({ scoreboard: 30, series: 40, rosterLeft: 50, rosterRight: 60, focus: 70, radar: 80, killfeed: 85, round: 90, timeout: 100, presentation: 110, bp: 115, results: 116, announcement: 120, sponsor: 130, watermark: 140 });
 const defaultSiblingCounts = new Map();
 const defaultPriorities = Object.fromEntries(rows.map(entry => {
   const next = (defaultSiblingCounts.get(entry.parent) || 0) + 1; defaultSiblingCounts.set(entry.parent, next);

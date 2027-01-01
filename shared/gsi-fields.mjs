@@ -8,7 +8,9 @@ export function gsiFromMatch(match) {
     weapons: Object.fromEntries((p.weapons || []).map((w, i) => [`weapon_${i}`, { name: w.name, type: w.type, state: w.active ? "active" : "holstered", ammo_clip: w.ammo, ammo_reserve: w.reserve }])),
   }]));
   return { provider: { name: "Counter-Strike 2", steamid: match.providerId || "", timestamp: Math.floor(Date.now() / 1000) },
-    map: { name: match.map, mode: "competitive", phase: match.mapPhase || "live", round: match.roundIndex ?? match.round, team_ct: { score: match.score?.CT || 0 }, team_t: { score: match.score?.T || 0 } },
+    map: { name: match.map, mode: "competitive", phase: match.mapPhase || "live", round: match.roundIndex ?? match.round,
+      team_ct: { name: match.teamNames?.CT, score: match.score?.CT || 0 },
+      team_t: { name: match.teamNames?.T, score: match.score?.T || 0 } },
     round: { phase: match.roundState || match.phase, win_team: match.winner },
     player: allplayers[match.observed] || {}, allplayers,
     phase_countdowns: { phase: match.phase, phase_ends_in: String(match.countdown || 0) },

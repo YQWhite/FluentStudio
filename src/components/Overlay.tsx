@@ -13,8 +13,7 @@ import "../styles/overlay.css";
 import { Announcement } from "./Announcement";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { FocusCard } from "./FocusCard";
-// Killfeed is provided by CS2 itself. Keep the optional component source disabled.
-// import { Killfeed } from "./Killfeed";
+import { Killfeed } from "./Killfeed";
 import { MapVetoScene } from "./MapVetoScene";
 import { PresentationScene } from "./PresentationScene";
 import { Radar } from "./Radar";
@@ -190,12 +189,12 @@ function FullOverlay({ preview = false }: { preview?: boolean }) {
             <Radar />
           </ErrorBoundary>
         )}
+        {s.visible.killfeed && logicContext.state.layerKillfeed && visible('killfeed') && (
+          <ErrorBoundary name="Killfeed">
+            <Killfeed editor={editor} />
+          </ErrorBoundary>
+        )}
         <Presence visible={['scoreboard', 'series', 'rosterLeft', 'rosterRight', 'round'].some(visible)} className="game-information">
-          {/* {show("killfeed") && s.visible.killfeed && running && (
-            <ErrorBoundary name="Killfeed">
-              <Killfeed />
-            </ErrorBoundary>
-          )} */}
           {visible('scoreboard') && (
             <ErrorBoundary name="Scoreboard">
               <Scoreboard roundBannerVisible={visible('round') && !!m.winner} />

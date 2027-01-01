@@ -2692,7 +2692,6 @@
     "粘贴下方地址": "Paste the URL Below",
     "设置画布宽高": "Set Canvas Dimensions",
     "信息层": "Information Layer",
-    "分数板、选手栏、BP 和观战卡": "Score panels, players bars, BP and war card",
     "原生雷达层": "Native Radar Layer",
     "比赛地图、选手位置与投掷物。建议将 OBS 浏览器源的宽高设为相同值。": "Maps, players' positions and objects are shown. Suggests that the OBS browser source be squared.",
     "独立控制暂停公告与赛事文字": "Independent control suspension announcement and event text",
@@ -5732,6 +5731,11 @@
     "暂时无法获取公告，请稍后重试": "Couldn’t load announcements. Please try again later.",
     "刷新公告": "Refresh announcements",
     "稍后再看": "Read later",
-    "Tiny 出字快。Small 更适合中文报点，首次使用需下载约 190 MB，占用的 CPU 和内存也更多。切换后保留已识别的文字。": "Tiny is faster. Small works better for Chinese callouts. It downloads about 190 MB on first use and needs more CPU and memory. Switching keeps existing transcripts."
+    "Tiny 出字快。Small 更适合中文报点，首次使用需下载约 190 MB，占用的 CPU 和内存也更多。切换后保留已识别的文字。": "Tiny is faster. Small works better for Chinese callouts. It downloads about 190 MB on first use and needs more CPU and memory. Switching keeps existing transcripts.",
+    "击杀播报": "Kill feed",
+    "分数板、选手栏、BP、观战卡和击杀信息": "Scoreboard, rosters, map veto, observer card and kill feed",
+    "在导播工作台打开「击杀信息」。画布中使用示例，比赛时显示最近五条击杀。": "Enable the kill feed on the dashboard. The canvas shows sample kills. During a match, the five most recent kills appear here.",
+    "击杀信息开关": "Kill feed enabled",
+    "当前输出包含击杀信息": "Output includes kill feed"
   }
 }

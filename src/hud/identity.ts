@@ -4,7 +4,7 @@ import { classifyMatchPause } from "../../shared/match-pause.mjs";
 import type { Match, Player, Settings, Side } from "../types";
 export const resolveTeams = (settings: Settings, match: Match) =>
   resolveMatchTeams(settings, match) as Settings["teams"];
-export const identity = (settings: Settings, player: Player) =>
+export const identity = (settings: Settings, player: Pick<Player, 'id' | 'name' | 'team'>) =>
   resolveIdentity(settings, player);
 export const sideColor = (settings: Settings, side: Side) =>
   side === "CT" ? settings.broadcast.ctColor : settings.broadcast.tColor;

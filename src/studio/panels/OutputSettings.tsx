@@ -137,7 +137,7 @@ export default function OutputSettings({ context }: { context: PanelContext }) {
           onCopy={copy}
         />
         {[
-          { id: "hud", name: "信息层", note: "分数板、选手栏、BP 和观战卡" },
+          { id: "hud", name: "信息层", note: "分数板、选手栏、BP、观战卡和击杀信息" },
           {
             id: "radar",
             name: "原生雷达层",

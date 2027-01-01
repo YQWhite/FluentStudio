@@ -154,7 +154,7 @@ export function GsiInstallPrompt({ replay = false, observerAccount }: { replay?:
   }, [observerAccount, state.busy, state.selectedId]);
   const selected = state.scan?.candidates.find((candidate) => candidate.id === state.selectedId);
   const migration = selected?.status === "stale" && selected.files?.some((file) => !file.name.startsWith("gamestate_integration_") && file.status !== "installed");
-  const migrationVersion = selected?.files?.some(file => file.name === 'fluent_observer_hlae.mjs' && file.status !== 'installed') ? 'observer-v2' : 'broadcast-v2';
+  const migrationVersion = selected?.files?.some(file => file.name === 'fluent_observer_hlae.mjs' && file.status !== 'installed') ? 'observer-v2' : 'broadcast-v3';
   const dismissalKey = migration ? `fluent:gsi-${migrationVersion}:${replay ? "replay" : "main"}:${selected?.id}` : null;
   let deferred = false;
   try { deferred = !!dismissalKey && window.localStorage.getItem(dismissalKey) === "deferred"; } catch { }

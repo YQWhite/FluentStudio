@@ -1,4 +1,5 @@
 import { cameraUrl } from "./camera.mjs";
+import { demoPlayers } from "./demo-players.mjs";
 import { validateAvatarSource } from './data-source.mjs';
 // SteamID64 is always a decimal string: Number loses precision beyond 2^53.
 export const isSteamId = (value) =>
@@ -111,21 +112,8 @@ export function importPlayers(library, players, overrides = {}) {
 export function resolveIdentity(settings, player) {
   const entry = settings.library.players.find((p) => p.steamId === player.id);
   const override = settings.players[player.id];
-  const demoPortraits = [
-    "hunter",
-    "monesy",
-    "niko",
-    "",
-    "",
-    "niko",
-    "kyousuke",
-    "teses",
-    "monesy",
-    "karrigan",
-  ];
-  const demo = /^demo-([0-9])$/.exec(player.id),
-    demoAvatar = demo ? demoPortraits[Number(demo[1])] : "",
-    avatar = override?.avatar || entry?.avatar || (demoAvatar ? `/assets/logos/${demoAvatar}.webp` : "");
+  const demo = /^demo-([0-9])$/.exec(player.id);
+  const avatar = override?.avatar || entry?.avatar || (demo ? demoPlayers[Number(demo[1])].avatar : "");
   return {
     name: override?.name || entry?.name || player.name,
     cameraUrl: entry?.cameraEnabled === false ? "" : entry?.cameraUrl || "",

@@ -34,7 +34,7 @@ function receiveBroadcastEvents(server, gsiToken, onEvent) {
         if (binary || ++hits > 32) return;
         try {
           const event = JSON.parse(bytes);
-          if (!['player_death', 'player_chat'].includes(event?.type) || typeof event.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(event.id)) return;
+          if (!['player_death', 'player_chat', 'player_disconnect'].includes(event?.type) || typeof event.id !== 'string' || !/^hlae-[a-z0-9-]{1,76}$/.test(event.id)) return;
           lastEventAt = now;
           onEvent(event);
         } catch { /* An invalid or stale event is ignored. */ }
