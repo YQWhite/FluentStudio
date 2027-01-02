@@ -46,7 +46,11 @@ function verify(){
   assert.deepEqual(listPackage(path.join(res,'app.asar')).map(f=>f.replaceAll('\\','/')),['/package.json']);
   assert.equal(JSON.parse(fs.readFileSync(path.join(res,'studio-runtime.json'))).version,version);
   assert.equal(fs.readFileSync(path.join(res,'release-notes.txt'),'utf8'),notes);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(res,'config.json'))).publicKey.trim(),fs.readFileSync('.github/client-verification-key.pem','utf8').trim());
+  // Windows checkout may use CRLF while the packaged PEM is serialized with LF.
+  const normalizePem = (pem) => pem.trim().replaceAll('\r\n', '\n');
+  const packagedKey = JSON.parse(fs.readFileSync(path.join(res,'config.json'))).publicKey;
+  const pinnedKey = fs.readFileSync('.github/client-verification-key.pem','utf8');
+  assert.ok(normalizePem(packagedKey) === normalizePem(pinnedKey), 'Studio update verification key mismatch');
   if(!flags.has('--unpacked-only')){
     const meta=JSON.parse(fs.readFileSync(release+'.json'));
     assert.equal(meta.version,version);assert.equal(meta.size,fs.statSync(release).size);assert.equal(meta.sha256,sha(release));
