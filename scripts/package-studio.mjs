@@ -20,11 +20,31 @@ const notes=fs.readFileSync('docs/UPDATE-'+version+'.txt','utf8').trim();
 const sha=filename=>crypto.createHash('sha256').update(fs.readFileSync(filename)).digest('hex');
 function run(file,args,cwd=root){execFileSync(file,args,{cwd,stdio:'inherit',windowsHide:true});}
 function copy(src,dest){fs.mkdirSync(path.dirname(dest),{recursive:true});fs.cpSync(src,dest,{recursive:true,filter:f=>!f.endsWith('.map')});}
+function ensureRtcArchive(archive){
+  const checksum='0a83761d3bf08e665d95f933107489d20024bba71730910ac4775b0cbd736f31';
+  if(fs.existsSync(archive) && sha(archive)===checksum)return;
+  fs.mkdirSync(path.dirname(archive),{recursive:true});
+  const temp=archive+'.'+process.pid+'.part';
+  const hosts=['download.agora.io','download.shengwang.cn'];
+  if(!process.env.GITHUB_ACTIONS)hosts.reverse();
+  for(const host of hosts){
+    const url='https://'+host+'/sdk/release/Shengwang_Native_SDK_for_Windows_v4.7.0_FULL.zip';
+    try{
+      run('curl.exe',['-fsSL','--proto','=https','--proto-redir','=https','--connect-timeout','15','--retry','1','--max-time','240',url,'-o',temp]);
+      assert.equal(sha(temp),checksum,'RTC SDK checksum mismatch');
+      fs.renameSync(temp,archive);
+      return;
+    }catch(error){
+      console.warn('RTC SDK download failed from '+host+': '+error.message);
+    }finally{
+      fs.rmSync(temp,{force:true});
+    }
+  }
+  throw new Error('Unable to obtain the pinned RTC SDK from either download host');
+}
 async function prepareHeaders(){
   const archive=path.resolve('.local/studio-rtc.zip');
-  fs.mkdirSync('.local',{recursive:true});
-  if(!fs.existsSync(archive))run('curl.exe',['-fsSL','--retry','3','--max-time','240','https://download.shengwang.cn/sdk/release/Shengwang_Native_SDK_for_Windows_v4.7.0_FULL.zip','-o',archive]);
-  assert.equal(sha(archive),'0a83761d3bf08e665d95f933107489d20024bba71730910ac4775b0cbd736f31');
+  ensureRtcArchive(archive);
   const zip=await require('unzipper').Open.file(archive);
   for(const entry of zip.files){
     const m=entry.path.match(/^Shengwang_Native_SDK_for_Windows_FULL\/sdk\/high_level_api\/include\/([\w.-]+\.h)$/);
