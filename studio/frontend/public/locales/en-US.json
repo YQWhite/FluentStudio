@@ -2,6 +2,9 @@
   "locale": "en-US",
   "name": "English",
   "messages": {
+    "恢复旧版登录和外观": "Restore previous sign-ins and appearance",
+    "正在恢复旧版登录和外观": "Restoring sign-ins and appearance",
+    "首次需要下载兼容组件，请保持客户端开启。": "Keep Studio open while it downloads the compatibility component.",
     "导播总览": "Overview",
     "副机击杀回放": "Kill Replays",
     "语音捕获": "Voice Capture",

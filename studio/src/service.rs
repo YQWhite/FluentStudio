@@ -134,11 +134,14 @@ impl Hub {
         }
         let mut store = Store::open(&data)?;
         store.set_dist(&resources.join("dist"));
-        sync::prepare_local(&data, &mut store)?;
+        let cloud = Cloud::new(&data, &resources)?;
+        let authenticated = cloud.resume_startup();
+        let user = cloud.identity();
+        sync::prepare_startup(&data, &mut store, &user)?;
         let mut engine = Engine::new(&store.settings, now());
         engine.restore(&read_json(&data.join("last-finished-map.json")));
         let mut director = Director::new(&data, &resources, port);
-        director.configure(&store.extras, "local", store.owner());
+        director.configure(&store.extras, &user, store.owner());
         let mut program = program::Program::default();
         program.apply(
             &mut engine.frame,
@@ -170,7 +173,6 @@ impl Hub {
         feeds.set_writable(store.compatibility["readOnly"] != true);
         let mut desk = Desktop::new(&profile);
         if preferences.get("language").is_some(){desk.apply_language(&preferences);}
-        let cloud = Cloud::new(&data, &resources)?;
         let (layer, io) = SocketIo::builder()
             .max_payload(4 * 1024 * 1024)
             .max_buffer_size(128)
@@ -178,7 +180,7 @@ impl Hub {
         let replay = replay::Replay::new(&data);
         replay.apply_config(&store.extras["replay"]);
         let listen = listen::Listen::new(&profile, &resources);
-        Ok(Arc::new(Self {
+        let hub = Arc::new(Self {
             voice: voice::Voice::new(&profile, &resources)?,
             maintenance: maintenance::Maintenance::new(&data, &resources),
             listen,
@@ -208,7 +210,11 @@ impl Hub {
             peers: Arc::new(Semaphore::new(2)),
             last_event: AtomicI64::new(0),
             uploads: Semaphore::new(1),
-        }))
+        });
+        if authenticated {
+            hub.set_scope(&user, "")?;
+        }
+        Ok(hub)
     }
     pub fn status(&self, l: &Live) -> V {
         json!({"mode":if l.demo{"demo"}else{"live"},"connected":l.demo||l.last>0&&now()-l.last<6000,"lastGsi":l.last,"packets":l.packets,"clients":self.io.of("/").map_or(0,|ns|ns.sockets().len()),"uptime":self.started.elapsed().as_secs_f64().round() as u64,"gsiPort":self.port,"settingsReadOnly":l.compatibility["readOnly"],"settingsSchemaVersion":l.compatibility["schemaVersion"],"settingsCompatibility":l.compatibility})

@@ -336,6 +336,7 @@ impl Hub {
     }
     pub fn state(&self) -> V {
         let mut v = lock(&self.desk).public();
+        v["restoringLegacy"] = json!(migration::running());
         v["account"] = self.cloud.snapshot();
         v["voice"] = self.voice.snapshot();
         self.cloud.populate(&mut v);
@@ -546,6 +547,11 @@ impl Hub {
                     json!({"op":"window","label":"main","action":"fullscreen","value":next}),
                 );
                 return Ok(self.state());
+            }
+            "migrate-legacy" => {
+                let hub = self.weak.get().and_then(|w|w.upgrade()).ok_or("客户端尚未就绪")?;
+                migration::offer(hub,false)?;
+                return Ok(V::Null);
             }
             "open-data" => {
                 if !native::open(&self.data.to_string_lossy()) {

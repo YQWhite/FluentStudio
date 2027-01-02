@@ -9,6 +9,7 @@ mod feeds;
 mod lan;
 mod listen;
 mod maintenance;
+mod migration;
 mod match_engine;
 mod native;
 mod program;
@@ -417,6 +418,9 @@ fn run(start: Instant, logo: u128, hidden: bool, headless: bool) -> Result<(), S
     if headless {
         thread::park();
         return Ok(());
+    }
+    if !hidden && cloud::background() && env::var_os("FLUENT_INSTANCE_DIR").is_none() {
+        let _=migration::offer(hub.clone(),true);
     }
     let output = tx.clone();
     let on_exit = hub.clone();

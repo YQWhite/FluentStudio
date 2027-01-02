@@ -594,13 +594,19 @@ fn recover_interrupted(data: &Path, s: &mut Store, pending: &V) -> R {
     save_json(&data.join(MARKER), &old)?;
     Ok(old)
 }
-pub fn prepare_local(data: &Path, s: &mut Store) -> R<()> {
+#[cfg(test)]
+fn prepare_local(data: &Path, s: &mut Store) -> R<()> {
+    prepare_startup(data, s, GUEST)
+}
+pub fn prepare_startup(data: &Path, s: &mut Store, user: &str) -> R<()> {
     let mut m = marker(data)?;
     if m["switching"] == true {
         m = recover_interrupted(data, s, &m)?;
     }
-    if m["known"] == true && user_of(&m) != GUEST {
-        switch_files(data, s, GUEST, "", false, None)?;
+    // Only a verified identity may mount a personal copy. Never seed a new
+    // account from a guest's settings, even when the session came from 2.14.
+    if user != GUEST || (m["known"] == true && user_of(&m) != GUEST) {
+        switch_files(data, s, user, "", false, None)?;
     }
     Ok(())
 }
@@ -1422,6 +1428,29 @@ mod tests {
                 let _ = fs::remove_dir_all(&self.0);
             }
         }
+    }
+    #[test]
+    fn startup_keeps_verified_personal_copy_and_separates_guests() {
+        let home = Home::new();
+        let mut s = home.read();
+        home.switch(&mut s, "user-A", "", false);
+        s.patch(&json!({"event":"personal-a"})).unwrap();
+        fs::write(home.image(), b"user-image").unwrap();
+        let before = marker(&home.0).unwrap();
+        for _ in 0..2 {
+            prepare_startup(&home.0, &mut s, "user-A").unwrap();
+        }
+        assert_eq!(marker(&home.0).unwrap(), before);
+        assert_eq!(s.settings["event"], "personal-a");
+        prepare_startup(&home.0, &mut s, GUEST).unwrap();
+        assert_ne!(s.settings["event"], "personal-a");
+        assert!(!home.image().exists());
+        s.patch(&json!({"event":"guest-changes"})).unwrap();
+        prepare_startup(&home.0, &mut s, "user-A").unwrap();
+        assert_eq!(s.settings["event"], "personal-a");
+        assert_eq!(fs::read(home.image()).unwrap(), b"user-image");
+        prepare_startup(&home.0, &mut s, GUEST).unwrap();
+        assert_eq!(s.settings["event"], "guest-changes");
     }
     #[test]
     fn guest_quarantine_and_personal_restoration() {

@@ -34,7 +34,7 @@
     },
     {
       "file": "src/app/useStudioController.ts",
-      "line": 104
+      "line": 112
     }
   ],
   "已恢复本地配置": [
@@ -636,6 +636,12 @@
     }
   ],
   "打开配置目录": [
+    {
+      "file": "src/app/features/ConfigurationPackage.tsx",
+      "line": 48
+    }
+  ],
+  "恢复旧版登录和外观": [
     {
       "file": "src/app/features/ConfigurationPackage.tsx",
       "line": 48
@@ -1394,7 +1400,7 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 733
+      "line": 761
     }
   ],
   "时长（毫秒）": [
@@ -2993,22 +2999,34 @@
       "line": 14
     }
   ],
+  "正在恢复旧版登录和外观": [
+    {
+      "file": "src/app/useStudioController.ts",
+      "line": 41
+    }
+  ],
+  "首次需要下载兼容组件，请保持客户端开启。": [
+    {
+      "file": "src/app/useStudioController.ts",
+      "line": 41
+    }
+  ],
   "{p0}有未保存修改": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 58
+      "line": 66
     }
   ],
   "请先保存或取消修改，再离开当前页面。": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 58
+      "line": 66
     }
   ],
   "操作失败，请重试。": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 85
+      "line": 93
     },
     {
       "file": "src/studio/panels/VoiceCapture.tsx",
@@ -3018,29 +3036,29 @@
   "已复制到剪贴板": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 89
+      "line": 97
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 213
+      "line": 223
     }
   ],
   "仅切换网页预览状态；桌面屏幕遮罩需要桌面客户端。": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 94
+      "line": 102
     }
   ],
   "团队操作失败": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 105
+      "line": 113
     }
   ],
   "已导入 UI 方案": [
     {
       "file": "src/app/useStudioController.ts",
-      "line": 109
+      "line": 117
     }
   ],
   "窗口操作失败": [
@@ -4626,7 +4644,7 @@
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 262
+      "line": 272
     }
   ],
   "重试": [
@@ -4648,7 +4666,7 @@
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 276
+      "line": 286
     }
   ],
   "暂无新公告": [
@@ -5664,7 +5682,7 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 902
+      "line": 930
     }
   ],
   "HLAE 安装与启动适用于 Windows 桌面客户端。": [
@@ -7866,15 +7884,15 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 575
+      "line": 603
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 597
+      "line": 625
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 608
+      "line": 636
     }
   ],
   "实时状态": [
@@ -8674,15 +8692,15 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1679
+      "line": 1707
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1694
+      "line": 1722
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2684
+      "line": 2712
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -9421,6 +9439,10 @@
     {
       "file": "src/observer/ObserverWorkspace.tsx",
       "line": 184
+    },
+    {
+      "file": "src/observer/ObserverWorkspace.tsx",
+      "line": 195
     }
   ],
   "回合结束 · 等待开局出生点慢镜": [
@@ -9446,7 +9468,7 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 698
+      "line": 726
     }
   ],
   "交火概率急升 · 禁用运镜": [
@@ -9478,7 +9500,7 @@
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2068
+      "line": 2096
     }
   ],
   "交火第三视角 (双向入区锁视角)": [
@@ -9552,25 +9574,25 @@
   "衔接 → {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 213
+      "line": 241
     }
   ],
   "动态衔接下一段运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 213
+      "line": 241
     }
   ],
   "空点位高概率": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 325
+      "line": 353
     }
   ],
   "交火第三视角": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 325
+      "line": 353
     },
     {
       "file": "src/observer/components/ProgramOutput.tsx",
@@ -9580,7 +9602,7 @@
   "暂停时运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 325
+      "line": 353
     },
     {
       "file": "src/observer/components/ProgramOutput.tsx",
@@ -9590,151 +9612,151 @@
   "自定义点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 325
+      "line": 353
     }
   ],
   "对枪全景机位 A": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 366
+      "line": 394
     }
   ],
   "暂停巡航机位 A": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 366
+      "line": 394
     }
   ],
   "随机镜头 A (高空俯拍)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 366
+      "line": 394
     }
   ],
   "对枪低空机位 B": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 378
+      "line": 406
     }
   ],
   "暂停慢摇机位 B": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 378
+      "line": 406
     }
   ],
   "随机镜头 B (低空侧推)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 378
+      "line": 406
     }
   ],
   "备用机位 #{p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 410
+      "line": 438
     }
   ],
   "MAP CINEMATIC PRESETS": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 500
+      "line": 528
     }
   ],
   "地图运镜点位与多机位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 501
+      "line": 529
     }
   ],
   "每个点位可设置阵营、回合时段、移动条件和镜头权重。高危交火或冷却期间不触发。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 503
+      "line": 531
     }
   ],
   "MAP PRESETS": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 506
+      "line": 534
     }
   ],
   "COMBAT RULES": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 514
+      "line": 542
     }
   ],
   "交火保护": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 515
+      "line": 543
     }
   ],
   "启用自动游戏内第三人称运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 522
+      "line": 550
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 525
+      "line": 553
     }
   ],
   "仅在无交火安全窗口内按权重抽取满足条件的点位镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 523
+      "line": 551
     }
   ],
   "回合结束后播放出生点镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 530
+      "line": 558
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 537
+      "line": 565
     }
   ],
   "等待新回合冻结期，再播放出生点航拍。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 531
+      "line": 559
     }
   ],
   "启用暂停时自动运镜 (战术暂停 / 技术暂停)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 541
+      "line": 569
     }
   ],
   "暂停时等待当前运镜结束，再按权重播放暂停镜头。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 542
+      "line": 570
     }
   ],
   "启用暂停时自动运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 544
+      "line": 572
     }
   ],
   "禁止触发运镜击杀率红线 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 553
+      "line": 581
     }
   ],
   "&ge; ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 553
+      "line": 581
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 586
+      "line": 614
     },
     {
       "file": "src/observer/components/panels/KillPredictor.tsx",
@@ -9756,145 +9778,145 @@
   "% 禁用": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 553
+      "line": 581
     }
   ],
   "即将交火敌我警戒距离 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 564
+      "line": 592
     }
   ],
   " u": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 564
+      "line": 592
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2735
+      "line": 2763
     }
   ],
   "实弹交火后运镜冷却锁 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 575
+      "line": 603
     }
   ],
   "飞行中交火打断阈值 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 586
+      "line": 614
     }
   ],
   "位置预测提前量 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 597
+      "line": 625
     }
   ],
   "全局运镜结束后冷却间隔 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 608
+      "line": 636
     }
   ],
   "启用动态连续运镜队列 (套娃衔接)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 623
+      "line": 651
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 630
+      "line": 658
     }
   ],
   "运镜期间命中移动或衔接条件时，按配置继续播放。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 624
+      "line": 652
     }
   ],
   "自动排队同地图其他满足条件的轨迹点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 634
+      "line": 662
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 641
+      "line": 669
     }
   ],
   "开启后，命中同地图安全点位时可自动续播。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 635
+      "line": 663
     }
   ],
   "默认续播触发时机": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 645
+      "line": 673
     }
   ],
   "上一段播完后无缝接续 (队列排队)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 654
+      "line": 682
     }
   ],
   "检测到满足条件后直接切换播放": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 655
+      "line": 683
     }
   ],
   "最大连续套娃层数 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 659
+      "line": 687
     }
   ],
   "不限层数": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 659
+      "line": 687
     }
   ],
   "{p0} 环": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 659
+      "line": 687
     }
   ],
   "入队检测起始进度 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 670
+      "line": 698
     }
   ],
   "当前运镜门控实时状态": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 684
+      "line": 712
     }
   ],
   " (最近敌距 {p0}u)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 684
+      "line": 712
     }
   ],
   "自动运镜总开关已关闭 · 绝对禁止触发": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 688
+      "line": 716
     }
   ],
   "全局运镜冷却中 ({p0}s)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 690
+      "line": 718
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -9904,65 +9926,65 @@
   "安全窗口 · 允许触发": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 699
+      "line": 727
     }
   ],
   "LIVE ZONE SCORING (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 707
+      "line": 735
     }
   ],
   "当前地图点位命中 & 回合时间衰减权重": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 708
+      "line": 736
     }
   ],
   " 中止运镜切回 POV": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 712
+      "line": 740
     }
   ],
   "动态连续队列": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 722
+      "line": 750
     }
   ],
   " · 当前套娃第 {p0} 环": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 724
+      "line": 752
     }
   ],
   "待播 ({p0}): ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 729
+      "line": 757
     }
   ],
   "播完接续": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 733
+      "line": 761
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1179
+      "line": 1207
     }
   ],
   "已连续链路: {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 737
+      "line": 765
     }
   ],
   "清空队列": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 748
+      "line": 776
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -9972,17 +9994,17 @@
   "{p0}无人 · 空区占 {p1} 人 · 高概率×2.5": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 761
+      "line": 789
     }
   ],
   "全场": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 761
+      "line": 789
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 922
+      "line": 950
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -9996,59 +10018,59 @@
   "交火第三视角 · CT {p0}/{p1} · T {p2}/{p3} · 锁第一人称": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 763
+      "line": 791
     }
   ],
   "暂停时运镜 · 权重 {p0} · 暂停播完即衔接": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 765
+      "line": 793
     }
   ],
   "{p0} · {p1} · 命中 {p2}/{p3}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 766
+      "line": 794
     }
   ],
   "时段 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 769
+      "line": 797
     }
   ],
   "s · 偏离 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 769
+      "line": 797
     }
   ],
   "s · 时间权重": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 769
+      "line": 797
     }
   ],
   "· 有效权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 773
+      "line": 801
     }
   ],
   " 机位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 773
+      "line": 801
     }
   ],
   "运镜中": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 778
+      "line": 806
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 894
+      "line": 922
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -10058,7 +10080,7 @@
   "冷却 {p0}s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 780
+      "line": 808
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -10068,13 +10090,13 @@
   "本回合已播 ({p0}/{p1})": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 782
+      "line": 810
     }
   ],
   "已抑制": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 784
+      "line": 812
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -10084,181 +10106,181 @@
   "同人滞留防重播": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 786
+      "line": 814
     }
   ],
   "当前对局地图 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 795
+      "line": 823
     }
   ],
   ") 暂无启用的预设运镜点位。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 795
+      "line": 823
     }
   ],
   "运镜地图": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 804
+      "line": 832
     }
   ],
   "MAP FILTER:": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 805
+      "line": 833
     }
   ],
   "新建运镜点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 822
+      "line": 850
     }
   ],
   " 同步当前地图 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 829
+      "line": 857
     }
   ],
   " 新建暂停时运镜点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 838
+      "line": 866
     }
   ],
   " 新建交火第三视角点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 846
+      "line": 874
     }
   ],
   " 新建空区域高概率点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 854
+      "line": 882
     }
   ],
   " 新建 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 861
+      "line": 889
     }
   ],
   " 点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 861
+      "line": 889
     }
   ],
   " ZONES (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 872
+      "line": 900
     }
   ],
   " 预设点位与雷达交互画布": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 873
+      "line": 901
     }
   ],
   "指定区域无人时自动提升竞争权重 2.5 倍": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 896
+      "line": 924
     }
   ],
   "空区×2.5": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 897
+      "line": 925
     }
   ],
   "达到设定人数时播放第三人称对枪镜头并锁定视角": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 901
+      "line": 929
     }
   ],
   "交火3P · ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 902
+      "line": 930
     }
   ],
   "暂停时等待当前运镜结束，再随机播放暂停镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 906
+      "line": 934
     }
   ],
   "暂停运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 907
+      "line": 935
     }
   ],
   "可自动触发或由其他点位衔接": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 910
+      "line": 938
     }
   ],
   "关闭后只由其他点位的衔接规则触发": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 910
+      "line": 938
     }
   ],
   "{p0} · 仅连播": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 911
+      "line": 939
     }
   ],
   "权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 913
+      "line": 941
     }
   ],
   "启用点位 {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 917
+      "line": 945
     }
   ],
   "无人高概率空镜 ({p0}0人)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 922
+      "line": 950
     }
   ],
   "交火第三视角 (CT≥{p0} & T≥{p1} · 锁第一视角)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 924
+      "line": 952
     }
   ],
   "战术暂停 / 技术暂停按权重随机触发": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 926
+      "line": 954
     }
   ],
   "s ·": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 928
+      "line": 956
     }
   ],
   " 条镜头路径": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 929
+      "line": 957
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10268,89 +10290,89 @@
   " 地图暂无预设点位，请点击右上角「新建点位」创建。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 936
+      "line": 964
     }
   ],
   "当前地图编辑对象:": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 985
+      "line": 1013
     }
   ],
   "点位自身 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 995
+      "line": 1023
     }
   ],
   "连播规则 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1005
+      "line": 1033
     }
   ],
   "提示: 节点 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1010
+      "line": 1038
     }
   ],
   "M1..Mn": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1010
+      "line": 1038
     }
   ],
   "、方向箭头、圆心与半径手柄均可在地图上直接拖拽，右键节点删除": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1010
+      "line": 1038
     }
   ],
   "1. 设置空区中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1022
+      "line": 1050
     }
   ],
   "1. 设置点位中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1022
+      "line": 1050
     }
   ],
   "2. 点击指移动方向 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1032
+      "line": 1060
     }
   ],
   "3. 标定行动走廊 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1039
+      "line": 1067
     }
   ],
   " 添加镜头路径点 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1048
+      "line": 1076
     }
   ],
   "反转走廊方向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1060
+      "line": 1088
     }
   ],
   "撤销末点": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1075
+      "line": 1103
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1133
+      "line": 1161
     },
     {
       "file": "src/observer/constants/shortcuts.ts",
@@ -10360,161 +10382,161 @@
   "1. 空区检测中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1087
+      "line": 1115
     }
   ],
   "1. 规则检测中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1087
+      "line": 1115
     }
   ],
   "2. 点击指规则方向 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1097
+      "line": 1125
     }
   ],
   "3. 标定连播走廊 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1104
+      "line": 1132
     }
   ],
   "反转连播方向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1119
+      "line": 1147
     }
   ],
   "{p0} [无人·×2.5]": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1169
+      "line": 1197
     }
   ],
   "检测到即切": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1179
+      "line": 1207
     }
   ],
   "图例：半透明宽带=实际匹配走廊宽度(±": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1266
+      "line": 1294
     }
   ],
   "u)，洋红虚弧=连播指向目标点位，绿圈选手✓=实时满足条件，橙标=未命中原因。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1266
+      "line": 1294
     }
   ],
   "连播条件实时诊断 · {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1275
+      "line": 1303
     }
   ],
   "点位触发实时诊断 · {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1276
+      "line": 1304
     }
   ],
   "区域无人 · 高概率就绪 ✓": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1283
+      "line": 1311
     }
   ],
   "区域内 {p0} 人占用": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1284
+      "line": 1312
     }
   ],
   "条件已全部满足 ✓": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1286
+      "line": 1314
     }
   ],
   "命中 {p0}/{p1} 人": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1287
+      "line": 1315
     }
   ],
   "u/s · 移向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1310
+      "line": 1338
     }
   ],
   " · 距走廊{p0}u": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1311
+      "line": 1339
     }
   ],
   " · 距心{p0}u": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1311
+      "line": 1339
     }
   ],
   "暂无 CS2 选手数据。接入对局或 Demo 后显示条件与未命中原因。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1319
+      "line": 1347
     }
   ],
   "ZONE CONDITIONS & CAMERA POOL": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1335
+      "line": 1363
     }
   ],
   " 试飞选中镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1344
+      "line": 1372
     }
   ],
   " 保存点位与镜头库": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1351
+      "line": 1379
     }
   ],
   "删除点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1357
+      "line": 1385
     }
   ],
   "点位名称": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1367
+      "line": 1395
     }
   ],
   "所属地图": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1371
+      "line": 1399
     }
   ],
   "空区检测阵营 (要求 0 人)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1389
+      "line": 1417
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2111
+      "line": 2139
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10524,7 +10546,7 @@
   "双方分别入区人数 (CT / T)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1391
+      "line": 1419
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10534,13 +10556,13 @@
   "暂停触发方式 (免选手入区判定)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1393
+      "line": 1421
     }
   ],
   "触发阵营 & 最少人数": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1394
+      "line": 1422
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10550,47 +10572,47 @@
   "CT ≥": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1398
+      "line": 1426
     }
   ],
   "T ≥": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1412
+      "line": 1440
     }
   ],
   "战术暂停 + 技术暂停": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1429
+      "line": 1457
     }
   ],
   "由 CS2 GSI ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1431
+      "line": 1459
     }
   ],
   "phase_countdowns": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1431
+      "line": 1459
     }
   ],
   " 自动检测": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1431
+      "line": 1459
     }
   ],
   "T 方": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1440
+      "line": 1468
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2123
+      "line": 2151
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10600,11 +10622,11 @@
   "CT 方": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1441
+      "line": 1469
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2124
+      "line": 2152
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -10614,51 +10636,51 @@
   "双方 (ANY · 全场)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1442
+      "line": 1470
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2125
+      "line": 2153
     }
   ],
   "0 人 · 高概率 ×2.5": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1446
+      "line": 1474
     }
   ],
   "触发类型": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1462
+      "line": 1490
     }
   ],
   "点位基础权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1533
+      "line": 1561
     }
   ],
   " (用于多点位竞争抽取)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1533
+      "line": 1561
     }
   ],
   "点位范围半径 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1544
+      "line": 1572
     }
   ],
   "u": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1544
+      "line": 1572
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1873
+      "line": 1901
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -10676,395 +10698,395 @@
   "运镜结束后冷却 (秒) & 优先级 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1555
+      "line": 1583
     }
   ],
   "s · P": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1555
+      "line": 1583
     }
   ],
   "每回合最多自动播放次数 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1574
+      "line": 1602
     }
   ],
   "不限次数": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1574
+      "line": 1602
     }
   ],
   "{p0} 次": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1574
+      "line": 1602
     }
   ],
   "空点位高概率空镜规则 (×2.5 抽取权重)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   "：仅在回合进行中（": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   "live": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   "）且所选阵营在该圆域内为 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   "0 人占用（含未来 1.5s 预判未进入）": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   " 时高概率触发；自动跳过同人滞留锁定，由上方「冷却」与「每回合最多播放次数」防刷屏。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1601
+      "line": 1629
     }
   ],
   "交火第三视角锁视角规则": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "：当点位圆域内同时满足 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "CT ≥ ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   " 且 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "T ≥ ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   " 时触发；无需细化速度/方向/走廊，自动绕过交火冷却禁区并": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "锁定禁用第一人称切人（全程用第三视角观战对枪）": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "；当任意一方无人且无死亡时": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "立刻停止运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "，当任一方减员死亡后": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "延迟 1.0 秒停止运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1615
+      "line": 1643
     }
   ],
   "暂停时运镜规则": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1629
+      "line": 1657
     }
   ],
   "：暂停时等待当前镜头结束，再按权重随机衔接。遵循点位冷却和抑制规则。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1629
+      "line": 1657
     }
   ],
   "同人滞留不重复触发 (需离场再进或换人)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1634
+      "line": 1662
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1641
+      "line": 1669
     }
   ],
   "防止选手持续蹲守同一位置时反复重播该点位运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1635
+      "line": 1663
     }
   ],
   " ROUND TIME RANGE WEIGHT DECAY (回合时间范围标记)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1649
+      "line": 1677
     }
   ],
   "距设定范围越远，有效权重指数衰减 · 当前预览有效权重": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1652
+      "line": 1680
     }
   ],
   "当前回合时间: {p0}s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1672
+      "line": 1700
     }
   ],
   "最佳回合起始时间 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1679
+      "line": 1707
     }
   ],
   "最佳回合结束时间 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1694
+      "line": 1722
     }
   ],
   "偏离衰减半衰期 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1709
+      "line": 1737
     }
   ],
   "每偏离 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1709
+      "line": 1737
     }
   ],
   "s 减半": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1709
+      "line": 1737
     }
   ],
   "最低保留权重下限 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1720
+      "line": 1748
     }
   ],
   "COMBAT 3P ARENA REGION (交火第三视角判定圈 · 免细化路径)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1741
+      "line": 1769
     }
   ],
   "MATCH PAUSE CINEMATIC (暂停全局自动触发 · 无需选手移动校验)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1743
+      "line": 1771
     }
   ],
   "EMPTY ZONE REGION (空区圆域检测范围)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1744
+      "line": 1772
     }
   ],
   "交火第三视角：拖动雷达点位或调整半径（{p0}u）。达到设定人数后锁定第三人称视角。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1748
+      "line": 1776
     }
   ],
   "暂停运镜：等待当前镜头结束后随机衔接。比赛恢复时停止。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1750
+      "line": 1778
     }
   ],
   "指定区域无人：在雷达上拖动中心或半径（{p0}u）调整检测区域。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1751
+      "line": 1779
     }
   ],
   " MOVEMENT DIRECTION & TRAJECTORY CALIBRATION": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1758
+      "line": 1786
     }
   ],
   "不限制方向和架枪姿态；阵营、人数符合半径条件即可触发。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1776
+      "line": 1804
     }
   ],
   "规定移动方向角 (Yaw) ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1783
+      "line": 1811
     }
   ],
   "方向容差角度 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1794
+      "line": 1822
     }
   ],
   "最低移动速度阈值 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1805
+      "line": 1833
     }
   ],
   " u/s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1805
+      "line": 1833
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1822
+      "line": 1850
     }
   ],
   "原地架枪速度上限 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1822
+      "line": 1850
     }
   ],
   "&le; ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1822
+      "line": 1850
     }
   ],
   "校验准星架枪朝向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1834
+      "line": 1862
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1837
+      "line": 1865
     }
   ],
   "限定选手视角正对预设角度方向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1835
+      "line": 1863
     }
   ],
   "架枪准星目标角 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1843
+      "line": 1871
     }
   ],
   "准星角度容差 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1854
+      "line": 1882
     }
   ],
   "行动走廊匹配半径 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1873
+      "line": 1901
     }
   ],
   "轨迹段切线夹角容差 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1884
+      "line": 1912
     }
   ],
   "已标定 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1897
+      "line": 1925
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2273
+      "line": 2301
     }
   ],
   " 个行动轨迹节点 (M1..Mn)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1897
+      "line": 1925
     }
   ],
   "切换为「在左侧雷达点击标定轨迹」": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1905
+      "line": 1933
     }
   ],
   "清空轨迹点": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1913
+      "line": 1941
     }
   ],
   " 镜头衔接规则": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1925
+      "line": 1953
     }
   ],
   " 新增衔接规则 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1933
+      "line": 1961
     }
   ],
   "”播放期间命中以下条件时，可排队续播或立即切换。目标点位可继续设置衔接规则。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1937
+      "line": 1965
     }
   ],
   "检测到直接切换": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1951
+      "line": 1979
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -11074,7 +11096,7 @@
   "播完无缝接续": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1951
+      "line": 1979
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -11084,173 +11106,173 @@
   "目标已关独立 · 仅由连播触发 ✓": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1954
+      "line": 1982
     }
   ],
   "可套娃 · 含 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1957
+      "line": 1985
     }
   ],
   " 条下级规则": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1957
+      "line": 1985
     }
   ],
   "地图编辑中": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1967
+      "line": 1995
     }
   ],
   "在地图编辑/诊断": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1967
+      "line": 1995
     }
   ],
   "启用连播规则 {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1969
+      "line": 1997
     }
   ],
   "删除": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1982
+      "line": 2010
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2392
+      "line": 2420
     }
   ],
   "衔接规则名称": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1989
+      "line": 2017
     }
   ],
   "目标下一段点位 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 1996
+      "line": 2024
     }
   ],
   "-- 选择同地图后续点位 --": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2007
+      "line": 2035
     }
   ],
   " (含 {p0} 条下级衔接)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2011
+      "line": 2039
     }
   ],
   "触发时机模式": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2017
+      "line": 2045
     }
   ],
   "当前运镜播完后无缝接续": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2027
+      "line": 2055
     }
   ],
   "检测到轨迹后立即切换播放": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2028
+      "line": 2056
     }
   ],
   "指定后续机位 (可选)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2032
+      "line": 2060
     }
   ],
   "按目标点位机位权重随机抽取": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2039
+      "line": 2067
     }
   ],
   " (权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2042
+      "line": 2070
     }
   ],
   "检测条件来源": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2048
+      "line": 2076
     }
   ],
   "复用目标点位自身进入/轨迹条件": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2067
+      "line": 2095
     }
   ],
   "自定义玩家移动轨迹走廊": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2069
+      "line": 2097
     }
   ],
   "自定义玩家行动方向与速度": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2070
+      "line": 2098
     }
   ],
   "自定义原地静态架枪检测": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2071
+      "line": 2099
     }
   ],
   "自定义点位半径内出现选手": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2072
+      "line": 2100
     }
   ],
   "最早响应进度 & 规则优先级 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2076
+      "line": 2104
     }
   ],
   "% · P": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2076
+      "line": 2104
     }
   ],
   "判定阵营 & 最少人数": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2111
+      "line": 2139
     }
   ],
   "跟随目标点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2122
+      "line": 2150
     }
   ],
   "0 人 · ×2.5": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2129
+      "line": 2157
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11260,19 +11282,19 @@
   "走廊半宽 / 方向容差 / 最低速度 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2151
+      "line": 2179
     }
   ],
   "u · ±": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2151
+      "line": 2179
     }
   ],
   "u/s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2151
+      "line": 2179
     },
     {
       "file": "src/observer/components/TacticalRadar.tsx",
@@ -11282,109 +11304,109 @@
   "检测半径 (u) ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2196
+      "line": 2224
     }
   ],
   "& 方向角/容差/最低速度": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2196
+      "line": 2224
     }
   ],
   "& 最高静速": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2196
+      "line": 2224
     }
   ],
   " 个走廊节点 (M1..M": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2273
+      "line": 2301
     }
   ],
   "在左侧雷达点击/拖拽走廊": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2284
+      "line": 2312
     }
   ],
   "反转方向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2297
+      "line": 2325
     }
   ],
   "清空走廊": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2305
+      "line": 2333
     }
   ],
   "点击地图定检测中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2321
+      "line": 2349
     }
   ],
   "点击地图指移动方向": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2333
+      "line": 2361
     }
   ],
   " 触发后抑制与权重调整": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2349
+      "line": 2377
     }
   ],
   " 新增抑制规则 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2358
+      "line": 2386
     }
   ],
   "触发“": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2362
+      "line": 2390
     }
   ],
   "”后，可在指定时间内禁用或降低同地图镜头的触发概率。0 秒表示本回合剩余时间；新回合重置。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2362
+      "line": 2390
     }
   ],
   "抑制规则 #": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2369
+      "line": 2397
     }
   ],
   "本回合禁播下列镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2373
+      "line": 2401
     }
   ],
   "{p0}s 内禁播": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2374
+      "line": 2402
     }
   ],
   "{p0}概率 ×{p1}%": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2375
+      "line": 2403
     }
   ],
   "本回合": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2375
+      "line": 2403
     },
     {
       "file": "src/observer/utils/conditionDiagnostics.ts",
@@ -11394,121 +11416,121 @@
   "{p0}s 内": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2375
+      "line": 2403
     }
   ],
   "已选 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2377
+      "line": 2405
     }
   ],
   " 个镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2377
+      "line": 2405
     }
   ],
   "启用抑制规则": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2380
+      "line": 2408
     }
   ],
   "抑制方式": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2399
+      "line": 2427
     }
   ],
   "指定秒数内不触发下列镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2409
+      "line": 2437
     }
   ],
   "指定秒数内降低下列镜头触发概率": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2410
+      "line": 2438
     }
   ],
   "持续时间 (秒) ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2414
+      "line": 2442
     }
   ],
   "0 = 本回合剩余全程": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2414
+      "line": 2442
     }
   ],
   "播完后 {p0}s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2414
+      "line": 2442
     }
   ],
   "本回合全程": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2430
+      "line": 2458
     }
   ],
   "降低后触发概率倍率 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2449
+      "line": 2477
     }
   ],
   "降至原概率 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2449
+      "line": 2477
     }
   ],
   "受影响的后续镜头（多选）：": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2469
+      "line": 2497
     }
   ],
   "全选同图其他镜头": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2482
+      "line": 2510
     }
   ],
   "当前地图暂无其他可选点位。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2488
+      "line": 2516
     }
   ],
   " MULTI-CAMERA WEIGHTED POOL (单点位多镜头随机加权)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2517
+      "line": 2545
     }
   ],
   " 去游戏内为该点位录新机位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2528
+      "line": 2556
     }
   ],
   " 新增随机镜头 (": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2537
+      "line": 2565
     }
   ],
   "离区即停": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2555
+      "line": 2583
     },
     {
       "file": "src/observer/components/panels/DirectorOverview.tsx",
@@ -11522,19 +11544,19 @@
   "% 概率": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2556
+      "line": 2584
     }
   ],
   "权重: ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2561
+      "line": 2589
     }
   ],
   "s · ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2561
+      "line": 2589
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11556,83 +11578,83 @@
   " 航点": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2561
+      "line": 2589
     }
   ],
   "试飞": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2573
+      "line": 2601
     }
   ],
   "删": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2587
+      "line": 2615
     }
   ],
   " 当前镜头细节: ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2602
+      "line": 2630
     }
   ],
   "在雷达图点击追加航点": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2610
+      "line": 2638
     }
   ],
   "启用镜头 {p0}": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2612
+      "line": 2640
     }
   ],
   "玩家离开判定位置立刻停止运镜": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2618
+      "line": 2646
     },
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2621
+      "line": 2649
     }
   ],
   "玩家离开点位或有人进入空区时，停止运镜并切回第一视角。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2619
+      "line": 2647
     }
   ],
   "镜头名称": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2628
+      "line": 2656
     }
   ],
   "本镜头随机抽取权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2635
+      "line": 2663
     }
   ],
   " (相对权重)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2635
+      "line": 2663
     }
   ],
   "基础运镜时长 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2648
+      "line": 2676
     }
   ],
   " s": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2648
+      "line": 2676
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11662,13 +11684,13 @@
   "速度倍率 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2689
+      "line": 2717
     }
   ],
   "x": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2689
+      "line": 2717
     },
     {
       "file": "src/observer/components/panels/KillPredictor.tsx",
@@ -11678,13 +11700,13 @@
   "缓动插值曲线": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2700
+      "line": 2728
     }
   ],
   "Cosine Ease-In-Out (慢启慢停)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2705
+      "line": 2733
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11694,19 +11716,19 @@
   "Cubic (中段急推加速)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2706
+      "line": 2734
     }
   ],
   "Ease-Out (高速切入渐停)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2707
+      "line": 2735
     }
   ],
   "Linear (匀速轨道)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2708
+      "line": 2736
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11716,7 +11738,7 @@
   "镜头朝向模式 (LookAt)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2712
+      "line": 2740
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11726,13 +11748,13 @@
   "混合模式 (路径角度 + 选手追踪)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2717
+      "line": 2745
     }
   ],
   "自动追踪选手群体中心": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2718
+      "line": 2746
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11742,7 +11764,7 @@
   "自动锁焦领头选手": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2719
+      "line": 2747
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11752,37 +11774,37 @@
   "纯预设路径视角 (Path Angles)": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2720
+      "line": 2748
     }
   ],
   "LookAt 权重 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2724
+      "line": 2752
     }
   ],
   "动态 Z 轴高度偏移 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2735
+      "line": 2763
     }
   ],
   "FOV 缩放偏移 ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2746
+      "line": 2774
     }
   ],
   "过弯电影压倾角 (Roll) ": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2757
+      "line": 2785
     }
   ],
   "X": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2774
+      "line": 2802
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11792,7 +11814,7 @@
   "Y": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2775
+      "line": 2803
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11802,7 +11824,7 @@
   "Z": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2776
+      "line": 2804
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11812,13 +11834,13 @@
   "Yaw": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2777
+      "line": 2805
     }
   ],
   "FOV": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2778
+      "line": 2806
     },
     {
       "file": "src/observer/components/panels/HlaeRecorder.tsx",
@@ -11828,13 +11850,13 @@
   " 地图暂无选定运镜点位": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2827
+      "line": 2855
     }
   ],
   "新建地图点位，再设置触发条件和运镜。": [
     {
       "file": "src/observer/components/panels/CinematicDirector.tsx",
-      "line": 2829
+      "line": 2857
     }
   ],
   "CS2 实时数据已连接": [
@@ -14763,300 +14785,300 @@
       "line": 166
     }
   ],
+  "已保存运镜点位": [
+    {
+      "file": "src/observer/ObserverWorkspace.tsx",
+      "line": 192
+    }
+  ],
   "镜头配置包已导出。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 193
+      "line": 203
     }
   ],
   "镜头配置已导入：新增 {p0} 条，替换 {p1} 条。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 199
+      "line": 209
     }
   ],
   "已替换镜头预设，其他导播设置已保留。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 208
+      "line": 218
     }
   ],
   "已保留当前镜头预设。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 208
+      "line": 218
     }
   ],
   "无法保存镜头库选择": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 209
+      "line": 219
     }
   ],
   "已切换激活模型权重": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 232
+      "line": 242
     }
   ],
   "已清空连续运镜队列": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 234
+      "line": 244
     }
   ],
   "已停止当前运镜": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 235
+      "line": 245
     }
   ],
   "HLAE 未连接。请先启动 CS2 观战。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 244
+      "line": 254
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 315
+      "line": 325
     }
   ],
   "未能切换打点模式，请检查 HLAE 连接。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 246
+      "line": 256
     }
   ],
   "已进入 HLAE 打点模式": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 247
+      "line": 257
     }
   ],
   "已退出 HLAE 打点模式": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 247
+      "line": 257
     }
   ],
   "AI 导播工作区": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 250
+      "line": 260
     }
   ],
   "AI 导播面板": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 251
+      "line": 261
     }
   ],
   "导播服务已连接": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 254
+      "line": 264
     }
   ],
   "等待导播服务": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 254
+      "line": 264
     }
   ],
   "关闭观察 HUD": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 259
+      "line": 269
     }
   ],
   "开启观察 HUD": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 259
+      "line": 269
     }
   ],
   "导出镜头": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 261
+      "line": 271
     }
   ],
   "正在读取 AI 导播配置…": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 276
+      "line": 286
     }
   ],
   "已关闭自动切人": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 282
+      "line": 292
     }
   ],
   "已开启击杀预测切人": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 282
+      "line": 292
     }
   ],
   "已关闭自动运镜": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 283
+      "line": 293
     }
   ],
   "已开启自动第三人称运镜": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 283
+      "line": 293
     }
   ],
   "已关闭摄像机抑制": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 284
+      "line": 294
     }
   ],
   "已开启摄像机抑制 · 手切保留 1 秒": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 284
+      "line": 294
     }
   ],
   "已切换导播模式": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 286
-    }
-  ],
-  "已保存运镜点位": [
-    {
-      "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 295
+      "line": 296
     }
   ],
   "已移除运镜点位": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 296
+      "line": 306
     }
   ],
   "已在 CS2 开始试飞": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 297
+      "line": 307
     },
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 316
+      "line": 326
     }
   ],
   "已选中机位池。按 F4/F5/F8 添加机位。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 302
+      "line": 312
     }
   ],
   "已同步航点": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 308
+      "line": 318
     }
   ],
   "未能采集航点，请检查 HLAE 连接。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 311
+      "line": 321
     }
   ],
   "已请求采集当前视角": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 312
+      "line": 322
     }
   ],
   "已停止试飞": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 317
+      "line": 327
     }
   ],
   "已保存运镜 · {p0}": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 322
+      "line": 332
     }
   ],
   "已开始训练模型": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 334
+      "line": 344
     }
   ],
   "正在同步开源模型": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 339
+      "line": 349
     }
   ],
   "已载入 Demo": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 343
+      "line": 353
     }
   ],
   "更新镜头预设": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 350
+      "line": 360
     }
   ],
   "FLUENT STUDIO / CAMERA PRESETS": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 351
+      "line": 361
     }
   ],
   "发现新的运镜预设": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 352
+      "line": 362
     }
   ],
   "当前镜头库缺少 ": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 353
+      "line": 363
     }
   ],
   " 条新版预设。是否用新版镜头库替换当前镜头预设？": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 353
+      "line": 363
     }
   ],
   "替换时仅更新镜头预设，保留导播策略和开关。选择保留后不再提示。": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 354
+      "line": 364
     }
   ],
   "保留当前镜头": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 356
+      "line": 366
     }
   ],
   "正在应用…": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 357
+      "line": 367
     }
   ],
   "替换为新版镜头": [
     {
       "file": "src/observer/ObserverWorkspace.tsx",
-      "line": 357
+      "line": 367
     }
   ],
   "本回合已抑制": [
@@ -26596,49 +26618,49 @@
   "未能打开独立窗口，面板已回到主界面。": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 261
+      "line": 276
     }
   ],
   "拖动标题栏调整位置": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 274
+      "line": 289
     }
   ],
   "{p0}面板位置": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 274
+      "line": 289
     }
   ],
   "内嵌面板": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 275
+      "line": 290
     }
   ],
   "界面悬浮": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 275
+      "line": 290
     }
   ],
   "独立窗口": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 275
+      "line": 290
     }
   ],
   "回到主界面": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 276
+      "line": 291
     }
   ],
   "{p0}回到主界面": [
     {
       "file": "src/studio/StudioToolPanel.tsx",
-      "line": 276
+      "line": 291
     }
   ],
   "阵容已绑定并保存到战队池。": [

@@ -9,7 +9,7 @@ import { saveErrorNotified, setInputSaveCloudEnabled, trackInputSave } from '../
 import { receiveAccount, useAccount } from '../state/account';
 import { errorText } from '../i18n/runtime';
 
-type LocalDesktop = DesktopState & { observerHud?: boolean };
+type LocalDesktop = DesktopState & { observerHud?: boolean; restoringLegacy?: boolean };
 type DirtyKind = 'canvas' | 'library' | 'customization' | 'rosterA' | 'rosterB';
 const draftLabels: Record<DirtyKind, string> = { canvas: '画布', library: '选手池', customization: '素材与布局', rosterA: 'A 队阵容', rosterB: 'B 队阵容' };
 const draftPages: Record<DirtyKind, Tab> = { canvas: 'canvas', library: 'match', customization: 'customize', rosterA: 'match', rosterB: 'match' };
@@ -33,7 +33,15 @@ export function useStudioController({ replay = false }: { replay?: boolean } = {
   const importedScheme = useRef<any>(null);
   useEffect(() => {
     let active = true;
-    const receive = (state: LocalDesktop) => { if (!active) return; setDesktop(state); if (state.account) receiveAccount(state.account); };
+    let previous = false;
+    const receive = (state: LocalDesktop) => {
+      if (!active) return;
+      if (!!state.restoringLegacy !== previous) {
+        previous = !!state.restoringLegacy;
+        if (previous) toast.loading('正在恢复旧版登录和外观', { id: 'legacy-recovery', description: '首次需要下载兼容组件，请保持客户端开启。' });
+        else toast.dismiss('legacy-recovery');
+      }
+      setDesktop(state); if (state.account) receiveAccount(state.account); };
     window.desktop?.invoke('state').then(receive).catch(error => toast.error(error.message));
     const unsubscribe = window.desktop?.onState(receive);
     return () => { active = false; unsubscribe?.(); };

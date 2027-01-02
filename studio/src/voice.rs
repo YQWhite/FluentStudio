@@ -179,7 +179,10 @@ impl Session {
     fn persist(&mut self) -> Result<(), String> {
         let list=IDS.map(|id|{let i=usize::from(id=="B");let b=&self.bots[i];
  let mut item=json!({"id":id,"bindings":b["bindings"],"area":b["area"],"channel":b["channel"],"account":b["account"],"teamId":b["teamId"]});
- if b["saved"]==true{if let Some(saved)=rows(&self.saved["bots"]).iter().find(|b|b["id"]==id){item["session"]=saved["session"].clone()}}item});
+ if let Some(saved)=rows(&self.saved["bots"]).iter().find(|b|b["id"]==id && b["session"].is_string()){
+    // Binding edits are not a sign-out. Preserve older encrypted slots too.
+    item["session"]=saved["session"].clone()
+ }item});
         let data = json!({"version":1,"bots":list});
         save_json(&self.file, &data)?;
         self.saved = data;
@@ -310,6 +313,91 @@ impl Voice {
         }
         drop(self.rtc.drain());
         *s = Session::open(&self.dir, user, s.epoch + 1)
+    }
+    // Consider only this user's still-encrypted legacy slots. A new login,
+    // explicit logout or a binding change while the helper runs always wins.
+    pub(crate) fn legacy_slots(&self, owner: &str) -> V {
+        let s = lock(&self.session);
+        let mut slots = json!({});
+        if s.owner == owner {
+            for (i, id) in IDS.iter().enumerate() {
+                if s.bots[i]["loggedIn"] == true
+                    || s.bots[i]["busy"] == true
+                    || s.bots[i]["saved"] == true
+                {
+                    continue;
+                }
+                if let Some(saved) = rows(&s.saved["bots"]).iter().find(|b| b["id"] == *id) {
+                    let blob = text(saved, "session");
+                    if STANDARD
+                        .decode(blob)
+                        .is_ok_and(|b| b.starts_with(b"v10") || b.starts_with(b"v11"))
+                    {
+                        slots[*id] = json!(blob);
+                    }
+                }
+            }
+        }
+        slots
+    }
+    pub(crate) fn adopt_legacy(
+        &self,
+        h: &Hub,
+        owner: &str,
+        slots: &V,
+        result: &V,
+    ) -> Result<usize, String> {
+        let mut s = lock(&self.session);
+        if s.owner != owner || h.cloud.identity() != owner {
+            return Err("账号已切换，未导入语音登录".into());
+        }
+        if read_json(&s.file) != s.saved {
+            return Err("语音设置已更改，请重新打开客户端后重试".into());
+        }
+        let mut next = s.saved.clone();
+        let mut converted = Vec::new();
+        for (i, id) in IDS.iter().enumerate() {
+            if s.bots[i]["loggedIn"] == true
+                || s.bots[i]["busy"] == true
+                || s.bots[i]["saved"] == true
+                || !slots[*id].is_string()
+            {
+                continue;
+            }
+            let Some(item) = next["bots"]
+                .as_array_mut()
+                .and_then(|list| list.iter_mut().find(|b| b["id"] == *id))
+            else {
+                continue;
+            };
+            if item["session"] != slots[*id] {
+                continue;
+            }
+            let Some(sealed) = result[*id].as_str() else {
+                continue;
+            };
+            let Ok(auth) = plain(sealed) else { continue };
+            if item["account"]["uid"].is_string() && auth["person_uid"] != item["account"]["uid"] {
+                continue;
+            }
+            item["session"] = json!(sealed);
+            converted.push(i);
+        }
+        if !converted.is_empty() {
+            fs::copy(
+                &s.file,
+                s.file.with_extension(format!("{}.bak", Uuid::new_v4())),
+            )
+            .map_err(err)?;
+            save_json(&s.file, &next)?;
+            s.saved = next;
+            for i in &converted {
+                s.bots[*i]["saved"] = json!(true);
+            }
+            drop(s);
+            self.publish(h);
+        }
+        Ok(converted.len())
     }
     pub fn snapshot(&self) -> V {
         let session = lock(&self.session);
@@ -560,8 +648,15 @@ impl Voice {
                         }
                         s.rooms[i].clear();
                         if a == "logout" {
+                            let before = (s.saved.clone(),s.bots[i].clone());
                             s.bots[i] = fresh(id);
-                            s.persist()?
+                            if let Some(items)=s.saved["bots"].as_array_mut() {
+                                items.retain(|b| b["id"]!=id);
+                            }
+                            if let Err(e)=s.persist() {
+                                (s.saved,s.bots[i])=before;
+                                return Err(e)
+                            }
                         } else {
                             s.bots[i]["phase"] = json!("selecting");
                             s.bots[i]["members"] = json!([])
@@ -978,6 +1073,25 @@ mod tests {
         assert!(!session.same_room(0,40,1,"room","channel"));
         assert!(!session.same_room(0,41,1,"previous-room","channel"));
         assert!(!session.same_room(0,41,1,"room","previous-channel"));
+    }
+    #[test]
+    fn legacy_bot_session_survives_binding_edit() {
+        let dir = env::temp_dir().join(format!("studio-voice-test-{}", Uuid::new_v4()));
+        fs::create_dir(&dir).unwrap();
+        let blob = STANDARD.encode(b"v10-fictional");
+        let path = profile(&dir, "fixture");
+        save_json(
+            &path,
+            &json!({"version":1,"bots":[{"id":"A","session":blob,"account":{"uid":"bot"}}]}),
+        )
+        .unwrap();
+        let mut s = Session::open(&dir, "fixture", 1);
+        assert_eq!(s.bots[0]["saved"], false);
+        s.bots[0]["teamId"] = json!("new-team");
+        s.persist().unwrap();
+        assert_eq!(read_json(&path)["bots"][0]["session"], blob);
+        assert_eq!(read_json(&path)["bots"][0]["teamId"], "new-team");
+        fs::remove_dir_all(dir).unwrap();
     }
     #[test]
     fn authorized_login_storage_and_duplicate_account() {

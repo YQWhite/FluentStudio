@@ -125,7 +125,16 @@ impl Cloud {
         v["workspaceSync"] = lock(&self.team).clone();
         v["workspace"]["sync"] = v["workspaceSync"].clone()
     }
+    // Bound the startup probe. A transient failure keeps the session for the normal retry.
+    pub fn resume_startup(&self) -> bool {
+        if !background() || lock(&self.token).is_empty() { return false; }
+        self.request("GET", "/v1/me", &V::Null, Duration::from_millis(2200))
+            .and_then(|reply| self.accept(&reply).map(|_| V::Null)).is_ok()
+    }
     pub fn call(&self, method: &str, route: &str, body: &V) -> Reply {
+        self.request(method, route, body, Duration::from_secs(15))
+    }
+    fn request(&self, method: &str, route: &str, body: &V, timeout: Duration) -> Reply {
         if !route.starts_with("/v1/") || route.contains("..") {
             return Err("无效的服务路径".into());
         }
@@ -135,7 +144,7 @@ impl Cloud {
         let mut req = client()?
             .request(method.parse().map_err(err)?, format!("{}{route}", self.api))
             .header("X-Fluent-Client", "open-source")
-            .timeout(Duration::from_secs(15));
+            .timeout(timeout);
         let token = lock(&self.token).clone();
         if !token.is_empty() {
             req = req.bearer_auth(&token)
@@ -385,6 +394,80 @@ impl Hub {
         }
         result
     }
+    // The isolated upgrade process returns a Windows-protected Studio record.
+    // Validate with the service before replacing the old file or changing scopes.
+    pub(crate) fn adopt_legacy_login(
+        &self,
+        old: &[u8],
+        sealed: &[u8],
+    ) -> Result<(String, u64), String> {
+        let _op = lock(&self.cloud.gate);
+        let c = &self.cloud;
+        if c.identity() != "local"
+            || !lock(&c.token).is_empty()
+            || fs::read(&c.session).ok().as_deref() != Some(old)
+        {
+            return Err("登录状态已更改，已保留当前账号".into());
+        }
+        let v: V = serde_json::from_slice(&native::protect("unprotect", sealed)?)
+            .map_err(|_| "旧版登录信息无效")?;
+        let t = text(&v, "token");
+        if t.is_empty() || !background() {
+            return Err("请联网验证旧版登录".into());
+        }
+        let res = client()?
+            .get(format!("{}/v1/me", c.api))
+            .header("X-Fluent-Client", "open-source")
+            .bearer_auth(t)
+            .timeout(Duration::from_secs(15))
+            .send()
+            .map_err(|_| "无法连接账号服务，请稍后重试")?;
+        if !res.status().is_success() {
+            return Err("原账号会话未通过验证，请重新登录".into());
+        }
+        let reply: V =
+            serde_json::from_reader(res.take(1024 * 1024)).map_err(|_| "账号服务响应无效")?;
+        self.commit_verified_upgrade(old, sealed, t, &reply)
+    }
+
+    // Invoked under cloud.gate only after /v1/me confirms this exact session.
+    fn commit_verified_upgrade(
+        &self,
+        old: &[u8],
+        sealed: &[u8],
+        t: &str,
+        reply: &V,
+    ) -> Result<(String, u64), String> {
+        let c = &self.cloud;
+        if !simple(text(&reply["user"], "id")) {
+            return Err("账号服务响应无效".into());
+        }
+        if c.identity() != "local"
+            || !lock(&c.token).is_empty()
+            || fs::read(&c.session).ok().as_deref() != Some(old)
+        {
+            return Err("登录状态已更改，已保留当前账号".into());
+        }
+        fs::copy(
+            &c.session,
+            c.session.with_extension(format!("{}.bak", Uuid::new_v4())),
+        )
+        .map_err(err)?;
+        service::write_file(&c.session, sealed)?;
+        c.accept(reply)?;
+        *lock(&c.token) = t.to_owned();
+        let uid = c.identity();
+        if let Err(e) = self.set_scope(&uid, "") {
+            // Keep the previous encrypted record recoverable after a failed switch.
+            *lock(&c.user) = V::Null;
+            lock(&c.token).clear();
+            service::write_file(&c.session, old)?;
+            self.expired_account()?;
+            return Err(e);
+        }
+        self.notify();
+        Ok((uid, self.generation.load(Ordering::Acquire)))
+    }
     pub fn start_cloud(self: &Arc<Self>) {
         if !background() {
             return;
@@ -394,7 +477,7 @@ impl Hub {
             let mut n = 0u64;
             loop {
                 h.check_account();
-                if n % 60 == 0 && !lock(&h.cloud.token).is_empty() {
+                if n % 60 == 0 && (n != 0 || h.cloud.identity() == "local") && !lock(&h.cloud.token).is_empty() {
                     let _ = h.account("refresh", &V::Null);
                 }
                 if n % 600 == 5 {
@@ -591,5 +674,51 @@ impl Hub {
 impl Cloud {
     pub fn test_user(&self, id: &str) {
         self.accept(&json!({"user":{"id":id}})).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod upgrade_tests {
+    use super::*;
+
+    // No real account or network. The fixture stands in for a successful /v1/me.
+    #[test]
+    fn legacy_login_preserves_both_scopes_and_cannot_replace_a_newer_login() {
+        let dir = env::temp_dir().join(format!("studio-upgrade-session-{}", Uuid::new_v4()));
+        let res = dir.join("resources");
+        fs::create_dir_all(&res).unwrap();
+        save_json(
+            &res.join("config.json"),
+            &json!({"apiUrl":"https://test.invalid"}),
+        )
+        .unwrap();
+        let h = Hub::open(dir.clone(), res.clone(), 3299, mpsc::channel().0, true).unwrap();
+        let _op = lock(&h.cloud.gate);
+        h.set_scope("user-A", "").unwrap();
+        lock(&h.store)
+            .patch(&json!({"event":"old-personal"}))
+            .unwrap();
+        h.set_scope("local", "").unwrap();
+        lock(&h.store).patch(&json!({"event":"new-guest"})).unwrap();
+        let old = b"v10-fixture";
+        let new = native::protect("protect", br#"{"token":"fixture"}"#).unwrap();
+        fs::write(&h.cloud.session, old).unwrap();
+        let response = json!({"user":{"id":"user-A"}});
+        h.commit_verified_upgrade(old, &new, "fixture", &response)
+            .unwrap();
+        assert_eq!(h.cloud.identity(), "user-A");
+        assert_eq!(lock(&h.store).settings["event"], "old-personal");
+        assert!(h
+            .commit_verified_upgrade(old, &new, "fixture", &response)
+            .is_err());
+        assert_eq!(fs::read(&h.cloud.session).unwrap(), new);
+        let restarted = Cloud::new(&h.data, &res).unwrap();
+        assert_eq!(*lock(&restarted.token), "fixture");
+        h.cloud.clear();
+        h.expired_account().unwrap();
+        assert_eq!(lock(&h.store).settings["event"], "new-guest");
+        drop(_op);
+        drop(h);
+        fs::remove_dir_all(dir).unwrap();
     }
 }
