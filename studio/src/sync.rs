@@ -1074,6 +1074,98 @@ impl Hub {
             Ok(v)
         }
     }
+    fn transfer_progress(&self, state: &Mutex<V>, done: usize, total: usize, last: &mut Instant) {
+        if done != total && last.elapsed() < Duration::from_millis(300) {
+            return;
+        }
+        // Leave the final step for validation and the atomic settings swap.
+        lock(state)["progress"] = json!(0.95 * done as f64 / total as f64);
+        *last = Instant::now();
+        self.notify();
+    }
+
+    fn apply_download(
+        &self,
+        stage: &Stage,
+        id: &str,
+        original_hash: &str,
+        preserve_extras: bool,
+        unchanged: impl Fn() -> R<()>,
+    ) -> R<String> {
+        let staged = Store::open(&stage.0)?;
+        if staged.compatibility["readOnly"] == true {
+            return Err("云端配置来自较新版本或格式无效".into());
+        }
+        let mut clean = staged.portable_snapshot();
+        let received_shared = staged.extras.get("sharedConfiguration").cloned();
+        // shared_configuration also takes store and cups. Capture it before
+        // locking the store, as for the initial snapshot and the upload path.
+        let current_shared = self.shared_configuration();
+        let mut s = lock(&self.store);
+        if local(&s, &self.data, Some(&current_shared))?.fingerprint != original_hash {
+            return Err("下载期间工作副本已改变".into());
+        }
+        unchanged()?;
+        let preserve_missing = clean.get("configurationExtras").is_none() && preserve_extras;
+        if preserve_missing && s.extras["version"] == 1 {
+            clean["configurationExtras"] = s.extras.clone();
+        }
+        let original_snapshot = s.snapshot();
+        let original_owner = s.owner().to_owned();
+        let backup = self
+            .data
+            .join("cloud-sync-backups")
+            .join(Uuid::new_v4().to_string());
+        media_swap(
+            &self.data,
+            &mut s,
+            &stage.0.join("uploads"),
+            &clean,
+            id,
+            &backup,
+            unchanged,
+        )?;
+        lock(&HASHES).clear();
+        self.generation.fetch_add(1, Ordering::AcqRel);
+        self.feeds.invalidate()?;
+        self.emit(
+            "control",
+            "work-copy-invalidated",
+            &json!({"token":Uuid::new_v4()}),
+        );
+        self.refresh(&s);
+        drop(s);
+        if let Some(shared) = received_shared.filter(|v| v.is_object()) {
+            if let Err(issue) =
+                self.apply_shared_configuration_at(&shared, self.generation.load(Ordering::Acquire))
+            {
+                // The settings/media swap already committed. Restore both durable
+                // files and the in-memory store before reporting the failed pull.
+                let failed_uploads = self
+                    .data
+                    .join(format!("cloud-sync-rollback-{}", Uuid::new_v4()));
+                let uploads = self.data.join("uploads");
+                if uploads.try_exists().map_err(err)? {
+                    fs::rename(&uploads, &failed_uploads).map_err(err)?;
+                }
+                let saved_uploads = backup.join("uploads");
+                if saved_uploads.try_exists().map_err(err)? {
+                    fs::rename(&saved_uploads, &uploads).map_err(err)?;
+                }
+                let _ = fs::remove_dir_all(&failed_uploads);
+                let mut rollback_store = lock(&self.store);
+                rollback_store.replace_owned(&original_snapshot, &original_owner)?;
+                self.feeds.invalidate()?;
+                self.refresh(&rollback_store);
+                return Err(issue);
+            }
+        }
+        let restored_shared = self.shared_configuration();
+        let s = lock(&self.store);
+        lock(&self.director).configure(&s.extras, id, s.owner());
+        Ok(local(&s, &self.data, Some(&restored_shared))?.fingerprint)
+    }
+
     fn sync_files(&self, id: &str, space: &str, a: &str, p: &V, state: &Mutex<V>) -> Reply {
         if !cloud::background() {
             return Err("后台网络已禁用".into());
@@ -1199,7 +1291,12 @@ impl Hub {
                 .as_u64()
                 .filter(|n| *n >= rev)
                 .ok_or("无效的云端版本")?;
-            lock(state)["phase"] = json!("downloading");
+            {
+                let mut status = lock(state);
+                status["phase"] = json!("downloading");
+                status["progress"] = json!(0);
+            }
+            let mut last_progress = Instant::now();
             self.notify();
             let stage = Stage::new(&self.data)?;
             let mut seen = HashSet::new();
@@ -1221,78 +1318,23 @@ impl Hub {
                     .send()
                     .map_err(error_without_url)?;
                 download_asset(response, &stage.0.join(name), f, &unchanged)?;
-                lock(state)["progress"] = json!((i + 1) as f64 / files.len() as f64);
+                self.transfer_progress(state, i + 1, files.len(), &mut last_progress);
             }
             if !seen.contains("settings.json") {
                 return Err("云端缺少配置".into());
             }
-            let staged = Store::open(&stage.0)?;
-            if staged.compatibility["readOnly"] == true {
-                return Err("云端配置来自较新版本或格式无效".into());
-            }
-            let mut clean = staged.portable_snapshot();
-            let received_shared=staged.extras.get("sharedConfiguration").cloned();
             permissions()?;
-            let mut s = lock(&self.store);
-            let current_shared=self.shared_configuration();
-            if local(&s, &self.data,Some(&current_shared))?.fingerprint != here.fingerprint {
-                return Err("下载期间工作副本已改变".into());
-            }
-            unchanged()?;
-            let preserve_missing = clean.get("configurationExtras").is_none()
-                && (space.is_empty() || !saved.is_null());
-            if preserve_missing && s.extras["version"] == 1 {
-                clean["configurationExtras"] = s.extras.clone();
-            }
-            let original_snapshot = s.snapshot();
-            let original_owner = s.owner().to_owned();
-            let backup = self
-                .data
-                .join("cloud-sync-backups")
-                .join(Uuid::new_v4().to_string());
-            media_swap(
-                &self.data,
-                &mut s,
-                &stage.0.join("uploads"),
-                &clean,
-                id,
-                &backup,
-                unchanged,
+            committed_hash = self.apply_download(
+                &stage, id, &here.fingerprint, space.is_empty() || !saved.is_null(), unchanged,
             )?;
-            lock(&HASHES).clear();
-            self.generation.fetch_add(1, Ordering::AcqRel);
-            self.feeds.invalidate()?;
-            self.emit(
-                "control",
-                "work-copy-invalidated",
-                &json!({"token":Uuid::new_v4()}),
-            );
-            self.refresh(&s);
-            drop(s);
-            if let Some(shared)=received_shared.filter(|v|v.is_object()) {
-                if let Err(issue) = self.apply_shared_configuration_at(&shared, self.generation.load(Ordering::Acquire)) {
-                    // The settings/media swap already committed. Restore both durable
-                    // files and the in-memory store before reporting the failed pull.
-                    let failed_uploads = self.data.join(format!("cloud-sync-rollback-{}", Uuid::new_v4()));
-                    let uploads = self.data.join("uploads");
-                    if uploads.try_exists().map_err(err)? { fs::rename(&uploads, &failed_uploads).map_err(err)?; }
-                    let saved_uploads = backup.join("uploads");
-                    if saved_uploads.try_exists().map_err(err)? { fs::rename(&saved_uploads, &uploads).map_err(err)?; }
-                    let _ = fs::remove_dir_all(&failed_uploads);
-                    let mut rollback_store = lock(&self.store);
-                    rollback_store.replace_owned(&original_snapshot, &original_owner)?;
-                    self.feeds.invalidate()?;
-                    self.refresh(&rollback_store);
-                    return Err(issue);
-                }
-            }
-            let restored_shared=self.shared_configuration();
-            let s=lock(&self.store);
-            lock(&self.director).configure(&s.extras, id, s.owner());
-            committed_hash = local(&s, &self.data,Some(&restored_shared))?.fingerprint;
         } else if dirty || a.ends_with("-local") {
             check()?;
-            lock(state)["phase"] = json!("uploading");
+            {
+                let mut status = lock(state);
+                status["phase"] = json!("uploading");
+                status["progress"] = json!(0);
+            }
+            let mut last_progress = Instant::now();
             self.notify();
             let prepared = api(
                 "POST",
@@ -1334,7 +1376,7 @@ impl Hub {
                             response.status().as_u16()
                         ));
                     }
-                    lock(state)["progress"] = json!((i + 1) as f64 / uploads.len() as f64);
+                    self.transfer_progress(state, i + 1, uploads.len(), &mut last_progress);
                 }
                 let current_shared=self.shared_configuration();
                 if local(&lock(&self.store), &self.data,Some(&current_shared))?.fingerprint != here.fingerprint
@@ -1428,6 +1470,57 @@ mod tests {
                 let _ = fs::remove_dir_all(&self.0);
             }
         }
+    }
+    #[test]
+    fn cloud_download_completes_for_personal_and_workspace() {
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            for space in ["", "test-space"] {
+                let home = Home::new();
+                let res = home.0.join("resources");
+                fs::create_dir(&res).unwrap();
+                save_json(
+                    &res.join("config.json"),
+                    &json!({"apiUrl":"https://test.invalid"}),
+                )
+                .unwrap();
+                let h = Hub::open(home.0.clone(), res, 3299, mpsc::channel().0, true).unwrap();
+                h.set_scope(GUEST, space).unwrap();
+                let initial = h.shared_configuration();
+                let here = local(&lock(&h.store), &h.data, Some(&initial)).unwrap();
+                let stage = Stage::new(&h.data).unwrap();
+                let mut remote: V = serde_json::from_slice(&here.settings).unwrap();
+                remote["event"] = json!("pulled");
+                remote["configurationExtras"]["sharedConfiguration"]["clientPreferences"] =
+                    json!({"version":1,"sidebarCollapsed":true});
+                save_json(&stage.0.join("settings.json"), &remote).unwrap();
+                fs::create_dir(stage.0.join("uploads")).unwrap();
+                fs::write(stage.0.join("uploads/test.png"), b"fixture").unwrap();
+                let hash = h
+                    .apply_download(&stage, GUEST, &here.fingerprint, true, || Ok(()))
+                    .unwrap();
+                let current = h.shared_configuration();
+                assert_eq!(current["clientPreferences"]["sidebarCollapsed"], true);
+                let s = lock(&h.store);
+                assert_eq!(s.settings["event"], "pulled");
+                assert_eq!(
+                    fs::read(h.data.join("uploads/test.png")).unwrap(),
+                    b"fixture"
+                );
+                assert_eq!(
+                    local(&s, &h.data, Some(&current)).unwrap().fingerprint,
+                    hash
+                );
+                drop(s);
+                assert!(h
+                    .apply_download(&stage, GUEST, &here.fingerprint, true, || Ok(()))
+                    .is_err());
+                assert_eq!(lock(&h.store).settings["event"], "pulled");
+            }
+            tx.send(()).unwrap();
+        });
+        rx.recv_timeout(Duration::from_secs(12))
+            .expect("download stalled or failed");
     }
     #[test]
     fn startup_keeps_verified_personal_copy_and_separates_guests() {

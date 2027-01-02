@@ -101,7 +101,7 @@ impl Session {
         for id in IDS {
             let input=bot_rows.iter().find(|b|b["id"]==id).unwrap();
             if !input.as_object().is_some_and(|m|m.keys().all(|k|matches!(k.as_str(),"id"|"area"|"channel"|"teamId"|"bindings"))){return Err("语音队伍成员配置无效".into())}
-            if !input["teamId"].is_null() && !valid_team(settings,&input["teamId"]){return Err("语音队伍配置无效".into())}
+            if !input["teamId"].is_null() && input["teamId"]!="" && !valid_team(settings,&input["teamId"]){return Err("语音队伍配置无效".into())}
             for bind in rows(&input["bindings"]){if !simple(text(bind,"uid"))||!simple(text(bind,"channel"))||!steam(text(bind,"steamId"))||!valid_team(settings,&bind["teamId"]){return Err("语音成员映射无效".into())}}
             let i=usize::from(id=="B"); self.bots[i]["area"]=input["area"].clone();self.bots[i]["channel"]=input["channel"].clone();self.bots[i]["teamId"]=input["teamId"].clone();self.bots[i]["bindings"]=input["bindings"].clone();
         }

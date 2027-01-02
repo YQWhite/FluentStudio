@@ -1,6 +1,6 @@
 {
   "productName": "Fluent Studio",
-  "version": "2.15.1",
+  "version": "2.15.2",
   "identifier": "cn.shamirocloud.fluentstudio",
   "app": {
     "windows": [],

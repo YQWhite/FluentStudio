@@ -1,7 +1,7 @@
 {
   "name": "fluent-observer",
   "productName": "Fluent Studio",
-  "version": "2.15.1",
+  "version": "2.15.2",
   "private": true,
   "type": "module",
   "description": "Open source CS2 broadcast workspace",
