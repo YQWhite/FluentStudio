@@ -288,3 +288,20 @@ export function grenadeKind(type) {
   if (["flash", "flashbang"].includes(name)) return "flashbang";
   return "unknown";
 }
+
+// Smoothly track the display's VSync interval while ignoring background stalls or bogus deltas.
+export function updateDisplayFrameMs(currentMs, deltaMs, calibrated) {
+  if (!Number.isFinite(deltaMs) || deltaMs < 1 || deltaMs > 25) return null;
+  if (!calibrated) return deltaMs;
+  return currentMs * 0.8 + deltaMs * 0.2;
+}
+
+// Sleep through unused VSync ticks on high-refresh monitors before handing off to rAF.
+export function radarSleepMs(untilMs, frameMs, suspended) {
+  if (suspended) return 200;
+  const safeFrame = Number.isFinite(frameMs) && frameMs > 0 ? frameMs : 16.7;
+  const sleepThreshold = clamp(safeFrame * 1.8, 8, 18);
+  const leadMs = clamp(safeFrame * 1.4, 5, 14);
+  if (untilMs > sleepThreshold) return Math.max(1, untilMs - leadMs);
+  return null;
+}

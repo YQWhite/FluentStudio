@@ -87,6 +87,7 @@ fn hardware_and_report_shape() {
         begin: Arc::new(AtomicBool::new(false)),
         stop: Arc::new(AtomicBool::new(false)),
         sources: HashMap::new(),
+        source_kind: None,
         last: None,
         gap: V::Null,
         work: json!(1.4),
@@ -105,6 +106,7 @@ fn hardware_and_report_shape() {
     assert!(session.sample(&cpu, &ram, &gpu, &mut row, 0.1));
     assert_eq!(session.samples[0].as_array().unwrap().len(), 14);
     assert_eq!(session.samples[0][2], 59.9);
+    assert_eq!(session.source_kind.as_deref(), Some("obs"));
     let report =
         json!({"samples":session.samples,"cpuCores":session.cores,"hardware":session.hardware});
     let compressed = STANDARD.decode(encode(report.clone()).unwrap()).unwrap();

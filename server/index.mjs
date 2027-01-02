@@ -70,7 +70,7 @@ import {
 } from "../shared/library.mjs";
 
 export function gsiConfig(port, token) {
-  return `"Fluent Observer"\n{\n  "uri" "http://127.0.0.1:${port}/gsi"\n  "timeout" "5.0"\n  "buffer" "0.05"\n  "throttle" "0.1"\n  "heartbeat" "5.0"\n  "auth" { "token" "${token}" }\n  "data"\n  {\n${["provider", "map", "round", "player_id", "player_state", "player_weapons", "player_match_stats", "player_position", "allplayers_id", "allplayers_state", "allplayers_match_stats", "allplayers_weapons", "allplayers_position", "phase_countdowns", "allgrenades", "bomb"].map((k) => `    "${k}" "1"`).join("\n")}\n  }\n}\n`;
+  return `"Fluent Observer"\n{\n  "uri" "http://127.0.0.1:${port}/gsi"\n  "timeout" "5.0"\n  "buffer" "0.01"\n  "throttle" "0.05"\n  "heartbeat" "5.0"\n  "auth" { "token" "${token}" }\n  "data"\n  {\n${["provider", "map", "round", "player_id", "player_state", "player_weapons", "player_match_stats", "player_position", "allplayers_id", "allplayers_state", "allplayers_match_stats", "allplayers_weapons", "allplayers_position", "phase_countdowns", "allgrenades", "bomb"].map((k) => `    "${k}" "1"`).join("\n")}\n  }\n}\n`;
 }
 export async function startServer({
   asrStorage,

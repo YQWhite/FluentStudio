@@ -53,7 +53,7 @@ pub fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 pub fn gsi_config(port: u16, token: &str) -> String {
     let fields="provider map round player_id player_state player_weapons player_match_stats player_position allplayers_id allplayers_state allplayers_match_stats allplayers_weapons allplayers_position phase_countdowns allgrenades bomb".split_whitespace().map(|k|format!("    \"{k}\" \"1\"")).collect::<Vec<_>>().join("\n");
-    format!("\"Fluent Observer\"\n{{\n  \"uri\" \"http://127.0.0.1:{port}/gsi\"\n  \"timeout\" \"5.0\"\n  \"buffer\" \"0.05\"\n  \"throttle\" \"0.1\"\n  \"heartbeat\" \"5.0\"\n  \"auth\" {{ \"token\" \"{token}\" }}\n  \"data\"\n  {{\n{fields}\n  }}\n}}\n")
+    format!("\"Fluent Observer\"\n{{\n  \"uri\" \"http://127.0.0.1:{port}/gsi\"\n  \"timeout\" \"5.0\"\n  \"buffer\" \"0.01\"\n  \"throttle\" \"0.05\"\n  \"heartbeat\" \"5.0\"\n  \"auth\" {{ \"token\" \"{token}\" }}\n  \"data\"\n  {{\n{fields}\n  }}\n}}\n")
 }
 pub struct Live {
     pub engine: Engine,

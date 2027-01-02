@@ -39,6 +39,7 @@ function reportFrom(raw) {
     last = row[0];
   }
   const cleanHardware = Object.fromEntries(['cpu', 'gpu', 'os', 'arch', 'display', 'drivers', 'frameCapture'].map(key => [key, text(hardware?.[key], 256)]));
+  if (['obs', 'native', 'browser'].includes(hardware?.sourceKind)) cleanHardware.sourceKind = hardware.sourceKind;
   for (const key of ['ramBytes', 'logicalCores']) {
     if (Number.isSafeInteger(hardware?.[key]) && hardware[key] > 0) cleanHardware[key] = hardware[key];
   }

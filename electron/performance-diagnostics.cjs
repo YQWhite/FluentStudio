@@ -124,7 +124,7 @@ function createPerformanceDiagnostics({ dataDir, version, getUser, service, getH
       const report = {
         id: crypto.randomUUID(), version, createdAt: current.createdAt,
         durationMs: samples.at(-1)[0], platform: process.platform,
-        hardware: { ...current.hardware, frameCapture: current.fps.status() }, samples,
+        hardware: { ...current.hardware, frameCapture: current.fps.status(), ...(current.sourceKind ? { sourceKind: current.sourceKind } : {}) }, samples,
         ...(current.cpuCores.length ? { cpuCores: current.cpuCores } : {}),
       };
       pending = { owner: current.owner, createdAt: current.createdAt, data: await encodeReport(report) };
@@ -146,7 +146,7 @@ function createPerformanceDiagnostics({ dataDir, version, getUser, service, getH
     if (pending) return set('failed', '请先处理上一次未上传的报告。');
     const cpus = os.cpus();
     const current = {
-      owner, createdAt: Date.now(), start: performance.now(), samples: [], cpuCores: [], cpu: null, ram: null, gpu: null,
+      owner, createdAt: Date.now(), start: performance.now(), samples: [], cpuCores: [], cpu: null, ram: null, gpu: null, sourceKind: null,
       hardware: { cpu: cpus[0]?.model.trim(), logicalCores: cpus.length, ramBytes: os.totalmem(), os: os.release(), arch: process.arch },
       loop: monitorEventLoopDelay({ resolution: 20 }),
       fps: createPresentFps(presentMon, { onStatus: () => { if (session === current) onChange(); } }),
@@ -191,6 +191,7 @@ function createPerformanceDiagnostics({ dataDir, version, getUser, service, getH
         return;
       }
       const source = value.source;
+      if (source?.kind) current.sourceKind = source.kind;
       current.fps.start();
       const delay = current.loop.count ? rounded(current.loop.max / 1e6 - 20, 60000) : null;
       current.loop.reset();

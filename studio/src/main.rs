@@ -47,6 +47,7 @@ static FIRST: AtomicBool = AtomicBool::new(true);
 static PAINTED: AtomicBool = AtomicBool::new(false);
 static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
 static DESKTOP_APP: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
+const WEBVIEW_BROWSER_ARGS: &str = "--autoplay-policy=no-user-gesture-required --disable-renderer-backgrounding --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling";
 
 // Pickers run on a blocking worker. Give Windows an owner so a dialog cannot
 // disappear behind the workbench, especially in fullscreen mode.
@@ -180,7 +181,7 @@ fn handle(
                 .data_directory(profile.join("WebView2"))
                 .disable_drag_drop_handler()
                 .initialization_script(text(&m, "boot"))
-                .additional_browser_args("--autoplay-policy=no-user-gesture-required")
+                .additional_browser_args(WEBVIEW_BROWSER_ARGS)
                 .on_navigation(move |u| {
                     u.origin().ascii_serialization() == origin
                         && (u.path() == allowed
@@ -225,6 +226,7 @@ fn handle(
                     .background_color(tauri::window::Color(0, 0, 0, 0))
             };
             let w = builder.build()?;
+            native::disable_webview_throttling(&w);
             if main { native::round_window(&w); }
             if !main {
                 w.set_position(PhysicalPosition::new(number(b, "x"), number(b, "y")))?;
@@ -240,6 +242,7 @@ fn handle(
                 let data = profile.to_path_buf();
                 w.on_window_event(move |ev|match ev{
  WindowEvent::CloseRequested{api,..}=>{api.prevent_close();let _=wc.eval("window.dispatchEvent(new Event('studio-hidden'))");let _=wc.hide();},
+ WindowEvent::Focused(focused)=>{let _=wc.eval(if *focused{"window.dispatchEvent(new Event('studio-focused'))"}else{"window.dispatchEvent(new Event('studio-blurred'))"});},
  WindowEvent::Moved(_)|WindowEvent::Resized(_)|WindowEvent::ScaleFactorChanged{..}=>{
  if main { native::round_window(&wc); }
  follow_tool_popups(&app_for_popups,&wc);
@@ -391,6 +394,7 @@ fn run(start: Instant, logo: u128, hidden: bool, headless: bool) -> Result<(), S
         native::drop_logo();
         return desktop::forward(&profile);
     }
+    native::disable_power_throttling_current();
     log(
         &profile,
         &format!("{}ms logo hidden={}", logo, hidden || headless),

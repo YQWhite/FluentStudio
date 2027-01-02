@@ -20,6 +20,8 @@ export default function ControlRoom({ context }: { context: PanelContext }) {
   const [section, setSection] = useState('program'), [preview, setPreview] = useState(true);
 
   const activeLayers = Object.values(settings.visible).filter(Boolean).length;
+  const singleDisplay = context.desktop.displays.length <= 1;
+  const sleepPreviewOnBlur = singleDisplay && (context.desktop.overlay || (status.mode === 'live' && status.connected));
   const { A: teamA, B: teamB }: typeof settings.teams = status.mode === 'demo' ? demoTeams(settings.teams) : settings.teams;
   const scenes = [...stockProgramScenes, ...settings.broadcast.customScenes];
   const currentScene = scenes.find(scene => scene.id === settings.broadcast.scene)?.name || '未选择';
@@ -35,7 +37,7 @@ export default function ControlRoom({ context }: { context: PanelContext }) {
     <div className="nx-control-hero">
       <div className="nx-control-preview-column">
         <Surface className="nx-program-monitor" data-tour="program-preview" title="节目预览" action={<div className="nx-inline-actions"><Badge tone={status.mode === 'demo' ? 'neutral' : 'good'} dot>{status.mode === 'demo' ? '模拟画面' : '比赛画面'}</Badge><Button variant="ghost" size="icon" aria-label={preview ? '暂停本页预览' : '恢复本页预览'} title={preview ? '暂停本页预览' : '恢复本页预览'} onClick={() => setPreview(!preview)}>{preview ? <Eye size={16}/> : <EyeOff size={16}/>}</Button><Button variant="ghost" size="icon" aria-label="独立预览" title="独立预览" onClick={() => void run(() => context.open(`${location.origin}/preview`))}><ExternalLink size={16}/></Button></div>}>
-          <div className="nx-preview-screen">{hud && preview ? <ProgramPreview/> : <div className="nx-preview-paused"><EyeOff size={27}/><strong>{hud ? '本页预览已暂停' : 'HUD 输出已关闭'}</strong><p>{hud ? '暂停预览可减少本页渲染开支。' : '自动导播继续跟随自身开关运行。'}</p><Button size="small" onClick={() => hud ? setPreview(true) : setHud(true)}>{hud ? '恢复预览' : '开启 HUD 输出'}</Button></div>}</div>
+          <div className="nx-preview-screen">{hud && preview ? <ProgramPreview sleepOnBlur={sleepPreviewOnBlur}/> : <div className="nx-preview-paused"><EyeOff size={27}/><strong>{hud ? '本页预览已暂停' : 'HUD 输出已关闭'}</strong><p>{hud ? '暂停预览可减少本页渲染开支。' : '自动导播继续跟随自身开关运行。'}</p><Button size="small" onClick={() => hud ? setPreview(true) : setHud(true)}>{hud ? '恢复预览' : '开启 HUD 输出'}</Button></div>}</div>
           <div className="nx-preview-meta"><span><i className="nx-tiny-dot"/>{status.mode === 'demo' ? '本地模拟数据' : 'CS2 · 实时输入'}</span><span>16:9 · 透明画面 · {settings.radar.fps} FPS 雷达</span></div>
         </Surface>
       </div>

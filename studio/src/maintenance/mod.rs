@@ -97,6 +97,7 @@ struct Session {
     begin: Arc<AtomicBool>,
     stop: Arc<AtomicBool>,
     sources: HashMap<String, (Instant, V)>,
+    source_kind: Option<String>,
     last: Option<Instant>,
     gap: V,
     work: V,
@@ -125,6 +126,9 @@ impl Session {
             return false;
         }
         self.begin.store(true, Ordering::Release);
+        if let Some(kind) = v["kind"].as_str() {
+            self.source_kind = Some(kind.to_owned());
+        }
         let fps = lock(&self.fps).sample(t);
         self.samples.push(json!([
             t,
@@ -322,6 +326,7 @@ impl Maintenance {
             begin: begin.clone(),
             stop: stop.clone(),
             sources: HashMap::new(),
+            source_kind: None,
             last: None,
             gap: V::Null,
             work: V::Null,
@@ -381,6 +386,9 @@ impl Maintenance {
         d.status("uploading", "");
         drop(d);
         session.hardware["frameCapture"] = json!(lock(&session.fps).status);
+        if let Some(kind) = session.source_kind {
+            session.hardware["sourceKind"] = json!(kind);
+        }
         let mut report = json!({"id":Uuid::new_v4().to_string(),"version":VERSION,"createdAt":session.created,"durationMs":session.samples.last().unwrap()[0],"platform":"win32","hardware":session.hardware});
         report["samples"] = V::Array(session.samples);
         if !session.cores.is_empty() {

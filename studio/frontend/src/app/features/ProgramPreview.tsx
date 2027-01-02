@@ -3,31 +3,42 @@ import { LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '../../design/ui';
 import '../../design/program-preview.css';
 
-export function ProgramPreview() {
+export function ProgramPreview({ sleepOnBlur = false }: { sleepOnBlur?: boolean } = {}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [revision, setRevision] = useState(0);
   const [asleep, setAsleep] = useState(false);
   useEffect(() => {
-    if (!window.desktop) return;
+    if (!window.desktop || window.desktop.kind === 'browser-preview') return;
     let timer: number | undefined;
+    let hidden = document.hidden;
+    let blurred = !document.hasFocus();
     const sleep = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => { setAsleep(true); setState('loading'); }, 1200);
+      if (timer !== undefined) return;
+      timer = window.setTimeout(() => { timer = undefined; setAsleep(true); setState('loading'); }, 1200);
     };
-    const wake = () => { window.clearTimeout(timer); setAsleep(false); };
-    const sync = () => document.hidden ? sleep() : wake();
-    window.addEventListener('studio-hidden', sleep);
-    window.addEventListener('studio-shown', wake);
-    document.addEventListener('visibilitychange', sync);
+    const wake = () => { window.clearTimeout(timer); timer = undefined; setAsleep(false); };
+    const sync = () => { if (hidden || (sleepOnBlur && blurred)) sleep(); else wake(); };
+    const onHidden = () => { hidden = true; sync(); };
+    const onShown = () => { hidden = false; blurred = false; sync(); };
+    const onBlurred = () => { blurred = true; sync(); };
+    const onFocused = () => { blurred = false; sync(); };
+    const onVisibility = () => { hidden = document.hidden; sync(); };
+    window.addEventListener('studio-hidden', onHidden);
+    window.addEventListener('studio-shown', onShown);
+    window.addEventListener('studio-blurred', onBlurred);
+    window.addEventListener('studio-focused', onFocused);
+    document.addEventListener('visibilitychange', onVisibility);
     sync();
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('studio-hidden', sleep);
-      window.removeEventListener('studio-shown', wake);
-      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('studio-hidden', onHidden);
+      window.removeEventListener('studio-shown', onShown);
+      window.removeEventListener('studio-blurred', onBlurred);
+      window.removeEventListener('studio-focused', onFocused);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [sleepOnBlur]);
   useLayoutEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.source !== frame.current?.contentWindow || event.data?.type !== 'fluent-program-preview-ready') return;

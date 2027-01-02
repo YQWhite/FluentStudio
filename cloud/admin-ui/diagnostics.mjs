@@ -43,6 +43,7 @@ function details(entry) {
     ['内存', finite(hw.ramBytes) ? format(hw.ramBytes / 2 ** 30, 'GiB') : hw.ramBytes],
     ['系统', hw.os], ['架构', hw.arch], ['显示设备', hw.display], ['驱动', hw.drivers],
     ['CS2 帧率采集', ({ available: '已取得数据', waiting: '没有取得有效帧', requesting: '未完成 Windows 授权', cancelled: '已取消 Windows 授权', permission: 'Windows 性能跟踪权限不足', unavailable: '不可用' })[hw.frameCapture]],
+    ['HUD 采样来源', ({ obs: 'OBS 浏览器源', native: '客户端透明遮罩', browser: '独立浏览器窗口' })[hw.sourceKind]],
     ['报告 ID', report.id],
   ];
   return `<article class="diag-detail">

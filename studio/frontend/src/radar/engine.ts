@@ -1,6 +1,6 @@
 import maps from "../../shared/maps.json";
 import { project } from "../../shared/radar-math.mjs";
-import { RadarMotion, grenadeKind } from "../../shared/radar-motion.mjs";
+import { RadarMotion, grenadeKind, radarSleepMs, updateDisplayFrameMs } from "../../shared/radar-motion.mjs";
 import {
   GrenadeDetonations,
   UtilityClock,
@@ -261,39 +261,69 @@ export class RadarEngine {
   // 绘制优先随浏览器帧调度，无可用 rAF 时使用定时器。暂停期间重置帧率统计窗口，恢复时从当前时刻排帧。
   start(report: (s: typeof this.stats) => void, onFrame?: () => void) {
     let nextDraw = 0;
+    let frameMs = 16.7;
+    let calibrated = false;
+    let lastRafAt: number | null = null;
+    let viaRaf = false;
     let useAnimationFrame = typeof requestAnimationFrame === "function";
     const schedule = () => {
       if (this.disposed) return;
       // Sleep through unused display refreshes on 120–360 Hz monitors.
       // Keep the frame deadline anchored to the radar FPS configured by the user.
-      const until = nextDraw - performance.now();
-      if (this.suspended || until > 18) {
-        this.timer = setTimeout(loop, this.suspended ? 200 : Math.max(1, until - 2));
+      const sleep = radarSleepMs(
+        nextDraw - performance.now(),
+        frameMs,
+        this.suspended,
+      );
+      if (sleep !== null) {
+        viaRaf = false;
+        lastRafAt = null;
+        this.timer = setTimeout(loop, sleep);
         return;
       }
       if (useAnimationFrame) {
         try {
+          viaRaf = true;
           this.animationFrame = requestAnimationFrame(loop);
           return;
         } catch {
           useAnimationFrame = false;
         }
       }
+      viaRaf = false;
+      lastRafAt = null;
       this.timer = setTimeout(
         loop,
-        this.suspended ? 250 : Math.max(1, nextDraw - performance.now()),
+        this.suspended ? 200 : Math.max(1, nextDraw - performance.now()),
       );
     };
     const loop = () => {
       if (this.disposed) return;
+      const start = performance.now();
+      if (viaRaf) {
+        if (lastRafAt !== null) {
+          const updated = updateDisplayFrameMs(
+            frameMs,
+            start - lastRafAt,
+            calibrated,
+          );
+          if (updated !== null) {
+            frameMs = updated;
+            calibrated = true;
+          }
+        }
+        lastRafAt = start;
+      } else {
+        lastRafAt = null;
+      }
       if (this.suspended) {
-        this.time = performance.now();
+        this.time = start;
         this.frames = 0;
         nextDraw = 0;
+        lastRafAt = null;
         schedule();
         return;
       }
-      const start = performance.now();
       if (start + 0.75 < nextDraw) {
         schedule();
         return;

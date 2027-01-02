@@ -9,7 +9,7 @@ use windows_sys::Win32::{
     Foundation::*,
     Graphics::Gdi::*,
     Security::Cryptography::*,
-    System::{DataExchange::*, Memory::*, Power::*},
+    System::{DataExchange::*, Diagnostics::ToolHelp::*, Memory::*, Power::*, Threading::*},
     UI::{Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*},
 };
 unsafe extern "C" {
@@ -123,6 +123,88 @@ pub fn blocker(on: bool) {
             ES_CONTINUOUS
         });
     }
+}
+fn descendant_pids(root: u32, edges: &[(u32, u32)]) -> Vec<u32> {
+    if root == 0 {
+        return Vec::new();
+    }
+    let mut found = vec![root];
+    let mut seen = std::collections::HashSet::from([root]);
+    let mut idx = 0;
+    while idx < found.len() {
+        let parent = found[idx];
+        idx += 1;
+        for &(pid, ppid) in edges {
+            if pid != 0 && ppid == parent && seen.insert(pid) {
+                found.push(pid);
+            }
+        }
+    }
+    found
+}
+fn disable_power_throttling_handle(handle: HANDLE) {
+    let state = PROCESS_POWER_THROTTLING_STATE {
+        Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        ControlMask: PROCESS_POWER_THROTTLING_EXECUTION_SPEED
+            | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
+        StateMask: 0,
+    };
+    unsafe {
+        SetProcessInformation(
+            handle,
+            ProcessPowerThrottling,
+            (&state as *const PROCESS_POWER_THROTTLING_STATE).cast(),
+            std::mem::size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
+        );
+    }
+}
+pub fn disable_power_throttling_current() {
+    disable_power_throttling_handle(unsafe { GetCurrentProcess() });
+}
+pub fn disable_power_throttling_tree(root_pid: u32) {
+    if root_pid == 0 {
+        return;
+    }
+    let edges = unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE {
+            return;
+        }
+        let mut out = Vec::new();
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut ok = Process32FirstW(snap, &mut entry);
+        while ok != 0 {
+            out.push((entry.th32ProcessID, entry.th32ParentProcessID));
+            ok = Process32NextW(snap, &mut entry);
+        }
+        CloseHandle(snap);
+        out
+    };
+    for pid in descendant_pids(root_pid, &edges) {
+        unsafe {
+            let handle = OpenProcess(PROCESS_SET_INFORMATION, 0, pid);
+            if !handle.is_null() {
+                disable_power_throttling_handle(handle);
+                CloseHandle(handle);
+            }
+        }
+    }
+}
+pub fn disable_webview_throttling(win: &tauri::WebviewWindow) {
+    let _ = win.with_webview(|platform| {
+        let Ok(webview) = (unsafe { platform.controller().CoreWebView2() }) else {
+            return;
+        };
+        let mut pid = 0u32;
+        if unsafe { webview.BrowserProcessId(&mut pid) }.is_ok() && pid != 0 {
+            disable_power_throttling_tree(pid);
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(1500));
+                disable_power_throttling_tree(pid);
+            });
+        }
+    });
 }
 pub fn shortcuts(pipe: crate::Pipe) -> Vec<String> {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -270,5 +352,21 @@ mod startup_tests {
                 previous=next;
             }
         }
+    }
+    #[test]
+    fn descendant_pids_handles_trees_cycles_and_zero() {
+        assert!(descendant_pids(0, &[(1, 0), (2, 1)]).is_empty());
+        assert_eq!(descendant_pids(99, &[(1, 0), (2, 1)]), vec![99]);
+        let edges = vec![
+            (10, 1),
+            (20, 10),
+            (30, 10),
+            (40, 20),
+            (10, 40), // cycle back to root
+            (20, 30), // duplicate path
+            (0, 10),  // zero PID ignored
+            (50, 99), // unrelated subtree
+        ];
+        assert_eq!(descendant_pids(10, &edges), vec![10, 20, 30, 40]);
     }
 }
