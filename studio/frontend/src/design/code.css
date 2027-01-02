@@ -1,0 +1,25 @@
+html[data-client-ui="next"] { --nx-code-bg: #151c24; --nx-code-text: #dce5ef; --nx-code-muted: #98a9ba; --nx-code-border: #303e4b; --nx-code-inline: #222d39; --nx-code-active: #243342; --nx-code-selection: #35627380; --nx-code-keyword: #d4b5f9; --nx-code-property: #91c8f3; --nx-code-string: #a7d7b8; --nx-code-number: #edc48c; }
+html[data-client-ui="next"][data-client-mode="light"] { --nx-code-bg: #f4f7fa; --nx-code-text: #243447; --nx-code-muted: #576b80; --nx-code-border: #d5dfe9; --nx-code-inline: #eaf0f6; --nx-code-active: #e4edf5; --nx-code-selection: #b7d8e6; --nx-code-keyword: #754296; --nx-code-property: #185b87; --nx-code-string: #28633f; --nx-code-number: #87521a; }
+html[data-client-ui="next"] :is(.nx-app, .canvas-css-dialog, .nx-dialog, .client-modal) code { color: var(--nx-code-text) !important; background-color: var(--nx-code-inline) !important; border-color: var(--nx-code-border) !important; font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-size: max(11px, .92em) !important; line-height: 1.75; border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; }
+html[data-client-ui="next"] :is(.nx-app, .canvas-css-dialog, .nx-dialog, .client-modal) pre { color: var(--nx-code-text) !important; background: var(--nx-code-bg) !important; border: 1px solid var(--nx-code-border); border-radius: var(--nx-radius-sm); font: 12px/1.8 "Cascadia Code", Consolas, ui-monospace, monospace; padding: 14px 16px; max-width: 100%; min-width: 0; overflow: auto; tab-size: 2; }
+html[data-client-ui="next"] :is(.nx-app, .canvas-css-dialog, .nx-dialog, .client-modal) pre > code { display: block; padding: 0; border: 0; background: transparent !important; color: inherit !important; font: inherit !important; border-radius: 0; white-space: inherit; overflow-wrap: normal; }
+html[data-client-ui="next"] :is(.nx-app, .canvas-css-dialog) code::selection, html[data-client-ui="next"] :is(.nx-app, .canvas-css-dialog) pre::selection { color: var(--nx-code-text); background: var(--nx-code-selection); }
+.nx-code-block { min-width: 0; max-width: 100%; overflow: hidden; border: 1px solid var(--nx-code-border); border-radius: var(--nx-radius-sm); background: var(--nx-code-bg); color: var(--nx-code-text); }
+.nx-code-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px 7px 14px; border-bottom: 1px solid var(--nx-code-border); color: var(--nx-code-muted); font-size: 11px; }
+.nx-code-heading > span, .nx-code-heading > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nx-code-heading small { font-size: 10px; }
+.nx-code-heading .nx-button { background: transparent; border: 0; color: var(--nx-code-muted); }
+.nx-code-heading .nx-button:hover { background: var(--nx-code-inline); color: var(--nx-code-text); }
+html[data-client-ui="next"] .nx-code-block > pre { margin: 0; border: 0; border-radius: 0; white-space: pre; }
+.nx-code-error { color: var(--nx-danger); padding: 0 14px 10px; margin: 0; font-size: 11px; }
+html[data-client-ui="next"] .canvas-css-dialog { background: var(--nx-surface); color: var(--nx-text); border-color: var(--nx-border); }
+html[data-client-ui="next"] .canvas-css-dialog :is(header, footer, .canvas-css-caption, .canvas-css-body aside) { border-color: var(--nx-border); }
+html[data-client-ui="next"] .canvas-css-dialog :is(.canvas-css-code, .canvas-css-caption) { background: var(--nx-code-bg); color: var(--nx-code-text); }
+html[data-client-ui="next"] .canvas-css-dialog :is(.canvas-css-caption span, .canvas-css-body aside, .canvas-css-body aside p, .canvas-css-body summary, footer span) { color: var(--nx-muted); }
+html[data-client-ui="next"] .canvas-css-dialog :is(h2, .canvas-css-body aside strong) { color: var(--nx-text); }
+html[data-client-ui="next"] .canvas-css-dialog button { background: var(--nx-surface-raised); color: var(--nx-text-soft); border-color: var(--nx-border); border-radius: var(--nx-radius-sm); }
+html[data-client-ui="next"] .canvas-css-dialog button:focus-visible { outline-color: var(--nx-accent); }
+html[data-client-ui="next"] .canvas-css-dialog .canvas-css-body aside { display: flex; flex-direction: column; gap: 12px; }
+html[data-client-ui="next"] .canvas-css-dialog .canvas-css-body aside p { margin: 0; }
+html[data-client-ui="next"] .canvas-css-dialog .canvas-css-diagnostic { color: var(--nx-good); background: color-mix(in srgb, var(--nx-good) 8%, var(--nx-surface)); border-color: var(--nx-border); }
+html[data-client-ui="next"] .canvas-css-dialog .canvas-css-diagnostic.invalid { color: var(--nx-danger); background: color-mix(in srgb, var(--nx-danger) 8%, var(--nx-surface)); }

@@ -1,0 +1,175 @@
+.canvas-workbench{display:flex;flex:1;min-height:0;position:relative;gap:0}.canvas-workbench>.canvas-workspace{min-width:0;padding:20px;overflow:hidden}.canvas-workbench .canvas-viewport{width:100%;max-height:100%;aspect-ratio:16/9;flex:none}.canvas-tool-palette{display:flex;flex-direction:column;align-items:stretch;padding:7px;gap:5px}.canvas-tool-palette button{display:flex;flex-direction:column;gap:3px;padding:7px 3px;width:100%;border:1px solid transparent;background:transparent}.canvas-tool-palette button b{font-size:23px;font-weight:400;line-height:1.1;color:#e0eacb}.canvas-tool-palette button span{font-size:10px;color:#a9b69e}.canvas-tool-palette button[aria-pressed=true]{background:#cbe95b1f;border-color:#8d9f54}.canvas-tool-palette hr{border:0;border-top:1px solid #394335;width:100%;margin:7px 0}.canvas-inspector-content.canvas-layers-panel{position:static;width:100%;max-height:none;height:100%;border:0;border-radius:0;box-shadow:none;overflow:auto;background:transparent}.canvas-inspector-content .canvas-panel-handle{cursor:default;padding:12px;flex:none}.canvas-panel-tabs{display:flex;gap:0;padding:0 10px;border-bottom:1px solid #3b4436;flex:none}.canvas-panel-tabs button{background:none;border:0;border-radius:0;padding:10px 18px;color:#86947c;border-bottom:2px solid transparent}.canvas-panel-tabs button[aria-selected=true]{color:#dbedb5;border-bottom-color:#cbe95b}.canvas-layer-list-content{min-height:0;display:flex;flex-direction:column;flex:1}.canvas-layer-list-content[hidden],.canvas-inspector[hidden]{display:none}.canvas-inspector-content .canvas-layer-tree{max-height:none;min-height:80px;flex:1}.canvas-inspector-content .canvas-inspector{max-height:none;flex:1;overflow:auto;padding:14px}.canvas-link-control{width:100%;margin:12px 0;background:#28351e!important;color:#d6eab3!important}.canvas-node-metadata{font-size:10px;line-height:1.8;margin:10px 0;padding:8px;border:1px solid #35412e;border-radius:4px;color:#879a79}.canvas-node-metadata summary{cursor:pointer}.canvas-node-metadata code{white-space:pre-wrap;overflow-wrap:anywhere}.canvas-toolbar{min-height:54px;height:auto;flex-wrap:wrap;padding:8px 12px}.canvas-toolbar .canvas-layout-current{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.canvas-toolbar>div:first-child{margin-right:4px}.canvas-toolbar button{white-space:nowrap}.canvas-drawing-preview{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible;fill:#dfff0018;stroke:#dfff00;stroke-width:2;stroke-dasharray:7 5}.canvas-drawing-preview circle{fill:#dfff00;stroke:#16200f;stroke-dasharray:none}.canvas-drawing-preview line{fill:none}.canvas-workflow-drawer,.canvas-schemes-drawer{position:absolute;z-index:12;left:110px;top:66px;bottom:38px;width:390px;max-width:calc(100% - 130px);background:#1b2022;border:1px solid #49583c;border-radius:7px;box-shadow:0 14px 60px #0009;overflow:auto;overscroll-behavior:contain}.canvas-workflow-drawer>header,.canvas-schemes-drawer>header{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#202625;border-bottom:1px solid #3d4935;position:sticky;top:0;z-index:2}.canvas-schemes-drawer .canvas-layouts-panel{position:static;width:auto;border:0;max-height:none;box-shadow:none}.canvas-schemes-drawer .canvas-layouts-list{max-height:30vh}.canvas-page-preview-backdrop{position:absolute;inset:0;z-index:30;background:#000a;display:grid;place-items:center;padding:30px}.canvas-page-preview-backdrop>section{width:680px;max-width:95%;max-height:90%;overflow:auto;padding:24px;background:#202524;border:1px solid #5c6d49;border-radius:10px}.canvas-page-preview-backdrop header{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:20px}.canvas-page-preview-backdrop p{color:#9eaf92;font-size:12px;line-height:1.8}.canvas-page-preview-backdrop .canvas-preview-original{padding:25px 20px;border:1px dashed #536348;border-radius:6px;margin-bottom:18px;color:#8e9e82}.canvas-page-preview-backdrop .studio-custom-card{background:#2b3525;border:1px solid #94ae57}.canvas-status b{color:#d4e9a8;font-size:11px}.canvas-workbench [data-mode=detached]{flex:none!important;width:0!important;border:0!important}.studio-tool-popup .canvas-inspector-content{height:100%}.studio-tool-popup .canvas-tool-palette{font-size:11px}.canvas-workbench .studio-tool-portal-root{min-height:0;display:flex;flex-direction:column;height:100%}
+@media(max-width:1150px){.canvas-toolbar .canvas-layout-current{max-width:100px}.canvas-workbench>.canvas-workspace{padding:10px}.canvas-toolbar select{width:100px}}@media(max-height:800px){.canvas-tool-palette{gap:2px}.canvas-tool-palette button{padding:4px 2px}.canvas-tool-palette button b{font-size:20px}.canvas-tool-palette button span{font-size:9px}}
+.canvas-workbench>.studio-tool-docked{width:var(--studio-tool-width);flex:0 0 var(--studio-tool-width);max-height:100%;overflow:hidden}.canvas-curve-guides{position:absolute;inset:0;z-index:4;pointer-events:none;width:100%;height:100%;overflow:visible}.canvas-curve-guides line{stroke:#b1bf9a;stroke-width:1;stroke-dasharray:5 4}.canvas-curve-handle{position:absolute;z-index:6;border:1px solid #172014!important;background:#dfff00!important;border-radius:50%!important;width:12px!important;min-width:12px!important;height:12px!important;min-height:12px!important;padding:0!important;transform:translate(-50%,-50%);cursor:move;touch-action:none}.canvas-curve-handle.control{background:#171e14!important;border-color:#dfff00!important}
+.canvas-text-frame-fields{border:1px solid #3c4a35;border-radius:5px;margin:15px 0;padding:10px;min-width:0}.canvas-text-frame-fields legend{font-size:11px;color:#c9dcb4;padding:0 5px}.canvas-text-frame-fields>label{display:flex;flex-direction:column;gap:6px;margin:9px 0}.canvas-text-frame-fields p,.canvas-text-frame-fields small{font-size:10px;color:#8fa27e;line-height:1.8}.canvas-text-frame-fields select{width:100%;background:#121a14;color:#d6e4c9;border:1px solid #42533a;padding:6px}.canvas-text-frame-fields label.canvas-frame-enable{display:flex;flex-direction:row;align-items:center;gap:7px}.canvas-editor .canvas-frame-resize-handle{background:#63c8ff!important;border:1px solid #142e42!important;width:10px!important;height:10px!important;min-height:10px!important;padding:0!important;border-radius:1px!important;touch-action:none;cursor:nwse-resize}
+
+/* Keep the center of tiny HUD nodes available for dragging. */
+.canvas-selection { container-type: size; }
+@container (max-width: 18px) or (max-height: 18px) {
+  .canvas-selection .canvas-resize-handle.nw { left: -11px; top: -11px }
+  .canvas-selection .canvas-resize-handle.ne { right: -11px; top: -11px }
+  .canvas-selection .canvas-resize-handle.sw { left: -11px; bottom: -11px }
+  .canvas-selection .canvas-resize-handle.se { right: -11px; bottom: -11px }
+}
+
+/* The viewport is the only zoomed box. The iframe keeps the HUD's 1920 × 1080
+   logical stage, and pointer conversion uses this box's actual screen bounds. */
+.canvas-workbench > .canvas-workspace {
+  container-type: size;
+  overflow: clip;
+  overscroll-behavior: contain;
+}
+.canvas-workbench .canvas-workspace > .canvas-viewport {
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
+.nx-app .canvas-editor .canvas-zoom-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.canvas-zoom-readout kbd { font: inherit; }
+.canvas-zoom-readout b { min-width: 4ch; text-align: right; }
+.canvas-pan-hint { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.canvas-status { overflow: hidden; }
+.canvas-status > span { white-space: nowrap; }
+.canvas-status > span:not(.canvas-zoom-readout):not(:first-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Docked, floating and detached tool windows use the same client theme. */
+html[data-client-ui="next"] body.studio-tool-popup.nx-app {
+  background: var(--nx-bg) !important;
+  color: var(--nx-text);
+}
+.studio-tool-popup > .studio-tool-popup-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.nx-app .canvas-editor :is(.studio-tool-host, .studio-tool-portal-root, .studio-tool-panel) {
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor :is(.studio-tool-panel, .canvas-toolbar, .canvas-status, .canvas-panel-tabs, .canvas-panel-handle) {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor .studio-tool-panel {
+  font-family: var(--nx-font);
+}
+.nx-app .canvas-editor .studio-tool-header {
+  background: var(--nx-surface-raised);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor :is(.studio-tool-header strong, .canvas-panel-handle b, .canvas-toolbar b, .canvas-layout-current) {
+  color: var(--nx-text);
+}
+.nx-app .canvas-editor :is(.canvas-toolbar small, .canvas-panel-handle small, .canvas-snap, .canvas-layer-group-toolbar small, .canvas-status) {
+  color: var(--nx-muted);
+}
+.nx-app .canvas-editor :is(.studio-tool-header, .canvas-toolbar) select {
+  background-color: var(--nx-field);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor :is(.canvas-layer-group-toolbar, .canvas-panel-tabs, .canvas-layer-tree, .canvas-layer-folder) {
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor :is(.canvas-layer-group-toolbar > button, .canvas-folder-row, .canvas-layer-folder) {
+  background: var(--nx-surface-raised);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+.nx-app .canvas-editor .canvas-snap input { accent-color: var(--nx-accent); }
+.nx-app .canvas-editor .studio-tool-floating { filter: none; box-shadow: var(--nx-shadow); }
+.nx-app .canvas-editor .studio-tool-panel :focus-visible { outline-color: var(--nx-accent); }
+.nx-app[data-client-controls="custom"] .canvas-editor :is(.studio-tool-header, .canvas-toolbar, .canvas-panel-handle, .studio-tool-panel) {
+  backdrop-filter: var(--client-controls-filter, none);
+}
+
+/* Detached tool windows have no main shell ancestor. Keep their toolbar and
+   inspector on the same semantic surface tokens as the desktop client. */
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor {
+  background: var(--nx-bg);
+  color: var(--nx-text);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.studio-tool-panel, .studio-tool-header, .studio-tool-content, .canvas-inspector-content, .canvas-panel-handle, .canvas-panel-tabs, .canvas-layer-list-content, .canvas-inspector) {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .studio-tool-header {
+  background: var(--nx-surface-raised);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.studio-tool-header strong, .canvas-panel-handle b, .canvas-panel-tabs button, .canvas-layer-tree, .canvas-inspector strong) {
+  color: var(--nx-text);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.studio-tool-header select, .canvas-layer-filters select, input, textarea) {
+  background: var(--nx-field);
+  color: var(--nx-text);
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .studio-tool-panel {
+  border-radius: 8px;
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette {
+  background: var(--nx-surface);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette button {
+  color: var(--nx-text-soft);
+  border-color: transparent;
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette button b,
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette button span {
+  color: inherit;
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette button:hover {
+  color: var(--nx-text);
+  background: var(--nx-surface-raised);
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-tool-palette button[aria-pressed="true"] {
+  color: var(--nx-accent-ink);
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.canvas-layer-row, .canvas-folder-row, .canvas-layer-folder, .canvas-layer-actions button, .canvas-align-actions button) {
+  color: var(--nx-text-soft);
+  background: var(--nx-surface-raised);
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-layer-row.selected {
+  color: var(--nx-text);
+  background: var(--nx-accent-soft);
+  border-color: var(--nx-accent);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.canvas-panel-tabs button, .canvas-layer-row button):hover {
+  color: var(--nx-accent);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor :is(.canvas-node-metadata, .canvas-text-frame-fields) {
+  color: var(--nx-text-soft);
+  background: var(--nx-surface-raised);
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"] body.studio-tool-popup.nx-app .canvas-editor .canvas-link-control {
+  color: var(--nx-text);
+  background: var(--nx-surface-raised) !important;
+  border-color: var(--nx-border);
+}
+html[data-client-ui="next"][data-client-controls="custom"] body.studio-tool-popup.nx-app .canvas-editor :is(.studio-tool-panel, .canvas-tool-palette, .canvas-layer-list-content, .canvas-inspector) {
+  background: var(--client-controls-fill);
+  color: var(--client-controls-text);
+  backdrop-filter: var(--client-controls-filter);
+}

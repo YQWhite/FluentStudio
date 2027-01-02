@@ -1,0 +1,48 @@
+.nx-preflight-anchor { display: inline-flex; flex: none; }
+.nx-preflight-trigger[data-popover-present="true"] { visibility: hidden; opacity: 0; pointer-events: none; }
+.nx-preflight-label { position: relative; display: inline-flex; align-items: center; gap: 7px; }
+.nx-preflight-popover {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: clip;
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  box-shadow: 0 12px 44px #0004, 0 2px 8px #0002;
+  backdrop-filter: var(--client-controls-filter, none);
+  outline: none;
+  transform: translateZ(0);
+  will-change: width, height;
+}
+.nx-preflight-popover[data-state="closed"] { pointer-events: none; }
+.nx-preflight-inner { position: absolute; right: 0; top: 0; display: flex; flex-direction: column; min-height: 0; }
+.nx-preflight-popover[data-side="top"] .nx-preflight-inner { top: auto; bottom: 0; }
+.nx-preflight-popover[data-state="closed"] :is(.nx-preflight-body, .nx-preflight-heading > button) { visibility: hidden; }
+.nx-preflight-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: none;
+  padding: 11px 14px 11px 20px;
+  border-bottom: 1px solid var(--nx-border-soft);
+}
+.nx-app .nx-preflight-popover .nx-preflight-heading h2 { margin: 0; font-size: 13px; font-weight: 550; }
+.nx-preflight-heading h2 > svg { color: var(--nx-accent); }
+.nx-preflight-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 18px 20px 20px; }
+.nx-preflight-body .preflight-content { min-width: 0; }
+.nx-preflight-body .preflight-intro { align-items: flex-start; gap: 12px; }
+.nx-preflight-body .preflight-intro p { min-width: 160px; font-size: 11px; }
+.nx-preflight-body .preflight-intro > .button { margin-left: auto; }
+.nx-preflight-body .preflight-scope { margin-top: 12px; }
+.nx-preflight-body .preflight-note { margin: 10px 0 0; }
+.nx-preflight-body .preflight-summary { margin-top: 16px; gap: 6px 12px; }
+.nx-preflight-body .preflight-item { gap: 10px; padding-block: 12px; }
+.nx-preflight-body .preflight-item strong { flex-wrap: wrap; gap: 4px 10px; }
+.nx-preflight-body .preflight-item > .button { min-height: 30px; padding: 6px 9px; }
+.nx-preflight-body .preflight-item:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .nx-preflight-popover, .nx-preflight-label { animation: none; transition: none; }
+}

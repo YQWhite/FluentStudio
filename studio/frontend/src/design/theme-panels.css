@@ -1,0 +1,213 @@
+/* Shared GSI card in the observer workspace, settings and startup prompt. */
+html[data-client-ui="next"][data-client-mode="light"] {
+  .gsi-prompt-backdrop {
+    background: rgb(0 0 0 / 58%);
+    backdrop-filter: blur(8px);
+  }
+
+  :is(.nx-panel-content, .gsi-prompt-dialog) .gsi-install-panel {
+    background: var(--nx-surface);
+    color: var(--nx-text);
+    border-color: var(--nx-border);
+
+    :is(.gsi-target, .gsi-install-empty) {
+      background: var(--nx-surface-raised);
+      color: var(--nx-text-soft);
+      border-color: var(--nx-border);
+    }
+
+    .gsi-managed-files { border-color: var(--nx-border); }
+    :is(.gsi-install-heading, .gsi-install-empty) strong { color: var(--nx-text); }
+    :is(.gsi-target, .gsi-managed-files, .gsi-install-note) code {
+      color: var(--nx-text-soft);
+      background: transparent;
+    }
+    :is(.gsi-target > small, .gsi-directory-label, .gsi-scan-details, .gsi-install-empty p) {
+      color: var(--nx-muted);
+    }
+    /* The legacy note color is marked important in gsi-install.css. */
+    .gsi-install-note { color: var(--nx-muted) !important; }
+    .gsi-directory-label select,
+    .gsi-directory-label option {
+      background-color: var(--nx-field);
+      border-color: var(--nx-border);
+      color: var(--nx-text);
+    }
+    .gsi-directory-label select:focus { border-color: var(--nx-accent); }
+    .gsi-install-symbol {
+      background: var(--nx-accent-soft);
+      border-color: color-mix(in srgb, var(--nx-accent) 24%, var(--nx-border));
+      color: color-mix(in srgb, var(--nx-accent) 75%, var(--nx-text));
+    }
+    .gsi-install-symbol.ready, .gsi-install-success {
+      color: var(--nx-good);
+      background: color-mix(in srgb, var(--nx-good) 9%, var(--nx-surface));
+      border-color: color-mix(in srgb, var(--nx-good) 25%, var(--nx-border));
+    }
+    .gsi-install-success p { color: inherit; }
+    .gsi-install-error {
+      color: var(--nx-danger);
+      background: color-mix(in srgb, var(--nx-danger) 9%, var(--nx-surface));
+      border-color: color-mix(in srgb, var(--nx-danger) 25%, var(--nx-border));
+    }
+    .gsi-state, .gsi-target > p { color: var(--nx-warning); }
+    .gsi-state.installed { color: var(--nx-good); }
+    .gsi-state.unreadable { color: var(--nx-danger); }
+  }
+
+  .nx-app .fo-observer-workspace .connection-orb.active {
+    color: var(--nx-good);
+    border-color: color-mix(in srgb, var(--nx-good) 25%, var(--nx-border));
+    background: color-mix(in srgb, var(--nx-good) 9%, var(--nx-surface));
+  }
+
+  .nx-app .library-layout {
+    .library-search { border-color: var(--nx-border); color: var(--nx-muted); }
+    .library-items > button {
+      color: var(--nx-text);
+      &:hover { background: var(--nx-surface-raised); }
+      &.selected {
+        background: color-mix(in srgb, var(--nx-accent) 10%, var(--nx-surface));
+        border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border));
+      }
+      &.selected > svg { color: color-mix(in srgb, var(--nx-accent) 75%, var(--nx-text)); }
+      small { color: var(--nx-text-soft); }
+    }
+    :is(.pool-thumb, .pool-large-thumb) {
+      background: var(--nx-surface-raised);
+      border-color: var(--nx-border);
+      color: var(--nx-text-soft);
+    }
+    .pool-empty { color: var(--nx-muted); }
+    .pool-empty > strong { color: var(--nx-text); }
+  }
+
+  .nx-app .nx-panel-content .map-tags > span {
+    background: var(--nx-surface-raised);
+    border-color: var(--nx-border);
+    color: var(--nx-text-soft);
+  }
+
+  .nx-account-body .account-cloud-sync {
+    background: var(--nx-surface-raised);
+    border-color: var(--nx-border);
+    color: var(--nx-text);
+    .account-cloud-heading > svg { color: color-mix(in srgb, var(--nx-accent) 75%, var(--nx-text)); }
+    .account-cloud-heading strong { color: var(--nx-text); }
+    :is(.account-cloud-heading p, .account-sync-date, .account-sync-conflict p, .account-sync-state) {
+      color: var(--nx-text-soft);
+    }
+    .account-sync-state.attention { color: var(--nx-warning); }
+    .account-sync-error { color: var(--nx-danger); }
+    .account-sync-progress { accent-color: var(--nx-accent); }
+    .button.secondary {
+      border-color: var(--nx-border);
+      background: var(--nx-surface);
+      color: var(--nx-text);
+      &:hover:not(:disabled) { background: var(--nx-accent-soft); }
+    }
+  }
+}
+
+/* Keep the desktop client corners rounded while the native window is borderless. */
+html[data-client-ui="next"] .nx-app.studio-shell {
+  border-radius: 8px;
+  overflow: hidden;
+}
+html[data-client-ui="next"][data-native-maximized="true"] .nx-app.studio-shell {
+  border-radius: 0;
+}
+
+html[data-client-ui="next"][data-client-mode="light"] {
+  /* HLAE and GSI prompts use top-level dialog nodes, outside the app shell. */
+  .gsi-prompt-dialog.hlae-prompt {
+    background: var(--nx-surface);
+    border-color: var(--nx-border);
+    color: var(--nx-text);
+    box-shadow: var(--nx-shadow);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 58%);
+      backdrop-filter: blur(8px);
+    }
+    > h2 { color: var(--nx-text); }
+    > .gsi-prompt-intro, .hlae-setup-description { color: var(--nx-text-soft); }
+    .gsi-prompt-close {
+      color: var(--nx-muted);
+      &:hover { background: var(--nx-surface-raised); color: var(--nx-text); }
+    }
+    .hlae-options {
+      background: var(--nx-surface-raised);
+      border-color: var(--nx-border);
+      color: var(--nx-text-soft);
+    }
+    .hlae-fixed-options code { color: var(--nx-muted); }
+    .hlae-options input {
+      background: var(--nx-field);
+      border-color: var(--nx-border);
+      color: var(--nx-text);
+      &:focus-visible { outline-color: var(--nx-accent); border-color: var(--nx-accent); }
+    }
+    .hlae-options-footer > span { color: var(--nx-muted); }
+    .gsi-install-heading p { color: var(--nx-muted); }
+  }
+
+  /* GSI's web dialog is a top-level role=dialog node too. */
+  .gsi-prompt-dialog:not(dialog) {
+    background: var(--nx-surface);
+    border-color: var(--nx-border);
+    color: var(--nx-text);
+    box-shadow: var(--nx-shadow);
+  }
+  .gsi-prompt-dialog .gsi-prompt-intro { color: var(--nx-text-soft); }
+}
+
+/* Portaled prompts inherit the active custom controls theme from html. */
+html[data-client-ui="next"][data-client-mode][data-client-theme][data-client-controls="custom"] {
+  .gsi-prompt-backdrop {
+    background: rgb(0 0 0 / 58%);
+    backdrop-filter: var(--client-controls-filter);
+  }
+
+  .gsi-prompt-dialog {
+    background-color: var(--client-controls-fill);
+    background-image: none;
+    border-color: color-mix(in srgb, var(--client-controls-edge) 20%, transparent);
+    color: var(--client-controls-text);
+    backdrop-filter: var(--client-controls-filter);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 58%);
+      backdrop-filter: var(--client-controls-filter);
+    }
+
+    .gsi-install-panel {
+      background-color: var(--client-controls-fill);
+      background-image: none;
+      border-color: color-mix(in srgb, var(--client-controls-edge) 20%, transparent);
+      color: var(--client-controls-text);
+      backdrop-filter: var(--client-controls-filter);
+    }
+    :is(.gsi-target, .gsi-install-empty, .hlae-options) {
+      background-color: var(--client-controls-fill);
+      border-color: color-mix(in srgb, var(--client-controls-edge) 20%, transparent);
+      color: var(--client-controls-text);
+      backdrop-filter: var(--client-controls-filter);
+    }
+    :is(.gsi-install-heading strong, .gsi-install-empty strong, h2, code, label) {
+      color: var(--client-controls-text);
+    }
+    :is(.gsi-prompt-intro, .hlae-setup-description, .gsi-install-heading p,
+        .gsi-install-note, .gsi-scan-details, .hlae-options-footer > span) {
+      color: var(--client-controls-muted);
+    }
+    :is(.hlae-options input, .gsi-directory-label select) {
+      background-color: var(--client-controls-fill);
+      border-color: color-mix(in srgb, var(--client-controls-edge) 20%, transparent);
+      color: var(--client-controls-text);
+      backdrop-filter: var(--client-controls-filter);
+    }
+    .gsi-prompt-close { color: var(--client-controls-muted); }
+  }
+}
+

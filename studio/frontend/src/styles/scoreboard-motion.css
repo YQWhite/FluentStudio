@@ -1,0 +1,141 @@
+/* The label remains readable; only replacement of the displayed second starts
+   the short digit flash. There is deliberately no autonomous blinking loop. */
+.overlay-viewport .scoreboard .side-marker.a {
+  left: 104px;
+}
+.overlay-viewport .scoreboard .side-marker.b {
+  right: 104px;
+}
+.overlay-viewport .scoreboard .series-pips[data-total="5"] {
+  gap: 3px;
+}
+.overlay-viewport .scoreboard .series-pips[data-total="5"] > i {
+  width: 9px;
+  height: 9px;
+}
+.overlay-viewport .scoreboard .score-clock[data-phase="freezetime"] {
+  animation: none !important;
+  opacity: 1;
+}
+.overlay-viewport:not([data-motion="off"])
+  .scoreboard
+  .score-clock
+  > .freeze-digit {
+  animation: score-freeze-tick 0.22s ease-out both !important;
+}
+.overlay-viewport[data-motion="reduced"]
+  .scoreboard
+  .score-clock
+  > .freeze-digit {
+  animation-duration: 0.18s !important;
+}
+@keyframes score-freeze-tick {
+  0%,
+  18% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.overlay-viewport .scoreboard .defuse-countdown > span {
+  background: #173bc4;
+}
+.overlay-viewport .scoreboard .score-clock .bomb-icon {
+  animation: none !important;
+  transition: color 0.18s linear;
+}
+.overlay-viewport .scoreboard .bomb-pulse,
+.overlay-viewport .scoreboard .bomb-sway {
+  display: block;
+  transform: none;
+  transform-origin: center;
+  animation: none !important;
+}
+.overlay-viewport:not([data-motion="off"])
+  .scoreboard
+  .score-clock[data-bomb-state="planted"]
+  .bomb-pulse {
+  animation: score-bomb-breathe 3s ease-in-out infinite !important;
+}
+.overlay-viewport:not([data-motion="off"])
+  .scoreboard
+  .score-clock[data-bomb-state="planted"]
+  .bomb-sway {
+  animation: score-bomb-sway 5s ease-in-out infinite !important;
+}
+@keyframes score-bomb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.01);
+  }
+}
+@keyframes score-bomb-sway {
+  /* One burst every five seconds; keep the original four-second first wait.
+     Only the burst is faster: 500 ms instead of the previous full second. */
+  0%,
+  80%,
+  90%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  82% {
+    transform: translateX(-2px) rotate(-6deg);
+  }
+  84% {
+    transform: translateX(2px) rotate(6deg);
+  }
+  86% {
+    transform: translateX(-1.2px) rotate(-3.5deg);
+  }
+  88% {
+    transform: translateX(0.6px) rotate(1.75deg);
+  }
+}
+.overlay-viewport .scoreboard .c4-input-cell[data-filled="false"] {
+  opacity: 0.45;
+}
+.overlay-viewport:not([data-motion="off"]) .scoreboard .bomb-arrival {
+  animation-duration: 1s !important;
+}
+.overlay-viewport .scoreboard .bomb-symbols {
+  display: block;
+  position: relative;
+  width: 60px;
+  height: 76px;
+}
+.overlay-viewport .scoreboard .bomb-symbol-c4,
+.overlay-viewport .scoreboard .bomb-defuse-icon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 60px;
+  height: 76px;
+  transition: opacity 0.22s ease-out;
+}
+.overlay-viewport .scoreboard .bomb-symbol-c4 {
+  opacity: 1;
+}
+.overlay-viewport .scoreboard .bomb-defuse-icon {
+  background: currentColor;
+  mask: url("/assets/logos/icon_defuse_default.svg") center/contain no-repeat;
+  opacity: 0;
+  transition:
+    opacity 0.22s ease-out,
+    color 0.18s linear;
+}
+.overlay-viewport
+  .scoreboard
+  .bomb-symbols:is([data-defusing="true"], [data-defused="true"])
+  > .bomb-symbol-c4 {
+  opacity: 0;
+}
+.overlay-viewport
+  .scoreboard
+  .bomb-symbols:is([data-defusing="true"], [data-defused="true"])
+  > .bomb-defuse-icon {
+  opacity: 1;
+}

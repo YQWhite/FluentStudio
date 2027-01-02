@@ -1,0 +1,14 @@
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog,.client-update-dialog,.client-announcement-dialog,.li-modal) {
+  color:var(--nx-text);background:var(--nx-surface);border:1px solid var(--nx-border);box-shadow:var(--nx-shadow);font:inherit;
+}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog) :is(h2,h3,strong) {color:var(--nx-text)}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog) h2 {font-size:20px;line-height:1.4}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog) p {color:var(--nx-text-soft);line-height:1.6}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog) .button {min-height:36px;padding:7px 12px;border:1px solid var(--nx-border);border-radius:var(--nx-radius-sm);background:var(--nx-surface-raised);color:var(--nx-text);font:inherit}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog) .button.primary {background:var(--nx-accent);border-color:transparent;color:var(--nx-accent-ink)}
+html[data-client-ui="next"] :is(.fo-onboarding-symbol,.gsi-prompt-symbol) {background:var(--nx-accent-soft);color:var(--nx-accent);border-color:var(--nx-border)}
+html[data-client-ui="next"] :is(.observer-onboarding,.gsi-prompt-dialog)::backdrop {background:rgb(0 0 0 / 58%);backdrop-filter:blur(8px)}
+html[data-client-ui="next"] .li-modal :is(h2,h3) {color:var(--nx-text)}
+html[data-client-ui="next"] .li-modal :is(p,small,.li-model-facts) {color:var(--nx-text-soft)}
+html[data-client-ui="next"] .li-modal .li-button {color:var(--nx-text);background:var(--nx-surface-raised);border-color:var(--nx-border)}
+html[data-client-ui="next"] .li-modal .li-primary {color:var(--nx-accent-ink);background:var(--nx-accent);border-color:transparent}

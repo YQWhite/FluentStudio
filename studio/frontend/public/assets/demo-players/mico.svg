@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="#8ddcff">
+  <path d="M100 6 183 54v92l-83 48-83-48V54Z"/>
+  <path fill="#101820" d="M100 25 166 63v74l-66 38-66-38V63Z"/>
+  <path fill-rule="evenodd" d="M52 137V62h18l30 35 30-35h18v75h-21V96l-27 31-27-31v41Z"/>
+  <text x="101" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">MICO</text>
+</svg>

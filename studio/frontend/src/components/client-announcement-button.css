@@ -1,0 +1,10 @@
+.nx-window-actions .client-notice-launcher {
+  display:flex; align-items:center; gap:6px; min-height:30px; padding:0 9px;
+  white-space:nowrap; font:inherit; font-size:12px; font-weight:600;
+  border:1px solid var(--nx-border); border-radius:7px; color:var(--nx-text);
+  background:transparent; cursor:pointer; -webkit-app-region:no-drag;
+}
+.client-notice-launcher:hover { background:var(--nx-border); }
+.nx-window-actions .client-notice-launcher[data-unread="true"] { background:#b4e6d2; color:#112e24; border-color:#8fc8b3; }
+.client-notice-launcher b { background:#143c31; color:#fff; min-width:18px; padding:0 4px; line-height:18px; border-radius:9px; text-align:center; }
+.client-notice-launcher:disabled { cursor:progress; opacity:.65; }

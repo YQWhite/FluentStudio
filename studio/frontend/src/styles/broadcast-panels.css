@@ -1,0 +1,287 @@
+/* Shared centre panels use the same opaque, faceted navy as the scoreboard.
+   Scope specificity keeps the presentation independent from legacy HUD rules. */
+.overlay-stage .round-result .winner-panel {
+  background: #101f48 url("/assets/marks/iem-panel.svg") center / cover;
+  border-bottom: 3px solid var(--team);
+}
+.round-result .winner-team,
+.round-result .winner-impact {
+  display: grid;
+  grid-template-rows: 23px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+.round-result .winner-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 14px;
+  border-bottom: 1px solid #d5e3ff20;
+}
+.round-result .winner-heading > span,
+.round-result .winner-heading > b {
+  font:
+    500 10px/20px Oswald,
+    sans-serif;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+}
+.round-result .winner-heading > span {
+  color: #becce6;
+}
+.round-result .winner-heading > b {
+  color: #f3f6ff;
+}
+.round-result .winner-team-body {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 93px;
+  gap: 13px;
+  align-items: center;
+  min-height: 0;
+  padding: 8px 14px 9px;
+}
+.round-result .winner-mark {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 66px;
+  border-right: 1px solid #d5e3ff24;
+  padding-right: 9px;
+}
+.round-result .winner-team .team-mark {
+  width: 56px;
+  height: 60px;
+  object-fit: contain;
+}
+.round-result .winner-copy,
+.round-result .impact-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.round-result .winner-copy > strong {
+  font:
+    600 32px/36px Oswald,
+    sans-serif;
+  color: #fff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.round-result .winner-copy > span,
+.round-result .impact-copy > span {
+  font:
+    400 12px/16px Oswald,
+    sans-serif;
+  color: #c1cee4;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.round-result .winner-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+  padding-left: 9px;
+  border-left: 1px solid #d5e3ff24;
+  white-space: nowrap;
+}
+.round-result .winner-score > b {
+  font:
+    600 40px/50px Oswald,
+    sans-serif;
+  color: #fff;
+  letter-spacing: -1px;
+}
+.round-result .winner-score > .score-separator {
+  font:
+    400 21px/28px Oswald,
+    sans-serif;
+  color: #7e94b6;
+  letter-spacing: 0;
+}
+.round-result .winner-score > .score-opponent {
+  font:
+    500 25px/32px Oswald,
+    sans-serif;
+  color: #a4b6d1;
+  letter-spacing: -1px;
+}
+.round-result .winner-impact-body {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 106px;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 5px 14px 5px 9px;
+}
+.round-result .winner-impact .impact-portrait {
+  justify-self: center;
+  align-self: center;
+  width: 66px;
+  height: 78px;
+  object-fit: contain;
+  object-position: center;
+}
+.round-result .impact-copy {
+  align-items: center;
+  text-align: center;
+}
+.round-result .impact-copy > strong {
+  font:
+    500 24px/32px Oswald,
+    "Segoe UI Symbol",
+    "Microsoft YaHei",
+    sans-serif;
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.round-result .impact-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding-left: 10px;
+  border-left: 1px solid #d5e3ff24;
+}
+.round-result .impact-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.round-result .impact-stats b {
+  font:
+    500 26px/32px Oswald,
+    sans-serif;
+  color: #fff;
+  letter-spacing: -0.6px;
+}
+.round-result .impact-stats span {
+  font:
+    400 9px/12px Oswald,
+    sans-serif;
+  color: #aebfdc;
+  letter-spacing: 0.8px;
+}
+.overlay-stage .iem-announcement {
+  left: 640px;
+  top: 704px;
+  width: 640px;
+  height: auto;
+  min-height: 116px;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+  background: #101f48 url("/assets/marks/iem-panel.svg") center / cover;
+  border-left: 2px solid #dbe7f7;
+  border-bottom: 1px solid #dbe7f74d;
+}
+.iem-announcement .announcement-brand {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-right: 1px solid #d5e3ff30;
+  margin: 0;
+}
+.iem-announcement .announcement-brand > img {
+  width: 40px;
+  height: 48px;
+  object-fit: contain;
+}
+.iem-announcement .announcement-content {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 26px;
+  animation: announcement-copy-enter 0.5s var(--ease) both;
+}
+.iem-announcement .announcement-event {
+  font:
+    500 10px/13px Oswald,
+    sans-serif;
+  color: #b2c5e4;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iem-announcement .announcement-title {
+  font:
+    500 30px/35px Oswald,
+    "Microsoft YaHei",
+    sans-serif;
+  color: #fff;
+  letter-spacing: 0.3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iem-announcement .announcement-subtitle {
+  margin: 0;
+  font:
+    400 14px/18px Oswald,
+    "Microsoft YaHei",
+    sans-serif;
+  color: #c1cee4;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep the last round's content solid while the cut travels left to right. */
+.overlay-stage .round-result.is-leaving {
+  animation: none;
+  opacity: 1;
+}
+.round-result.is-leaving .winner-panel {
+  animation: winner-close 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.round-result.is-leaving .winner-sweep {
+  animation: winner-exit-sweep 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes winner-close {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes winner-exit-sweep {
+  from {
+    transform: translateX(-105%);
+  }
+  40% {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(105%);
+  }
+}

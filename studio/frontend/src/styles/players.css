@@ -1,0 +1,472 @@
+/* Player feedback is scoped above the legacy HUD selectors so the 32px focus
+   bar cannot inherit positioning intended for the weapon/ammunition line. */
+.overlay-viewport .player-row::before {
+  content: none;
+  display: none;
+  background-image: none;
+}
+.overlay-viewport .player-row > .player-fill,
+.overlay-viewport .focus-bar > i {
+  left: 0;
+  right: auto;
+  overflow: hidden;
+}
+.overlay-viewport .roster.right .player-row > .player-fill {
+  right: 0;
+  left: auto;
+}
+.overlay-viewport .player-row > .player-fill::before,
+.overlay-viewport .focus-bar > i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 310px;
+  background: url("/assets/marks/contours.svg") left center / 310px 90px;
+  opacity: 0.26;
+  pointer-events: none;
+}
+.overlay-viewport .roster.right .player-row > .player-fill::before {
+  right: 0;
+  left: auto;
+  background-position: right center;
+}
+.overlay-viewport .focus-bar > i::before {
+  width: 296px;
+}
+.overlay-viewport .player-hp > .player-hp-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 40px;
+  box-sizing: border-box;
+  padding-inline: 3px;
+  font:
+    500 26px/40px Oswald,
+    "Arial Narrow",
+    sans-serif;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.overlay-viewport .player-hp > .player-death-value {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 66px;
+  line-height: 66px;
+}
+.overlay-viewport .player-loadout .weapon-icon:is(.primary, .secondary) {
+  transition: none;
+}
+.overlay-viewport
+  .roster.right
+  .player-loadout
+  .weapon-icon:is(.primary, .secondary) {
+  transform: scaleX(-1);
+}
+.overlay-viewport
+  .player-loadout
+  .weapon-icon:is(.primary, .secondary)[data-active="false"] {
+  opacity: 0.58;
+}
+.overlay-viewport
+  .player-loadout
+  .weapon-icon:is(.primary, .secondary)[data-active="true"] {
+  opacity: 1;
+}
+.overlay-viewport .player-loadout > .player-tools {
+  width: 102px;
+  justify-content: space-between;
+  gap: 3px;
+}
+.overlay-viewport .roster.right .player-loadout > .player-tools {
+  flex-direction: row-reverse;
+}
+.overlay-viewport .player-grenades {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+.overlay-viewport .player-grenades > .weapon-icon {
+  width: 14px;
+  height: 23px;
+  opacity: 0.58;
+  transition: none;
+}
+.overlay-viewport .player-grenades > .weapon-icon[data-active="true"] {
+  opacity: 1;
+  filter: brightness(0) invert(1);
+}
+.overlay-viewport .player-tools > .weapon-icon.secondary {
+  width: 40px;
+  height: 20px;
+  filter: brightness(0) invert(1);
+}
+.overlay-viewport .player-hp > .player-equipment {
+  position: absolute;
+  right: 0;
+  left: auto;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 42px;
+  height: 24px;
+  box-sizing: border-box;
+  padding-inline: 1px;
+  gap: 2px;
+}
+.overlay-viewport .roster.right .player-hp > .player-equipment {
+  left: 0;
+  right: auto;
+  flex-direction: row-reverse;
+}
+.overlay-viewport .player-equipment > .weapon-icon,
+.overlay-viewport .player-equipment > .armor-icon {
+  width: 16px;
+  height: 19px;
+  flex: none;
+  object-fit: contain;
+}
+.overlay-viewport .player-equipment > .armor-icon {
+  width: 22px;
+  height: 22px;
+}
+.overlay-viewport .player-equipment[data-count="3"] {
+  gap: 1px;
+}
+.overlay-viewport .player-equipment[data-count="3"] > .weapon-icon {
+  width: 10px;
+  height: 18px;
+}
+.overlay-viewport .player-equipment[data-count="3"] > .armor-icon {
+  width: 18px;
+  height: 22px;
+}
+.overlay-viewport .damage-trail-layer {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.overlay-viewport .damage-trail-layer > .damage-trail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--damage-position);
+  right: auto;
+  width: var(--damage-width);
+  height: 100%;
+  background: #df4242;
+  transform: none;
+  opacity: 0;
+  animation: player-damage-fade 2.2s linear both;
+}
+.overlay-viewport .roster.right .damage-trail-layer > .damage-trail {
+  right: var(--damage-position);
+  left: auto;
+}
+.overlay-viewport .focus-bar > .damage-trail-layer {
+  inset: 0;
+  height: 32px;
+}
+@keyframes player-damage-fade {
+  0%,
+  36.36% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.overlay-viewport .roster[data-side="CT"] {
+  --utility-tone: #536b78;
+  --utility-highlight: #607b88;
+}
+.overlay-viewport .roster[data-side="T"] {
+  --utility-tone: #776e4d;
+  --utility-highlight: #867d59;
+}
+.overlay-viewport .player-row > .player-action {
+  position: absolute;
+  inset: 0 auto 0 42px;
+  width: 108px;
+  height: 72px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: none;
+  transform-origin: 54px 72px;
+  opacity: 1;
+}
+.overlay-viewport .roster.left .player-row > .player-action {
+  left: 160px;
+  right: auto;
+}
+.overlay-viewport .player-row > .player-utility-cloud {
+  --utility-width: 176px;
+  --utility-motion: cubic-bezier(.33, 0, .67, 1);
+  --utility-inset: calc(var(--portrait-offset) + (var(--portrait-size) - var(--utility-width)) / 2);
+  position: absolute;
+  inset: auto auto 0 var(--utility-inset);
+  width: var(--utility-width);
+  height: 48px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: none;
+  transform-origin: 50% bottom;
+  opacity: .84;
+}
+.overlay-viewport .roster.right .player-row > .player-utility-cloud {
+  left: auto;
+  right: var(--utility-inset);
+}
+.overlay-viewport .player-utility-cloud > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.overlay-viewport .roster.right .player-utility-cloud > svg {
+  transform: scaleX(-1);
+}
+.overlay-viewport .player-utility-cloud.is-present {
+  animation: player-utility-open .85s var(--utility-motion) both;
+}
+.overlay-viewport .player-utility-cloud.is-leaving {
+  animation: player-utility-close .85s var(--utility-motion) both;
+}
+.overlay-viewport .player-row > .player-smoke { height: 64px; }
+.overlay-viewport .player-row > .player-fire { height: 56px; }
+@keyframes player-utility-open {
+  from { transform: scale(.12,.09); opacity: 0; }
+  to { transform: scale(1); opacity: .84; }
+}
+@keyframes player-utility-close {
+  from { transform: scale(1); opacity: .84; }
+  to { transform: scale(.12,.09); opacity: 0; }
+}
+.overlay-viewport .player-smoke-plume,
+.overlay-viewport .player-fire-flame,
+.overlay-viewport .player-fire-core {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.overlay-viewport .player-smoke-plume {
+  opacity: .86;
+}
+.overlay-viewport .player-smoke-plume.smoke-back {
+  animation: player-smoke-roll 1.95s ease-in-out infinite alternate;
+}
+.overlay-viewport .player-smoke-plume.smoke-front {
+  opacity: .74;
+  animation: player-smoke-drift 1.65s -.5s ease-in-out infinite alternate;
+}
+/* The crown stays at the same height while the shoulders change shape. */
+@keyframes player-smoke-roll {
+  from { d: path("M4 64C6 56 16 51 27 51C28 40 40 31 52 34C53 22 64 15 73 18C74 10 79 6 88 6C98 6 106 13 108 21C121 17 135 27 137 38C149 36 158 43 159 50C167 50 173 57 174 64Z"); }
+  to { d: path("M4 64C11 54 24 53 34 53C36 43 49 40 57 41C59 28 65 23 76 23C80 14 89 6 98 6C109 6 119 15 121 24C134 20 145 30 145 41C155 41 163 45 164 53C170 54 175 59 176 64Z"); }
+}
+@keyframes player-smoke-drift {
+  from { transform: translateX(-9px) scaleY(.84); opacity: .57; }
+  to { transform: translateX(9px) scaleY(1.08); opacity: .87; }
+}
+.overlay-viewport .player-fire-flame {
+  animation: player-fire-tongues 1.25s -.23s ease-in-out infinite alternate;
+}
+@keyframes player-fire-tongues {
+  from { d: path("M6 56C17 52 22 45 23 39C24 31 20 25 25 18C26 27 36 30 36 39C43 38 48 32 48 25C47 15 52 9 59 5C55 15 66 22 66 34C72 31 73 27 74 22C90 31 86 39 97 42C106 38 109 34 108 27C105 21 111 13 118 10C116 21 126 25 125 36C135 31 140 22 135 14C150 19 149 32 146 40C155 40 164 48 170 56Z"); }
+  /* Keep every tongue in the same column; the contour only climbs and settles. */
+  to { d: path("M6 56C17 52 22 43 23 36C24 28 20 22 25 14C26 24 36 29 36 36C43 37 48 32 48 27C47 18 52 12 59 8C55 18 66 24 66 35C72 32 73 25 74 18C90 27 86 37 97 42C106 39 109 34 108 26C105 18 111 11 118 7C116 18 126 24 125 35C135 33 140 26 135 18C150 23 149 36 146 41C155 41 164 49 170 56Z"); }
+}
+.overlay-viewport .player-fire-core {
+  animation: player-fire-flicker .95s -.42s ease-in-out infinite alternate;
+}
+@keyframes player-fire-flicker {
+  from { transform: scaleY(.82); opacity: .72; }
+  to { transform: scaleY(1.11); opacity: .92; }
+}
+.overlay-viewport .player-fire-lift {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: player-fire-updraft 1.28s linear infinite;
+}
+.overlay-viewport .player-fire-lift.lift-left  { animation-delay: -.29s; }
+.overlay-viewport .player-fire-lift.lift-inner { animation-duration: 1.43s; animation-delay: -.86s; }
+.overlay-viewport .player-fire-lift.lift-right { animation-duration: 1.32s; animation-delay: -.58s; }
+.overlay-viewport .player-fire-lift.lift-outer { animation-duration: 1.49s; animation-delay: -1.14s; }
+@keyframes player-fire-updraft {
+  0%   { transform: translateY(2px) scale(.85,.27); opacity: 0; }
+  28%  { transform: translateY(-5px) scale(.94,.79); opacity: .82; }
+  59%  { transform: translateY(-15px) scale(.67,1); opacity: .64; }
+  84%  { transform: translateY(-24px) scale(.41,.84); opacity: .28; }
+  100% { transform: translateY(-30px) scale(.24,.56); opacity: 0; }
+}
+.overlay-viewport .player-fire-fragment {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: player-fire-fragment-rise 1.35s ease-out infinite;
+}
+.overlay-viewport .player-fire-fragment.flame-left { animation-delay: -.3s; }
+.overlay-viewport .player-fire-fragment.flame-middle { animation-delay: -.7s; }
+.overlay-viewport .player-fire-fragment.flame-right { animation-delay: -1s; }
+@keyframes player-fire-fragment-rise {
+  0% { transform: translateY(4px) scale(.2); opacity: 0; }
+  38% { opacity: .8; }
+  100% { transform: translateY(-9px) scale(.5); opacity: 0; }
+}
+.overlay-viewport .player-row > :is(.player-portrait,.player-loadout,.player-hp) {
+  z-index: 1;
+}
+.overlay-viewport .player-row > .player-action .player-action-icon {
+  display: block;
+  position: absolute;
+  left: 27px;
+  right: auto;
+  bottom: 0;
+  width: 54px;
+  height: 66px;
+  background: var(--utility-highlight);
+  mask: url("/assets/marks/broadcast-c4.svg") center/contain no-repeat;
+}
+.overlay-viewport
+  .player-row
+  > .player-action
+  .player-action-icon[data-action-icon="defusing"] {
+  mask-image: url("/assets/logos/icon_defuse_default.svg");
+}
+.overlay-viewport .player-action.is-present {
+  animation: player-action-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.overlay-viewport .player-action.is-leaving {
+  animation: player-action-out 0.3s ease-in both;
+}
+.overlay-viewport .player-action.action-planting {
+  transform: none;
+}
+.overlay-viewport .player-action.action-planting.is-present {
+  animation: player-c4-fade-in 0.3s ease-out both;
+}
+.overlay-viewport .player-action.action-planting.is-leaving {
+  animation: player-c4-fade-out 0.3s ease-in both;
+}
+@keyframes player-c4-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes player-c4-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes player-action-in {
+  from {
+    transform: translateY(0) scale(0);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes player-action-out {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(0) scale(0);
+  }
+}
+.overlay-viewport .player-row[data-burning="true"]:not(.observed) {
+  box-shadow: none;
+}
+.overlay-viewport .player-row.observed:not(.dead) {
+  outline: none;
+  box-shadow: none;
+}
+.overlay-viewport .player-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 2px solid color-mix(in srgb, var(--team) 90%, #fff);
+  box-shadow:
+    0 0 2px var(--team),
+    0 0 9px color-mix(in srgb, var(--team) 65%, transparent);
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.overlay-viewport .player-row.observed:not(.dead)::after {
+  opacity: 1;
+}
+.overlay-viewport .roster.right .player-row {
+  animation-name: player-row-enter-right;
+}
+@keyframes player-row-enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.overlay-viewport[data-motion="off"] .player-row::after {
+  transition: none;
+}
+.overlay-viewport .player-row > .player-blind {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(242, 243, 237, 0.68);
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+  mix-blend-mode: normal;
+}
+.overlay-viewport[data-motion="reduced"] .player-smoke-plume,
+.overlay-viewport[data-motion="off"] .player-smoke-plume,
+.overlay-viewport[data-motion="reduced"] .player-fire-flame,
+.overlay-viewport[data-motion="off"] .player-fire-flame,
+.overlay-viewport[data-motion="reduced"] .player-fire-core,
+.overlay-viewport[data-motion="off"] .player-fire-core,
+.overlay-viewport[data-motion="reduced"] .player-fire-lift,
+.overlay-viewport[data-motion="off"] .player-fire-lift,
+.overlay-viewport[data-motion="reduced"] .player-fire-fragment,
+.overlay-viewport[data-motion="off"] .player-fire-fragment {
+  animation: none !important;
+}
+.overlay-viewport[data-motion="off"] .damage-trail-layer {
+  display: none;
+}
+/* Reduced layout motion must not shorten the time available to read damage or
+   blindness. These feedback durations are independent of entrance animations. */
+.overlay-viewport[data-motion="reduced"] .damage-trail-layer > .damage-trail {
+  animation-duration: 2.2s !important;
+  animation-delay: 0s !important;
+}
+.overlay-viewport[data-motion="reduced"]
+  .player-row
+  > .player-blind[data-rising="true"] {
+  transition-duration: 0.08s !important;
+}
+.overlay-viewport[data-motion="reduced"]
+  .player-row
+  > .player-blind[data-rising="false"] {
+  transition-duration: 1.3s !important;
+}

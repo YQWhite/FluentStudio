@@ -1,0 +1,9 @@
+Fluent Studio · RTC 组件
+
+声网 Windows Native SDK 4.7.0 FULL (x64)
+Copyright (c) Agora.io. All rights reserved.
+https://download.shengwang.cn/sdk/release/Shengwang_Native_SDK_for_Windows_v4.7.0_FULL.zip
+SHA-256 0a83761d3bf08e665d95f933107489d20024bba71730910ac4775b0cbd736f31
+
+声网 SDK 和编解码器适用各自的授权条款，不属于本项目的 MIT 许可范围。
+使用语音捕获时，请确认拥有频道访问权限，并征得参与者同意后再录制和播出。

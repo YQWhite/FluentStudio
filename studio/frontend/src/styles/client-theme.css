@@ -1,0 +1,234 @@
+.studio-shell {
+  --lime: var(--client-accent, #dfff00);
+  position: relative;
+  isolation: isolate;
+  color-scheme: dark;
+  background: transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.studio-shell * { scrollbar-width: none; -ms-overflow-style: none; }
+.studio-shell::-webkit-scrollbar,.studio-shell *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html:has(.studio-shell),body:has(.studio-shell) { scrollbar-width:none; -ms-overflow-style:none; }
+html:has(.studio-shell)::-webkit-scrollbar,body:has(.studio-shell)::-webkit-scrollbar { display:none; width:0; height:0; }
+.studio-shell::before {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  inset: -30px;
+  background-color: var(--client-base-bg,#101214);
+  background-image: var(--client-wallpaper,none);
+  background-position: center;
+  background-size: cover;
+  filter: brightness(var(--client-wallpaper-brightness,100%)) blur(var(--client-wallpaper-blur,0px));
+  transform: scale(1.02);
+  transition: filter .2s ease;
+}
+.studio-shell::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(12,15,14,var(--client-wallpaper-shade,0%));
+}
+.studio-shell[data-client-theme="christmas"] { --client-holiday-red: #d96570; }
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] { --client-holiday-red: #bd4250; }
+.studio-shell .titlebar,
+.studio-shell .sidebar,
+.studio-shell .card {
+  backdrop-filter: blur(var(--client-frost-blur,0px));
+}
+.studio-shell > .studio-main { position: relative; z-index: 1; }
+.studio-shell > .studio-main.studio-main-canvas-editor { z-index: 100; }
+.studio-shell > .sidebar { z-index: 2; }
+.studio-shell[data-client-mode="dark"] {
+  --client-base-bg: #101214;
+  --panel: color-mix(in srgb,#16191b 88%,transparent);
+  --border: color-mix(in srgb,#292d2e 88%,transparent);
+  --muted: #858b8a;
+  --client-frost-blur: 0px;
+}
+.studio-shell[data-client-mode="dark"] :is(.titlebar,.sidebar) { background-color: color-mix(in srgb,#131517 90%,transparent); }
+.studio-shell[data-client-mode="dark"][data-client-theme="christmas"] {
+  --panel: color-mix(in srgb,#171b1a 88%,transparent);
+}
+:is(html,.studio-shell)[data-client-mode="light"] {
+  color-scheme: light;
+  --client-bg: #f0f4f2;
+  --client-base-bg: #f0f4f2;
+  --client-panel: #ffffffed;
+  --client-panel-soft: #f7faf8ee;
+  --client-fg: #25332e;
+  --client-muted: #687872;
+  --client-border: #d7e2dc;
+  --panel: #ffffffd9;
+  --border: #d7e2dccc;
+  --muted: #687872;
+  --client-frost-blur: 0px;
+}
+:is(html,.studio-shell)[data-client-mode="light"][data-client-theme="christmas"] {
+  --client-panel: #fffaf9ed;
+  --client-panel-soft: #fff4f1ee;
+  --client-bg: #f8f0ee;
+  --client-border: #ead8d4;
+  --panel: #fffaf9d9;
+  --border: #ead8d4cc;
+}
+
+.studio-shell[data-client-mode="light"] .studio-main { color: var(--client-fg); background-color: color-mix(in srgb,var(--client-bg) 72%,transparent); }
+.studio-shell[data-client-mode="light"] :is(.titlebar,.sidebar,.card,.workspace-page-gate,.workspace-page-content > .account-workspace-settings,.quick-panel,.callout,.toast,.settings-layout > .card,.two-columns > .card,.setup-config-card,.team-workspace-panel,.studio-tool-panel) {
+  background-color: var(--client-panel);
+  background-image: none;
+  border-color: var(--client-border);
+  color: var(--client-fg);
+}
+.studio-shell[data-client-mode="light"] .studio-main :is(.card,.quick-panel,.preparation-section,.replay-card,.li-card,.voice-timeline,.studio-tool-panel,.canvas-layers-panel,.canvas-layouts-panel,.canvas-workflow-drawer,.canvas-schemes-drawer,.canvas-media-drawer,.account-workspace-settings,.team-card,.team-invite-card,.team-members-card,.team-sync-card,.media-section,.media-rule-card,.studio-custom-card,.logic-condition-card,.gsi-install-panel,.ds-status,.ds-preview,.avatar-json-field) {
+  background-color: var(--client-panel);
+  background-image: none;
+  border-color: var(--client-border);
+  color: var(--client-fg);
+}
+.studio-shell[data-client-mode="light"] :is(.titlebar,.sidebar) { background-color: color-mix(in srgb,var(--client-panel) 92%,transparent); }
+.studio-shell[data-client-mode="light"] .studio-main :is(h1,h2,h3,h4,h5,strong,b,dt,dd,legend,label,summary,li,output):not(:where(.listen-in-card *,.chat-display-card *)) { color: var(--client-fg); }
+.studio-shell[data-client-mode="light"] .studio-main :is(p,small,.hint,.eyebrow,.breadcrumbs,.field > span,.page-heading p,.card-heading > div > span,[class*="-hint"],[class*="-note"],[class*="-description"]) { color: var(--client-muted); }
+.studio-shell[data-client-mode="light"] :is(.workspace > div:nth-child(2) span,.sidebar .version,.sidebar-bottom,.workspace-page-gate p,.studio-footer,.studio-footer b) { color: var(--client-muted); }
+.studio-shell[data-client-mode="light"] .sidebar nav button { color: #64716b; }
+.studio-shell[data-client-mode="light"] .sidebar nav button:hover { background: #e8efeb; color: #30423a; }
+.studio-shell[data-client-mode="light"] .sidebar nav button.selected { background: color-mix(in srgb,var(--client-accent) 10%,#fff); border-color: color-mix(in srgb,var(--client-accent) 24%,var(--client-border)); color: #25332e; }
+.studio-shell[data-client-mode="light"] .sidebar nav button.selected small { color: var(--client-accent); }
+.studio-shell[data-client-mode="light"] :is(.workspace-icon,.workspace-page-gate,.setup-config-card,.source-switch,.callout,.toast,.field input:not([type="range"]),.field select,select,textarea,input:not([type="range"]):not([type="color"])) {
+  background-color: var(--client-panel-soft);
+  border-color: var(--client-border);
+  color: var(--client-fg);
+}
+.studio-shell[data-client-mode="light"] :is(.button.secondary,.button.active) { background-color: #edf3ef; border-color: var(--client-border); color: #465a50; }
+.studio-shell[data-client-mode="light"] .button.secondary:hover { background-color: #e3ece7; border-color: color-mix(in srgb,var(--client-accent) 34%,var(--client-border)); color: #263b32; }
+.studio-shell .button.primary { background: var(--client-accent); border-color: var(--client-accent); color: var(--client-accent-ink,#182000); }
+.studio-shell .button.primary:hover { background: color-mix(in srgb,var(--client-accent) 80%,white); border-color: color-mix(in srgb,var(--client-accent) 80%,white); }
+.studio-shell :is(input,button,select,textarea):focus-visible { outline-color: var(--client-accent); }
+.studio-shell :is(input[type="range"],progress) { accent-color: var(--client-accent); }
+.studio-shell[data-client-mode="light"] .studio-main :is(input:not([type="range"]),select,textarea) { background-color: #fff; color: var(--client-fg); }
+.studio-shell[data-client-mode="light"] .studio-main :is(input::placeholder,textarea::placeholder) { color: #91a099; }
+.studio-shell[data-client-mode="light"] .studio-main :is(.setup-steps li,.setup-status-grid > div,.setup-config-scope li,.setup-config-confirm,.setup-config-notice,.setup-live-pill,.source-switch button,.config-package-card,.voice-login-form input,.voice-member select) { background-color: var(--client-panel-soft); background-image: none; border-color: var(--client-border); color: var(--client-fg); }
+.studio-shell[data-client-mode="light"] .studio-main .setup-config-symbol { background: color-mix(in srgb,var(--client-accent) 12%,var(--client-panel-soft)); border-color: color-mix(in srgb,var(--client-accent) 28%,var(--client-border)); box-shadow: none; color: var(--client-accent); }
+.studio-shell[data-client-mode="light"] .studio-main :is(.ds-preview,.ds-status,.avatar-json-field,.gsi-install-panel,.gsi-target,.gsi-install-empty) { background-color: var(--client-panel-soft); background-image: none; border-color: var(--client-border); color: var(--client-fg); }
+.studio-shell[data-client-mode="light"] .studio-main :is(.ds-preview span,.ds-preview code,.ds-status strong,.ds-status small,.ds-intro p,.ds-intro small,.ds-switch strong,.ds-switch small,.ds-fields details,.ds-fields details p,.ds-placeholders button,.ds-placeholders button span,.avatar-json-field small,.gsi-install-heading strong,.gsi-install-heading p,.gsi-directory-label,.gsi-target>code,.gsi-target>p,.gsi-target>small,.gsi-state,.gsi-install-empty,.gsi-install-empty strong,.gsi-install-empty p) { color: var(--client-fg); }
+.studio-shell[data-client-mode="light"] .studio-main :is(.ds-status,.ds-status.error,.ds-placeholders button,.avatar-json-field,.ds-fields input,.ds-fields select,.avatar-json-field input,.gsi-directory-label select) { background-color: var(--client-panel-soft); border-color: var(--client-border); }
+.studio-shell[data-client-mode="light"] .studio-main :is(.ds-status.error,.ds-error,.gsi-install-error) { color: #9b4138; background-color: #fff0ed; border-color: #e8c6c0; }
+.studio-shell[data-client-mode="light"] .studio-main :is(.ds-fields details,.ds-preview,.ds-status,.avatar-json-field) { box-shadow: 0 5px 16px -15px #35463d; }
+.studio-shell[data-client-mode="light"] .studio-main :is(.card-heading > svg,.monitor-heading button,.breadcrumbs > span) { color: var(--client-accent); }
+.studio-shell[data-client-mode="light"] .titlebar-brand em,.studio-shell[data-client-mode="light"] .titlebar-center,.studio-shell[data-client-mode="light"] .window-actions button { color: var(--client-muted); }
+.studio-shell[data-client-mode="light"] .window-actions button:hover { background: #e6ede9; color: #263b32; }
+.studio-shell[data-client-mode="light"] { color: var(--client-fg); }
+
+:is(html,.studio-shell)[data-client-theme="christmas"][data-client-mode="dark"] {
+  --client-base-bg:#111b15;
+  --client-bg:#152219;
+  --client-panel:#1b2b20;
+  --client-panel-soft:#202e24;
+  --client-fg:#eee9dc;
+  --client-muted:#a6ad9a;
+  --client-border:#455a40;
+  --panel:#1b2a20;
+  --border:#455a40;
+  --muted:#a6ad9a;
+}
+:is(html,.studio-shell)[data-client-theme="christmas"][data-client-mode="light"] {
+  --client-base-bg:#f4eee1;
+  --client-bg:#f4eee1;
+  --client-panel:#fffaf0;
+  --client-panel-soft:#f5efe2;
+  --client-fg:#354438;
+  --client-muted:#747b69;
+  --client-border:#d8c8a4;
+  --panel:#fffaf0;
+  --border:#d8c8a4;
+  --muted:#747b69;
+}
+.studio-shell[data-client-theme="christmas"] .titlebar {
+  background-color:#1d3022;
+  background-image:radial-gradient(circle,#e6c98222 0 1px,transparent 1.6px),linear-gradient(105deg,#1d3525 0%,#30272a 52%,#203627 100%);
+  background-size:42px 42px,auto;
+  border-bottom-color:#b58b53;
+  box-shadow:0 2px 12px #18251b24;
+}
+.studio-shell[data-client-theme="christmas"] .sidebar {
+  background-color:#19281e;
+  background-image:radial-gradient(ellipse at 8% 12%,#55734530,transparent 42%),radial-gradient(ellipse at 96% 88%,#a7434b20,transparent 38%),linear-gradient(180deg,#1c2d21,#202820);
+  border-right-color:#8d744c;
+}
+.studio-shell[data-client-theme="christmas"] .studio-main {
+  background-color:var(--client-bg);
+  background-image:radial-gradient(ellipse at 92% 4%,#a94d4b18,transparent 34%),radial-gradient(ellipse at 9% 42%,#52744a1c,transparent 36%),linear-gradient(145deg,#d6b66308,transparent 40%);
+}
+.studio-shell[data-client-theme="christmas"] .studio-main :is(.card,.quick-panel,.preparation-section,.replay-card,.li-card,.voice-timeline,.studio-tool-panel,.canvas-layers-panel,.canvas-layouts-panel,.canvas-workflow-drawer,.canvas-schemes-drawer,.canvas-media-drawer,.account-workspace-settings,.team-card,.team-invite-card,.team-members-card,.team-sync-card,.media-section,.media-rule-card,.studio-custom-card,.logic-condition-card,.gsi-install-panel,.ds-status,.ds-preview,.avatar-json-field) {
+  background-color:var(--client-panel);
+  background-image:linear-gradient(145deg,#66814a14,transparent 44%),radial-gradient(ellipse at 100% 0,#b44b4b12,transparent 48%);
+  border-color:var(--client-border);
+}
+.studio-shell[data-client-theme="christmas"] .studio-main .card {
+  box-shadow:inset 0 1px #d3b66e30,0 12px 28px -24px #111b12;
+}
+.studio-shell[data-client-theme="christmas"] .sidebar nav button.selected {
+  box-shadow:inset 2px 0 0 var(--client-accent),inset 0 0 24px #a7434b12,0 8px 20px -18px #000;
+}
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .titlebar {
+  background-color:#f5ead7;
+  background-image:radial-gradient(circle,#a37c3b20 0 1px,transparent 1.6px),linear-gradient(105deg,#e5eedc 0%,#f2e5dc 52%,#e4eddb 100%);
+  border-bottom-color:#b99b62;
+}
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .sidebar {
+  background-color:#eaf0e2;
+  background-image:radial-gradient(ellipse at 8% 12%,#728f5a22,transparent 42%),radial-gradient(ellipse at 96% 88%,#bf5b5b16,transparent 38%),linear-gradient(180deg,#e8efdf,#f2ebdc);
+  border-right-color:#b99b62;
+}
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .studio-main {
+  background-color:#f4eee1;
+  background-image:radial-gradient(ellipse at 92% 4%,#b95d5512,transparent 34%),radial-gradient(ellipse at 9% 42%,#73905c16,transparent 36%),linear-gradient(145deg,#d4b3670c,transparent 40%);
+}
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .studio-main :is(.card,.quick-panel,.preparation-section,.replay-card,.li-card,.voice-timeline,.studio-tool-panel,.canvas-layers-panel,.canvas-layouts-panel,.canvas-workflow-drawer,.canvas-schemes-drawer,.canvas-media-drawer,.account-workspace-settings,.team-card,.team-invite-card,.team-members-card,.team-sync-card,.media-section,.media-rule-card,.studio-custom-card,.logic-condition-card,.gsi-install-panel,.ds-status,.ds-preview,.avatar-json-field) {
+  background-color:#fffaf0;
+  background-image:linear-gradient(145deg,#718d5710,transparent 48%),radial-gradient(ellipse at 100% 0,#bd5c5610,transparent 48%);
+  border-color:#d8c8a4;
+}
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .sidebar nav button { color:#596b55; }
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .sidebar nav button:hover { background:#dce8d5; color:#354b3a; }
+.studio-shell[data-client-theme="christmas"][data-client-mode="light"] .sidebar nav button.selected { background:linear-gradient(100deg,#dcead8,#f6e8dd); border-color:#cfb690; color:#344638; box-shadow:inset 2px 0 0 var(--client-accent); }
+.studio-shell[data-client-theme="christmas"] .titlebar-brand img { filter: drop-shadow(0 0 5px color-mix(in srgb,var(--client-accent) 38%,transparent)); }
+.client-holiday-trim { position:fixed; z-index:32; top:48px; left:0; right:0; height:42px; pointer-events:none; background:url("/client-holiday-garland.svg") left top / 400px 32px repeat-x; filter:drop-shadow(0 2px 3px #07120a70); }
+.client-holiday-trim::after { content:""; position:absolute; inset:0; background:url("/client-holiday-ornaments.svg") left top / 800px 42px repeat-x; }
+.studio-shell:has(>.client-holiday-trim)>.studio-main { padding-top:44px; }
+.studio-shell:has(>.client-holiday-trim) .sidebar>.workspace { margin-top:42px; }
+@media(max-width:760px) {
+  .client-holiday-trim { background-size:320px 32px; }
+}
+
+/* Page layouts and headings are transparent; only their actual cards have a fill. */
+.studio-shell .studio-main :is(.communications-panel,.listen-in-panel,.li-section-heading,.chat-panel,.chat-panel-grid) {
+  background:transparent;
+}
+.studio-shell .sidebar .engine-badge { background:transparent; color:inherit; }
+.studio-shell .li-transport { position:relative; bottom:auto; }
+.studio-shell[data-client-wallpaper="true"]>.studio-main { background-color:transparent; }
+.studio-shell .studio-main .canvas-hit-surface { background:transparent; border:0; }
+.studio-shell[data-client-theme="christmas"][data-client-mode="dark"] :is(.account-dialog,.client-modal,.li-modal) { background-color:var(--client-panel); border-color:var(--client-border); }
+.studio-shell .li-timeline-scroll {
+  --timeline-scroll-track:#18251e;
+  --timeline-scroll-thumb:#6e8562;
+  --timeline-scroll-hover:#9bae83;
+  overflow-x:scroll;
+  scrollbar-width:auto;
+  scrollbar-color:auto;
+}
+.studio-shell .li-timeline-scroll::-webkit-scrollbar { display:block; height:13px; width:11px; }
+.studio-shell .li-timeline-scroll::-webkit-scrollbar-track { background:var(--timeline-scroll-track); border-radius:9px; margin:0 10px; }
+.studio-shell .li-timeline-scroll::-webkit-scrollbar-thumb {
+  background:var(--timeline-scroll-thumb);
+  border:3px solid var(--timeline-scroll-track);
+  border-radius:10px;
+  min-width:44px;
+  min-height:36px;
+}
+.studio-shell .li-timeline-scroll::-webkit-scrollbar-thumb:hover { background:var(--timeline-scroll-hover); }
+.studio-shell .li-timeline-scroll::-webkit-scrollbar-corner { background:var(--timeline-scroll-track); }

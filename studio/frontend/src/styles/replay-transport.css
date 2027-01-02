@@ -1,0 +1,111 @@
+.replay-transport {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  color: #deeae0;
+  background: #101814;
+  border: 1px solid #35443d;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.replay-transport__timeline, .replay-transport__speed {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.replay-transport__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.replay-transport__time, .replay-transport__rate {
+  color: #acbeb1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.replay-transport__track {
+  position: relative;
+  margin-inline: 3px;
+}
+
+.replay-transport__track progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #344337;
+}
+
+.replay-transport__track progress::-webkit-progress-bar { background: #344337; }
+.replay-transport__track progress::-webkit-progress-value { background: #cee783; }
+.replay-transport__track progress::-moz-progress-bar { background: #cee783; }
+
+.replay-transport__track i {
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #ffd28a;
+  box-shadow: 0 0 0 1px #101814;
+}
+
+.replay-transport__kills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 0;
+  font-size: 12px;
+}
+
+.replay-transport__kills li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.replay-transport__kills .replay-transport__time { color: #ffd28a; }
+.replay-transport__speed .replay-transport__rate { color: #cee783; }
+
+.replay-transport .replay-transport__speed label {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.replay-transport .replay-transport__speed input[type="range"] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  appearance: auto;
+  background: transparent;
+  border: 0;
+  accent-color: #cee783;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.replay-transport__speed input:focus-visible {
+  outline: 2px solid #cee783;
+  outline-offset: 2px;
+}
+
+.replay-transport .replay-transport__speed input:disabled { cursor: default; }
+.replay-transport__error { color: #ffd1b6; overflow-wrap: anywhere; }

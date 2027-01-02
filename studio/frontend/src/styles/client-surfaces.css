@@ -1,0 +1,91 @@
+/* Local client chrome only. Broadcast output and embedded previews own their styling. */
+html[data-client-mode][data-client-theme][data-client-navigation="custom"] .studio-shell :is(.titlebar,.sidebar) {
+  background-color:var(--client-navigation-fill);
+  background-image:none;
+  backdrop-filter:var(--client-navigation-filter);
+  border-color:color-mix(in srgb,var(--client-navigation-edge) 20%,transparent);
+  color:var(--client-navigation-text);
+}
+html[data-client-mode][data-client-theme][data-client-navigation="custom"] .studio-shell :is(.titlebar-brand,.titlebar-brand b,.titlebar-brand em,.sidebar nav button,.workspace,.workspace strong,.sidebar-bottom,.sidebar .version,.engine-badge) { color:var(--client-navigation-text); }
+html[data-client-mode][data-client-theme][data-client-navigation="custom"] .studio-shell :is(.sidebar nav button small,.workspace span,.sidebar-bottom small,.titlebar-center,.titlebar-actions) { color:var(--client-navigation-muted); }
+html[data-client-mode][data-client-theme][data-client-navigation="custom"] .studio-shell .sidebar nav button:is(:hover,.selected) {
+  background:color-mix(in srgb,var(--client-accent) 12%,transparent);
+  border-color:color-mix(in srgb,var(--client-accent) 50%,transparent);
+  color:var(--client-navigation-text);
+}
+
+html[data-client-mode][data-client-theme][data-client-controls="custom"],
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell,.studio-tool-popup) {
+  --panel:var(--client-controls-fill);
+  --border:color-mix(in srgb,var(--client-controls-edge) 20%,transparent);
+  --muted:var(--client-controls-muted);
+  --client-fg:var(--client-controls-text);
+  --client-text:var(--client-controls-text);
+  --client-text-soft:var(--client-controls-muted);
+  --client-muted:var(--client-controls-muted);
+  --client-panel:var(--client-controls-fill);
+  --client-panel-soft:var(--client-controls-fill);
+  --client-control-bg:var(--client-controls-fill);
+  --client-control-hover:color-mix(in srgb,var(--client-controls-edge) 7%,var(--client-controls-fill));
+  --client-input-bg:var(--client-controls-fill);
+  --client-input-fill:var(--client-controls-fill);
+  --client-input-hover:var(--client-control-hover);
+  --client-input-border:var(--border);
+  --client-input-text:var(--client-controls-text);
+  --client-input-placeholder:var(--client-controls-muted);
+  --client-border:var(--border);
+  --client-line:var(--border);
+}
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell,.studio-tool-popup) :is(
+  .card,.quick-panel,.preparation-section,.replay-card,.li-card,.voice-timeline,.studio-tool-panel,
+  .canvas-layers-panel,.canvas-layouts-panel,.canvas-workflow-drawer,.canvas-schemes-drawer,.canvas-media-drawer,
+  .account-workspace-settings,.team-card,.team-invite-card,.team-members-card,.team-sync-card,
+  .media-section,.media-rule-card,.studio-custom-card,.logic-condition-card,
+  .gsi-install-panel,.gsi-target,.gsi-install-empty,.ds-status,.ds-preview,.avatar-json-field,
+  .setup-status-grid>div,.setup-steps li,.setup-config-confirm,.setup-config-notice,.setup-config-scope li,
+  .source-switch,.config-package-card,.onair-session,.library-tabs,.library-intro,.library-note,
+  .voice-room-columns>div,.voice-member,.voice-gsi-picker,.voice-gsi-menu,.li-transport,
+  .studio-editor-options,.studio-editor-proxy,.studio-page-control,.canvas-toolbar,.canvas-context-menu
+) {
+  background-color:var(--client-controls-fill);
+  background-image:none;
+  border-color:var(--border);
+  color:var(--client-controls-text);
+  backdrop-filter:var(--client-controls-filter);
+}
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(
+  .account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog
+) {
+  background-color:var(--client-controls-fill);
+  background-image:none;
+  border-color:var(--client-border);
+  color:var(--client-controls-text);
+  backdrop-filter:var(--client-controls-filter);
+}
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell .studio-main,.studio-tool-popup,.account-dialog,.client-modal) :is(
+  h2,h3,h4,h5,strong,b,dt,dd,legend,label,summary,code,output,.gsi-state,.gsi-directory-label
+):not(:where(.listen-in-card *,.chat-display-card *,.button.primary *,.li-primary *,.canvas-save *,.client-background-preview.has-image *)) { color:var(--client-controls-text); }
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell .studio-main,.studio-tool-popup,.account-dialog,.client-modal) :is(
+  p,small,.hint,.card-heading>div>span,.field>span,.gsi-scan-details,.gsi-target>small,.quiet-note
+):not(:where(.listen-in-card *,.chat-display-card *,.button.primary *,.client-background-preview.has-image *)) { color:var(--client-controls-muted); }
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell .studio-main,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(
+  input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea,
+  .button.secondary,.button.source-copy,.source-switch button,.scenario-buttons button,.scenario-grid button,
+  .onair-scenes button,.preparation-jumps button,.library-tabs button,.customization-filters button,
+  .voice-room-columns button,.voice-icon-button,.li-button,.communications-tabs button,
+  .canvas-editor button,.studio-tool-header button,.client-theme-choices button,.client-mode-choices button
+):not(:where(.button.primary,.li-primary,.canvas-save,.toggle,.li-range-handle)) {
+  background-color:var(--client-controls-fill);
+  border-color:var(--client-border);
+  color:var(--client-controls-text);
+  backdrop-filter:var(--client-controls-filter);
+}
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell,.studio-tool-popup) :is(.button.secondary,.li-button):hover:not(:disabled) { background-color:var(--client-control-hover); }
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell,.studio-tool-popup) :is(
+  .source-switch button.selected,.scenario-buttons button.selected,.scenario-grid button.selected,.onair-scenes button.selected,
+  .library-tabs button.selected,.customization-filters button.selected,.client-theme-choices button.selected,.client-mode-choices button.selected
+) { background-color:color-mix(in srgb,var(--client-accent) 12%,var(--client-controls-fill)); border-color:var(--client-accent); }
+html[data-client-mode][data-client-theme][data-client-controls="custom"] :is(.studio-shell,.studio-tool-popup,.client-modal) select option {
+  background:var(--client-controls-color);
+  color:var(--client-controls-text);
+}

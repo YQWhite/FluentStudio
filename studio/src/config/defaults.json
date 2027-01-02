@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "tournaments": {
+    "version": 1,
+    "items": []
+  },
+  "logic": {
+    "version": 1,
+    "conditions": []
+  },
+  "media": {
+    "version": 1,
+    "enabled": true,
+    "volume": 0.7,
+    "fadeInMs": 800,
+    "fadeOutMs": 1000,
+    "pause": {
+      "enabled": false,
+      "splitKinds": false,
+      "splitSides": false,
+      "resume": true,
+      "asset": "",
+      "technical": "",
+      "tactical": "",
+      "CT": "",
+      "T": ""
+    },
+    "roundWin": {
+      "enabled": false,
+      "splitMatchWin": false,
+      "asset": "",
+      "matchWin": ""
+    },
+    "rules": []
+  },
+  "event": "NEO PREMIER LEAGUE",
+  "stage": "PLAYOFFS · BEST OF 3",
+  "matchRules": {
+    "bestOf": 3,
+    "autoSides": true,
+    "regulationHalf": 12,
+    "overtimeHalf": 3
+  },
+  "mapScoreSync": true,
+  "focus": {
+    "showAvatar": true,
+    "showAvatarBackground": true,
+    "showPortrait": true,
+    "hideDefaultAvatar": false,
+    "hideRosterDefaultAvatars": false,
+    "defaultAvatarCT": "",
+    "defaultAvatarT": ""
+  },
+  "canvas": {
+    "version": 1,
+    "nodes": {},
+    "groups": [],
+    "elements": []
+  },
+  "layoutLibrary": {
+    "version": 2,
+    "activeId": null,
+    "items": []
+  },
+  "studio": {
+    "version": 1,
+    "fields": [],
+    "values": {}
+  },
+  "sponsors": {
+    "enabled": false,
+    "interval": 10,
+    "items": []
+  },
+  "teams": {
+    "A": {
+      "name": "G2 ESPORTS",
+      "short": "G2",
+      "logo": "/assets/logos/g2.webp",
+      "side": "CT",
+      "color": "#b9e7ff",
+      "series": 1
+    },
+    "B": {
+      "name": "FALCONS",
+      "short": "FLC",
+      "logo": "/assets/logos/falcons.webp",
+      "side": "T",
+      "color": "#e3ff42",
+      "series": 0
+    }
+  },
+  "visible": {
+    "scoreboard": true,
+    "rosters": true,
+    "radar": true,
+    "focus": true,
+    "series": true,
+    "announcement": true,
+    "killfeed": false
+  },
+  "radar": {
+    "fps": 30,
+    "effects": true,
+    "quality": "balanced",
+    "size": 452,
+    "opacity": 0.88
+  },
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "displayId": "",
+    "safeArea": 28
+  },
+  "announcement": {
+    "visible": false,
+    "title": "MATCH PAUSED",
+    "subtitle": "TECHNICAL TIMEOUT"
+  },
+  "veto": [
+    {
+      "map": "Ancient",
+      "picker": "G2 PICK",
+      "score": "13 : 9",
+      "state": "complete"
+    },
+    {
+      "map": "Mirage",
+      "picker": "FALCONS PICK",
+      "score": "",
+      "state": "live"
+    },
+    {
+      "map": "Nuke",
+      "picker": "DECIDER",
+      "score": "",
+      "state": "next"
+    }
+  ],
+  "players": {},
+  "library": {
+    "players": [],
+    "teams": []
+  },
+  "broadcast": {
+    "showGG": false,
+    "technicalPauseDefaultUI": false,
+    "winStreakFlames": false,
+    "winStreakThreshold": 3,
+    "clutch1vN": false,
+    "duel1v1": false,
+    "autoResults": false,
+    "economyCurve": false,
+    "overtimePersistent": true,
+    "pauseBrowserAudio": true,
+    "pauseSystemAudio": true,
+    "overtimeIntroSeconds": 10,
+    "customScenes": [],
+    "transition": {
+      "style": "stinger",
+      "durationMs": 1200,
+      "color": "#10171d",
+      "accent": "#c1f0c8",
+      "logo": ""
+    },
+    "motion": "full",
+    "ctColor": "#9bdcf1",
+    "tColor": "#f2d489",
+    "scene": "game",
+    "title": "MATCH STARTING",
+    "subtitle": "STAND BY FOR THE NEXT MAP",
+    "coaches": {
+      "A": {
+        "name": "COACH A",
+        "avatar": ""
+      },
+      "B": {
+        "name": "COACH B",
+        "avatar": ""
+      }
+    },
+    "sponsorLogo": "",
+    "brandText": "FLUENT\nOBSERVER",
+    "location": "BROADCAST STUDIO"
+  }
+}

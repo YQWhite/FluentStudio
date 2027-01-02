@@ -1,0 +1,27 @@
+.nx-window-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--nx-bg);
+  isolation: isolate;
+  transform: translateZ(0);
+}
+.nx-wallpaper-image {
+  position: absolute;
+  inset: -25px;
+  display: block;
+  width: calc(100% + 50px);
+  height: calc(100% + 50px);
+  max-width: none;
+  object-fit: cover;
+  filter: brightness(var(--nx-wallpaper-brightness)) blur(var(--nx-wallpaper-blur));
+  transform: translateZ(0);
+  will-change: transform;
+}
+.nx-wallpaper-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 15 18 / var(--nx-wallpaper-shade));
+}

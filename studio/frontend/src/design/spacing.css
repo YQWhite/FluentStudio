@@ -1,0 +1,206 @@
+/* Page sections use 20px, fields 16px and labels 8px. A grid owns its gaps;
+   fields inside it must not add a second bottom margin. Canvas stays denser. */
+.nx-app .nx-panel-content .field {
+  gap: var(--nx-space-2);
+  margin-bottom: var(--nx-space-4);
+}
+.nx-app .nx-panel-content :is(.form-grid, .ds-config-grid, .ds-avatar-fields) {
+  gap: var(--nx-space-4);
+  align-items: start;
+}
+.nx-app .nx-panel-content :is(.form-grid, .ds-config-grid, .ds-avatar-fields, .nx-card-body, .nx-transition-grid, .nx-announcement-fields) > .field,
+.nx-app .nx-panel-content .form-grid > .asset-uploader,
+.nx-app .nx-panel-content .field:last-child {
+  margin-block: 0;
+}
+.nx-app .nx-panel-content .card > .form-grid + .form-grid {
+  margin-top: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .card-heading {
+  gap: var(--nx-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--nx-space-4);
+  padding-bottom: var(--nx-space-3);
+}
+.nx-app .nx-panel-content .client-appearance-card > .card-heading {
+  margin-bottom: 0;
+}
+.nx-app .nx-panel-content .nx-broadcast-grid .card {
+  display: grid;
+  gap: var(--nx-space-4);
+  align-content: start;
+}
+.nx-app .nx-panel-content .nx-broadcast-grid .card > * {
+  margin-block: 0;
+}
+.nx-app .nx-panel-content .range-field {
+  margin-top: 0;
+}
+.nx-app .nx-panel-content .range-field input[type="range"] {
+  margin-block: 6px;
+  padding: 0;
+  min-height: 5px;
+}
+.nx-app .nx-panel-content .setting-row {
+  min-height: 50px;
+  margin-top: 0;
+  padding-block: 14px;
+  border-color: var(--nx-border-soft);
+}
+.nx-app .nx-panel-content .card-heading + .setting-row {
+  border-top: 0;
+  padding-top: 0;
+}
+.nx-app .nx-panel-content .setting-row:last-child {
+  padding-bottom: 0;
+}
+.nx-app .nx-panel-content .setting-row > div > :is(span, p, .hint) {
+  margin-block: var(--nx-space-1) 0;
+}
+.nx-app .nx-panel-content .source-row {
+  gap: var(--nx-space-4);
+  padding-block: var(--nx-space-4);
+}
+
+/* Settings mix shared surfaces and legacy cards. Use one stack instead of
+   competing sibling margins, which previously left some cards touching. */
+.nx-app .nx-panel-content .tournament-status-compact > div:first-child {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nx-app .nx-settings-page .nx-tab-content {
+  display: grid;
+  gap: var(--nx-space-5);
+  align-content: start;
+}
+.nx-app .nx-settings-page .nx-tab-content > * {
+  margin-block: 0;
+}
+.nx-app .nx-panel-content .ds-intro {
+  padding-block: 0;
+  margin-bottom: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .ds-config-grid {
+  align-items: end;
+}
+
+/* Audio sections keep a gap below the heading, including disabled sections. */
+.nx-app .nx-panel-content .media-settings > fieldset {
+  display: grid;
+  gap: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .media-section {
+  margin-block: 0;
+}
+.nx-app .nx-panel-content .media-section > fieldset {
+  display: grid;
+  gap: var(--nx-space-3);
+  margin-top: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .media-section > fieldset > :is(.audio-asset-field, .media-settings-note),
+.nx-app .nx-panel-content .media-audio-grid > .audio-asset-field {
+  margin-block: 0;
+}
+.nx-app .nx-panel-content .media-settings .media-option-row {
+  margin: 0;
+  padding-block: var(--nx-space-3);
+}
+.nx-app .nx-panel-content .media-settings .media-option-row:last-child {
+  border-bottom: 0;
+}
+.nx-app .nx-panel-content .media-settings :is(.media-custom-rules, .media-scene-condition) {
+  margin-top: 0;
+  padding-top: var(--nx-space-3);
+}
+.nx-app .nx-panel-content .media-rule-card > .media-control {
+  margin-top: var(--nx-space-3);
+}
+
+/* Replay's paired fields used to add label margins inside a grid as well. */
+.nx-app .nx-panel-content .media-control > :is(input, select) { height: 36px; }
+.nx-app .nx-panel-content .media-range-control > div > svg { flex: none; }
+.nx-app .nx-panel-content .replay-hero {
+  padding: 0;
+  margin: 0;
+}
+.nx-app .nx-panel-content .replay-hero p {
+  margin: 0;
+  line-height: 1.8;
+}
+.nx-app .nx-panel-content .replay-card > label,
+.nx-app .nx-panel-content .replay-field-row {
+  margin-block: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .replay-field-row {
+  gap: var(--nx-space-4);
+}
+.nx-app .nx-panel-content .replay-field-row > label {
+  margin: 0;
+}
+.nx-app .nx-panel-content .replay-card > p:last-child {
+  margin-bottom: 0;
+}
+
+/* A bottom-sticky transport was pulled upward over the timeline before it
+   entered the viewport. Keep it in the same flow as the other editing steps. */
+.nx-app .nx-panel-content .li-transport {
+  position: relative;
+  bottom: auto;
+  z-index: auto;
+  box-shadow: none;
+}
+.nx-app .nx-panel-content .li-range-inputs {
+  flex: 1 1 360px;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: var(--nx-space-3);
+}
+.nx-app .nx-panel-content :is(.li-transport-actions, .li-audition-progress) {
+  flex-wrap: wrap;
+}
+.nx-app .nx-panel-content .li-caption-field {
+  flex-wrap: wrap;
+}
+.nx-app .nx-panel-content .li-caption-field input {
+  flex-basis: 160px;
+}
+
+/* Inspector forms use 12px between fields to fit a narrow tool panel. */
+.nx-app .canvas-editor > .canvas-toolbar {
+  height: auto;
+  row-gap: var(--nx-space-2);
+}
+.nx-app .canvas-inspector .canvas-position-fields {
+  gap: var(--nx-space-3) var(--nx-space-2);
+}
+.nx-app .canvas-inspector .canvas-position-fields > label {
+  margin: 0;
+}
+.nx-app .canvas-inspector .canvas-text-fields {
+  gap: var(--nx-space-3);
+}
+.nx-app .canvas-inspector .field {
+  gap: 6px;
+  margin-bottom: var(--nx-space-3);
+}
+.nx-app .canvas-inspector > strong {
+  margin-block: var(--nx-space-4) var(--nx-space-2);
+}
+.nx-app .canvas-inspector .canvas-align-actions + strong {
+  margin-top: var(--nx-space-4);
+}
+
+@container (max-width: 760px) {
+  .nx-app .nx-panel-content .li-top-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 600px) {
+  .nx-app .nx-panel-content .ds-config-grid,
+  .nx-app .nx-panel-content .ds-avatar-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nx-app .nx-panel-content .replay-hero {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}

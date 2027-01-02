@@ -9,6 +9,10 @@ import { buildUpdateLauncher } from './build-update-launcher.mjs';
 import { prepareDiagnostics } from './prepare-diagnostics.mjs';
 import { buildRecognizer } from './build-recognizer.mjs';
 const require = createRequire(import.meta.url), root = path.resolve(import.meta.dirname, '..');
+if (!process.argv.includes('--replay')) {
+  await import('./package-studio.mjs');
+  process.exit(0);
+}
 const args = new Set(process.argv.slice(2));
 for (const arg of args) if (!['--replay', '--release-only', '--skip-build', '--stage-only', '--unpacked-only'].includes(arg)) throw new Error('Unsupported packaging option: ' + arg + '. Client publication is a separate operation.');
 const replay = args.has('--replay'), variant = replay ? 'replay' : 'studio', productName = replay ? 'Fluent Studio Replay' : 'Fluent Studio';

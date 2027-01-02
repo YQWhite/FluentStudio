@@ -1,0 +1,117 @@
+/* Shared client form chrome, kept separate from broadcast styling. */
+html[data-client-mode][data-client-theme] {
+  --client-input-fill:#111a17;
+  --client-input-hover:#18241e;
+  --client-input-border:#3b4c40;
+  --client-input-text:#dce6d8;
+  --client-input-placeholder:#7d9181;
+  --client-select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m4 5.5 3 3 3-3' stroke='%239aac97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-client-mode="light"][data-client-theme] {
+  --client-input-fill:#f7faf7;
+  --client-input-hover:#fff;
+  --client-input-border:#ccd9d0;
+  --client-input-text:#34493b;
+  --client-input-placeholder:#869889;
+  --client-select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m4 5.5 3 3 3-3' stroke='%23677e6c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-client-mode="light"][data-client-theme="christmas"] {
+  --client-input-fill:#f9f5e9;
+  --client-input-hover:#fffaf0;
+  --client-input-border:#d3c6a8;
+  --client-input-text:#3f503b;
+  --client-input-placeholder:#8b9278;
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(
+  input[type="text"],input:not([type]),input[type="number"],input[type="url"],input[type="search"],
+  input[type="password"],input[type="email"],input[type="tel"],input[type="date"],input[type="time"],
+  select,textarea
+) {
+  min-width:0;
+  min-height:36px;
+  padding:9px 12px;
+  border:1px solid var(--client-input-border);
+  border-radius:7px;
+  background-color:var(--client-input-fill);
+  color:var(--client-input-text);
+  font-family:inherit;
+  line-height:1.35;
+  box-shadow:inset 0 1px 2px #07180d06;
+  transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(
+  input[type="text"],input:not([type]),input[type="number"],input[type="url"],input[type="search"],
+  input[type="password"],input[type="email"],input[type="tel"],select,textarea
+):hover:not(:disabled) {
+  background-color:var(--client-input-hover);
+  border-color:color-mix(in srgb,var(--client-accent) 30%,var(--client-input-border));
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(
+  input[type="text"],input:not([type]),input[type="number"],input[type="url"],input[type="search"],
+  input[type="password"],input[type="email"],input[type="tel"],select,textarea
+):focus {
+  outline:0;
+  border-color:color-mix(in srgb,var(--client-accent) 72%,var(--client-input-border));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--client-accent) 10%,transparent);
+  background-color:var(--client-input-hover);
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) :is(input,textarea)::placeholder { color:var(--client-input-placeholder); opacity:1; }
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) select {
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:34px;
+  background-image:var(--client-select-arrow);
+  background-position:right 10px center;
+  background-size:14px 14px;
+  background-repeat:no-repeat;
+  cursor:pointer;
+  text-overflow:ellipsis;
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup,.account-dialog,.client-modal,.crop-dialog,.canvas-css-dialog,.voice-modal,.li-modal,.lan-entry-dialog) select option {
+  color:var(--client-input-text);
+  background:var(--client-input-fill);
+}
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup) .canvas-editor :is(input,select) { min-height:30px; padding:6px 9px; border-radius:5px; }
+html[data-client-mode][data-client-theme] :is(.studio-shell,.studio-tool-popup) .canvas-editor select { padding-right:28px; }
+html[data-client-mode][data-client-theme] .studio-shell .li-range-inputs input { width:64px; min-height:30px; padding:5px 7px; border-radius:5px; }
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters { gap:10px; align-items:center; }
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters>label {
+  display:flex;
+  gap:9px;
+  padding:0 12px;
+  border:1px solid var(--client-input-border);
+  border-radius:8px;
+  background:var(--client-input-fill);
+  color:var(--client-input-placeholder);
+  min-height:40px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters>label>svg { flex:none; color:var(--client-input-placeholder); }
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters>label>input {
+  min-width:0; min-height:38px; height:38px; padding:8px 0;
+  border:0; border-radius:0; background:transparent; box-shadow:none; font-size:12px;
+}
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters>label:focus-within {
+  border-color:var(--client-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--client-accent) 10%,transparent);
+  background:var(--client-input-hover);
+}
+html[data-client-mode][data-client-theme] .studio-shell .chat-filters select { width:140px; flex:0 0 140px; min-height:40px; font-size:11px; }
+html[data-client-mode][data-client-theme] .studio-shell .customization-search>input { padding:8px 0; border:0; background:transparent; box-shadow:none; }
+html[data-client-mode][data-client-theme] .studio-shell .lineup-search>input { padding:6px 0; min-height:30px; border:0; background:transparent; box-shadow:none; }
+html[data-client-mode="light"][data-client-theme] .studio-shell :is(.chat-hud-preview,.chat-filters>label) { background-color:var(--client-control-bg); color:var(--client-text-soft); border-color:var(--client-line); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-hud-preview { background-image:radial-gradient(ellipse at center,#708a5d12,transparent 70%); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-choice { color:var(--client-text); border-color:var(--client-line); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-choice:hover { background:var(--client-control-hover); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-choice[aria-pressed="true"] { background:color-mix(in srgb,var(--client-accent) 7%,transparent); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-choice[aria-pressed="true"]>.li-phrase-check { background:var(--client-accent); border-color:var(--client-accent); color:var(--client-accent-ink); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-meta>span { border-color:var(--client-line); color:var(--client-text-soft); }
+html[data-client-mode="light"][data-client-theme] .studio-shell .chat-message-meta>strong[style] { color:color-mix(in srgb,var(--chat-player-color) 54%,#213e38)!important; }
+@media(max-width:800px) {
+  html[data-client-mode][data-client-theme] .studio-shell .chat-filters { flex-wrap:wrap; }
+  html[data-client-mode][data-client-theme] .studio-shell .chat-filters>label { flex-basis:100%; }
+  html[data-client-mode][data-client-theme] .studio-shell .chat-filters select { flex:1; width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-client-mode][data-client-theme] .studio-shell :is(input,select,textarea) { transition:none; }
+}

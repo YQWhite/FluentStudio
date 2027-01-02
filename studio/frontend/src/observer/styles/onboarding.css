@@ -1,0 +1,99 @@
+.observer-onboarding {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 26px;
+  overflow: auto;
+  color: #ecf1e9;
+  background: #171b18;
+  border: 1px solid #47513e;
+  border-radius: 14px;
+  box-shadow: 0 24px 80px #000a;
+  -webkit-app-region: no-drag;
+}
+
+.observer-onboarding::backdrop {
+  background: #080b09bb;
+  backdrop-filter: blur(5px);
+}
+
+.observer-onboarding .fo-onboarding-close {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #aab7a9;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.observer-onboarding .fo-onboarding-close:hover { color: #eef3e8; background: #30392c; }
+
+.observer-onboarding .fo-onboarding-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 30px;
+}
+
+.observer-onboarding .fo-onboarding-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  height: 46px;
+  border: 1px solid #4a552d;
+  border-radius: 9px;
+  background: #29321a;
+  color: var(--lime, #dfff00);
+}
+
+.observer-onboarding h2 { margin: 0 0 6px; font-size: 23px; line-height: 1.3; }
+.observer-onboarding h2:focus { outline: none; }
+.observer-onboarding p { margin: 0; color: #aeb9ab; font-size: 12px; line-height: 1.65; }
+
+.observer-onboarding .fo-onboarding-features {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 15px;
+  padding: 0;
+  list-style: none;
+}
+
+.observer-onboarding .fo-onboarding-features li {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid #323b31;
+  border-radius: 7px;
+  background: #1d241e;
+}
+
+.observer-onboarding .fo-onboarding-features svg { margin-top: 2px; color: #c6e36a; }
+.observer-onboarding .fo-onboarding-features strong { display: block; margin-bottom: 3px; font-size: 13px; }
+.observer-onboarding .fo-onboarding-note { padding: 0 1px; }
+.observer-onboarding .fo-onboarding-error { margin-top: 9px; color: #ffc1af; }
+
+.observer-onboarding .fo-onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 19px;
+}
+
+.observer-onboarding .fo-onboarding-actions .button { min-width: 96px; min-height: 38px; font-size: 12px; }
+
+@media (max-width: 480px) {
+  .observer-onboarding { padding: 18px; }
+  .observer-onboarding .fo-onboarding-header { align-items: flex-start; gap: 10px; }
+  .observer-onboarding h2 { font-size: 20px; }
+}

@@ -1,0 +1,76 @@
+/* 连接与设置 — layout and configuration package card */
+.setup-page { gap: 18px; }
+/* Auto layout: both columns always end on the same line, whatever the GSI card state.
+   Extra height is absorbed inside the cards (footers pinned to the bottom, package content centred). */
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr); gap: 18px; align-items: stretch; }
+.setup-grid .card { padding: 23px; }
+.setup-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.setup-gsi-card, .setup-status-card, .setup-config-card { display: flex; flex-direction: column; }
+.setup-side > .setup-config-card { flex: 1 1 auto; }
+.setup-gsi-card .connection-summary { position: relative; padding: 2px 0 18px; margin-bottom: 4px; border-bottom: 1px solid #232a22; }
+.setup-gsi-card .connection-summary h3 { margin: 0 0 6px; }
+.setup-gsi-card .connection-summary p { margin: 0; }
+.setup-live-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #36412f; border-radius: 999px; font-size: 8px; letter-spacing: 1.2px; color: #8a9a80; background: #141a13; }
+.setup-live-pill i { width: 6px; height: 6px; border-radius: 50%; background: #66735e; }
+.setup-live-pill.on { color: #e6f9b1; border-color: #5b6e33; }
+.setup-live-pill.on i { background: var(--lime); box-shadow: 0 0 8px #dfff0066; }
+.setup-steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.setup-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border: 1px solid #262e24; border-radius: 6px; background: #131812; color: #a1b48d; font-size: 11px; line-height: 1.7; min-width: 0; }
+.setup-steps b { display: grid; place-items: center; width: 19px; height: 19px; font-size: 9px; background: #2d3b23; border: 1px solid #475e35; color: #b7d093; border-radius: 50%; flex: none; margin-top: 1px; }
+.setup-gsi-footer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+/* When the GSI card is the shorter column, its spare height is shared equally above the install
+   panel and above the steps (flex auto margins), instead of one large hole. Minimum gaps stay 18px. */
+.setup-gsi-card > .connection-summary { margin-bottom: 18px; }
+.setup-gsi-card > .gsi-install-panel { margin: auto 0 0; }
+.setup-gsi-card > .setup-steps { margin-top: auto; padding-top: 18px; }
+.setup-gsi-footer .hint { margin: 0; }
+.setup-status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.setup-status-card > .callout { margin-top: auto; }
+.setup-status-grid > div { min-width: 0; padding: 11px 12px; border: 1px solid #262e24; border-radius: 6px; background: #131812; }
+.setup-status-grid dt { font-size: 9px; color: #74885f; letter-spacing: .3px; }
+.setup-status-grid dd { margin: 7px 0 0; font-size: 12px; color: #c4d6b2; overflow-wrap: anywhere; }
+.setup-status-grid .tone-ok dd { color: #e2f6a6; }
+.setup-status-grid .tone-ok dd::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 7px #dfff0055; }
+.setup-status-grid .tone-warn dd { color: #e7c97a; }
+.setup-status-grid .tone-muted dd { color: #8b9a83; }
+.setup-update-card .client-update-settings { gap: 16px; }
+.setup-update-card .client-update-settings > div { min-width: 0; flex: 1 1 220px; }
+.setup-update-card .client-update-settings p { margin: 8px 0 0; }
+
+.setup-config-card { padding: 0 !important; background: linear-gradient(115deg, #1a2114 0%, #161a17 46%, #16191b 100%); border-color: #333d2c; }
+.setup-config-main { flex: 1 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 18px; align-items: start; align-content: center; padding: 23px 23px 18px; }
+.setup-config-symbol { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: var(--lime); background: #232c1b; border: 1px solid #4b5c30; box-shadow: inset 0 0 0 4px #1a2214; align-self: start; }
+.setup-kicker { font-size: 7px; letter-spacing: 1.3px; color: #65735f; }
+.setup-config-copy h3 { margin: 6px 0 8px !important; font-size: 15px !important; color: #e8f1de; }
+.setup-config-copy p { margin: 0; font-size: 11px; line-height: 1.85; color: #93a48a; }
+.setup-config-scope { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 14px 0 0; }
+.setup-config-scope li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 10px; color: #c9dcae; background: #222b1b; border: 1px solid #3c4b2c; }
+.setup-config-scope li svg { color: var(--lime); }
+.setup-config-scope li.excluded { color: #8d968a; background: #171b18; border-color: #2c322c; }
+.setup-config-scope li.excluded svg { color: #8a6f62; }
+.setup-config-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.setup-config-actions .button { flex: 1 1 140px; }
+.setup-config-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 23px 16px; padding: 13px 15px; border: 1px solid #6b5a2b; border-radius: 6px; background: #241f12; }
+.setup-config-confirm > div { flex: 1 1 220px; min-width: 0; }
+.setup-config-confirm strong { font-size: 12px; color: #f1dfa6; }
+.setup-config-confirm p { margin: 5px 0 0; font-size: 10px; line-height: 1.7; color: #b9a77a; }
+.setup-config-notice { display: flex; align-items: flex-start; gap: 8px; margin: 0 23px 16px; padding: 10px 13px; border-radius: 6px; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.setup-config-notice svg { flex: none; margin-top: 3px; }
+.setup-config-notice.success { color: #dff3b3; background: #222c18; border: 1px solid #4d6230; }
+.setup-config-notice.error { color: #f3b8a6; background: #2a1915; border: 1px solid #6b3a2c; }
+.setup-config-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 13px 23px; border-top: 1px solid #262e24; background: #121612b3; font-size: 10px; color: #7c8f71; }
+.setup-config-foot > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.setup-config-foot svg { flex: none; color: #8fa772; }
+.setup-legacy-import { cursor: pointer; color: #9bb07f; text-decoration: underline; text-decoration-color: #4b5a3a; text-underline-offset: 3px; white-space: nowrap; }
+.setup-legacy-import:hover { color: var(--lime); }
+.setup-legacy-import.disabled { cursor: default; opacity: .5; }
+.setup-legacy-import input { display: none; }
+
+@media (max-width: 1220px) {
+  .setup-grid { grid-template-columns: minmax(0, 1fr); }
+  .setup-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+}
+@media (max-width: 980px) {
+  .setup-side { grid-template-columns: minmax(0, 1fr); }
+  .setup-steps { grid-template-columns: minmax(0, 1fr); }
+}

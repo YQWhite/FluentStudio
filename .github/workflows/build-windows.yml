@@ -44,7 +44,7 @@ jobs:
   build:
     needs: verify
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +71,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Set up the native Studio build
+        if: matrix.variant == 'studio'
+        shell: pwsh
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          cargo --version
+
       - name: Install the Electron runtime
+        if: matrix.variant == 'replay'
         shell: pwsh
         run: |
           npx --no-install install-electron --no

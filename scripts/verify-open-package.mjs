@@ -5,6 +5,11 @@ import assert from 'node:assert/strict';
 import * as asar from '@electron/asar';
 const root = path.resolve(import.meta.dirname, '..'), replay = process.argv.includes('--replay'), variant = replay ? 'replay' : 'studio';
 const directory = path.join(root, 'build-open-source', variant), unpacked = path.join(directory, 'package/win-unpacked'), archive = path.join(unpacked, 'resources/app.asar');
+if (!replay) {
+  process.argv.push('--verify');
+  await import('./package-studio.mjs');
+  process.exit(0);
+}
 const files = asar.listPackage(archive).map(file => file.replaceAll('\\', '/'));
 function extract(filename) {
   let current = path.normalize(filename); const seen = new Set();

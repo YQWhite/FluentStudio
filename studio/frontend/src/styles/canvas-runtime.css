@@ -1,0 +1,18 @@
+.overlay-stage [data-canvas-relative="true"] { position:relative; }
+.overlay-stage [data-canvas-transformable="true"] { display:inline-block; }
+.overlay-stage [data-canvas-unclip="true"] { overflow:visible!important; }
+.overlay-stage [data-canvas-prefix]::before { content:attr(data-canvas-prefix); }
+.overlay-stage [data-canvas-suffix]::after { content:attr(data-canvas-suffix); }
+.overlay-stage [data-canvas-custom="true"] { color:transparent!important; position:relative; }
+.overlay-stage [data-canvas-custom="true"] > * { visibility:hidden!important; }
+.overlay-stage [data-canvas-custom="true"]::before { content:none!important; }
+.overlay-stage [data-canvas-custom="true"]::after { content:attr(data-canvas-rendered); position:absolute; inset:0; color:var(--canvas-ink,#fff); font-size:var(--canvas-font,18px); font-family:var(--canvas-font-family,inherit); text-align:var(--canvas-align,inherit); white-space:pre; visibility:visible; pointer-events:none; }
+.overlay-stage[data-canvas-layering="true"] > .game-information,
+.overlay-stage[data-canvas-layering="true"] > .focus-information,
+.overlay-stage[data-canvas-layering="true"] > .timeout-shell,
+.overlay-stage[data-canvas-layering="true"] > .presentation-shell,
+.overlay-stage[data-canvas-layering="true"] > .bp-shell { transform:none!important; animation:none!important; }
+.canvas-roster-ammo { position:absolute; right:48px; bottom:5px; font-size:10px; color:#fff; }
+.overlay-stage [data-canvas-asset="true"] { position:relative; color:transparent!important; }
+.overlay-stage [data-canvas-asset="true"] > * { visibility:hidden!important; }
+.overlay-stage [data-canvas-asset="true"]::after { content:""; position:absolute; inset:0; background-image:var(--canvas-asset); background-position:center; background-size:contain; background-repeat:no-repeat; visibility:visible; pointer-events:none; }

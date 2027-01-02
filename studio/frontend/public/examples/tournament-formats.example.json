@@ -1,0 +1,420 @@
+{
+  "format": "fluent-tournament-data",
+  "version": 1,
+  "tournamentId": "format-diagrams-demo",
+  "name": "四种赛制图演示",
+  "description": "四队单淘汰赛示例，可直接体验加载比赛与晋级。",
+  "timeZone": "Asia/Shanghai",
+  "stages": [
+    {
+      "id": "single",
+      "name": "单淘汰演示",
+      "format": "single-elimination",
+      "teamOrder": [
+        "alpha",
+        "bravo",
+        "charlie",
+        "delta"
+      ],
+      "diagramPositions": [
+        {
+          "id": "single-1",
+          "x": 24,
+          "y": 64
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "name": "双淘汰演示",
+      "format": "double-elimination",
+      "teamOrder": [
+        "alpha",
+        "bravo",
+        "charlie",
+        "delta"
+      ]
+    },
+    {
+      "id": "group",
+      "name": "小组循环演示",
+      "format": "round-robin",
+      "teamOrder": [
+        "charlie",
+        "alpha",
+        "delta",
+        "bravo"
+      ]
+    },
+    {
+      "id": "swiss",
+      "name": "瑞士轮演示",
+      "format": "swiss",
+      "teamOrder": [
+        "alpha",
+        "bravo",
+        "charlie",
+        "delta"
+      ]
+    }
+  ],
+  "players": [
+    {
+      "steamId": "76561198000100001",
+      "name": "ALP 1"
+    },
+    {
+      "steamId": "76561198000100002",
+      "name": "ALP 2"
+    },
+    {
+      "steamId": "76561198000100003",
+      "name": "ALP 3"
+    },
+    {
+      "steamId": "76561198000100004",
+      "name": "ALP 4"
+    },
+    {
+      "steamId": "76561198000100005",
+      "name": "ALP 5"
+    },
+    {
+      "steamId": "76561198000100006",
+      "name": "BRV 1"
+    },
+    {
+      "steamId": "76561198000100007",
+      "name": "BRV 2"
+    },
+    {
+      "steamId": "76561198000100008",
+      "name": "BRV 3"
+    },
+    {
+      "steamId": "76561198000100009",
+      "name": "BRV 4"
+    },
+    {
+      "steamId": "76561198000100010",
+      "name": "BRV 5"
+    },
+    {
+      "steamId": "76561198000100011",
+      "name": "CHA 1"
+    },
+    {
+      "steamId": "76561198000100012",
+      "name": "CHA 2"
+    },
+    {
+      "steamId": "76561198000100013",
+      "name": "CHA 3"
+    },
+    {
+      "steamId": "76561198000100014",
+      "name": "CHA 4"
+    },
+    {
+      "steamId": "76561198000100015",
+      "name": "CHA 5"
+    },
+    {
+      "steamId": "76561198000100016",
+      "name": "DLT 1"
+    },
+    {
+      "steamId": "76561198000100017",
+      "name": "DLT 2"
+    },
+    {
+      "steamId": "76561198000100018",
+      "name": "DLT 3"
+    },
+    {
+      "steamId": "76561198000100019",
+      "name": "DLT 4"
+    },
+    {
+      "steamId": "76561198000100020",
+      "name": "DLT 5"
+    }
+  ],
+  "teams": [
+    {
+      "id": "alpha",
+      "name": "ALPHA",
+      "short": "ALP",
+      "roster": [
+        "76561198000100001",
+        "76561198000100002",
+        "76561198000100003",
+        "76561198000100004",
+        "76561198000100005"
+      ]
+    },
+    {
+      "id": "bravo",
+      "name": "BRAVO",
+      "short": "BRV",
+      "roster": [
+        "76561198000100006",
+        "76561198000100007",
+        "76561198000100008",
+        "76561198000100009",
+        "76561198000100010"
+      ]
+    },
+    {
+      "id": "charlie",
+      "name": "CHARLIE",
+      "short": "CHA",
+      "roster": [
+        "76561198000100011",
+        "76561198000100012",
+        "76561198000100013",
+        "76561198000100014",
+        "76561198000100015"
+      ]
+    },
+    {
+      "id": "delta",
+      "name": "DELTA",
+      "short": "DLT",
+      "roster": [
+        "76561198000100016",
+        "76561198000100017",
+        "76561198000100018",
+        "76561198000100019",
+        "76561198000100020"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "single-1",
+      "stageId": "single",
+      "round": 1,
+      "bestOf": 3,
+      "order": 1,
+      "teamAId": "alpha",
+      "teamBId": "bravo"
+    },
+    {
+      "id": "single-2",
+      "stageId": "single",
+      "round": 1,
+      "bestOf": 3,
+      "order": 2,
+      "teamAId": "charlie",
+      "teamBId": "delta"
+    },
+    {
+      "id": "single-final",
+      "stageId": "single",
+      "round": 2,
+      "bestOf": 3,
+      "order": 3,
+      "sourceA": {
+        "matchId": "single-1",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "single-2",
+        "outcome": "winner"
+      }
+    },
+    {
+      "id": "upper-1",
+      "stageId": "double",
+      "round": 1,
+      "bestOf": 3,
+      "order": 4,
+      "bracket": "upper",
+      "teamAId": "alpha",
+      "teamBId": "bravo"
+    },
+    {
+      "id": "upper-2",
+      "stageId": "double",
+      "round": 1,
+      "bestOf": 3,
+      "order": 5,
+      "bracket": "upper",
+      "teamAId": "charlie",
+      "teamBId": "delta"
+    },
+    {
+      "id": "upper-final",
+      "stageId": "double",
+      "round": 2,
+      "bestOf": 3,
+      "order": 6,
+      "bracket": "upper",
+      "sourceA": {
+        "matchId": "upper-1",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "upper-2",
+        "outcome": "winner"
+      }
+    },
+    {
+      "id": "lower-1",
+      "stageId": "double",
+      "round": 1,
+      "bestOf": 3,
+      "order": 7,
+      "bracket": "lower",
+      "sourceA": {
+        "matchId": "upper-1",
+        "outcome": "loser"
+      },
+      "sourceB": {
+        "matchId": "upper-2",
+        "outcome": "loser"
+      }
+    },
+    {
+      "id": "lower-final",
+      "stageId": "double",
+      "round": 2,
+      "bestOf": 3,
+      "order": 8,
+      "bracket": "lower",
+      "sourceA": {
+        "matchId": "lower-1",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "upper-final",
+        "outcome": "loser"
+      }
+    },
+    {
+      "id": "grand-final",
+      "stageId": "double",
+      "round": 3,
+      "bestOf": 3,
+      "order": 9,
+      "bracket": "grand-final",
+      "sourceA": {
+        "matchId": "upper-final",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "lower-final",
+        "outcome": "winner"
+      }
+    },
+    {
+      "id": "group-0-1",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 10,
+      "teamAId": "alpha",
+      "teamBId": "bravo"
+    },
+    {
+      "id": "group-0-2",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 11,
+      "teamAId": "alpha",
+      "teamBId": "charlie"
+    },
+    {
+      "id": "group-0-3",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 12,
+      "teamAId": "alpha",
+      "teamBId": "delta"
+    },
+    {
+      "id": "group-1-2",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 13,
+      "teamAId": "bravo",
+      "teamBId": "charlie"
+    },
+    {
+      "id": "group-1-3",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 14,
+      "teamAId": "bravo",
+      "teamBId": "delta"
+    },
+    {
+      "id": "group-2-3",
+      "stageId": "group",
+      "round": 0,
+      "bestOf": 3,
+      "order": 15,
+      "teamAId": "charlie",
+      "teamBId": "delta"
+    },
+    {
+      "id": "swiss-1",
+      "stageId": "swiss",
+      "round": 1,
+      "bestOf": 3,
+      "order": 16,
+      "teamAId": "alpha",
+      "teamBId": "bravo",
+      "group": "0-0"
+    },
+    {
+      "id": "swiss-2",
+      "stageId": "swiss",
+      "round": 1,
+      "bestOf": 3,
+      "order": 17,
+      "teamAId": "charlie",
+      "teamBId": "delta",
+      "group": "0-0"
+    },
+    {
+      "id": "swiss-3",
+      "stageId": "swiss",
+      "round": 2,
+      "bestOf": 3,
+      "order": 18,
+      "sourceA": {
+        "matchId": "swiss-1",
+        "outcome": "winner"
+      },
+      "sourceB": {
+        "matchId": "swiss-2",
+        "outcome": "winner"
+      },
+      "group": "1-0"
+    },
+    {
+      "id": "swiss-4",
+      "stageId": "swiss",
+      "round": 2,
+      "bestOf": 3,
+      "order": 19,
+      "sourceA": {
+        "matchId": "swiss-1",
+        "outcome": "loser"
+      },
+      "sourceB": {
+        "matchId": "swiss-2",
+        "outcome": "loser"
+      },
+      "group": "0-1"
+    }
+  ],
+  "broadcastMatchId": "single-1",
+  "nextMatchId": "single-2"
+}

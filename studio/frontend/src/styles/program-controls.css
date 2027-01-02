@@ -1,0 +1,10 @@
+.program-transition-settings { margin-block: 12px; border-block: 1px solid var(--line, #2c393d); }
+.program-transition-settings > summary { padding-block: 11px; font-size: 13px; font-weight: 650; cursor: pointer; }
+.program-transition-settings[open] { padding-bottom: 12px; }
+.program-transition-settings .program-color input { width: 100%; min-height: 36px; padding: 4px; cursor: pointer; }
+.program-transition-settings .asset-uploader { margin-top: 12px; }
+.canvas-scene-tools { flex: none; }
+.canvas-scene-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.canvas-scene-tools input { min-width: 140px; padding: 6px 8px; }
+.onair-scenes > button { overflow-wrap: anywhere; }
+.battle-layout-help{font-size:11px;line-height:1.7;color:var(--muted,#8b958e);margin:12px 0 0}.battle-layout-example{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff16}.battle-layout-example>strong{font-size:13px}.battle-layout-example>p{font-size:11px;line-height:1.7;color:var(--muted,#8b958e)}

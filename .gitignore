@@ -1,4 +1,8 @@
 node_modules/
+/studio/target/
+/studio/gen/
+/studio/src/rtc/x86_64/*.dll
+/studio/src/rtc/high_level_api/
 dist/
 release/
 .local/
@@ -43,3 +47,5 @@ __pycache__/
 
 /docs/references/*.mp4
 /docs/references/*.png
+
+/studio/frontend/tests/

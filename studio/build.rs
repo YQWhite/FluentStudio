@@ -1,0 +1,19 @@
+fn main() {
+    println!("cargo:rerun-if-changed=src/rtc/bridge.cpp");
+    cc::Build::new()
+        .cpp(true)
+        .file("src/rtc/bridge.cpp")
+        .include("src/rtc/high_level_api/include")
+        .flag("/std:c++17")
+        .flag("/EHsc")
+        .warnings(false)
+        .compile("fluent_rtc");
+    println!("cargo:rerun-if-changed=src/logo.cpp");
+    println!("cargo:rustc-link-lib=dwmapi");
+    cc::Build::new()
+        .cpp(true)
+        .file("src/logo.cpp")
+        .flag("/std:c++17")
+        .compile("fluent_logo");
+    tauri_build::build()
+}

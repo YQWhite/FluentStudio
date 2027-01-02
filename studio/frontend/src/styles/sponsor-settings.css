@@ -1,0 +1,46 @@
+.sponsor-settings-header,
+.sponsor-settings-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sponsor-settings-header {
+  margin-bottom: 18px;
+}
+.sponsor-settings-header strong {
+  color: #d8e6ce;
+  font-size: 12px;
+}
+.sponsor-settings-header p {
+  margin: 7px 0 0;
+  color: #8a9f7c;
+  font-size: 11px;
+}
+.sponsor-settings-list {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.sponsor-settings-item {
+  padding: 14px;
+  background: #141e10;
+  border: 1px solid #34492b;
+  border-radius: 5px;
+}
+.sponsor-settings-item-heading {
+  margin-bottom: 10px;
+}
+.sponsor-settings-item-heading > span {
+  font:
+    12px Consolas,
+    monospace;
+  color: #94aa83;
+}
+.sponsor-settings-item-actions {
+  display: flex;
+  gap: 6px;
+}
+.sponsor-settings-item .asset-uploader {
+  margin-bottom: 0;
+}

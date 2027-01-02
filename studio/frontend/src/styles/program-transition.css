@@ -1,0 +1,124 @@
+.program-transition {
+  --pt-coverage: 0;
+  --pt-leading: -2%;
+  --pt-trailing: -2%;
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  background: #15201d;
+  color: #f5faf7;
+}
+
+.program-transition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--pt-color);
+}
+
+.program-transition[data-style="fade"] {
+  opacity: var(--pt-coverage);
+}
+
+.program-transition[data-style="stinger"] {
+  clip-path: polygon(
+    var(--pt-trailing) 0,
+    var(--pt-leading) 0,
+    calc(var(--pt-leading) - 22%) 100%,
+    calc(var(--pt-trailing) - 22%) 100%
+  );
+}
+
+.program-transition__slash {
+  position: absolute;
+  inset: 0;
+  background-color: var(--pt-accent);
+  opacity: 0.14;
+  clip-path: polygon(71% 0, 89% 0, 67% 100%, 49% 100%);
+}
+
+.program-transition__frame {
+  position: absolute;
+  inset: 78px 96px;
+  border-block: 1px solid #f5faf735;
+}
+
+.program-transition__frame::before,
+.program-transition__frame::after {
+  content: "";
+  position: absolute;
+  width: 72px;
+  height: 3px;
+  background-color: var(--pt-accent);
+}
+
+.program-transition__frame::before {
+  inset: -1px auto auto 0;
+}
+.program-transition__frame::after {
+  inset: auto 0 -1px auto;
+}
+
+.program-transition__tag {
+  position: absolute;
+  inset: 101px auto auto 96px;
+  font:
+    600 19px/1 Oswald,
+    "Arial Narrow",
+    sans-serif;
+}
+
+.program-transition__tag--end {
+  inset: auto 96px 101px auto;
+}
+
+.program-transition__lockup {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  opacity: clamp(0, calc(3 * var(--pt-coverage) - 1.25), 1);
+}
+
+.program-transition__iris {
+  position: relative;
+  display: grid;
+  width: 166px;
+  height: 166px;
+  place-items: center;
+  transform: scale(calc(0.9 + 0.1 * var(--pt-coverage)));
+}
+
+.program-transition__iris::before,
+.program-transition__iris::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #f5faf74d;
+  border-radius: 50%;
+}
+
+.program-transition__iris::after {
+  inset: 9px;
+  border-color: transparent var(--pt-accent);
+  transform: rotate(calc(-42deg + 16deg * var(--pt-coverage)));
+}
+
+.program-transition__iris img {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+}
+
+.program-transition__wordmark {
+  font:
+    700 118px/1 Oswald,
+    "Arial Narrow",
+    sans-serif;
+}

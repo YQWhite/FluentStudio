@@ -1,0 +1,116 @@
+.sponsor-banner {
+  position: absolute;
+  top: var(--sponsor-y);
+  left: var(--sponsor-x);
+  width: var(--sponsor-w);
+  height: var(--sponsor-h);
+  padding-right: 25px;
+  z-index: 100;
+  background: transparent;
+  border-right: 2px solid #ffffff66;
+  pointer-events: none;
+}
+.sponsor-banner.is-present {
+  animation: sponsor-banner-enter 0.3s ease-out both;
+}
+.sponsor-banner.is-leaving {
+  animation: sponsor-banner-exit 0.3s ease-out both;
+}
+.sponsor-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sponsor-slide {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.95);
+  transform-origin: right center;
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+  filter: drop-shadow(0 4px 6px #00000080);
+}
+.sponsor-slide > img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+.sponsor-slide.active {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  animation: sponsor-slide-enter 0.5s ease-out both;
+}
+.sponsor-slide:not(.active) {
+  animation: sponsor-slide-exit 0.5s ease-out both;
+}
+@keyframes sponsor-slide-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+@keyframes sponsor-slide-exit {
+  from {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.95);
+  }
+}
+@keyframes sponsor-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sponsor-banner-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.overlay-viewport[data-motion="reduced"] .sponsor-slide {
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease-out;
+}
+.overlay-viewport[data-motion="reduced"] .sponsor-slide.active {
+  animation: sponsor-slide-fade 0.15s ease-out both;
+}
+.overlay-viewport[data-motion="reduced"] .sponsor-slide:not(.active) {
+  animation: sponsor-slide-fade-out 0.15s ease-out both;
+}
+@keyframes sponsor-slide-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sponsor-slide-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.overlay-viewport[data-motion="off"] .sponsor-slide {
+  animation: none !important;
+  transition: none !important;
+  transform: translateY(-50%);
+}

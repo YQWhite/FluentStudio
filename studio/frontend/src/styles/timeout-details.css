@@ -1,0 +1,32 @@
+.overlay-viewport .timeout-badge[data-kind="tactical"] {
+  background-color: var(--timeout-color);
+  background-image: linear-gradient(
+    25deg,
+    transparent 45%,
+    #ffffff16 45% 70%,
+    #0b18390a 70%
+  );
+  color: #102438;
+}
+.overlay-viewport .timeout-badge[data-kind="tactical"] > div {
+  border-color: #10243866;
+}
+.overlay-viewport .timeout-badge[data-kind="tactical"][data-side="T"] {
+  background: #59451f url("/assets/marks/iem-panel-gold.svg") center / cover;
+  color: #fff7e5;
+}
+.overlay-viewport .timeout-badge[data-kind="tactical"][data-side="T"] > div {
+  border-color: #fff7e566;
+}
+.overlay-viewport .timeout-badge[data-kind="technical"] {
+  background: #10214d url("/assets/marks/iem-panel.svg") center / cover;
+  color: #fff;
+}
+.overlay-viewport .timeout-badge[data-kind="technical"] > b {
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.overlay-viewport .equipment-identity {
+  background: color-mix(in srgb, var(--team) 14%, transparent);
+}

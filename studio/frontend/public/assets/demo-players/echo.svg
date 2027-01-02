@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="#e5f86b">
+  <path d="M100 6 183 54v92l-83 48-83-48V54Z"/>
+  <path fill="#101820" d="M100 25 166 63v74l-66 38-66-38V63Z"/>
+  <path fill-rule="evenodd" d="M56 63h88l-14 18H56Zm0 28h69l-13 17H56Zm0 28h74l14 18H56Z"/>
+  <text x="101" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">ECHO</text>
+</svg>

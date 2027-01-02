@@ -1,0 +1,38 @@
+.preparation-jumps { position: sticky; top: 48px; z-index: 12; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: #101214f5; backdrop-filter: blur(12px); margin-bottom: 8px; }
+.preparation-jumps button { border: 1px solid var(--border); background: #191d1d; border-radius: 6px; padding: 11px 15px; color: #d8ded9; display: flex; gap: 10px; align-items: center; font-size: 12px; cursor: pointer; }
+.preparation-jumps button:hover { border-color: #9cab49; color: var(--lime); }
+.preparation-jumps button span { color: #8c9780; font-size: 10px; }
+.preparation-section { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; background: #141819; scroll-margin-top: 120px; }
+.preparation-section summary { list-style: none; display: flex; align-items: center; gap: 15px; padding: 20px 23px; cursor: pointer; }
+.preparation-section summary::-webkit-details-marker { display: none; }
+.preparation-number { font-family: monospace; color: var(--lime); font-size: 16px; }
+.preparation-section summary strong { font-size: 15px; font-weight: 600; display: block; }
+.preparation-section summary small { display: block; margin-top: 6px; color: #87928a; font-size: 11px; }
+.preparation-chevron { margin-left: auto; color: #9ca991; transition: transform .15s; }
+.preparation-section[open] .preparation-chevron { transform: rotate(180deg); }
+.preparation-body { padding: 0 17px 17px; }
+.preparation-body > .card { padding: 23px; }
+.broadcast-desk { display: grid; grid-template-columns: .9fr 1.05fr 1.05fr; gap: 18px; margin: 20px 0; }
+.broadcast-desk > .card { padding: 23px; min-width: 0; }
+.broadcast-desk .form-grid { grid-template-columns: 1fr; gap: 0; }
+.broadcast-desk .focus-setting { gap: 12px; padding: 12px 0; }
+.broadcast-desk .focus-setting p { font-size: 11px; line-height: 1.6; }
+.onair-scenes { display: grid; gap: 8px; margin-bottom: 21px; }
+.onair-scenes button { display: flex; align-items: center; gap: 9px; background: #101515; border: 1px solid var(--border); padding: 12px; text-align: left; border-radius: 6px; color: #a8b2a9; cursor: pointer; }
+.onair-scenes button i { width: 6px; height: 6px; background: #566050; border-radius: 50%; }
+.onair-scenes button.selected { border-color: #879627; color: #e3f0c9; background: #dfff0009; }
+.onair-scenes button.selected i { background: var(--lime); }
+.desk-toggle { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 12px 0; font-size: 12px; border-top: 1px solid var(--border); }
+.onair-session { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 15px 18px; margin-bottom: 18px; border: 1px solid var(--border); background: #171c1a; border-radius: 8px; }
+.onair-session .session-label { color: var(--lime); letter-spacing: 1px; font-size: 9px; }
+.onair-session strong { font-size: 13px; font-weight: 500; }
+.onair-session small { color: #96a18e; font-size: 11px; }
+.onair-session button { margin-left: auto; }
+.onair-maps { margin: 0 0 20px; }
+.onair-maps summary { padding: 18px 21px; }
+.onair-maps .preparation-body > .card { border: none; background: transparent; padding-top: 0; }
+.map-session-controls { display: flex; gap: 18px; flex-wrap: wrap; align-items: end; padding: 5px 23px 20px; }
+.map-session-controls .field { flex: 1; min-width: 120px; margin-bottom: 0; }
+@media(max-width: 1250px) { .broadcast-desk { grid-template-columns: 1fr 1fr; } .broadcast-desk > .card:last-child { grid-column: 1 / -1; } .broadcast-desk > .card:last-child .form-grid { grid-template-columns: 1fr 1fr; gap: 16px; } }
+@media(max-width: 850px) { .broadcast-desk { grid-template-columns: 1fr; } .broadcast-desk > .card:last-child { grid-column: auto; } .preparation-jumps button { padding: 10px; } .preparation-body { padding: 0 8px 8px; } }
+.hud-output-control{display:flex;align-items:center;gap:18px;padding:14px 0;margin-bottom:12px;border-bottom:1px solid var(--border,#30352f)}.hud-output-control>div{flex:1;min-width:0}.hud-output-control strong{display:block;font-size:13px}.hud-output-control small{display:block;margin-top:7px;font-size:11px;line-height:1.6;color:var(--muted,#99a193)}

@@ -1,0 +1,104 @@
+.overlay-viewport .focus-camera {
+  background: transparent;
+}
+.overlay-viewport .focus-content {
+  position: relative;
+}
+.overlay-viewport .focus-portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  width: 180px;
+  height: 224px;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+  z-index: 2;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 82px;
+  gap: 0;
+  padding: 0 7px;
+  z-index: 3;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-hp,
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > strong,
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo {
+  grid-row: 1;
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-hp {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: none;
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  font:
+    500 24px/32px Oswald,
+    "Arial Narrow",
+    sans-serif;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > strong {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+  padding: 0 3px;
+  width: 100%;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 19px;
+  line-height: 32px;
+  white-space: nowrap;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  font-size: 18px;
+  height: 32px;
+}
+.overlay-viewport .focus-card .focus-weapon {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo .weapon-icon {
+  width: 29px;
+  height: 21px;
+  margin-right: 2px;
+}
+.overlay-viewport :is(.focus-card,.focus-card-view) .focus-bar > .focus-ammo small {
+  font-size: 11px;
+}
+.focus-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #303632;
+}
+.focus-setting strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.focus-setting p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: #8b958e;
+}

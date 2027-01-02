@@ -1,0 +1,23 @@
+.nx-lan-console-anchor { display: inline-flex; flex: none; }
+.nx-lan-console-trigger[data-popover-present="true"] { visibility: hidden; opacity: 0; pointer-events: none; }
+.nx-lan-console-popover { padding: 0; margin: 0; }
+.nx-lan-console-inner { position: absolute; right: 0; top: 0; display: flex; flex-direction: column; min-height: 0; }
+.nx-lan-console-heading { border-bottom: 1px solid var(--nx-border-soft); }
+.nx-lan-console-body { display: grid; gap: 16px; min-height: 0; padding: 20px; overflow: auto; overscroll-behavior: contain; }
+.nx-lan-console-body p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--nx-muted); }
+.lan-entry-field { display: grid; gap: 8px; min-width: 0; }
+.lan-entry-field > label, .lan-entry-pair span, .nx-lan-console-body footer > span { color: var(--nx-text-soft); font-size: 11px; }
+.lan-entry-row, .lan-entry-pair, .nx-lan-console-body footer { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lan-entry-row input { flex: 1; width: 0; }
+.lan-entry-field select { width: 100%; }
+.lan-entry-pair { justify-content: space-between; padding: 14px; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-surface-raised); }
+.lan-entry-pair > div { min-width: 0; }
+.lan-entry-pair strong { display: block; margin: 4px 0; color: var(--nx-accent); font-size: 25px; letter-spacing: .17em; font-variant-numeric: tabular-nums; }
+.lan-entry-pair small { color: var(--nx-muted); font-size: 11px; }
+.nx-lan-console-body footer { justify-content: flex-end; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--nx-border-soft); }
+.nx-lan-console-body footer > span { margin-right: auto; }
+.nx-lan-console-body .lan-entry-error { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--nx-danger) 25%, var(--nx-border)); border-radius: var(--nx-radius-sm); background: color-mix(in srgb, var(--nx-danger) 8%, var(--nx-surface)); color: var(--nx-danger); }
+.lan-entry-preview-note { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-surface-raised); color: var(--nx-text-soft); }
+.lan-entry-preview-note > svg { flex: none; margin-top: 2px; color: var(--nx-accent); }
+.lan-entry-preview-note strong { display: block; margin-bottom: 5px; color: var(--nx-text); font-size: 12px; font-weight: 550; }
+.nx-lan-console-popover[data-state="closed"] :is(.nx-lan-console-body, .nx-lan-console-heading > button) { visibility: hidden; }
